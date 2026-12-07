@@ -13,6 +13,9 @@ services:
       - N8N_SECURE_COOKIE=false
       - N8N_DIAGNOSTICS_ENABLED=false
       - WEBHOOK_URL=http://localhost:5678/
+      # Handle one lead at a time, so leads arriving together are all remembered.
+      # (Fine for a small business; for high volume, store leads in a database instead.)
+      - N8N_CONCURRENCY_PRODUCTION_LIMIT=1
     volumes:
       - n8n_data:/home/node/.n8n
       - ./workflow:/workflow:ro

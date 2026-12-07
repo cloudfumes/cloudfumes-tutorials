@@ -47,8 +47,9 @@ sleep 10
 [ "$(count_mail)" -eq 2 ] || { echo "Expected exactly 2 replies, found $(count_mail)"; exit 1; }
 
 echo "--- Asking for the morning briefing"
-curl -fsS --max-time 300 http://localhost:5678/webhook/morning-briefing; echo
+briefing=$(curl -fsS --max-time 300 http://localhost:5678/webhook/morning-briefing); echo "$briefing"
+echo "$briefing" | grep -q '"briefed":3' || { echo "The briefing should cover all 3 leads"; exit 1; }
 wait_mail 3 200
 
 python3 tests/show_inbox.py | tee inbox.txt
-echo "PASS: 2 replies to real leads, spam ignored, 1 morning briefing"
+echo "PASS: 2 replies to real leads, spam ignored, 1 morning briefing covering all 3 leads"
