@@ -46,6 +46,11 @@ tts = pick(lambda n: "tts" in n and "flash" in n)
 image = pick(lambda n: "flash-image" in n)
 print("Veo models:", [n for n in names if "veo" in n] or "none")
 
+# Text: try each regular Flash model until one answers (a 503 just means that one is busy).
+for m in plain[:4]:
+    code, d = call(f"models/{m}:generateContent", {"contents": [{"parts": [{"text": "Reply with the single word OK."}]}]})
+    print(f"Text with {m}: " + ("WORKS -> " + d["candidates"][0]["content"]["parts"][0].get("text", "").strip()[:20] if code == 200 else f"HTTP {code}: {str(d)[:120]}"))
+
 for label, model, body, check in [
     ("Text (agent brain)", text, {"contents": [{"parts": [{"text": "Reply with the single word OK."}]}]},
      lambda d: d["candidates"][0]["content"]["parts"][0].get("text", "").strip()[:20]),
