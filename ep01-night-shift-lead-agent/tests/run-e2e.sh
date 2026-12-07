@@ -15,19 +15,18 @@ wait_mail() {  # expected count, seconds
   echo "Expected $1 email(s), found $(count_mail)"; return 1
 }
 
-docker compose up -d
+# Load the credentials and the workflow before n8n starts, so only one process sets up its database.
+docker compose up -d mailpit
+python3 tests/make_credentials.py > /tmp/creds.json
+chmod 644 /tmp/creds.json
+docker compose run --rm -T -v /tmp/creds.json:/tmp/creds.json:ro n8n import:credentials --input=/tmp/creds.json
+rm -f /tmp/creds.json
+docker compose run --rm -T n8n import:workflow --input=/workflow/night-shift-lead-agent.json
+docker compose run --rm -T n8n publish:workflow --id=Ep01LeadAgent001
+
+docker compose up -d n8n
 wait_for http://localhost:5678/healthz 180
 wait_for http://localhost:8025/api/v1/messages 60
-
-python3 tests/make_credentials.py > /tmp/creds.json
-docker compose cp /tmp/creds.json n8n:/tmp/creds.json
-rm -f /tmp/creds.json
-docker compose exec -T n8n n8n import:credentials --input=/tmp/creds.json
-docker compose exec -T n8n rm -f /tmp/creds.json
-docker compose exec -T n8n n8n import:workflow --input=/workflow/night-shift-lead-agent.json
-docker compose exec -T n8n n8n publish:workflow --id=Ep01LeadAgent001
-docker compose restart n8n
-wait_for http://localhost:5678/healthz 180
 sleep 5
 
 echo "--- Sending three sample leads"
