@@ -1,0 +1,17 @@
+{
+ "shots": [
+  "canvas",
+  "node-settings",
+  "node-gemini",
+  "node-email",
+  "node-if",
+  "node-save",
+  "node-schedule",
+  "executions",
+  "datatables",
+  "leads-table",
+  "inbox",
+  "email-priya"
+ ],
+ "taken_at": "2026-12-07T16:16:25.168Z"
+}

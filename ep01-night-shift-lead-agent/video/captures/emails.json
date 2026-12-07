@@ -1,0 +1,16 @@
+[
+ {
+  "id": "3tgAQ7UyGNmnkcRJD4H8Dx",
+  "from": {
+   "Name": "Night-shift assistant",
+   "Address": "hello@priyasbakery.example"
+  },
+  "to": [
+   {
+    "Name": "",
+    "Address": "priya@priyasbakery.example"
+   }
+  ],
+  "subject": "Overnight enquiries: 3"
+ }
+]
