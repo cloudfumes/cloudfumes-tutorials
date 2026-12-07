@@ -4,7 +4,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "76b3c324-e4c6-4075-a088-92d69e992531",
+      "id": "b6290b9e-9c7b-4ac7-aacb-e21fc37846c4",
       "name": "New lead from your website",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "c5fb05cc-213f-4b24-b7fb-374c8731751d",
+      "id": "72db4329-2dfa-4697-a5ac-412c8577f232",
       "name": "Your business settings",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -33,45 +33,51 @@
         "assignments": {
           "assignments": [
             {
-              "id": "183941a0-f503-4996-bb84-eea8dcefda6a",
+              "id": "4dbd72af-77f3-452d-b23e-3b97c9d54c56",
               "name": "business_name",
               "value": "Priya's Bakery",
               "type": "string"
             },
             {
-              "id": "44c530b5-0ca5-4013-93eb-3cbcd107206c",
+              "id": "9dd128c7-a3f5-42b2-bf6a-d66cb0be6b18",
               "name": "owner_name",
               "value": "Priya",
               "type": "string"
             },
             {
-              "id": "3cbd78ca-e52a-4fab-81e5-28dfff1c5c5c",
+              "id": "fa85fc77-763d-46dc-8e1c-2243f9250636",
               "name": "owner_email",
               "value": "priya@priyasbakery.example",
               "type": "string"
             },
             {
-              "id": "86f1b411-8ee7-4193-a713-6a80e5876392",
+              "id": "1754e350-9cb9-475e-b74f-a5a5933d22c5",
               "name": "from_email",
               "value": "hello@priyasbakery.example",
               "type": "string"
             },
             {
-              "id": "ede45074-728a-40f0-9cf9-f04f4bc1a0ff",
+              "id": "c436366c-2228-4510-89c9-7b2f9e7677bc",
               "name": "booking_link",
               "value": "https://cal.com/priyas-bakery/15min",
               "type": "string"
             },
             {
-              "id": "4338382c-0337-40cf-a239-7dc04c19faec",
+              "id": "7f1b0537-72ec-4258-852a-9b81deebe08a",
               "name": "business_facts",
               "value": "Fresh bread and pastries daily. Custom cakes need 3 days' notice. Wedding cakes are planned in a free 15-minute call. Open 7 am to 7 pm, Monday to Saturday. Delivery within 10 km. Eggless options on request.",
               "type": "string"
             },
             {
-              "id": "fdc62045-070a-435d-8d37-f83dd019cf15",
+              "id": "e6578e91-6263-4a3b-a704-907fce1aabba",
               "name": "gemini_model",
               "value": "gemini-3.5-flash",
+              "type": "string"
+            },
+            {
+              "id": "846844c1-3a80-46ce-860d-f45b2be9f817",
+              "name": "backup_model",
+              "value": "gemini-3.6-flash",
               "type": "string"
             }
           ]
@@ -81,7 +87,7 @@
       }
     },
     {
-      "id": "ddef7b19-8838-4fa3-9035-b29629933e02",
+      "id": "91414bad-bd92-4585-8186-a50c682cabac",
       "name": "Check the lead",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -90,12 +96,12 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Clean up what the website sent, and prepare the request for Gemini.\nconst body = $json.body || {};\nconst clean = (v) => String(v ?? '').trim().slice(0, 2000);\n\nconst lead = {\n  name: clean(body.name),\n  email: clean(body.email).toLowerCase(),\n  company: clean(body.company),\n  message: clean(body.message),\n  received_at: new Date().toISOString(),\n};\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(lead.email)) {\n  throw new Error('This lead has no valid email address, so there is nobody to reply to.');\n}\n\nconst settings = {\n  business_name: $json.business_name,\n  owner_name: $json.owner_name,\n  owner_email: $json.owner_email,\n  from_email: $json.from_email,\n  booking_link: $json.booking_link,\n  business_facts: $json.business_facts,\n  gemini_model: $json.gemini_model,\n};\n\nconst instructions = `You are the after-hours assistant for ${settings.business_name}.\nA new enquiry arrived while the owner, ${settings.owner_name}, is away.\n\nWrite a short, warm, human reply email (under 120 words):\n- Thank them by first name.\n- Answer only what the business facts below cover. Never invent prices, dates or promises.\n- Invite them to pick a call time with this link: ${settings.booking_link}\n- Sign off as \"${settings.owner_name}'s assistant at ${settings.business_name}\".\n\nAlso classify the enquiry for the owner.\nIf it is a sales pitch for SEO, backlinks, marketing services or similar, set intent to \"spam\".\n\nBusiness facts:\n${settings.business_facts}`;\n\nconst geminiRequest = {\n  system_instruction: { parts: [{ text: instructions }] },\n  contents: [{\n    role: 'user',\n    parts: [{ text: `Name: ${lead.name}\\nEmail: ${lead.email}\\nCompany: ${lead.company}\\nMessage: ${lead.message}` }],\n  }],\n  generationConfig: {\n    temperature: 0.6,\n    thinkingConfig: { thinkingLevel: 'low' },  // a short email needs little \"thinking\": faster and cheaper\n    responseMimeType: 'application/json',\n    responseSchema: {\n      type: 'OBJECT',\n      properties: {\n        intent: { type: 'STRING', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'STRING', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'STRING', description: 'One line for the owner' },\n        reply_subject: { type: 'STRING' },\n        reply_body: { type: 'STRING' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  },\n};\n\nreturn { json: { lead, settings, geminiRequest } };",
+        "jsCode": "// Clean up what the website sent, and prepare the request for Gemini.\nconst body = $json.body || {};\nconst clean = (v) => String(v ?? '').trim().slice(0, 2000);\n\nconst lead = {\n  name: clean(body.name),\n  email: clean(body.email).toLowerCase(),\n  company: clean(body.company),\n  message: clean(body.message),\n  received_at: new Date().toISOString(),\n};\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(lead.email)) {\n  throw new Error('This lead has no valid email address, so there is nobody to reply to.');\n}\n\nconst settings = {\n  business_name: $json.business_name,\n  owner_name: $json.owner_name,\n  owner_email: $json.owner_email,\n  from_email: $json.from_email,\n  booking_link: $json.booking_link,\n  business_facts: $json.business_facts,\n  gemini_model: $json.gemini_model,\n  backup_model: $json.backup_model,\n};\n\nconst instructions = `You are the after-hours assistant for ${settings.business_name}.\nA new enquiry arrived while the owner, ${settings.owner_name}, is away.\n\nWrite a short, warm, human reply email (under 120 words):\n- Thank them by first name.\n- Answer only what the business facts below cover. Never invent prices, dates or promises.\n- Invite them to pick a call time with this link: ${settings.booking_link}\n- Sign off as \"${settings.owner_name}'s assistant at ${settings.business_name}\".\n\nAlso classify the enquiry for the owner.\nIf it is a sales pitch for SEO, backlinks, marketing services or similar, set intent to \"spam\".\n\nBusiness facts:\n${settings.business_facts}`;\n\nconst geminiRequest = {\n  system_instruction: { parts: [{ text: instructions }] },\n  contents: [{\n    role: 'user',\n    parts: [{ text: `Name: ${lead.name}\\nEmail: ${lead.email}\\nCompany: ${lead.company}\\nMessage: ${lead.message}` }],\n  }],\n  generationConfig: {\n    temperature: 0.6,\n    thinkingConfig: { thinkingLevel: 'low' },  // a short email needs little \"thinking\": faster and cheaper\n    responseMimeType: 'application/json',\n    responseSchema: {\n      type: 'OBJECT',\n      properties: {\n        intent: { type: 'STRING', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'STRING', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'STRING', description: 'One line for the owner' },\n        reply_subject: { type: 'STRING' },\n        reply_body: { type: 'STRING' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  },\n};\n\nreturn { json: { lead, settings, geminiRequest } };",
         "mode": "runOnceForEachItem"
       }
     },
     {
-      "id": "813b5bff-3f86-4b5b-bf3f-0ba6f18407ad",
+      "id": "0486f159-7554-4b7b-849d-1b37538d64e3",
       "name": "Tell the website: got it",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -110,7 +116,7 @@
       }
     },
     {
-      "id": "49cae705-42be-43d4-9a5f-744faaf02441",
+      "id": "a2666664-589c-4fc7-9ead-c34e1061c0b0",
       "name": "Ask Gemini to write the reply",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -138,15 +144,47 @@
           "id": "GeminiKeyCred001",
           "name": "Gemini API key"
         }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "cc68b56c-59b0-41fc-bfd9-eb0e98b8c2d4",
+      "name": "Main model busy: try the backup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        480
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $('Check the lead').item.json.settings.backup_model }}:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Check the lead').item.json.geminiRequest) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GeminiKeyCred001",
+          "name": "Gemini API key"
+        }
       }
     },
     {
-      "id": "22b1c44f-26cd-4051-86b3-e49569492a4b",
+      "id": "78ec1bd0-16b6-47f0-aced-328b52318c65",
       "name": "Read Gemini's answer",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
+        1100,
         300
       ],
       "parameters": {
@@ -155,12 +193,12 @@
       }
     },
     {
-      "id": "a2d42d76-59d0-4a0b-9ed6-225e0a071a3d",
+      "id": "8fef1a7b-c633-42ca-b73c-1be5f8afc0a4",
       "name": "Is it a real enquiry?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1100,
+        1320,
         300
       ],
       "parameters": {
@@ -173,7 +211,7 @@
           },
           "conditions": [
             {
-              "id": "f2042624-766a-4969-acc3-5a7e18c4d5c7",
+              "id": "b57a0d09-402c-4219-bc9a-d5ef0a35130b",
               "leftValue": "={{ $json.ai.intent }}",
               "rightValue": "spam",
               "operator": {
@@ -188,12 +226,12 @@
       }
     },
     {
-      "id": "9642d246-803f-491e-a9d5-570b7072e918",
+      "id": "2db24a17-96ff-465c-8628-08b72f8cfc2d",
       "name": "Email the reply to the lead",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        1320,
+        1540,
         200
       ],
       "parameters": {
@@ -215,12 +253,12 @@
       }
     },
     {
-      "id": "d443e1df-1a3e-4f98-9774-83d62f55c07a",
+      "id": "00018c02-ab23-4da3-bb3e-45631c872b26",
       "name": "Remember the lead",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1540,
+        1760,
         300
       ],
       "parameters": {
@@ -229,7 +267,7 @@
       }
     },
     {
-      "id": "fc9f55f3-944e-474a-94eb-665dbadcdfea",
+      "id": "e7a0a824-5b48-45ee-b673-5f8fb1021d43",
       "name": "Every morning at 8",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -249,7 +287,7 @@
       }
     },
     {
-      "id": "37f10be2-60f9-416d-91b3-ccead8ff9f15",
+      "id": "f84efd06-0001-4249-a381-cb5244abbd84",
       "name": "Send the briefing now (for testing)",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -266,7 +304,7 @@
       }
     },
     {
-      "id": "0c9621e5-be65-4d9d-bb74-4420ad437a05",
+      "id": "449ee4bb-737a-47b6-aaa5-76512f9eb9c7",
       "name": "Collect overnight leads",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -279,7 +317,7 @@
       }
     },
     {
-      "id": "b9473d22-5362-4885-b2d3-ab284a77eaf9",
+      "id": "67cb5de0-ef4a-4ecd-8f2e-72392f21b752",
       "name": "Ask Gemini for the briefing",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -307,15 +345,47 @@
           "id": "GeminiKeyCred001",
           "name": "Gemini API key"
         }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "5f638b81-1c92-4209-b404-19f18ce2722f",
+      "name": "Briefing: try the backup model",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        960
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $('Collect overnight leads').item.json.settings.backup_model }}:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Collect overnight leads').item.json.geminiRequest) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GeminiKeyCred001",
+          "name": "Gemini API key"
+        }
       }
     },
     {
-      "id": "9f86dfe5-8765-4376-acae-d0fc0d2cc254",
+      "id": "7dbf75c8-7ab4-490d-a6be-ed8eceb7ca24",
       "name": "Email the briefing to you",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        680,
+        900,
         780
       ],
       "parameters": {
@@ -336,12 +406,12 @@
       }
     },
     {
-      "id": "25b7efc8-86b9-44af-91b0-52e4b0e8bbb5",
+      "id": "454e715f-1bbb-4c0f-af62-f311df028177",
       "name": "Clear the list",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        900,
+        1120,
         780
       ],
       "parameters": {
@@ -349,7 +419,7 @@
       }
     },
     {
-      "id": "1718ddf1-f979-4713-b48c-b017b158524d",
+      "id": "b34882c0-87e0-4331-9911-ef466dc41a59",
       "name": "Note: how it works",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -404,6 +474,24 @@
       ]
     },
     "Ask Gemini to write the reply": {
+      "main": [
+        [
+          {
+            "node": "Read Gemini's answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Main model busy: try the backup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Main model busy: try the backup": {
       "main": [
         [
           {
@@ -488,6 +576,24 @@
       ]
     },
     "Ask Gemini for the briefing": {
+      "main": [
+        [
+          {
+            "node": "Email the briefing to you",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Briefing: try the backup model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Briefing: try the backup model": {
       "main": [
         [
           {
