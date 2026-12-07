@@ -1,0 +1,42 @@
+name: "Ep01 - capture screenshots for the video"
+
+# Runs the agent with the three sample leads, then photographs n8n and the practice inbox.
+# Manual only: each run makes about six Gemini calls.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ep01-video
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the agent with the sample leads
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: ep01-night-shift-lead-agent/tests/run-e2e.sh
+      - name: Install the browser
+        run: |
+          cd tools/capture && npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Take the screenshots
+        run: node tools/capture/capture-ep01.mjs ep01-night-shift-lead-agent/video/captures
+      - name: Save them to the repo
+        run: |
+          cp ep01-night-shift-lead-agent/inbox.txt ep01-night-shift-lead-agent/video/captures/inbox.txt || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ep01-night-shift-lead-agent/video/captures
+          git commit -m "Ep01: screenshots for the video" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -1,0 +1,7 @@
+{
+  "name": "cloudfumes-capture",
+  "private": true,
+  "type": "module",
+  "description": "Takes the screenshots used in the tutorial videos",
+  "dependencies": { "playwright": "1.57.0" }
+}
