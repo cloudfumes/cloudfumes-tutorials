@@ -13,8 +13,8 @@ services:
       - N8N_SECURE_COOKIE=false
       - N8N_DIAGNOSTICS_ENABLED=false
       - WEBHOOK_URL=http://localhost:5678/
-      # Handle one lead at a time, so leads arriving together are all remembered.
-      # (Fine for a small business; for high volume, store leads in a database instead.)
+      # Handle one run at a time: the Leads table is created once even if leads arrive together.
+      # (Plenty for a small business. For high volume, run n8n in queue mode.)
       - N8N_CONCURRENCY_PRODUCTION_LIMIT=1
     volumes:
       - n8n_data:/home/node/.n8n

@@ -48,7 +48,8 @@ sleep 10
 
 echo "--- Asking for the morning briefing"
 briefing=$(curl -fsS --max-time 300 http://localhost:5678/webhook/morning-briefing); echo "$briefing"
-echo "$briefing" | grep -q '"briefed":3' || { echo "The briefing should cover all 3 leads"; exit 1; }
+n=$(echo "$briefing" | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d) if isinstance(d, list) else 1)")
+[ "$n" -eq 3 ] || { echo "The briefing should cover all 3 leads, it covered $n"; exit 1; }
 wait_mail 3 200
 
 python3 tests/show_inbox.py | tee inbox.txt
