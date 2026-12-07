@@ -1,0 +1,8 @@
+[
+ {"name": "Ananya Rao", "email": "ananya.rao@example.com", "company": "Rao Events",
+  "message": "Hi! I need a 3-tier wedding cake for about 120 guests on 20 December, eggless please. Can you do it, and roughly what would it cost? Do you deliver?"},
+ {"name": "Mark Ellis", "email": "mark@greenleafcafe.example", "company": "Greenleaf Cafe",
+  "message": "Hello, do you supply bread to cafes? We would need around 40 sourdough loaves a week, starting next month."},
+ {"name": "Kevin", "email": "kevin@rankboost.example", "company": "RankBoost SEO",
+  "message": "Hi there! We can get your bakery to the first page of Google in 30 days with 500 high-quality backlinks. Reply YES for a free audit."}
+]

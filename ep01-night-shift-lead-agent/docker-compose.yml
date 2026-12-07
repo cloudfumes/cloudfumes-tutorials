@@ -1,0 +1,32 @@
+# Runs the night-shift lead agent on your computer:
+#   n8n (the agent)      -> http://localhost:5678
+#   Mailpit (practice inbox: catches every email, sends nothing) -> http://localhost:8025
+# Start: docker compose up -d     Stop: docker compose down
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.49.9
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=${TIMEZONE:-Asia/Kolkata}
+      - TZ=${TIMEZONE:-Asia/Kolkata}
+      - N8N_SECURE_COOKIE=false
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - WEBHOOK_URL=http://localhost:5678/
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflow:/workflow:ro
+    depends_on:
+      - mailpit
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"   # inbox in your browser
+      - "1025:1025"   # SMTP: where n8n "sends" email
+    environment:
+      - MP_SMTP_AUTH_ACCEPT_ANY=1
+      - MP_SMTP_AUTH_ALLOW_INSECURE=1
+
+volumes:
+  n8n_data:

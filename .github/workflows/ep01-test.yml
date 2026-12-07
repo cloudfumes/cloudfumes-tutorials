@@ -1,0 +1,31 @@
+name: "Ep01 - test the night-shift lead agent"
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["ep01-night-shift-lead-agent/**", ".github/workflows/ep01-test.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the agent end to end
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: ep01-night-shift-lead-agent/tests/run-e2e.sh
+      - name: n8n log (on failure)
+        if: failure()
+        run: cd ep01-night-shift-lead-agent && docker compose logs n8n --tail 200
+      - name: Keep the practice inbox
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep01-inbox
+          path: ep01-night-shift-lead-agent/inbox.txt
+          if-no-files-found: ignore
