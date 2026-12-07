@@ -45,9 +45,11 @@ echo "--- Waiting for the replies (the spam pitch should get none)"
 for _ in $(seq 1 120); do [ "$(count_mail)" -ge 2 ] && break; sleep 2; done
 sleep 15
 replies=$(count_mail)
+# 2 real enquiries -> 2 replies when the AI works. When Gemini is down or out of quota,
+# a lead gets no reply but is still saved and flagged, so 0 or 1 replies is also correct.
 if [ "$replies" -eq 2 ]; then mode="AI working: 2 replies sent, spam ignored"
-elif [ "$replies" -eq 0 ]; then mode="AI unavailable: no replies sent, leads kept for a personal reply"
-else echo "Unexpected number of replies: $replies"; python3 tests/show_inbox.py; exit 1; fi
+elif [ "$replies" -le 1 ]; then mode="AI partly unavailable: $replies reply sent, the other leads kept for a personal reply"
+else echo "Too many replies ($replies): the spam pitch must not get one"; python3 tests/show_inbox.py; exit 1; fi
 echo "$mode"
 
 echo "--- Asking for the morning briefing"
