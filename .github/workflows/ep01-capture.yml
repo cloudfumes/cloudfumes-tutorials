@@ -14,7 +14,8 @@ concurrency:
 
 jobs:
   capture:
-    runs-on: ubuntu-latest
+    # Playwright's browsers don't support Ubuntu 26.04 yet.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
