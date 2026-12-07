@@ -99,9 +99,11 @@ try {
 await page.goto(MAIL, { waitUntil: "networkidle" });
 await shot("inbox", { wait: 1200 });
 const list = await (await page.request.get(`${MAIL}/api/v1/messages?limit=20`)).json();
-for (const [i, m] of list.messages.reverse().entries()) {
+for (const m of list.messages.reverse()) {
+  // named after the recipient: email-ananya.rao, email-mark, email-priya
+  const who = (m.To?.[0]?.Address || "unknown").split("@")[0].replace(/[^a-z0-9.]/gi, "");
   await page.goto(`${MAIL}/view/${m.ID}`, { waitUntil: "networkidle" });
-  await shot(`email-${i + 1}`, { wait: 1200 });
+  await shot(`email-${who}`, { wait: 1200 });
 }
 fs.writeFileSync(path.join(OUT, "emails.json"), JSON.stringify(list.messages.map((m) => ({ id: m.ID, from: m.From, to: m.To, subject: m.Subject })), null, 1));
 

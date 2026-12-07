@@ -1,0 +1,54 @@
+name: "Ep01 - render the video"
+
+# Voices the approved script with Gemini, renders the 1080p video with Remotion,
+# and publishes it (plus YouTube captions) as a release download.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ep01-video
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          cd video && npm ci --no-audit --no-fund
+      - name: Voice and render
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: cd video && node make.mjs ../ep01-night-shift-lead-agent/video/episode.json
+      - name: Preview and contact sheet (for review)
+        run: |
+          cd video/out
+          ffmpeg -y -loglevel error -i ep01-night-shift-lead-agent.mp4 -vf scale=640:-2 -c:v libx264 -crf 30 -preset veryfast -c:a aac -b:a 64k preview.mp4
+          ffmpeg -y -loglevel error -i ep01-night-shift-lead-agent.mp4 -vf "fps=1/10,scale=480:-2,tile=6x8" -frames:v 1 sheet.jpg
+          ls -la
+      - name: Publish as a release download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd video/out
+          gh release view ep01-video >/dev/null 2>&1 || gh release create ep01-video --title "Episode 1 video" --notes "Rendered video and YouTube captions for episode 1."
+          gh release upload ep01-video ep01-night-shift-lead-agent.mp4 ep01-night-shift-lead-agent.srt --clobber
+      - name: Save the review copy on the previews branch
+        run: |
+          mkdir -p /tmp/pv && cp video/out/preview.mp4 video/out/sheet.jpg video/out/ep01-night-shift-lead-agent.srt /tmp/pv/
+          cd /tmp/pv && git init -q -b previews
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Ep01 review copy"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" previews
