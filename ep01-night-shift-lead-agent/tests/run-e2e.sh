@@ -11,8 +11,8 @@ wait_for() {  # url, seconds
 }
 count_mail() { curl -fsS "http://localhost:8025/api/v1/messages?limit=1" | python3 -c "import json,sys; print(json.load(sys.stdin)['total'])"; }
 wait_mail() {  # expected count, seconds
-  for _ in $(seq 1 "$2"); do [ "$(count_mail)" -ge "$1" ] && return 0; sleep 2; done
-  echo "Expected $1 email(s), found $(count_mail)"; return 1
+  for _ in $(seq 1 "$(( $2 / 2 ))"); do [ "$(count_mail)" -ge "$1" ] && return 0; sleep 2; done
+  echo "Expected $1 email(s), found $(count_mail)"; python3 tests/show_inbox.py || true; return 1
 }
 
 # Load the credentials and the workflow before n8n starts, so only one process sets up its database.
@@ -42,13 +42,13 @@ for lead in json.load(open("tests/sample-leads.json")):
 PY
 
 echo "--- Waiting for the two replies (the spam pitch should get none)"
-wait_mail 2 90
+wait_mail 2 200
 sleep 10
 [ "$(count_mail)" -eq 2 ] || { echo "Expected exactly 2 replies, found $(count_mail)"; exit 1; }
 
 echo "--- Asking for the morning briefing"
-curl -fsS --max-time 120 http://localhost:5678/webhook/morning-briefing; echo
-wait_mail 3 90
+curl -fsS --max-time 300 http://localhost:5678/webhook/morning-briefing; echo
+wait_mail 3 200
 
 python3 tests/show_inbox.py | tee inbox.txt
 echo "PASS: 2 replies to real leads, spam ignored, 1 morning briefing"
