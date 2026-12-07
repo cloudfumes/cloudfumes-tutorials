@@ -6,7 +6,7 @@ Each episode has its own folder with the code, setup steps and the real costs we
 
 | Episode | Folder |
 |---|---|
-| Coming soon: an AI agent that answers your leads at 2 a.m. | `ep01-night-shift-lead-agent/` |
+| 1. An AI agent that answers your leads at 2 a.m. (n8n + Gemini) | [`ep01-night-shift-lead-agent/`](ep01-night-shift-lead-agent/) |
 
 ## Want it built for your business?
 

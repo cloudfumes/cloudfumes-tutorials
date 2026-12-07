@@ -4,7 +4,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["ep01-night-shift-lead-agent/**", ".github/workflows/ep01-test.yml"]
+    paths:
+      - "ep01-night-shift-lead-agent/**"
+      - "!ep01-night-shift-lead-agent/**/*.md"
+      - ".github/workflows/ep01-test.yml"
 
 permissions:
   contents: read
