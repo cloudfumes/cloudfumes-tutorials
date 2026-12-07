@@ -38,7 +38,10 @@ def pick(test):
     return c[0] if c else None
 
 
-text = pick(lambda n: "flash" in n and not any(x in n for x in ("tts", "image", "audio", "live", "lite", "embedding")))
+import re
+plain = sorted([n for n in gen if re.fullmatch(r"gemini-\d+(\.\d+)?-flash(-latest)?", n)], key=lambda n: [float(x) for x in re.findall(r"\d+(?:\.\d+)?", n)[:1]], reverse=True)
+text = plain[0] if plain else pick(lambda n: "flash" in n and not any(x in n for x in ("tts", "image", "audio", "live", "lite", "embedding", "omni")))
+print("Plain flash text models:", plain[:5])
 tts = pick(lambda n: "tts" in n and "flash" in n)
 image = pick(lambda n: "flash-image" in n)
 print("Veo models:", [n for n in names if "veo" in n] or "none")
