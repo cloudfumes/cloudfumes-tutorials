@@ -4,7 +4,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "3869ddfa-b144-4715-bcb4-cd3a1eeb1ec5",
+      "id": "e7f68cf3-9b64-468e-a5d9-39bf6b95a5f5",
       "name": "New lead from your website",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "76376c6d-d423-4c2d-94ed-4685ec047f7c",
+      "id": "302222b2-bcad-4198-a28e-78329ff8cb3c",
       "name": "Every morning at 8",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -41,7 +41,7 @@
       }
     },
     {
-      "id": "3b656b69-319b-4e63-b79d-d4562e35c595",
+      "id": "b1bcf108-c715-4309-90a4-925f20efb8c3",
       "name": "Send the briefing now (for testing)",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -53,13 +53,12 @@
       "parameters": {
         "httpMethod": "GET",
         "path": "morning-briefing",
-        "responseMode": "lastNode",
-        "responseData": "allEntries",
+        "responseMode": "responseNode",
         "options": {}
       }
     },
     {
-      "id": "f6f95487-bdf3-4a85-bc28-f2bb6663bc11",
+      "id": "fc7e6ce9-985a-4dff-af81-e6ea099ba01e",
       "name": "Your business settings",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -71,49 +70,49 @@
         "assignments": {
           "assignments": [
             {
-              "id": "4bda4ce1-96b4-4417-9941-47112b36c67c",
+              "id": "74adee3a-38c4-4035-b7bd-ec37526612f3",
               "name": "business_name",
               "value": "Priya's Bakery",
               "type": "string"
             },
             {
-              "id": "d786f635-96f7-4314-9b21-008010273038",
+              "id": "1d272305-a4a0-48cc-9d93-d08949f72d7a",
               "name": "owner_name",
               "value": "Priya",
               "type": "string"
             },
             {
-              "id": "f4902333-44da-4201-b471-ac7deb1ea8ec",
+              "id": "7ccd2965-c02b-469a-955c-dad212e09c1b",
               "name": "owner_email",
               "value": "priya@priyasbakery.example",
               "type": "string"
             },
             {
-              "id": "6c1a1eeb-eb38-4f20-aa20-273ad7050c8e",
+              "id": "22f44289-41d5-4559-b129-28b7a6e0b0c6",
               "name": "from_email",
               "value": "hello@priyasbakery.example",
               "type": "string"
             },
             {
-              "id": "371f4f5c-037e-4f3b-81a9-121e934e2689",
+              "id": "9e53973c-2517-48be-98ed-36534063f4f5",
               "name": "booking_link",
               "value": "https://cal.com/priyas-bakery/15min",
               "type": "string"
             },
             {
-              "id": "fcda24eb-2727-4e3e-8d0c-b349bb1590df",
+              "id": "f0bca30e-f6c4-4402-886b-44a4ea6d262a",
               "name": "business_facts",
               "value": "Fresh bread and pastries daily. Custom cakes need 3 days' notice. Wedding cakes are planned in a free 15-minute call. Open 7 am to 7 pm, Monday to Saturday. Delivery within 10 km. Eggless options on request.",
               "type": "string"
             },
             {
-              "id": "03abbfb9-c619-45a7-bdfe-f01b50d0512e",
+              "id": "75399550-e68a-4083-a688-eed0d1d9e2cd",
               "name": "gemini_model",
               "value": "gemini-3.5-flash",
               "type": "string"
             },
             {
-              "id": "60e543b6-71a0-421a-bec5-371f3313cb68",
+              "id": "fa09b170-7744-4b2b-ae2b-aacc99bf2f09",
               "name": "backup_model",
               "value": "gemini-3.6-flash",
               "type": "string"
@@ -125,7 +124,7 @@
       }
     },
     {
-      "id": "3b25ab19-4492-43f3-94ca-c2d69bba5d51",
+      "id": "a479dc31-6602-4a24-a932-9a495e6bb739",
       "name": "Make sure the Leads table exists",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -188,7 +187,7 @@
       }
     },
     {
-      "id": "1d9ff29e-310f-47d2-9f3f-088be0544056",
+      "id": "ab646a5f-1e70-4546-916b-54b3b3c5c219",
       "name": "New lead or morning briefing?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -206,7 +205,7 @@
           },
           "conditions": [
             {
-              "id": "ae22cc68-4003-4004-9809-cdd652da262a",
+              "id": "bbfc27d2-a730-47f5-9487-df9c7156fee2",
               "leftValue": "={{ $('Your business settings').item.json.body?.email ?? '' }}",
               "rightValue": "",
               "operator": {
@@ -222,7 +221,7 @@
       }
     },
     {
-      "id": "4d6975fb-426b-4453-af26-965c3644d09b",
+      "id": "b8906c67-93c0-4b47-861e-3fdbb0bfc5a0",
       "name": "Check the lead",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -236,7 +235,7 @@
       }
     },
     {
-      "id": "6f8a2596-be11-45f4-b25a-a37ad8ccac92",
+      "id": "57680a54-0a42-4d23-be52-54497443a4cd",
       "name": "Tell the website: got it",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -251,7 +250,7 @@
       }
     },
     {
-      "id": "047db7f4-e871-4bc9-8979-8cdb5f655a8a",
+      "id": "e8402705-d4b7-464c-ad51-c3eeaab33335",
       "name": "Ask Gemini to write the reply",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -283,7 +282,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "4335d5bb-289b-45c4-b36f-06e765f65b4e",
+      "id": "80ccf814-c284-40b7-b420-8437bfe65e5c",
       "name": "Main model busy: try the backup",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -315,7 +314,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "7e0230d4-5118-4367-b38c-c0d931bf4589",
+      "id": "34ec23c3-b806-4acc-bb5f-64b255b16278",
       "name": "Read Gemini's answer",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -329,7 +328,7 @@
       }
     },
     {
-      "id": "e9f79d66-e8d4-42f8-9059-9eabfa15cb46",
+      "id": "ec2d0502-9292-4176-b85a-007dc5b89af4",
       "name": "AI unavailable: keep the lead",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -343,7 +342,7 @@
       }
     },
     {
-      "id": "3e11c43c-3cac-49be-8e7f-b625f99c496d",
+      "id": "bf1ef8c0-1ac9-489e-90aa-6abf9df21e8f",
       "name": "Is it a real enquiry?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -361,7 +360,7 @@
           },
           "conditions": [
             {
-              "id": "47d747cc-b75f-43cb-bbeb-b5e8d5272714",
+              "id": "4ced7422-fcd3-46e6-adfb-55169ad11fb2",
               "leftValue": "={{ $json.ai.intent }}",
               "rightValue": "spam",
               "operator": {
@@ -376,7 +375,7 @@
       }
     },
     {
-      "id": "2ea618fe-5267-4e60-9339-b1aefa9ad02e",
+      "id": "07688f3b-9940-44d5-9003-17c1e71e67ff",
       "name": "Email the reply to the lead",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
@@ -403,7 +402,7 @@
       }
     },
     {
-      "id": "183c1c0b-fabd-49c7-bb18-d6a716d5d4d2",
+      "id": "40cf2921-209f-4c50-a348-9a84baba71d6",
       "name": "Prepare the row",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -417,7 +416,7 @@
       }
     },
     {
-      "id": "8a6b8cd6-8b5d-450d-8264-92a67007fc30",
+      "id": "6ba8d868-d67f-4e85-983d-a580571104a7",
       "name": "Save the lead to the Leads table",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -441,7 +440,7 @@
       }
     },
     {
-      "id": "af91bfdf-aee1-41e6-a44c-6f718a6c41e1",
+      "id": "a67367a2-ceb4-4b3b-a795-7c018315a5aa",
       "name": "Get last night's leads",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -471,7 +470,7 @@
       }
     },
     {
-      "id": "1918576f-5559-4c91-8004-2be90e03156d",
+      "id": "ea9ad2e6-ed6f-42ef-89be-7a6285f5b053",
       "name": "Write the briefing request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -484,7 +483,7 @@
       }
     },
     {
-      "id": "e10d35c9-b4ef-4bd3-a133-6c33d17a73ca",
+      "id": "abc59cd5-12ba-4c49-bdc9-84fdd662fd62",
       "name": "Ask Gemini for the briefing",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -516,7 +515,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "b8373301-ef33-4bc1-a484-92ca3f69f6da",
+      "id": "30aaa3bc-2115-48fd-a192-30cf23eb3fe1",
       "name": "Briefing: try the backup model",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -548,7 +547,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "cf0b8eb6-a5fe-4ebb-9533-0d548f65254d",
+      "id": "ace8a4d9-b859-4ce3-b7e9-ec859f4e95d5",
       "name": "AI unavailable: plain list",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -562,7 +561,7 @@
       }
     },
     {
-      "id": "6e970e40-4fa0-4443-8da1-4c1343973486",
+      "id": "ed4c164e-4429-42ee-add5-a0076b2b138b",
       "name": "Email the briefing to you",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
@@ -588,7 +587,7 @@
       }
     },
     {
-      "id": "8a2aa52a-24bc-41b1-9eaa-080242e036d5",
+      "id": "8d9e5575-d99e-40d8-969c-51250745e9e7",
       "name": "List the leads we just briefed",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -601,7 +600,7 @@
       }
     },
     {
-      "id": "4fd451f8-7da3-4560-964a-d72b0a1d03ce",
+      "id": "ad20f707-3eee-464e-bbcf-cd143d9d269c",
       "name": "Mark them as briefed",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -637,7 +636,21 @@
       }
     },
     {
-      "id": "849cad28-cd43-4b07-a8ef-2992b1131b88",
+      "id": "10174512-39df-46d8-a70a-81af1c555aa7",
+      "name": "Done: show which leads were briefed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2440,
+        700
+      ],
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      }
+    },
+    {
+      "id": "a6a652b9-2779-484b-901f-a62c444e7f75",
       "name": "Note: how it works",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -925,6 +938,17 @@
         [
           {
             "node": "Mark them as briefed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark them as briefed": {
+      "main": [
+        [
+          {
+            "node": "Done: show which leads were briefed",
             "type": "main",
             "index": 0
           }
