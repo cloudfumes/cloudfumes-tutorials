@@ -1,11 +1,14 @@
+import os
+
 from fastapi import FastAPI
 
 app = FastAPI()
+VERSION = os.getenv("APP_VERSION", "v1")
 
 
 @app.get("/")
 def hello():
-    return {"message": "Hello from Azure Container Apps"}
+    return {"message": "Hello from Azure Container Apps", "version": VERSION}
 
 
 @app.get("/healthz")
