@@ -54,22 +54,39 @@ jobs:
           echo "ENVNAME=$ENVNAME" >> "$GITHUB_ENV"
           echo "environment: $ENVNAME" | tee out/environment.txt
       - name: Create the app (pulls with its managed identity, no registry password)
+        timeout-minutes: 15
         run: |
           set -o pipefail
           if ! az containerapp show -n $APP -g $RG -o none 2>/dev/null; then
             az containerapp create -n $APP -g $RG --environment "$ENVNAME" \
               --image mcr.microsoft.com/k8se/quickstart:latest \
               --ingress external --target-port 80 --min-replicas 0 --max-replicas 10 \
-              --only-show-errors -o none
+              --system-assigned --only-show-errors -o none
           fi
-          # Managed identity + AcrPull on the registry (needs the role permission Ajay granted)
-          for attempt in 1 2 3 4; do
-            if az containerapp registry set -n $APP -g $RG --server "$ACR.azurecr.io" --identity system \
-                 --only-show-errors -o none 2>&1 | tee out/registry-set.log; then break; fi
-            echo "retrying in 30s"; sleep 30
-          done
+          PRINCIPAL=$(az containerapp identity show -n $APP -g $RG --query principalId -o tsv)
+          if [ -z "$PRINCIPAL" ]; then
+            PRINCIPAL=$(az containerapp identity assign -n $APP -g $RG --system-assigned --query principalId -o tsv)
+          fi
+          ACR_ID=$(az acr show -n "$ACR" --query id -o tsv)
+          # Give the app's own identity permission to pull images (AcrPull) on this registry only
+          if [ -z "$(az role assignment list --scope "$ACR_ID" --assignee "$PRINCIPAL" --role AcrPull --query '[0].id' -o tsv)" ]; then
+            az role assignment create --assignee-object-id "$PRINCIPAL" --assignee-principal-type ServicePrincipal \
+              --role AcrPull --scope "$ACR_ID" -o none
+            echo "AcrPull granted; waiting 60s for it to take effect"; sleep 60
+          fi
+          az role assignment list --scope "$ACR_ID" --query "[].{role:roleDefinitionName}" -o tsv | tee out/registry-roles.txt
+          az containerapp registry set -n $APP -g $RG --server "$ACR.azurecr.io" --identity system --only-show-errors -o none
           az containerapp ingress update -n $APP -g $RG --target-port 8000 --only-show-errors -o none
-          az containerapp update -n $APP -g $RG --image "$IMG" --only-show-errors -o none 2>&1 | tee out/update.log
+          az containerapp update -n $APP -g $RG --image "$IMG" --no-wait --only-show-errors -o none
+          # Wait (max ~8 min) for the new revision to be healthy
+          for i in $(seq 1 48); do
+            REV=$(az containerapp show -n $APP -g $RG --query properties.latestRevisionName -o tsv)
+            H=$(az containerapp revision show -n $APP -g $RG --revision "$REV" --query "properties.healthState" -o tsv 2>/dev/null)
+            echo "$REV: $H"
+            [ "$H" = "Healthy" ] && break
+            sleep 10
+          done
+          az containerapp revision list -n $APP -g $RG --query "[].{name:name, active:properties.active, health:properties.healthState, image:properties.template.containers[0].image}" -o table | tee out/revisions.txt
       - name: Call the live URL
         run: |
           FQDN=$(az containerapp show -n $APP -g $RG --query properties.configuration.ingress.fqdn -o tsv)
