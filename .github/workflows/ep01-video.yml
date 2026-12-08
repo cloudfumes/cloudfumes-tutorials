@@ -34,7 +34,7 @@ jobs:
       - name: Preview and contact sheet (for review)
         run: |
           cd video/out
-          ffmpeg -y -loglevel error -i ep01-night-shift-lead-agent.mp4 -vf scale=640:-2 -c:v libx264 -crf 30 -preset veryfast -c:a aac -b:a 64k preview.mp4
+          ffmpeg -y -loglevel error -i ep01-night-shift-lead-agent.mp4 -vf scale=1280:-2 -c:v libx264 -crf 26 -preset veryfast -c:a aac -b:a 96k preview.mp4
           ffmpeg -y -loglevel error -i ep01-night-shift-lead-agent.mp4 -vf "fps=1/10,scale=480:-2,tile=6x8" -frames:v 1 sheet.jpg
           ls -la
       - name: Publish as a release download
