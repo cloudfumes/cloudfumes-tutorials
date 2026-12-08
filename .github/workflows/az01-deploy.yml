@@ -1,4 +1,4 @@
-name: Az01 - deploy the demo app (containerapp up)
+name: Az01 - deploy the demo app
 
 on:
   workflow_dispatch:
@@ -7,8 +7,13 @@ permissions:
   id-token: write
   contents: write
 
+env:
+  RG: cloudfumes-sandbox
+  LOCATION: centralindia
+  APP: hello-api
+
 jobs:
-  up:
+  deploy:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -17,26 +22,60 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - name: containerapp up (as shown in the video)
+      - name: Registry (Standard tier, inside the free-account services)
         run: |
           az config set extension.use_dynamic_install=yes_without_prompt --only-show-errors
           az extension add --name containerapp --upgrade --only-show-errors
           mkdir -p out
-          cd az01-container-apps/app
-          az containerapp up \
-            --name hello-api \
-            --resource-group cloudfumes-sandbox \
-            --location centralindia \
-            --source . \
-            --ingress external \
-            --target-port 8000 2>&1 | tee ../../out/containerapp-up.log
+          for r in $(az acr list -g $RG --query "[?sku.name!='Standard'].name" -o tsv); do
+            echo "Removing non-Standard registry $r"; az acr delete -n "$r" -g $RG --yes
+          done
+          ACR=$(az acr list -g $RG --query "[?sku.name=='Standard'].name | [0]" -o tsv)
+          if [ -z "$ACR" ]; then
+            ACR="cloudfumessbx$(az account show --query id -o tsv | tr -d '-' | cut -c1-8)"
+            az acr create -n "$ACR" -g $RG -l $LOCATION --sku Standard --only-show-errors -o none
+          fi
+          echo "ACR=$ACR" >> "$GITHUB_ENV"
+          echo "registry: $ACR (Standard)" | tee out/registry.txt
+      - name: Build the image and push it
+        run: |
+          az acr login -n "$ACR"
+          IMG="$ACR.azurecr.io/$APP:v1"
+          docker build -t "$IMG" az01-container-apps/app 2>&1 | tail -5 | tee out/build.log
+          docker push "$IMG" 2>&1 | tail -3 | tee -a out/build.log
+          echo "IMG=$IMG" >> "$GITHUB_ENV"
+      - name: Environment
+        run: |
+          ENVNAME=$(az containerapp env list -g $RG --query "[0].name" -o tsv)
+          if [ -z "$ENVNAME" ]; then
+            ENVNAME=cloudfumes-env
+            az containerapp env create -n $ENVNAME -g $RG -l $LOCATION --only-show-errors -o none
+          fi
+          echo "ENVNAME=$ENVNAME" >> "$GITHUB_ENV"
+          echo "environment: $ENVNAME" | tee out/environment.txt
+      - name: Create the app (pulls with its managed identity, no registry password)
+        run: |
+          if az containerapp show -n $APP -g $RG -o none 2>/dev/null; then
+            az containerapp update -n $APP -g $RG --image "$IMG" -o none
+          else
+            for attempt in 1 2 3; do
+              az containerapp create -n $APP -g $RG --environment "$ENVNAME" \
+                --image "$IMG" --registry-server "$ACR.azurecr.io" --registry-identity system \
+                --ingress external --target-port 8000 --min-replicas 0 --max-replicas 10 \
+                --only-show-errors -o none 2>&1 | tee out/create.log && break
+              echo "retrying in 30s (identity permissions can take a moment)"; sleep 30
+            done
+          fi
       - name: Call the live URL
         run: |
-          FQDN=$(az containerapp show -n hello-api -g cloudfumes-sandbox --query properties.configuration.ingress.fqdn -o tsv)
+          FQDN=$(az containerapp show -n $APP -g $RG --query properties.configuration.ingress.fqdn -o tsv)
           echo "https://$FQDN" | tee out/url.txt
-          for i in 1 2 3 4 5 6; do curl -s -m 30 "https://$FQDN/" && break; sleep 10; done | tee out/hello.json
-          echo
-          az containerapp show -n hello-api -g cloudfumes-sandbox --query "{revision:properties.latestRevisionName, minReplicas:properties.template.scale.minReplicas, maxReplicas:properties.template.scale.maxReplicas}" -o json | tee out/app.json
+          for i in $(seq 1 12); do
+            if curl -sf -m 30 "https://$FQDN/" -o out/hello.json; then break; fi
+            sleep 10
+          done
+          cat out/hello.json; echo
+          az containerapp show -n $APP -g $RG --query "{revision:properties.latestRevisionName, minReplicas:properties.template.scale.minReplicas, maxReplicas:properties.template.scale.maxReplicas, identity:identity.type}" -o json | tee out/app.json
       - name: Save outputs on the previews branch
         if: always()
         run: |
