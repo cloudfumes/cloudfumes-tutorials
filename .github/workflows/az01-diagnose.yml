@@ -1,0 +1,32 @@
+name: Az01 - diagnose the app
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Status
+        run: |
+          az config set extension.use_dynamic_install=yes_without_prompt --only-show-errors
+          az extension add --name containerapp --upgrade --only-show-errors
+          echo "== app"; az containerapp show -n hello-api -g cloudfumes-sandbox --query "{state:properties.provisioningState, running:properties.runningStatus, image:properties.template.containers[0].image, port:properties.configuration.ingress.targetPort, registries:properties.configuration.registries, identity:identity.type, principal:identity.principalId}" -o json
+          echo "== revisions"; az containerapp revision list -n hello-api -g cloudfumes-sandbox --query "[].{name:name, active:properties.active, health:properties.healthState, state:properties.provisioningState, running:properties.runningState, replicas:properties.replicas, image:properties.template.containers[0].image}" -o table
+          echo "== role assignments on the registry"
+          ACR_ID=$(az acr list -g cloudfumes-sandbox --query "[0].id" -o tsv); echo "$ACR_ID"
+          az role assignment list --scope "$ACR_ID" --query "[].{role:roleDefinitionName, principal:principalId}" -o table
+          echo "== my own roles on the group"
+          az role assignment list --resource-group cloudfumes-sandbox --query "[].{role:roleDefinitionName, principal:principalName}" -o table
+          echo "== system logs (last 40)"
+          timeout 60 az containerapp logs show -n hello-api -g cloudfumes-sandbox --type system --tail 40 --format text 2>&1 | tail -40 || true
