@@ -1,0 +1,49 @@
+name: Az01 - deploy the demo app (containerapp up)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: write
+
+jobs:
+  up:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: containerapp up (as shown in the video)
+        run: |
+          az config set extension.use_dynamic_install=yes_without_prompt --only-show-errors
+          az extension add --name containerapp --upgrade --only-show-errors
+          mkdir -p out
+          cd az01-container-apps/app
+          az containerapp up \
+            --name hello-api \
+            --resource-group cloudfumes-sandbox \
+            --location centralindia \
+            --source . \
+            --ingress external \
+            --target-port 8000 2>&1 | tee ../../out/containerapp-up.log
+      - name: Call the live URL
+        run: |
+          FQDN=$(az containerapp show -n hello-api -g cloudfumes-sandbox --query properties.configuration.ingress.fqdn -o tsv)
+          echo "https://$FQDN" | tee out/url.txt
+          for i in 1 2 3 4 5 6; do curl -s -m 30 "https://$FQDN/" && break; sleep 10; done | tee out/hello.json
+          echo
+          az containerapp show -n hello-api -g cloudfumes-sandbox --query "{revision:properties.latestRevisionName, minReplicas:properties.template.scale.minReplicas, maxReplicas:properties.template.scale.maxReplicas}" -o json | tee out/app.json
+      - name: Save outputs on the previews branch
+        if: always()
+        run: |
+          cp -r out /tmp/az01-out
+          git config user.name "cloudfumes-bot"; git config user.email "support@cloudfumes.com"
+          git fetch origin previews
+          git checkout -B previews origin/previews
+          mkdir -p az01 && cp -r /tmp/az01-out/. az01/
+          git add az01 && git commit -qm "Az01 deploy outputs" || true
+          git push -q origin previews
