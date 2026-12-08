@@ -1,8 +1,8 @@
 {
  "slug": "ep01-night-shift-lead-agent",
  "title": "Build an AI Agent That Answers Your Leads at 2 AM (n8n + Claude)",
- "voice_provider": "sarvam",
  "sarvam_speaker": "advait",
+ "pace": 0.95,
  "music": "lofi",
  "captures": "captures",
  "chapters": [
@@ -15,95 +15,138 @@
      "date": "Tuesday",
      "app": "Priya's Bakery website",
      "title": "New enquiry: wedding cake",
-     "body": "Hi! I need a 3-tier wedding cake for about 120 guests on 20 December, eggless please...",
-     "say": "It's two a.m. Someone wants a wedding cake for a hundred and twenty guests, and they've just filled in the form on your website. You're asleep."
+     "body": "Hi! I need a 3-tier wedding cake for about 120 guests, eggless please...",
+     "lines": [
+      {
+       "say": "It's two o'clock in the morning. [p]",
+       "pace": 0.88
+      },
+      {
+       "say": "Somewhere, someone is on your website... typing a message. [p]"
+      },
+      {
+       "say": "They want a wedding cake. [p] A three-tier, eggless wedding cake... for a hundred and twenty guests. [pp]"
+      },
+      {
+       "say": "And you? [p] You're fast asleep. [pp]",
+       "pace": 0.88
+      }
+     ]
     },
     {
-     "type": "image",
-     "src": "email-ananya.rao.jpg",
-     "rect": {
-      "x": 0.5,
-      "y": 0.02,
-      "w": 0.5,
-      "h": 0.5
-     },
-     "url": "Practice inbox",
-     "caption": "2:05 a.m.: the reply is already sent",
-     "say": "By two-oh-five, they already have a friendly reply and a link to book a call."
+     "type": "title",
+     "dark": true,
+     "big": true,
+     "title": "Who answers them?",
+     "lines": [
+      {
+       "say": "So here's my question for you. [p] Who answers that message? [pp]",
+       "pace": 0.9
+      },
+      {
+       "say": "Because if nobody does... [p] by morning, they've probably booked someone else. [pp]",
+       "sub": "By morning, they've booked someone else."
+      }
+     ]
     },
     {
-     "type": "image",
-     "src": "email-priya.jpg",
-     "rect": {
-      "x": 0.5,
-      "y": 0.02,
-      "w": 0.5,
-      "h": 0.5
-     },
-     "url": "Practice inbox",
-     "caption": "8:00 a.m.: your briefing",
-     "say": "And at eight, you get one email telling you who to call first."
+     "type": "email",
+     "from": "Priya's Bakery <hello@priyasbakery.example>",
+     "to": "ananya.rao@example.com",
+     "subject": "Re: Your wedding cake enquiry",
+     "body": "Hi Ananya,\n\nThank you for getting in touch about your wedding cake! Eggless options are available on request, and we'd be happy to talk through a 3-tier design for around 120 guests.\n\nWedding cakes are planned in a free 15-minute call, which is the best way to discuss your size, flavours, and pricing. You can pick a time that suits you here:\nhttps://cal.com/priyas-bakery/15min\n\nWe also deliver within 10 km. Priya will be back soon to confirm the details with you.\n\nWarm regards,\nPriya's assistant at Priya's Bakery",
+     "small": false,
+     "lines": [
+      {
+       "say": "Now imagine this instead. [p] Two minutes later, they already have a reply. [p] A warm, friendly one. [p]"
+      },
+      {
+       "say": "With a link to book a call. [pp]",
+       "mark": "https://cal.com/priyas-bakery/15min"
+      }
+     ]
+    },
+    {
+     "type": "email",
+     "from": "Night-shift assistant <hello@priyasbakery.example>",
+     "to": "priya@priyasbakery.example",
+     "subject": "Overnight enquiries: 3",
+     "body": "Good morning Priya,\n\nYou had 3 enquiries overnight: 2 real customer leads and 1 spam message.\n\nCall Ananya Rao first. Neither lead is high urgency, but Ananya's is time-sensitive because her wedding is on 20 December. She asked about price and delivery, and wedding cakes are planned in a free 15-minute call.\n\nReal enquiries:\n- Ananya Rao, Rao Events: eggless 3-tier wedding cake for about 120 guests on 20 December (medium urgency, auto-reply sent)\n- Mark Ellis, Greenleaf Cafe: about 40 sourdough loaves a week starting next month. Wholesale terms and pricing need your input (medium urgency, auto-reply sent)\n\nFiltered spam: 1 message from RankBoost SEO. No reply was sent.\n\nHave a great day.",
+     "small": true,
+     "lines": [
+      {
+       "say": "And when you wake up, there's one short email waiting for you, [p] telling you exactly who to call first. [pp]",
+       "mark": "Call Ananya Rao first."
+      }
+     ]
     },
     {
      "type": "title",
      "dark": true,
      "kicker": "n8n + Claude",
-     "title": "Build an AI agent that answers your leads at 2 AM",
-     "say": "Today we build that agent, step by step. Everything you need is linked below."
+     "title": "An AI assistant that works the night shift",
+     "lines": [
+      {
+       "say": "That's what we're building today. [p] An AI assistant that works the night shift for you. [pp]"
+      },
+      {
+       "say": "I'll show you how it works first, [p] and then we'll build it together, step by step. [p] Everything is free to copy. The link is in the description. [pp]"
+      }
+     ]
     }
    ]
   },
   {
-   "label": "What we're building",
+   "label": "How it works",
    "shots": [
     {
      "type": "diagram",
-     "title": "The whole agent on one screen",
+     "title": "Follow one lead",
      "nodes": [
       {
        "id": "form",
        "label": "Website form",
        "x": 0,
-       "y": 160
+       "y": 180
       },
       {
        "id": "agent",
-       "label": "n8n agent",
-       "x": 400,
-       "y": 160,
+       "label": "n8n: the night manager",
+       "x": 420,
+       "y": 180,
        "tone": "ink"
       },
       {
-       "id": "gemini",
-       "label": "Claude writes the reply",
-       "x": 800,
-       "y": 160,
+       "id": "ai",
+       "label": "Claude reads it",
+       "x": 840,
+       "y": 180,
        "tone": "ember"
       },
       {
        "id": "email",
-       "label": "Email to the lead",
+       "label": "Reply email",
        "x": 1260,
-       "y": 20
+       "y": 0
       },
       {
        "id": "spam",
        "label": "Spam: no reply",
        "x": 1260,
-       "y": 300,
+       "y": 360,
        "tone": "muted"
       },
       {
        "id": "table",
-       "label": "Leads table (every lead)",
-       "x": 800,
-       "y": 520
+       "label": "Leads table",
+       "x": 840,
+       "y": 560
       },
       {
        "id": "brief",
-       "label": "8 a.m. briefing to you",
+       "label": "8 a.m. briefing",
        "x": 1260,
-       "y": 520,
+       "y": 560,
        "tone": "ember"
       }
      ],
@@ -114,20 +157,20 @@
       ],
       [
        "agent",
-       "gemini"
+       "ai"
       ],
       [
-       "gemini",
+       "ai",
        "email",
        "real"
       ],
       [
-       "gemini",
+       "ai",
        "spam",
        "spam"
       ],
       [
-       "gemini",
+       "ai",
        "table",
        "saved"
       ],
@@ -136,21 +179,74 @@
        "brief"
       ]
      ],
-     "say": "Here's the whole agent on one screen. A lead comes in from your website. Claude, Anthropic's AI, reads it and writes a reply using only your business facts, so it never invents a price. Real enquiries get that reply by email. Spam, like those \"first page of Google\" pitches, gets nothing. Every lead is saved in a table. And every morning, the agent writes you a short briefing."
-    },
-    {
-     "type": "image",
-     "src": "canvas.jpg",
-     "url": "localhost:5678 · n8n",
-     "caption": "The finished workflow",
-     "say": "We'll build it for a small bakery, Priya's Bakery, but it works for any business with a contact form."
+     "lines": [
+      {
+       "say": "Okay. Let's start with the big picture. [p] Don't worry, this is simpler than it looks. [pp]"
+      },
+      {
+       "say": "Everything starts here, [p] with the contact form on your website. [pp]",
+       "dot": "form"
+      },
+      {
+       "say": "When Ananya clicks send, her message goes straight to n8n. [p] Think of n8n as the manager of the night shift. [p] It receives the message, and decides what happens next. [pp]",
+       "dot": "agent"
+      },
+      {
+       "say": "And the first thing it does? [p] It asks Claude, Anthropic's AI, to read the message. [pp]",
+       "dot": "ai"
+      },
+      {
+       "say": "Now here's the important part. [p] Claude only uses the facts you give it about your business. [p] Your opening hours. Your delivery area. How much notice you need. [p] So it never makes up a price, [p] or promises something you can't do. [pp]",
+       "dot": "ai",
+       "pace": 0.9,
+       "callout": "Only your business facts"
+      },
+      {
+       "say": "Claude writes a short, warm reply, [p] and the agent emails it to Ananya. [p] Within a minute or two. [pp]",
+       "dot": "email"
+      },
+      {
+       "say": "Every lead also gets saved in a table, [p] so nothing is ever lost. [pp]",
+       "dot": "table",
+       "jump": true
+      },
+      {
+       "say": "Now... what about this one? [p] Kevin. [p] He promises to get your bakery to the first page of Google. [p] You know these messages, right? [pp]",
+       "dot": "form",
+       "jump": true
+      },
+      {
+       "say": "Claude spots that it's spam. [p] So Kevin gets... [p] nothing. [p] No reply. [pp]",
+       "dot": "spam",
+       "jump": true
+      },
+      {
+       "say": "And then, at eight in the morning, [p] the agent looks at everyone who came in overnight, [p] and writes you one short briefing. [p] Who wrote in. Who's urgent. Who to call first. [pp]",
+       "dot": "brief",
+       "jump": true
+      },
+      {
+       "say": "That's the whole idea. [p] Messages come in, replies go out, [p] and you start your day already knowing what to do. [pp]"
+      }
+     ]
     },
     {
      "type": "title",
-     "kicker": "Harvard Business Review, 2011",
+     "kicker": "Harvard Business Review",
      "title": "Reply within an hour: nearly 7× more likely to reach the buyer",
-     "sub": "This agent replies in about a minute.",
-     "say": "Harvard Business Review found that replying within an hour makes you nearly seven times more likely to have a real conversation with that buyer. This agent replies in about a minute."
+     "lines": [
+      {
+       "say": "But why does speed matter so much? [pp]"
+      },
+      {
+       "say": "Harvard Business Review found that if you reply within an hour, [p] you're nearly seven times more likely to actually have a conversation with that buyer. [pp]",
+       "pace": 0.9
+      },
+      {
+       "say": "Seven times. [pp] And this agent replies in about a minute. [pp]",
+       "sub": "This agent replies in about a minute."
+      }
+     ]
     }
    ]
   },
@@ -159,21 +255,46 @@
    "shots": [
     {
      "type": "bullets",
-     "title": "Three things you need",
+     "title": "You need three things",
      "numbered": true,
      "items": [
-      "n8n: runs the agent (free when you host it)",
-      "Mailpit: a practice inbox, so nothing reaches real people",
-      "A Claude API key: from the Claude Console, pay as you go"
+      "n8n: runs the agent (free on your computer)",
+      "Mailpit: a practice inbox",
+      "A Claude API key (pay as you go)"
      ],
-     "say": "We need three things. n8n, the tool that runs the agent. It's free if you run it yourself. Mailpit, a practice inbox. It catches every email the agent sends, so nothing reaches a real person while we test. And a Claude API key from the Claude Console. You pay as you go, and a few dollars lasts a long time."
+     "lines": [
+      {
+       "say": "Alright. Let's build it. [p] You need three things. [pp]",
+       "reveal": 0
+      },
+      {
+       "say": "First, n8n. [p] That's the tool that runs our agent. [p] It's free when you run it on your own computer. [pp]",
+       "reveal": 1,
+       "item": 0
+      },
+      {
+       "say": "Second, Mailpit. [p] This is a practice inbox. [p] It catches every email the agent sends, [p] so while we're testing, nothing reaches a real customer. [p] Trust me, you want this. [pp]",
+       "reveal": 2,
+       "item": 1
+      },
+      {
+       "say": "And third, a Claude API key, from the Claude Console. [p] You pay as you go, [p] and honestly, a few dollars will last you a very long time. [pp]",
+       "reveal": 3,
+       "item": 2
+      }
+     ]
     },
     {
      "type": "terminal",
      "lines": [
       {
-       "cmd": "git clone https://github.com/cloudfumes/cloudfumes-tutorials"
+       "say": "Now, download the project from the GitHub link below, [p] open the folder, [p] and run one command. [p] Docker compose up. [pp]"
       },
+      {
+       "say": "And that's it. [p] n8n and the practice inbox are both running. [pp]"
+      }
+     ],
+     "termLines": [
       {
        "cmd": "cd cloudfumes-tutorials/ep01-night-shift-lead-agent"
       },
@@ -182,30 +303,30 @@
       },
       {
        "out": "✔ Container mailpit  Started",
-       "ok": true
+       "ok": true,
+       "atCue": 1
       },
       {
        "out": "✔ Container n8n      Started",
        "ok": true
       },
       {
-       "out": "n8n: http://localhost:5678    practice inbox: http://localhost:8025"
+       "out": "n8n: localhost:5678     inbox: localhost:8025"
       }
-     ],
-     "say": "Grab the folder from the GitHub link below and run docker compose up. That starts n8n and the practice inbox together."
+     ]
     },
     {
      "type": "table",
-     "title": "Import the workflow, then add two credentials",
+     "title": "Two credentials in n8n",
      "columns": [
-      "Credential",
+      "Name",
       "Type",
       "Settings"
      ],
      "widths": [
       1,
-      0.8,
-      2
+      0.75,
+      1.6
      ],
      "rows": [
       [
@@ -216,10 +337,25 @@
       [
        "Practice inbox",
        "SMTP",
-       "Host: mailpit · Port: 1025 · SSL off"
+       "Host: mailpit · Port: 1025"
       ]
      ],
-     "say": "In n8n, import the workflow file, and add two credentials: your Claude key as a Header Auth called x-api-key, and the practice inbox as an SMTP account on host mailpit, port ten twenty-five."
+     "lines": [
+      {
+       "say": "Next, open n8n in your browser, [p] and import the workflow file from the folder. [pp]",
+       "reveal": 0
+      },
+      {
+       "say": "It needs two credentials. [p] Your Claude key, as a Header Auth called x-api-key. [pp]",
+       "reveal": 1,
+       "row": 0
+      },
+      {
+       "say": "And the practice inbox, as an SMTP account. [p] Host, mailpit. [p] Port, ten twenty-five. [pp]",
+       "reveal": 2,
+       "row": 1
+      }
+     ]
     }
    ]
   },
@@ -229,62 +365,132 @@
     {
      "type": "image",
      "src": "canvas.jpg",
-     "url": "localhost:5678 · n8n",
      "zoom": [
       "New lead from your website",
-      "Your business settings"
+      "Every morning at 8",
+      "Send the briefing now (for testing)",
+      "Your business settings",
+      "New lead or morning briefing?"
      ],
-     "highlight": [
-      "New lead from your website"
-     ],
-     "say": "Step one: catch the lead. This webhook is a web address your form sends to."
+     "lines": [
+      {
+       "say": "Here's the finished workflow. [p] I know, it looks like a lot. [p] But we'll go through it one piece at a time. [pp]"
+      },
+      {
+       "say": "On the left are the triggers. [p] The things that start the agent. [p] This one is a webhook. [p] It's simply a web address that your website form sends messages to. [pp]",
+       "zoom": [
+        "New lead from your website",
+        "Every morning at 8"
+       ],
+       "highlight": [
+        "New lead from your website"
+       ]
+      },
+      {
+       "say": "And these two start the morning briefing. [p] One at eight every day, [p] and one button for testing. [pp]",
+       "zoom": [
+        "Every morning at 8",
+        "Send the briefing now (for testing)"
+       ],
+       "highlight": [
+        "Every morning at 8",
+        "Send the briefing now (for testing)"
+       ]
+      }
+     ]
     },
     {
-     "type": "image",
-     "src": "node-settings.jpg",
-     "rect": {
-      "x": 0.36,
-      "y": 0.04,
-      "w": 0.5,
-      "h": 0.5
-     },
-     "url": "localhost:5678 · Your business settings",
-     "fallback": "Your business settings",
-     "say": "Next, your business settings, all in one place: your name, your email, your booking link, and the most important field, your business facts. Opening hours, delivery area, how much notice you need. The AI will only promise what's written here."
+     "type": "table",
+     "title": "Your business settings",
+     "columns": [
+      "Setting",
+      "Value"
+     ],
+     "widths": [
+      0.8,
+      2.2
+     ],
+     "small": true,
+     "rows": [
+      [
+       "Business",
+       "Priya's Bakery"
+      ],
+      [
+       "Your email",
+       "priya@priyasbakery.example"
+      ],
+      [
+       "Booking link",
+       "cal.com/priyas-bakery/15min"
+      ],
+      [
+       "Business facts",
+       "Custom cakes need 3 days' notice. Wedding cakes: a free 15-minute call. Open 7 am to 7 pm, Mon to Sat. Delivery within 10 km. Eggless on request."
+      ]
+     ],
+     "lines": [
+      {
+       "say": "Next comes the most important step of all. [p] Your business settings. [pp]",
+       "reveal": 0
+      },
+      {
+       "say": "Your business name, your email, your booking link... [pp]",
+       "reveal": 3
+      },
+      {
+       "say": "and your business facts. [pp]",
+       "reveal": 4,
+       "row": 3
+      },
+      {
+       "say": "Please, spend time on these facts. [p] Because the AI will only promise what's written here. [p] If it's not in the facts... [p] it won't say it. [pp]",
+       "row": 3,
+       "pace": 0.88,
+       "callout": "If it's not in the facts, the AI won't say it"
+      }
+     ]
     },
     {
      "type": "code",
      "title": "Check the lead",
-     "code": "// Clean up what the website sent, and prepare the request for Claude.\nconst input = $('Your business settings').item.json;\nconst body = input.body || {};\nconst clean = (v) => String(v ?? '').trim().slice(0, 2000);\n\nconst lead = {\n  name: clean(body.name),\n  email: clean(body.email).toLowerCase(),\n  company: clean(body.company),\n  message: clean(body.message),\n  received_at: new Date().toISOString(),\n};\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(lead.email)) {\n  throw new Error('This lead has no valid email address, so there is nobody to reply to.');\n}",
-     "highlight": [
-      [
-       1,
-       3
-      ],
-      [
-       4,
-       11
-      ],
-      [
-       13,
-       15
-      ]
-     ],
-     "say": "Then a small step checks the lead. It tidies the fields and makes sure there's a real email address to reply to."
+     "code": "// Clean up what the website sent\nconst lead = {\n  name: clean(body.name),\n  email: clean(body.email).toLowerCase(),\n  company: clean(body.company),\n  message: clean(body.message),\n};\n\n// No valid email? Nobody to reply to.\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(lead.email)) {\n  throw new Error('This lead has no valid email address');\n}",
+     "lines": [
+      {
+       "say": "Then, a small piece of code checks the lead. [p] It tidies up the name and the email... [pp]",
+       "lines": [
+        2,
+        7
+       ]
+      },
+      {
+       "say": "and makes sure there's actually an email address we can reply to. [pp]",
+       "lines": [
+        9,
+        12
+       ]
+      }
+     ]
     },
     {
      "type": "image",
      "src": "canvas.jpg",
-     "url": "localhost:5678 · n8n",
      "zoom": [
       "Check the lead",
       "Tell the website: got it",
       "Ask Claude to write the reply"
      ],
-     "highlight": [
-      "Tell the website: got it"
-     ],
-     "say": "And here's a detail that matters: the website gets its \"thanks, we got it\" straight away. Your visitor never waits for the AI."
+     "lines": [
+      {
+       "say": "And see this little step here? [p] It tells the website, [p] thanks, we got your message. [p] Immediately. [pp]",
+       "highlight": [
+        "Tell the website: got it"
+       ]
+      },
+      {
+       "say": "So your visitor never sits there, waiting for the AI to think. [pp]"
+      }
+     ]
     }
    ]
   },
@@ -293,55 +499,76 @@
    "shots": [
     {
      "type": "code",
-     "title": "The instructions Claude gets",
-     "code": "const instructions = `You are the after-hours assistant for ${settings.business_name}.\nA new enquiry arrived while the owner, ${settings.owner_name}, is away.\n\nWrite a short, warm, human reply email (under 120 words):\n- Thank them by first name.\n- Answer only what the business facts below cover. Never invent prices, dates or promises.\n- Invite them to pick a call time with this link: ${settings.booking_link}\n- Sign off as \"${settings.owner_name}'s assistant at ${settings.business_name}\".\n\nAlso classify the enquiry for the owner.\nIf it is a sales pitch for SEO, backlinks, marketing services or similar, set intent to \"spam\".\n\nBusiness facts:\n${settings.business_facts}`;",
-     "highlight": [
-      [
-       1,
-       2
-      ],
-      [
-       4,
-       6
-      ],
-      [
-       7,
-       8
-      ]
-     ],
-     "say": "Step two is the brain. We send Claude the lead and a set of instructions. Write a short, warm reply. Thank them by first name. Answer only what the business facts cover, never invent prices or promises. Invite them to book a call with this link."
+     "title": "What we tell Claude",
+     "lang": "Instructions",
+     "code": "You are the after-hours assistant for Priya's Bakery.\nA new enquiry arrived while Priya is away.\n\nWrite a short, warm, human reply email:\n- Thank them by first name.\n- Answer only what the business facts cover.\n- Never invent prices, dates or promises.\n- Invite them to book a call: cal.com/priyas-bakery\n- Sign off as Priya's assistant.\n\nIf it's a sales pitch (SEO, backlinks...), it's spam.",
+     "lines": [
+      {
+       "say": "Now. The brain. [p] This is what we tell Claude. [pp]",
+       "lines": [
+        1,
+        2
+       ]
+      },
+      {
+       "say": "Write a short, warm reply. [p] Thank them by their first name. [pp]",
+       "lines": [
+        4,
+        5
+       ]
+      },
+      {
+       "say": "Only answer what the business facts cover. [p] Never invent prices, or promises. [pp]",
+       "lines": [
+        6,
+        7
+       ],
+       "pace": 0.9
+      },
+      {
+       "say": "Invite them to book a call, with this link. [p] And if it's a sales pitch, [p] call it spam. [pp]",
+       "lines": [
+        8,
+        11
+       ]
+      }
+     ]
     },
     {
      "type": "code",
-     "title": "Structured answers we can trust",
-     "code": "// Claude fills in a form (a \"tool\") for us, so every answer has the same fields.\nconst claudeRequest = {\n  model: settings.ai_model,\n  max_tokens: 2000,\n  output_config: { effort: 'low' },  // a short email needs little \"thinking\": faster and cheaper\n  system: instructions,\n  messages: [{\n    role: 'user',\n    content: `Name: ${lead.name}\\nEmail: ${lead.email}\\nCompany: ${lead.company}\\nMessage: ${lead.message}`,\n  }],\n  tools: [{\n    name: 'lead_reply',\n    description: 'Your reply email, and how you classified the enquiry for the owner.',\n    input_schema: {\n      type: 'object',\n      properties: {\n        intent: { type: 'string', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'string', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'string', description: 'One line for the owner' },\n        reply_subject: { type: 'string' },\n        reply_body: { type: 'string' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  }],\n  tool_choice: { type: 'tool', name: 'lead_reply' },\n};",
-     "highlight": [
-      [
-       11,
-       13
-      ],
-      [
-       17,
-       21
-      ],
-      [
-       26,
-       26
-      ]
-     ],
-     "say": "We also ask Claude to fill in a form for us, which Claude calls a tool: is this a quote, a question or spam? How urgent is it? And one line for the owner. Forcing the answer into this form means the next steps can trust what comes back."
-    },
-    {
-     "type": "code",
-     "title": "Structured answers we can trust",
-     "code": "// Claude fills in a form (a \"tool\") for us, so every answer has the same fields.\nconst claudeRequest = {\n  model: settings.ai_model,\n  max_tokens: 2000,\n  output_config: { effort: 'low' },  // a short email needs little \"thinking\": faster and cheaper\n  system: instructions,\n  messages: [{\n    role: 'user',\n    content: `Name: ${lead.name}\\nEmail: ${lead.email}\\nCompany: ${lead.company}\\nMessage: ${lead.message}`,\n  }],\n  tools: [{\n    name: 'lead_reply',\n    description: 'Your reply email, and how you classified the enquiry for the owner.',\n    input_schema: {\n      type: 'object',\n      properties: {\n        intent: { type: 'string', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'string', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'string', description: 'One line for the owner' },\n        reply_subject: { type: 'string' },\n        reply_body: { type: 'string' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  }],\n  tool_choice: { type: 'tool', name: 'lead_reply' },\n};",
-     "highlight": [
-      [
-       3,
-       5
-      ]
-     ],
-     "say": "One more choice: we use Claude Haiku, the fast, low-cost model, with its effort set to low. A short email doesn't need deep thinking, so the reply is faster, and each one costs about three paise."
+     "title": "A form for Claude to fill in",
+     "code": "const claudeRequest = {\n  model: 'claude-haiku-5-5',\n  output_config: { effort: 'low' },\n  system: instructions,\n  messages: [{ role: 'user', content: theLead }],\n  tools: [{\n    name: 'lead_reply',      // the form Claude fills in\n    input_schema: {\n      intent:  'quote | question | support | spam',\n      urgency: 'high | medium | low',\n      summary: 'one line for the owner',\n      reply_subject, reply_body,\n    },\n  }],\n  tool_choice: { type: 'tool', name: 'lead_reply' },\n};",
+     "lines": [
+      {
+       "say": "Here's a trick I really like. [p] Instead of just asking Claude for an email, [p] we give it a form to fill in. [p] Claude calls this a tool. [pp]",
+       "lines": [
+        6,
+        7
+       ]
+      },
+      {
+       "say": "Is this a quote, a question, or spam? [p] How urgent is it? [p] One line for the owner. [p] And the reply itself. [pp]",
+       "lines": [
+        8,
+        12
+       ]
+      },
+      {
+       "say": "Why a form? [p] Because now every answer comes back in exactly the same shape, [p] so the next steps can trust it. [pp]",
+       "lines": [
+        15,
+        15
+       ]
+      },
+      {
+       "say": "And notice the model. [p] Claude Haiku, with effort set to low. [p] A short email doesn't need deep thinking. [p] So it's fast, [p] and each reply costs about three paise. [pp]",
+       "lines": [
+        2,
+        3
+       ],
+       "callout": "About 3 paise per reply"
+      }
+     ]
     }
    ]
   },
@@ -351,54 +578,89 @@
     {
      "type": "image",
      "src": "canvas.jpg",
-     "url": "localhost:5678 · n8n",
      "zoom": [
       "Read Claude's answer",
       "Is it a real enquiry?",
       "Email the reply to the lead"
      ],
-     "highlight": [
-      "Is it a real enquiry?"
+     "lines": [
+      {
+       "say": "Step three. [p] If Claude says it's spam, we stop right here. [p] No reply. [pp]",
+       "highlight": [
+        "Is it a real enquiry?"
+       ]
+      },
+      {
+       "say": "Otherwise, we send the email. [p] From the bakery's address. [p] And if the customer replies, it goes straight to the owner. [pp]",
+       "highlight": [
+        "Email the reply to the lead"
+       ]
+      },
+      {
+       "say": "And either way, [p] the lead is saved in a table. [pp]",
+       "zoom": [
+        "Prepare the row",
+        "Save the lead to the Leads table",
+        "AI unavailable: keep the lead"
+       ],
+       "highlight": [
+        "Save the lead to the Leads table"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "The Night-shift leads table",
+     "columns": [
+      "Name",
+      "Company",
+      "Intent",
+      "Urgency",
+      "Reply"
      ],
-     "say": "Step three. If it's spam, no reply goes out."
-    },
-    {
-     "type": "image",
-     "src": "node-email.jpg",
-     "rect": {
-      "x": 0.25,
-      "y": 0.04,
-      "w": 0.6,
-      "h": 0.6
-     },
-     "url": "localhost:5678 · Email the reply to the lead",
-     "fallback": "Email the reply to the lead",
-     "say": "Otherwise, we email the reply from the bakery's address, with replies going to the owner's inbox."
-    },
-    {
-     "type": "code",
-     "title": "Prepare the row",
-     "code": "// One row for the Leads table (whether or not the AI could help).\nconst answered = $(\"Read Claude's answer\").isExecuted;\nconst { lead, ai } = answered ? $(\"Read Claude's answer\").item.json : $('AI unavailable: keep the lead').item.json;\nreturn { json: {\n  name: lead.name,\n  email: lead.email,\n  company: lead.company,\n  message: lead.message,\n  intent: ai.intent,\n  urgency: ai.urgency,\n  summary: ai.summary,\n  auto_reply: !answered ? 'not sent (AI unavailable)' : ai.intent === 'spam' ? 'no (spam)' : 'sent',\n  received_at: lead.received_at,\n  status: 'new',\n} };",
-     "highlight": [
+     "widths": [
+      1,
+      1.1,
+      0.7,
+      0.8,
+      0.8
+     ],
+     "rows": [
       [
-       5,
-       14
+       "Ananya Rao",
+       "Rao Events",
+       "quote",
+       "medium",
+       "sent"
+      ],
+      [
+       "Mark Ellis",
+       "Greenleaf Cafe",
+       "quote",
+       "medium",
+       "sent"
+      ],
+      [
+       "Kevin",
+       "RankBoost SEO",
+       "spam",
+       "low",
+       "none"
       ]
      ],
-     "say": "Either way, the lead is saved as a row in an n8n data table: name, email, what they want, how urgent, and whether a reply went out."
-    },
-    {
-     "type": "image",
-     "src": "leads-table.jpg",
-     "rect": {
-      "x": 0.0,
-      "y": 0.0,
-      "w": 0.56,
-      "h": 0.32
-     },
-     "url": "localhost:5678 · Data tables",
-     "fallback": "Night-shift leads table",
-     "say": "A real table, not the workflow's memory, so even if three leads arrive in the same second, all three are kept. We learned that one the hard way while building this."
+     "lines": [
+      {
+       "say": "Name, email, what they want, how urgent it is, [p] and whether a reply went out. [pp]"
+      },
+      {
+       "say": "Now, a little confession. [p] My first version kept the leads in the workflow's memory. [p] And when three leads arrived in the same second... [p] one of them disappeared. [pp]",
+       "row": 2
+      },
+      {
+       "say": "That's why we use a proper table. [p] Lesson learned. [pp]"
+      }
+     ]
     }
    ]
   },
@@ -408,44 +670,43 @@
     {
      "type": "image",
      "src": "canvas.jpg",
-     "url": "localhost:5678 · n8n",
      "zoom": [
       "Every morning at 8",
       "Get last night's leads",
       "Write the briefing request"
      ],
-     "highlight": [
-      "Every morning at 8",
-      "Get last night's leads"
-     ],
-     "say": "Step four: the morning briefing. At eight a.m., the agent picks up every lead still marked new,"
-    },
-    {
-     "type": "image",
-     "src": "email-priya.jpg",
-     "rect": {
-      "x": 0.5,
-      "y": 0.02,
-      "w": 0.5,
-      "h": 0.5
-     },
-     "url": "Practice inbox",
-     "fallback": "Your morning briefing",
-     "say": "asks Claude to write a short briefing, who came in, who to call first, how many spam messages were filtered, emails it to you,"
-    },
-    {
-     "type": "image",
-     "src": "canvas.jpg",
-     "url": "localhost:5678 · n8n",
-     "zoom": [
-      "Email the briefing to you",
-      "List the leads we just briefed",
-      "Mark them as briefed"
-     ],
-     "highlight": [
-      "Mark them as briefed"
-     ],
-     "say": "and marks those leads as briefed. So tomorrow's briefing starts fresh."
+     "lines": [
+      {
+       "say": "Step four. [p] Every morning at eight, [p] the agent picks up every lead that's still marked new. [pp]",
+       "highlight": [
+        "Every morning at 8",
+        "Get last night's leads"
+       ]
+      },
+      {
+       "say": "It asks Claude to write a short briefing. [p] Who came in. Who's urgent. Who to call first. [pp]",
+       "zoom": [
+        "Write the briefing request",
+        "Ask Claude for the briefing",
+        "Read the briefing"
+       ],
+       "highlight": [
+        "Ask Claude for the briefing"
+       ]
+      },
+      {
+       "say": "Emails it to you, [p] and marks those leads as briefed, [p] so tomorrow starts fresh. [pp]",
+       "zoom": [
+        "Email the briefing to you",
+        "List the leads we just briefed",
+        "Mark them as briefed"
+       ],
+       "highlight": [
+        "Email the briefing to you",
+        "Mark them as briefed"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -456,75 +717,123 @@
      "type": "terminal",
      "lines": [
       {
+       "say": "Okay. [p] Moment of truth. [p] Let's send three test leads. [pp]"
+      },
+      {
+       "say": "Ananya wants an eggless wedding cake. [p] Mark runs a café, and needs forty loaves a week. [p] And Kevin... [p] well, Kevin wants to sell us backlinks. [pp]"
+      }
+     ],
+     "termLines": [
+      {
        "cmd": "./tests/run-e2e.sh"
       },
       {
        "out": "Ananya Rao: HTTP 200 in 0.2s -> {\"ok\":true}",
-       "ok": true
+       "ok": true,
+       "atCue": 1
       },
       {
        "out": "Mark Ellis: HTTP 200 in 0.1s -> {\"ok\":true}",
        "ok": true
       },
       {
-       "out": "Kevin: HTTP 200 in 0.1s -> {\"ok\":true}",
+       "out": "Kevin:      HTTP 200 in 0.0s -> {\"ok\":true}",
        "ok": true
       }
+     ]
+    },
+    {
+     "type": "email",
+     "from": "Priya's Bakery <hello@priyasbakery.example>",
+     "to": "ananya.rao@example.com",
+     "subject": "Re: Your wedding cake enquiry",
+     "body": "Hi Ananya,\n\nThank you for getting in touch about your wedding cake! Eggless options are available on request, and we'd be happy to talk through a 3-tier design for around 120 guests.\n\nWedding cakes are planned in a free 15-minute call, which is the best way to discuss your size, flavours, and pricing. You can pick a time that suits you here:\nhttps://cal.com/priyas-bakery/15min\n\nWe also deliver within 10 km. Priya will be back soon to confirm the details with you.\n\nWarm regards,\nPriya's assistant at Priya's Bakery",
+     "small": false,
+     "lines": [
+      {
+       "say": "And here's Ananya's reply. [p] Let's read it together. [pp]"
+      },
+      {
+       "say": "Eggless? [p] Yes, available on request. [pp]",
+       "mark": "Eggless options are available on request"
+      },
+      {
+       "say": "A free fifteen-minute call to plan the cake. [pp]",
+       "mark": "Wedding cakes are planned in a free 15-minute call"
+      },
+      {
+       "say": "Delivery within ten kilometres. [pp]",
+       "mark": "We also deliver within 10 km."
+      },
+      {
+       "say": "And look at what it didn't do. [p] It didn't make up a price. [p] Because pricing isn't in our facts. [p] That's exactly what we want. [pp]",
+       "pace": 0.9,
+       "callout": "No invented prices"
+      }
+     ]
+    },
+    {
+     "type": "email",
+     "from": "Priya's Bakery <hello@priyasbakery.example>",
+     "to": "mark@greenleafcafe.example",
+     "subject": "Re: Bread supply enquiry for Greenleaf Cafe",
+     "body": "Hi Mark,\n\nThanks so much for getting in touch about Greenleaf Cafe. We bake fresh bread and pastries daily, and Priya will be the best person to talk through your sourdough needs and what's possible for next month.\n\nYou're welcome to pick a time for a quick call that suits you here: https://cal.com/priyas-bakery/15min\n\nWarm regards,\nPriya's assistant at Priya's Bakery",
+     "small": false,
+     "lines": [
+      {
+       "say": "Mark gets a friendly reply too, [p] inviting him to talk about the supply. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "inbox",
+     "title": "The practice inbox",
+     "items": [
+      {
+       "to": "ananya.rao@example.com",
+       "subject": "Re: Your wedding cake enquiry"
+      },
+      {
+       "to": "mark@greenleafcafe.example",
+       "subject": "Re: Bread supply enquiry"
+      },
+      {
+       "to": "priya@priyasbakery.example",
+       "subject": "Overnight enquiries: 3"
+      },
+      {
+       "to": "kevin@rankboost.example",
+       "subject": "nothing. Spam gets no reply.",
+       "missing": true
+      }
      ],
-     "say": "Let's test it with three leads. Ananya wants an eggless three-tier wedding cake. Mark runs a café and needs forty loaves a week. And Kevin promises to get us to the first page of Google."
+     "lines": [
+      {
+       "say": "And Kevin? [p] Nothing. [p] Perfect. [pp]"
+      }
+     ]
     },
     {
-     "type": "image",
-     "src": "email-ananya.rao.jpg",
-     "rect": {
-      "x": 0.5,
-      "y": 0.02,
-      "w": 0.5,
-      "h": 0.5
-     },
-     "url": "Practice inbox",
-     "fallback": "Ananya's reply",
-     "say": "Within a minute, Ananya gets a warm reply: yes to eggless, delivery within ten kilometres, and a free call to plan the cake. Notice it didn't make up a price."
-    },
-    {
-     "type": "image",
-     "src": "email-mark.jpg",
-     "rect": {
-      "x": 0.5,
-      "y": 0.02,
-      "w": 0.5,
-      "h": 0.5
-     },
-     "url": "Practice inbox",
-     "fallback": "Mark's reply",
-     "say": "Mark gets an invitation to talk about supply."
-    },
-    {
-     "type": "image",
-     "src": "inbox.jpg",
-     "rect": {
-      "x": 0.0,
-      "y": 0.0,
-      "w": 0.6,
-      "h": 0.34
-     },
-     "url": "Practice inbox",
-     "caption": "No reply to the spam pitch",
-     "fallback": "No reply to the spam pitch",
-     "say": "Kevin gets nothing."
-    },
-    {
-     "type": "image",
-     "src": "email-priya.jpg",
-     "rect": {
-      "x": 0.5,
-      "y": 0.02,
-      "w": 0.5,
-      "h": 0.5
-     },
-     "url": "Practice inbox",
-     "fallback": "The morning briefing",
-     "say": "Now the briefing: three enquiries, who to call first, one spam filtered."
+     "type": "email",
+     "from": "Night-shift assistant <hello@priyasbakery.example>",
+     "to": "priya@priyasbakery.example",
+     "subject": "Overnight enquiries: 3",
+     "body": "Good morning Priya,\n\nYou had 3 enquiries overnight: 2 real customer leads and 1 spam message.\n\nCall Ananya Rao first. Neither lead is high urgency, but Ananya's is time-sensitive because her wedding is on 20 December. She asked about price and delivery, and wedding cakes are planned in a free 15-minute call.\n\nReal enquiries:\n- Ananya Rao, Rao Events: eggless 3-tier wedding cake for about 120 guests on 20 December (medium urgency, auto-reply sent)\n- Mark Ellis, Greenleaf Cafe: about 40 sourdough loaves a week starting next month. Wholesale terms and pricing need your input (medium urgency, auto-reply sent)\n\nFiltered spam: 1 message from RankBoost SEO. No reply was sent.\n\nHave a great day.",
+     "small": true,
+     "lines": [
+      {
+       "say": "And the next morning, here's the briefing. [p] Three enquiries. [pp]",
+       "mark": "You had 3 enquiries overnight: 2 real customer leads and 1 spam message."
+      },
+      {
+       "say": "Call Ananya first, [p] because her wedding is on the twentieth. [pp]",
+       "mark": "Call Ananya Rao first."
+      },
+      {
+       "say": "And here's something I didn't ask it to do. [p] It noticed we never said anything about wholesale bread, [p] so it tells Priya that Mark's pricing needs her input. [p] I love that. [pp]",
+       "mark": "Wholesale terms and pricing need your input"
+      }
+     ]
     }
    ]
   },
@@ -534,42 +843,60 @@
     {
      "type": "title",
      "dark": true,
-     "kicker": "Real errors from this build",
-     "title": "503: high demand · 429: too many requests",
-     "say": "Here's what most tutorials skip. AI services get busy. While building this, the free AI tier we started on answered \"high demand\" and \"too many requests\" more than once."
+     "title": "What if the AI is down?",
+     "lines": [
+      {
+       "say": "Now, here's the part most tutorials skip. [pp]"
+      },
+      {
+       "say": "AI services get busy. [p] While I was building this, the free AI I started with said... high demand. [p] Too many requests. [p] Again and again. [pp]",
+       "kicker": "Real errors from this build",
+       "title": "503: high demand · 429: too many requests"
+      },
+      {
+       "say": "So what happens to a lead, when the AI is down? [pp]",
+       "kicker": null,
+       "title": "So what happens to the lead?"
+      }
+     ]
     },
     {
      "type": "image",
      "src": "canvas.jpg",
-     "url": "localhost:5678 · n8n",
      "zoom": [
       "Ask Claude to write the reply",
-      "Main model busy: try the backup"
-     ],
-     "highlight": [
-      "Main model busy: try the backup"
-     ],
-     "say": "So the agent has a plan. It retries, then switches to a backup model, Claude Sonnet."
-    },
-    {
-     "type": "image",
-     "src": "canvas.jpg",
-     "url": "localhost:5678 · n8n",
-     "zoom": [
-      "AI unavailable: keep the lead",
-      "Prepare the row",
-      "Save the lead to the Leads table"
-     ],
-     "highlight": [
+      "Main model busy: try the backup",
       "AI unavailable: keep the lead"
      ],
-     "say": "And if both are down, it still saves the lead, marks it \"reply personally\", and the morning email becomes a plain list. A lead is never lost."
+     "lines": [
+      {
+       "say": "First, the agent simply tries again. [p] If Claude Haiku is still busy, [p] it switches to a backup model. [p] Claude Sonnet. [pp]",
+       "highlight": [
+        "Main model busy: try the backup"
+       ]
+      },
+      {
+       "say": "And if both are down? [p] It still saves the lead, [p] marks it, reply personally, [p] and your morning email becomes a simple list. [pp]",
+       "highlight": [
+        "AI unavailable: keep the lead"
+       ]
+      }
+     ]
     },
     {
      "type": "title",
      "dark": true,
+     "big": true,
      "title": "A lead is never lost.",
-     "say": "That's the difference between a demo and something you can run a business on."
+     "lines": [
+      {
+       "say": "A lead is never lost. [pp]",
+       "pace": 0.85
+      },
+      {
+       "say": "And honestly, [p] that's the difference between a nice demo, [p] and something you can actually run a business on. [pp]"
+      }
+     ]
     }
    ]
   },
@@ -585,49 +912,71 @@
      ],
      "widths": [
       1,
-      2
+      1.4
      ],
      "rows": [
       [
-       "n8n on your own machine",
+       "n8n on your computer",
        "Free"
       ],
       [
-       "Claude Haiku 5.5",
-       "About 3 paise per lead ($0.10 / $0.50 per million tokens)"
+       "Claude Haiku",
+       "About 3 paise per lead"
       ],
       [
-       "A hundred leads a month",
+       "100 leads a month",
        "About 3 rupees"
       ],
       [
        "Mailpit",
-       "Free (testing only)"
+       "Free"
       ]
      ],
-     "say": "Costs. n8n on your own machine: free. Claude Haiku: about three paise per lead, so a hundred leads a month costs about three rupees. Mailpit: free."
+     "lines": [
+      {
+       "say": "So. [p] What does it cost? [pp]",
+       "reveal": 0
+      },
+      {
+       "say": "n8n on your own computer, [p] free. [pp]",
+       "reveal": 1,
+       "row": 0
+      },
+      {
+       "say": "Claude Haiku, [p] about three paise per lead. [pp]",
+       "reveal": 2,
+       "row": 1
+      },
+      {
+       "say": "So a hundred leads a month... [p] is about three rupees. [p] Yes. Really. [pp]",
+       "reveal": 4,
+       "row": 2
+      }
+     ]
     },
     {
      "type": "code",
      "title": "Your website form (from the readme)",
      "lang": "HTML",
-     "code": "<form id=\"lead-form\">\n  <input name=\"name\" placeholder=\"Your name\" required>\n  <input name=\"email\" type=\"email\" placeholder=\"Email\" required>\n  <textarea name=\"message\" placeholder=\"How can we help?\" required></textarea>\n  <button>Send</button>\n</form>\n<script>\n  document.getElementById('lead-form').addEventListener('submit', async (e) => {\n    e.preventDefault();\n    const data = Object.fromEntries(new FormData(e.target));\n    await fetch('https://YOUR-N8N-ADDRESS/webhook/new-lead', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(data),\n    });\n    e.target.innerHTML = '<p>Thanks! We will get back to you shortly.</p>';\n  });\n</script>",
-     "highlight": [
-      [
-       1,
-       6
-      ],
-      [
-       9,
-       15
-      ]
-     ],
-     "say": "To go live, put n8n on a small server, point your website form at it with the snippet in the readme, and swap the practice inbox for your real email account."
+     "code": "<form id=\"lead-form\">\n  <input name=\"name\" placeholder=\"Your name\">\n  <input name=\"email\" type=\"email\" placeholder=\"Email\">\n  <textarea name=\"message\"></textarea>\n  <button>Send</button>\n</form>\n<script>\n  form.onsubmit = (e) => {\n    e.preventDefault();\n    fetch('https://YOUR-N8N/webhook/new-lead', {\n      method: 'POST', body: new FormData(form) ... });\n  };\n</script>",
+     "lines": [
+      {
+       "say": "To go live, put n8n on a small server, [p] point your website form at it, with this little snippet from the readme... [pp]",
+       "lines": [
+        8,
+        12
+       ]
+      },
+      {
+       "say": "and swap the practice inbox for your real email. [p] That's all. [pp]"
+      }
+     ]
     }
    ]
   },
   {
    "label": null,
+   "tail": 2.0,
    "shots": [
     {
      "type": "end",
@@ -636,10 +985,23 @@
       "github.com/cloudfumes/cloudfumes-tutorials",
       "cloudfumes.com/packages"
      ],
-     "say": "The full workflow and the setup guide are on GitHub, linked below. If you'd rather have this set up properly for your business, with your own facts, your email and your website, that's what we do at CloudFumes. See you in the next one."
+     "lines": [
+      {
+       "say": "And that's it. [p] You now have an assistant that never sleeps. [pp]"
+      },
+      {
+       "say": "The full workflow and the setup guide are on GitHub. [p] Link below. [p] Try it, and tell me in the comments: [p] what would you want your night-shift assistant to do next? [pp]"
+      },
+      {
+       "say": "And if you'd like this set up properly for your business, [p] with your own facts, your email, and your website, [p] that's exactly what we do at CloudFumes. [pp]"
+      },
+      {
+       "say": "See you in the next one. [pp]",
+       "pace": 0.9
+      }
+     ]
     }
-   ],
-   "tail": 2.5
+   ]
   }
  ]
 }
