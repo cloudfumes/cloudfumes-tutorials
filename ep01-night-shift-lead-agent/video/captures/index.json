@@ -2,7 +2,7 @@
  "shots": [
   "canvas",
   "node-settings",
-  "node-gemini",
+  "node-claude",
   "node-email",
   "node-if",
   "node-save",
@@ -11,7 +11,9 @@
   "datatables",
   "leads-table",
   "inbox",
+  "email-ananya.rao",
+  "email-mark",
   "email-priya"
  ],
- "taken_at": "2026-12-08T07:05:53.890Z"
+ "taken_at": "2026-12-08T07:27:04.825Z"
 }

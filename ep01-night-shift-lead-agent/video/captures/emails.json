@@ -1,6 +1,34 @@
 [
  {
-  "id": "6CNInJRy6W2TzHT8q85hPw",
+  "id": "2t1BpGmniBRuiLB2SXdfKd",
+  "from": {
+   "Name": "Priya's Bakery",
+   "Address": "hello@priyasbakery.example"
+  },
+  "to": [
+   {
+    "Name": "",
+    "Address": "ananya.rao@example.com"
+   }
+  ],
+  "subject": "Re: Your wedding cake enquiry"
+ },
+ {
+  "id": "6jOwrJYYzfCyv8Bu0hSuUS",
+  "from": {
+   "Name": "Priya's Bakery",
+   "Address": "hello@priyasbakery.example"
+  },
+  "to": [
+   {
+    "Name": "",
+    "Address": "mark@greenleafcafe.example"
+   }
+  ],
+  "subject": "Re: Bread supply enquiry for Greenleaf Cafe"
+ },
+ {
+  "id": "3WZ4le2KwJXJVeMLn4YMCP",
   "from": {
    "Name": "Night-shift assistant",
    "Address": "hello@priyasbakery.example"

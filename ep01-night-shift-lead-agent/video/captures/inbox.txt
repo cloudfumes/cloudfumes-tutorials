@@ -1,14 +1,49 @@
 ======================================================================
+From:    Priya's Bakery <hello@priyasbakery.example>
+To:      ananya.rao@example.com
+Subject: Re: Your wedding cake enquiry
+----------------------------------------------------------------------
+Hi Ananya,
+
+Thank you for getting in touch about your wedding cake! Eggless options are available on request, and we'd be happy to talk through a 3-tier design for around 120 guests.
+
+Wedding cakes are planned in a free 15-minute call, which is the best way to discuss your size, flavours, and pricing. You can pick a time that suits you here:
+https://cal.com/priyas-bakery/15min
+
+We also deliver within 10 km. Priya will be back soon to confirm the details with you.
+
+Warm regards,
+Priya's assistant at Priya's Bakery
+======================================================================
+From:    Priya's Bakery <hello@priyasbakery.example>
+To:      mark@greenleafcafe.example
+Subject: Re: Bread supply enquiry for Greenleaf Cafe
+----------------------------------------------------------------------
+Hi Mark,
+
+Thanks so much for getting in touch about Greenleaf Cafe. We bake fresh bread and pastries daily, and Priya will be the best person to talk through your sourdough needs and what's possible for next month.
+
+You're welcome to pick a time for a quick call that suits you here: https://cal.com/priyas-bakery/15min
+
+Warm regards,
+Priya's assistant at Priya's Bakery
+======================================================================
 From:    Night-shift assistant <hello@priyasbakery.example>
 To:      priya@priyasbakery.example
 Subject: Overnight enquiries: 3
 ----------------------------------------------------------------------
 Good morning Priya,
 
-The AI was unavailable, so here is the plain list of 3 overnight enquiries:
+You had 3 enquiries overnight: 2 real customer leads and 1 spam message.
 
-1. Ananya Rao <ananya.rao@example.com>, Rao Events | other, high urgency | AI was unavailable, so no reply was sent. Please reply personally. | auto-reply: not sent (AI unavailable) | 2026-12-08T06:58:38.501Z
-2. Mark Ellis <mark@greenleafcafe.example>, Greenleaf Cafe | other, high urgency | AI was unavailable, so no reply was sent. Please reply personally. | auto-reply: not sent (AI unavailable) | 2026-12-08T06:58:40.564Z
-3. Kevin <kevin@rankboost.example>, RankBoost SEO | other, high urgency | AI was unavailable, so no reply was sent. Please reply personally. | auto-reply: not sent (AI unavailable) | 2026-12-08T06:58:42.610Z
+Call Ananya Rao first. Neither lead is high urgency, but Ananya's is time-sensitive because her wedding is on 20 December. She asked about price and delivery, and wedding cakes are planned in a free 15-minute call.
+
+Real enquiries:
+- Ananya Rao, Rao Events: eggless 3-tier wedding cake for about 120 guests on 20 December (medium urgency, auto-reply sent)
+- Mark Ellis, Greenleaf Cafe: about 40 sourdough loaves a week starting next month. Wholesale terms and pricing need your input (medium urgency, auto-reply sent)
+
+Filtered spam: 1 message from RankBoost SEO. No reply was sent.
+
+Have a great day.
 ======================================================================
-1 email(s) in the practice inbox
+3 email(s) in the practice inbox
