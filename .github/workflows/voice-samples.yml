@@ -2,6 +2,11 @@ name: Voice samples (Azure Speech)
 
 on:
   workflow_dispatch:
+    inputs:
+      voices:
+        description: Comma-separated voice names (empty = default set)
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -15,6 +20,7 @@ jobs:
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          VOICES: ${{ inputs.voices }}
         run: python3 tools/voice_samples.py
       - name: Save them on the previews branch (for review)
         run: |
@@ -27,7 +33,7 @@ jobs:
           else
             git checkout --orphan previews && git rm -rfq . || true
           fi
-          rm -rf voice-samples && cp -r /tmp/out/voice-samples .
+          mkdir -p voice-samples && cp -r /tmp/out/voice-samples/. voice-samples/
           git add voice-samples
           git commit -qm "Voice samples" || true
           git push -q origin previews

@@ -43,10 +43,13 @@ def pick(locale, gender, limit, skip_words=("Multilingual",)):
     return [v["ShortName"] for v in out][:limit]
 
 chosen = pick("en-IN", "Male", 6) + pick("en-IN", "Female", 3)
+if os.environ.get("VOICES"):
+    chosen = [v.strip() for v in os.environ["VOICES"].split(",") if v.strip()]
 # Two international voices for comparison
-for name in ("en-US-AndrewNeural", "en-GB-RyanNeural"):
-    if any(v["ShortName"] == name for v in voices):
-        chosen.append(name)
+if not os.environ.get("VOICES"):
+    for name in ("en-US-AndrewNeural", "en-GB-RyanNeural"):
+        if any(v["ShortName"] == name for v in voices):
+            chosen.append(name)
 
 def ssml(voice):
     lang = voice[:5]
@@ -70,7 +73,7 @@ for i, voice in enumerate(chosen, 1):
     except urllib.error.HTTPError as e:
         print(f"{voice}: HTTP {e.code} {e.read()[:200]!r}")
         continue
-    name = f"{i:02d}-{voice}.mp3"
+    name = f"{i:02d}-{voice.replace(':', '-')}.mp3"
     open(os.path.join(OUT, name), "wb").write(audio)
     print(f"{name}: {len(audio)//1024} KB")
     done += 1
