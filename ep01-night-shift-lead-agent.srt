@@ -1,0 +1,363 @@
+1
+00:00:00,500 --> 00:00:02,460
+It's two o'clock in the morning.
+
+2
+00:00:02,560 --> 00:00:07,624
+Somewhere, someone is on your website... typing a message.
+
+3
+00:00:07,724 --> 00:00:15,497
+They want a wedding cake. A three-tier, eggless wedding cake... for a hundred and twenty guests.
+
+4
+00:00:15,597 --> 00:00:19,509
+And you? You're fast asleep.
+
+5
+00:00:19,609 --> 00:00:24,221
+So here's my question for you. Who answers that message?
+
+6
+00:00:24,321 --> 00:00:30,412
+Because if nobody does... by morning, they've probably booked someone else.
+
+7
+00:00:30,512 --> 00:00:37,610
+Now imagine this instead. Two minutes later, they already have a reply. A warm, friendly one.
+
+8
+00:00:37,710 --> 00:00:40,354
+With a link to book a call.
+
+9
+00:00:40,454 --> 00:00:46,959
+And when you wake up, there's one short email waiting for you, telling you exactly who to call first.
+
+10
+00:00:47,059 --> 00:00:52,977
+That's what we're building today. An AI assistant that works the night shift for you.
+
+11
+00:00:53,077 --> 00:01:02,724
+I'll show you how it works first, and then we'll build it together, step by step. Everything is free to copy. The link is in the description.
+
+12
+00:01:03,724 --> 00:01:10,456
+Okay. Let's start with the big picture. Don't worry, this is simpler than it looks.
+
+13
+00:01:10,556 --> 00:01:15,133
+Everything starts here, with the contact form on your website.
+
+14
+00:01:15,233 --> 00:01:28,140
+When Ananya clicks send, her message goes straight to n8n. Think of n8n as the manager of the night shift. It receives the message, and decides what happens next.
+
+15
+00:01:28,240 --> 00:01:34,147
+And the first thing it does? It asks Claude, Anthropic's AI, to read the message.
+
+16
+00:01:34,247 --> 00:01:51,186
+Now here's the important part. Claude only uses the facts you give it about your business. Your opening hours. Your delivery area. How much notice you need. So it never makes up a price, or promises something you can't do.
+
+17
+00:01:51,286 --> 00:01:59,670
+Claude writes a short, warm reply, and the agent emails it to Ananya. Within a minute or two.
+
+18
+00:01:59,770 --> 00:02:05,322
+Every lead also gets saved in a table, so nothing is ever lost.
+
+19
+00:02:05,422 --> 00:02:15,457
+Now... what about this one? Kevin. He promises to get your bakery to the first page of Google. You know these messages, right?
+
+20
+00:02:15,557 --> 00:02:22,694
+Claude spots that it's spam. So Kevin gets... nothing. No reply.
+
+21
+00:02:22,794 --> 00:02:34,531
+And then, at eight in the morning, the agent looks at everyone who came in overnight, and writes you one short briefing. Who wrote in. Who's urgent. Who to call first.
+
+22
+00:02:34,631 --> 00:02:42,200
+That's the whole idea. Messages come in, replies go out, and you start your day already knowing what to do.
+
+23
+00:02:42,300 --> 00:02:46,019
+But why does speed matter so much?
+
+24
+00:02:46,119 --> 00:02:58,071
+Harvard Business Review found that if you reply within an hour, you're nearly seven times more likely to actually have a conversation with that buyer.
+
+25
+00:02:58,171 --> 00:03:04,239
+Seven times. And this agent replies in about a minute.
+
+26
+00:03:05,239 --> 00:03:09,618
+Alright. Let's build it. You need three things.
+
+27
+00:03:09,718 --> 00:03:18,108
+First, n8n. That's the tool that runs our agent. It's free when you run it on your own computer.
+
+28
+00:03:18,208 --> 00:03:31,553
+Second, Mailpit. This is a practice inbox. It catches every email the agent sends, so while we're testing, nothing reaches a real customer. Trust me, you want this.
+
+29
+00:03:31,653 --> 00:03:42,087
+And third, a Claude API key, from the Claude Console. You pay as you go, and honestly, a few dollars will last you a very long time.
+
+30
+00:03:42,187 --> 00:03:52,019
+Now, download the project from the GitHub link below, open the folder, and run one command. Docker compose up.
+
+31
+00:03:52,119 --> 00:03:59,884
+And that's it. n8n and the practice inbox are both running.
+
+32
+00:03:59,984 --> 00:04:06,412
+Next, open n8n in your browser, and import the workflow file from the folder.
+
+33
+00:04:06,512 --> 00:04:13,942
+It needs two credentials. Your Claude key, as a Header Auth called x-api-key.
+
+34
+00:04:14,042 --> 00:04:22,572
+And the practice inbox, as an SMTP account. Host, mailpit. Port, ten twenty-five.
+
+35
+00:04:23,572 --> 00:04:31,762
+Here's the finished workflow. I know, it looks like a lot. But we'll go through it one piece at a time.
+
+36
+00:04:31,862 --> 00:04:43,943
+On the left are the triggers. The things that start the agent. This one is a webhook. It's simply a web address that your website form sends messages to.
+
+37
+00:04:44,043 --> 00:04:51,254
+And these two start the morning briefing. One at eight every day, and one button for testing.
+
+38
+00:04:51,354 --> 00:04:56,691
+Next comes the most important step of all. Your business settings.
+
+39
+00:04:56,791 --> 00:05:01,461
+Your business name, your email, your booking link...
+
+40
+00:05:01,561 --> 00:05:03,877
+and your business facts.
+
+41
+00:05:03,977 --> 00:05:16,845
+Please, spend time on these facts. Because the AI will only promise what's written here. If it's not in the facts... it won't say it.
+
+42
+00:05:16,945 --> 00:05:23,815
+Then, a small piece of code checks the lead. It tidies up the name and the email...
+
+43
+00:05:23,915 --> 00:05:29,158
+and makes sure there's actually an email address we can reply to.
+
+44
+00:05:29,258 --> 00:05:36,962
+And see this little step here? It tells the website, thanks, we got your message. Immediately.
+
+45
+00:05:37,062 --> 00:05:41,466
+So your visitor never sits there, waiting for the AI to think.
+
+46
+00:05:42,466 --> 00:05:47,143
+Now. The brain. This is what we tell Claude.
+
+47
+00:05:47,243 --> 00:05:52,454
+Write a short, warm reply. Thank them by their first name.
+
+48
+00:05:52,554 --> 00:05:59,606
+Only answer what the business facts cover. Never invent prices, or promises.
+
+49
+00:05:59,706 --> 00:06:06,444
+Invite them to book a call, with this link. And if it's a sales pitch, call it spam.
+
+50
+00:06:06,544 --> 00:06:17,249
+Here's a trick I really like. Instead of just asking Claude for an email, we give it a form to fill in. Claude calls this a tool.
+
+51
+00:06:17,349 --> 00:06:27,109
+Is this a quote, a question, or spam? How urgent is it? One line for the owner. And the reply itself.
+
+52
+00:06:27,209 --> 00:06:35,943
+Why a form? Because now every answer comes back in exactly the same shape, so the next steps can trust it.
+
+53
+00:06:36,043 --> 00:06:49,415
+And notice the model. Claude Haiku, with effort set to low. A short email doesn't need deep thinking. So it's fast, and each reply costs about three paise.
+
+54
+00:06:50,415 --> 00:06:56,742
+Step three. If Claude says it's spam, we stop right here. No reply.
+
+55
+00:06:56,842 --> 00:07:04,760
+Otherwise, we send the email. From the bakery's address. And if the customer replies, it goes straight to the owner.
+
+56
+00:07:04,860 --> 00:07:08,866
+And either way, the lead is saved in a table.
+
+57
+00:07:08,966 --> 00:07:14,699
+Name, email, what they want, how urgent it is, and whether a reply went out.
+
+58
+00:07:14,799 --> 00:07:28,326
+Now, a little confession. My first version kept the leads in the workflow's memory. And when three leads arrived in the same second... one of them disappeared.
+
+59
+00:07:28,426 --> 00:07:32,881
+That's why we use a proper table. Lesson learned.
+
+60
+00:07:33,881 --> 00:07:40,378
+Step four. Every morning at eight, the agent picks up every lead that's still marked new.
+
+61
+00:07:40,478 --> 00:07:47,358
+It asks Claude to write a short briefing. Who came in. Who's urgent. Who to call first.
+
+62
+00:07:47,458 --> 00:07:54,758
+Emails it to you, and marks those leads as briefed, so tomorrow starts fresh.
+
+63
+00:07:55,758 --> 00:08:00,928
+Okay. Moment of truth. Let's send three test leads.
+
+64
+00:08:01,028 --> 00:08:15,306
+Ananya wants an eggless wedding cake. Mark runs a café, and needs forty loaves a week. And Kevin... well, Kevin wants to sell us backlinks.
+
+65
+00:08:15,406 --> 00:08:22,365
+And here's Ananya's reply. Let's read it together.
+
+66
+00:08:22,465 --> 00:08:26,031
+Eggless? Yes, available on request.
+
+67
+00:08:26,131 --> 00:08:29,343
+A free fifteen-minute call to plan the cake.
+
+68
+00:08:29,443 --> 00:08:32,357
+Delivery within ten kilometres.
+
+69
+00:08:32,457 --> 00:08:42,439
+And look at what it didn't do. It didn't make up a price. Because pricing isn't in our facts. That's exactly what we want.
+
+70
+00:08:42,539 --> 00:08:47,825
+Mark gets a friendly reply too, inviting him to talk about the supply.
+
+71
+00:08:47,925 --> 00:08:52,192
+And Kevin? Nothing. Perfect.
+
+72
+00:08:52,292 --> 00:08:57,172
+And the next morning, here's the briefing. Three enquiries.
+
+73
+00:08:57,272 --> 00:09:01,666
+Call Ananya first, because her wedding is on the twentieth.
+
+74
+00:09:01,766 --> 00:09:13,897
+And here's something I didn't ask it to do. It noticed we never said anything about wholesale bread, so it tells Priya that Mark's pricing needs her input. I love that.
+
+75
+00:09:14,897 --> 00:09:18,273
+Now, here's the part most tutorials skip.
+
+76
+00:09:18,373 --> 00:09:29,194
+AI services get busy. While I was building this, the free AI I started with said... high demand. Too many requests. Again and again.
+
+77
+00:09:29,294 --> 00:09:33,116
+So what happens to a lead, when the AI is down?
+
+78
+00:09:33,216 --> 00:09:43,673
+First, the agent simply tries again. If Claude Haiku is still busy, it switches to a backup model. Claude Sonnet.
+
+79
+00:09:43,773 --> 00:09:54,331
+And if both are down? It still saves the lead, marks it, reply personally, and your morning email becomes a simple list.
+
+80
+00:09:54,431 --> 00:09:57,526
+A lead is never lost.
+
+81
+00:09:57,626 --> 00:10:05,487
+And honestly, that's the difference between a nice demo, and something you can actually run a business on.
+
+82
+00:10:06,487 --> 00:10:09,323
+So. What does it cost?
+
+83
+00:10:09,423 --> 00:10:13,778
+n8n on your own computer, free.
+
+84
+00:10:13,878 --> 00:10:18,263
+Claude Haiku, about three paise per lead.
+
+85
+00:10:18,363 --> 00:10:25,285
+So a hundred leads a month... is about three rupees. Yes. Really.
+
+86
+00:10:25,385 --> 00:10:36,437
+To go live, put n8n on a small server, point your website form at it, with this little snippet from the readme...
+
+87
+00:10:36,537 --> 00:10:41,595
+and swap the practice inbox for your real email. That's all.
+
+88
+00:10:42,595 --> 00:10:48,114
+And that's it. You now have an assistant that never sleeps.
+
+89
+00:10:48,214 --> 00:10:59,621
+The full workflow and the setup guide are on GitHub. Link below. Try it, and tell me in the comments: what would you want your night-shift assistant to do next?
+
+90
+00:10:59,721 --> 00:11:10,133
+And if you'd like this set up properly for your business, with your own facts, your email, and your website, that's exactly what we do at CloudFumes.
+
+91
+00:11:10,233 --> 00:11:12,109
+See you in the next one.
