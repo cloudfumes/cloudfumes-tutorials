@@ -1,0 +1,24 @@
+name: Azure sandbox - check access
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Can we see the sandbox resource group?
+        run: |
+          az group show --name cloudfumes-sandbox --query "{name:name, location:location, state:properties.provisioningState}" -o table
+          for ns in Microsoft.App Microsoft.OperationalInsights Microsoft.ContainerRegistry; do
+            echo "$ns: $(az provider show --namespace $ns --query registrationState -o tsv)"
+          done
