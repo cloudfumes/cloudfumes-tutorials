@@ -186,10 +186,10 @@ async function main(specPath) {
         Object.assign(shot, { type: "title", title: s.caption || s.fallback || "", sub: s.fallback_sub || null });
       } else if (s.type === "image") {
         shot.src = `captures/${s.src}`;
-        const z = s.zoom ? rectOf(s.zoom) : null;
+        const z = s.rect ? s.rect : s.zoom ? rectOf(s.zoom) : null;
         const zs = s.zoom_from ? rectOf(s.zoom_from) : null;
         shot.start = zs ? frameRect(zs, s.pad ?? 0.04) : { x: 0, y: 0, w: 1, h: 1 };
-        shot.end = z ? frameRect(z, s.pad ?? 0.04) : shot.start;
+        shot.end = z ? frameRect(z, s.pad ?? (s.rect ? 0 : 0.04)) : shot.start;
         shot.highlights = (s.highlight || []).map((n) => boxes[n]).filter(Boolean);
       }
       if (s.say) srt.push({ start: t + lead, end: t + len, text: s.say });

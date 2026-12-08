@@ -21,6 +21,12 @@
     {
      "type": "image",
      "src": "email-ananya.rao.jpg",
+     "rect": {
+      "x": 0.5,
+      "y": 0.02,
+      "w": 0.5,
+      "h": 0.5
+     },
      "url": "Practice inbox",
      "caption": "2:05 a.m.: the reply is already sent",
      "say": "By two-oh-five, they already have a friendly reply and a link to book a call."
@@ -28,6 +34,12 @@
     {
      "type": "image",
      "src": "email-priya.jpg",
+     "rect": {
+      "x": 0.5,
+      "y": 0.02,
+      "w": 0.5,
+      "h": 0.5
+     },
      "url": "Practice inbox",
      "caption": "8:00 a.m.: your briefing",
      "say": "And at eight, you get one email telling you who to call first."
@@ -230,6 +242,12 @@
     {
      "type": "image",
      "src": "node-settings.jpg",
+     "rect": {
+      "x": 0.36,
+      "y": 0.04,
+      "w": 0.5,
+      "h": 0.5
+     },
      "url": "localhost:5678 · Your business settings",
      "fallback": "Your business settings",
      "say": "Next, your business settings, all in one place: your name, your email, your booking link, and the most important field, your business facts. Opening hours, delivery area, how much notice you need. The AI will only promise what's written here."
@@ -347,6 +365,12 @@
     {
      "type": "image",
      "src": "node-email.jpg",
+     "rect": {
+      "x": 0.25,
+      "y": 0.04,
+      "w": 0.6,
+      "h": 0.6
+     },
      "url": "localhost:5678 · Email the reply to the lead",
      "fallback": "Email the reply to the lead",
      "say": "Otherwise, we email the reply from the bakery's address, with replies going to the owner's inbox."
@@ -366,6 +390,12 @@
     {
      "type": "image",
      "src": "leads-table.jpg",
+     "rect": {
+      "x": 0.0,
+      "y": 0.0,
+      "w": 0.56,
+      "h": 0.32
+     },
      "url": "localhost:5678 · Data tables",
      "fallback": "Night-shift leads table",
      "say": "A real table, not the workflow's memory, so even if three leads arrive in the same second, all three are kept. We learned that one the hard way while building this."
@@ -393,6 +423,12 @@
     {
      "type": "image",
      "src": "email-priya.jpg",
+     "rect": {
+      "x": 0.5,
+      "y": 0.02,
+      "w": 0.5,
+      "h": 0.5
+     },
      "url": "Practice inbox",
      "fallback": "Your morning briefing",
      "say": "asks Claude to write a short briefing, who came in, who to call first, how many spam messages were filtered, emails it to you,"
@@ -440,6 +476,12 @@
     {
      "type": "image",
      "src": "email-ananya.rao.jpg",
+     "rect": {
+      "x": 0.5,
+      "y": 0.02,
+      "w": 0.5,
+      "h": 0.5
+     },
      "url": "Practice inbox",
      "fallback": "Ananya's reply",
      "say": "Within a minute, Ananya gets a warm reply: yes to eggless, delivery within ten kilometres, and a free call to plan the cake. Notice it didn't make up a price."
@@ -447,6 +489,12 @@
     {
      "type": "image",
      "src": "email-mark.jpg",
+     "rect": {
+      "x": 0.5,
+      "y": 0.02,
+      "w": 0.5,
+      "h": 0.5
+     },
      "url": "Practice inbox",
      "fallback": "Mark's reply",
      "say": "Mark gets an invitation to talk about supply."
@@ -454,6 +502,12 @@
     {
      "type": "image",
      "src": "inbox.jpg",
+     "rect": {
+      "x": 0.0,
+      "y": 0.0,
+      "w": 0.6,
+      "h": 0.34
+     },
      "url": "Practice inbox",
      "caption": "No reply to the spam pitch",
      "fallback": "No reply to the spam pitch",
@@ -462,6 +516,12 @@
     {
      "type": "image",
      "src": "email-priya.jpg",
+     "rect": {
+      "x": 0.5,
+      "y": 0.02,
+      "w": 0.5,
+      "h": 0.5
+     },
      "url": "Practice inbox",
      "fallback": "The morning briefing",
      "say": "Now the briefing: three enquiries, who to call first, one spam filtered."
