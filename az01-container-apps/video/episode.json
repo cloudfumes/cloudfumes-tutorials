@@ -1,0 +1,760 @@
+{
+ "slug": "az01-container-apps-scale-to-zero",
+ "title": "Ship a container to production on Azure Container Apps",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.97,
+ "music": "lofi",
+ "chapters": [
+  {
+   "label": "The idle server problem",
+   "shots": [
+    {
+     "type": "title",
+     "dark": true,
+     "kicker": "Most internal APIs",
+     "title": "A few hundred requests a day.",
+     "lines": [
+      {
+       "say": "Here's a question worth asking about almost any internal API. [p]"
+      },
+      {
+       "say": "It gets a few hundred requests a day... [p] so why is it running on a server twenty-four hours a day? [pp]",
+       "sub": "So why does it run 24 hours a day?"
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "title": "The usual answers",
+     "items": [
+      "Virtual machine: you pay for every idle hour",
+      "Kubernetes: a cluster to patch, upgrade and look after"
+     ],
+     "lines": [
+      {
+       "say": "The usual answers aren't great. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "Keep it on a virtual machine, and you pay for every idle hour. [p]",
+       "reveal": 1,
+       "item": 0
+      },
+      {
+       "say": "Move it to Kubernetes, and now you have a cluster to patch, upgrade and look after... [p] for one small API. [pp]",
+       "reveal": 2,
+       "item": 1
+      }
+     ]
+    },
+    {
+     "type": "title",
+     "kicker": "Azure Container Apps",
+     "title": "Production containers, zero idle cost",
+     "lines": [
+      {
+       "say": "Azure Container Apps is the middle path. [p] You bring a container. [p] Azure runs it, scales it with traffic, [p] and when nobody's using it... [p] it scales to zero, and there are no usage charges while it's at zero. [pp]"
+      },
+      {
+       "say": "Let's build one, properly, the way you'd run it in production. [pp]",
+       "sub": "Let's build one, the way you'd run it in production."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "How Container Apps is put together",
+   "shots": [
+    {
+     "type": "diagram",
+     "title": "Four words",
+     "nodes": [
+      {
+       "id": "env",
+       "label": "Environment",
+       "x": 0,
+       "y": 280,
+       "tone": "ink"
+      },
+      {
+       "id": "app",
+       "label": "App: hello-api",
+       "x": 410,
+       "y": 280
+      },
+      {
+       "id": "rev",
+       "label": "Revisions: v1, v2",
+       "x": 820,
+       "y": 280,
+       "tone": "ember"
+      },
+      {
+       "id": "rep",
+       "label": "Replicas: 0 to 10",
+       "x": 1230,
+       "y": 280
+      }
+     ],
+     "edges": [
+      [
+       "env",
+       "app"
+      ],
+      [
+       "app",
+       "rev"
+      ],
+      [
+       "rev",
+       "rep"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "Four words are all you need. [p]"
+      },
+      {
+       "say": "An environment is the secure boundary, [p] a shared network and log destination. [p]",
+       "dot": "env"
+      },
+      {
+       "say": "Inside it you run apps. [p]",
+       "dot": "app"
+      },
+      {
+       "say": "Every time you change an app, Azure creates a new revision. [p]",
+       "dot": "rev"
+      },
+      {
+       "say": "And each revision runs as one or more replicas... [p] or none at all, when it's quiet. [pp]",
+       "dot": "rep"
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "title": "Under the hood, managed by Azure",
+     "items": [
+      "Kubernetes: runs the containers",
+      "KEDA: event-driven scaling",
+      "Envoy: traffic and ingress"
+     ],
+     "lines": [
+      {
+       "say": "Under the hood it's built on open-source pieces you may already know. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "Kubernetes, [p] KEDA for event-driven scaling, [p] and Envoy for traffic. [p]",
+       "reveal": 3
+      },
+      {
+       "say": "The difference is, Azure runs all of that for you. [pp]",
+       "callout": "You don't run the cluster"
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "Free every month, per subscription",
+     "columns": [
+      "Resource",
+      "Free each month"
+     ],
+     "widths": [
+      1.2,
+      1
+     ],
+     "rows": [
+      [
+       "vCPU-seconds",
+       "180,000"
+      ],
+      [
+       "GiB-seconds of memory",
+       "360,000"
+      ],
+      [
+       "Requests",
+       "2 million"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "And for the money question: [p] every subscription gets a monthly free grant. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "The first hundred and eighty thousand vCPU-seconds, [p]",
+       "reveal": 1,
+       "row": 0
+      },
+      {
+       "say": "and the first two million requests, are free each month. [p]",
+       "reveal": 3,
+       "row": 2
+      },
+      {
+       "say": "For many small services, that's the whole bill. [pp]",
+       "callout": "Source: Microsoft Learn, Container Apps billing"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Build it: from code to a live URL",
+   "shots": [
+    {
+     "type": "code",
+     "lang": "Python",
+     "title": "app.py",
+     "code": "from fastapi import FastAPI\napp = FastAPI()\n\n@app.get(\"/\")\ndef hello():\n    return {\"message\": \"Hello from Azure Container Apps\"}\n\n@app.get(\"/healthz\")\ndef health():\n    return {\"ok\": True}",
+     "lines": [
+      {
+       "say": "Here's our app: [p] a small Python API with two routes. [p]"
+      },
+      {
+       "say": "One that says hello, [p]",
+       "lines": [
+        4,
+        6
+       ]
+      },
+      {
+       "say": "and a health check. [p]",
+       "lines": [
+        8,
+        10
+       ]
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "lang": "Docker",
+     "title": "Dockerfile",
+     "code": "FROM python:3.12-slim\nWORKDIR /app\nRUN pip install --no-cache-dir fastapi uvicorn\nCOPY app.py .\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]",
+     "lines": [
+      {
+       "say": "And the Dockerfile that packages it. [p] Nothing Azure-specific here. [p] Any container works. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "terminal",
+     "termLines": [
+      {
+       "cmd": "docker build -t $ACR/hello-api:v1 . && docker push $ACR/hello-api:v1"
+      },
+      {
+       "out": "v1: digest: sha256:... pushed",
+       "ok": true
+      },
+      {
+       "cmd": "az identity create -n hello-api-pull -g cloudfumes-sandbox",
+       "atCue": 1
+      },
+      {
+       "cmd": "az role assignment create --role AcrPull --scope $ACR_ID ..."
+      },
+      {
+       "cmd": "az containerapp create -n hello-api --ingress external --target-port 8000 --min-replicas 0 --max-replicas 10 ...",
+       "atCue": 2
+      },
+      {
+       "out": "https://hello-api.bluedune-ab1453b5.centralindia.azurecontainerapps.io",
+       "ok": true,
+       "atCue": 3
+      },
+      {
+       "out": "{\"message\": \"Hello from Azure Container Apps\"}",
+       "ok": true
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now we ship it. [p] We build the image and push it to our container registry. [p]"
+      },
+      {
+       "say": "Then we give the app its own identity, [p] allowed to pull from that registry and nothing else... [p] so there's no registry password anywhere. [p]",
+       "callout": "No registry password"
+      },
+      {
+       "say": "One command creates the app with a public endpoint on port eight thousand. [pp]"
+      },
+      {
+       "say": "And there's our URL. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Watch it scale: zero to many and back",
+   "shots": [
+    {
+     "type": "terminal",
+     "termLines": [
+      {
+       "cmd": "az containerapp update -n hello-api -g cloudfumes-sandbox --min-replicas 0 --max-replicas 10 --scale-rule-name http-rule --scale-rule-type http --scale-rule-http-concurrency 20"
+      },
+      {
+       "out": "minReplicas 0 · maxReplicas 10 · cooldownPeriod 300 s",
+       "ok": true
+      }
+     ],
+     "lines": [
+      {
+       "say": "Let's tell it how to scale. [p] Minimum zero replicas, maximum ten, [p]"
+      },
+      {
+       "say": "and a simple HTTP rule: [p] add a replica for every twenty requests happening at the same time. [pp]",
+       "callout": "20 requests at once = 1 replica"
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "Real test in our sandbox: replica count",
+     "columns": [
+      "Time",
+      "What happened",
+      "Replicas"
+     ],
+     "widths": [
+      0.6,
+      1.8,
+      0.6
+     ],
+     "rows": [
+      [
+       "0:00",
+       "Burst of traffic starts",
+       "0 → 1"
+      ],
+      [
+       "0:25",
+       "Load keeps arriving",
+       "10"
+      ],
+      [
+       "1:10",
+       "Traffic stops",
+       "10"
+      ],
+      [
+       "6:20",
+       "5-minute cool-down over",
+       "3 → 1"
+      ],
+      [
+       "10:30",
+       "Nobody using it",
+       "0"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "Now we send it a burst of traffic... [p]",
+       "reveal": 0
+      },
+      {
+       "say": "Watch the replica count. [p] One... [p]",
+       "reveal": 1,
+       "row": 0
+      },
+      {
+       "say": "and twenty-five seconds later, all ten. [p] Azure added replicas as fast as the load arrived. [pp]",
+       "reveal": 2,
+       "row": 1
+      },
+      {
+       "say": "Then the traffic stops. [p] Azure waits five minutes, in case more traffic comes, [p]",
+       "reveal": 3,
+       "row": 2
+      },
+      {
+       "say": "then steps down: [p] three... [p] one... [p]",
+       "reveal": 4,
+       "row": 3
+      },
+      {
+       "say": "and back to zero. [p] Nothing running, nothing to pay for compute. [pp]",
+       "reveal": 5,
+       "row": 4
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "The one trade-off",
+     "columns": [
+      "Setting",
+      "Good for",
+      "Cost"
+     ],
+     "widths": [
+      0.7,
+      1.5,
+      1.2
+     ],
+     "rows": [
+      [
+       "min 0",
+       "Internal tools: first request waits a few seconds",
+       "Cheapest"
+      ],
+      [
+       "min 1",
+       "Customer APIs that must answer instantly",
+       "Small steady cost"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "There's one trade-off to know. [p] When an app is at zero, the first request has to wait a few seconds while a replica starts. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "For an internal tool, that's fine. [p]",
+       "reveal": 1,
+       "row": 0
+      },
+      {
+       "say": "For a customer-facing API that must always answer instantly, [p] set the minimum to one. [pp]",
+       "reveal": 2,
+       "row": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Release safely: revisions and traffic splitting",
+   "shots": [
+    {
+     "type": "terminal",
+     "termLines": [
+      {
+       "cmd": "az containerapp revision set-mode -n hello-api --mode multiple"
+      },
+      {
+       "cmd": "az containerapp update -n hello-api --image $ACR/hello-api:v2 --revision-suffix v2",
+       "atCue": 1
+      },
+      {
+       "cmd": "az containerapp ingress traffic set -n hello-api --revision-weight hello-api--v1=90 hello-api--v2=10"
+      },
+      {
+       "out": "hello-api--v1   90",
+       "ok": true
+      },
+      {
+       "out": "hello-api--v2   10",
+       "ok": true
+      },
+      {
+       "out": "1,000 requests  ->  v1: 904   v2: 96",
+       "atCue": 2
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the part engineering leaders care about most: [p] releasing without fear. [p]"
+      },
+      {
+       "say": "We switch the app to multiple-revision mode, [p] deploy version two with no traffic, [p] then send it just ten percent. [p]"
+      },
+      {
+       "say": "We fired a thousand requests: [p] nine hundred and four went to version one, [p] ninety-six to version two. [p] Exactly what we asked for. [pp]",
+       "callout": "904 / 96 of 1,000 requests"
+      }
+     ]
+    },
+    {
+     "type": "terminal",
+     "termLines": [
+      {
+       "cmd": "az containerapp ingress traffic set -n hello-api --revision-weight hello-api--v1=100 hello-api--v2=0",
+       "atCue": 1
+      },
+      {
+       "out": "hello-api--v1   100      (took 18.9 s)",
+       "ok": true
+      },
+      {
+       "out": "next 500 requests  ->  v1: 500",
+       "ok": true,
+       "atCue": 2
+      }
+     ],
+     "lines": [
+      {
+       "say": "If version two misbehaves? [p]"
+      },
+      {
+       "say": "One command puts all traffic back on version one. [p] No rebuild, no redeploy, no downtime. [p]"
+      },
+      {
+       "say": "In our test it took under twenty seconds, [p] and the next five hundred requests all went to version one. [pp]",
+       "callout": "Rollback: under 20 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Deploy from GitHub with no stored secrets",
+   "shots": [
+    {
+     "type": "diagram",
+     "title": "Deploys without a stored password",
+     "nodes": [
+      {
+       "id": "gh",
+       "label": "GitHub: main branch",
+       "x": 0,
+       "y": 280,
+       "tone": "ink"
+      },
+      {
+       "id": "tok",
+       "label": "Short-lived token",
+       "x": 560,
+       "y": 280,
+       "tone": "ember"
+      },
+      {
+       "id": "az",
+       "label": "Azure: trusts this repo",
+       "x": 1120,
+       "y": 280
+      }
+     ],
+     "edges": [
+      [
+       "gh",
+       "tok",
+       "OIDC"
+      ],
+      [
+       "tok",
+       "az"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "Last piece: automatic deploys. [p] The old way was to put a cloud password into GitHub. [p] If it ever leaks, someone has your Azure account. [p]"
+      },
+      {
+       "say": "Instead, we let Azure trust GitHub directly, using OpenID Connect. [p]",
+       "dot": "gh"
+      },
+      {
+       "say": "Each deploy gets a short-lived token for this one repository, [p]",
+       "dot": "tok"
+      },
+      {
+       "say": "and there's no password to steal. [pp]",
+       "dot": "az"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "lang": "YAML",
+     "title": ".github/workflows/deploy-hello-api.yml",
+     "code": "permissions:\n  id-token: write   # lets GitHub ask Azure for a short-lived token\nsteps:\n  - uses: azure/login@v2\n    with:\n      client-id: ${{ secrets.AZURE_CLIENT_ID }}\n      tenant-id: ${{ secrets.AZURE_TENANT_ID }}\n      subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}\n  - uses: azure/container-apps-deploy-action@v2\n    with:\n      appSourcePath: az01-container-apps/app\n      containerAppName: hello-api\n      resourceGroup: cloudfumes-sandbox",
+     "lines": [
+      {
+       "say": "Here's the whole workflow. [p] It signs in to Azure with OIDC, [p]",
+       "lines": [
+        1,
+        8
+       ]
+      },
+      {
+       "say": "builds the image, and deploys a new revision. [p]",
+       "lines": [
+        9,
+        13
+       ]
+      },
+      {
+       "say": "Notice what's not here... [p] any password. [p] The three IDs it uses aren't secrets; [p] Azure only accepts the token because it comes from our repository's main branch. [pp]",
+       "lines": [
+        6,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "type": "terminal",
+     "termLines": [
+      {
+       "cmd": "git commit -am \"hello-api: new greeting\" && git push"
+      },
+      {
+       "out": "GitHub Actions: Deploy hello-api ... success in 1m 38s",
+       "ok": true,
+       "atCue": 1
+      },
+      {
+       "cmd": "curl https://hello-api.bluedune-ab1453b5.centralindia.azurecontainerapps.io"
+      },
+      {
+       "out": "{\"message\":\"Hello from Azure Container Apps, deployed by GitHub\"}",
+       "ok": true
+      }
+     ],
+     "lines": [
+      {
+       "say": "We push a small change to main... [p]"
+      },
+      {
+       "say": "GitHub signs in, builds the image and deploys it. [p] About a minute and a half later, the new version is answering. [p]"
+      },
+      {
+       "say": "Code to production, with nobody copying passwords around. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Before you run it for real",
+   "shots": [
+    {
+     "type": "bullets",
+     "title": "Before production",
+     "numbered": true,
+     "items": [
+      "Health probes",
+      "Key Vault + managed identity",
+      "Custom domain + managed certificate",
+      "Log Analytics",
+      "Cost alert on the resource group"
+     ],
+     "lines": [
+      {
+       "say": "A short checklist before production. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "Add health probes, so Azure only sends traffic to replicas that are ready. [p]",
+       "reveal": 1,
+       "item": 0
+      },
+      {
+       "say": "Keep secrets in Key Vault, and let the app read them with its managed identity. [p]",
+       "reveal": 2,
+       "item": 1
+      },
+      {
+       "say": "Use a custom domain with a free managed certificate. [p]",
+       "reveal": 3,
+       "item": 2
+      },
+      {
+       "say": "And send logs to Log Analytics, [p]",
+       "reveal": 4,
+       "item": 3
+      },
+      {
+       "say": "with a cost alert on the resource group. [pp]",
+       "reveal": 5,
+       "item": 4
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "Which one?",
+     "columns": [
+      "Choose",
+      "When"
+     ],
+     "widths": [
+      0.7,
+      2
+     ],
+     "rows": [
+      [
+       "Container Apps",
+       "Most web APIs, workers and jobs"
+      ],
+      [
+       "AKS",
+       "Full Kubernetes control, custom operators, special networking"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "And when is Container Apps the wrong choice? [p]",
+       "reveal": 1,
+       "row": 0
+      },
+      {
+       "say": "If you need full control of Kubernetes itself, custom operators, or very specialised networking, [p] AKS is the better fit. [p]",
+       "reveal": 2,
+       "row": 1
+      },
+      {
+       "say": "We'll compare the two in a separate video. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Wrap-up",
+   "shots": [
+    {
+     "type": "bullets",
+     "title": "What we built",
+     "items": [
+      "One command to deploy",
+      "Scaling from zero to many and back",
+      "Safe releases with traffic splitting",
+      "GitHub deploys with no stored passwords"
+     ],
+     "lines": [
+      {
+       "say": "So: [p] one command to deploy, [p]",
+       "reveal": 1
+      },
+      {
+       "say": "scaling from zero to many and back, [p]",
+       "reveal": 2
+      },
+      {
+       "say": "safe releases with traffic splitting, [p]",
+       "reveal": 3
+      },
+      {
+       "say": "and deploys from GitHub with no stored passwords. [pp]",
+       "reveal": 4
+      }
+     ]
+    },
+    {
+     "type": "end",
+     "title": "Cloud & DevOps on Azure and AWS",
+     "links": [
+      "cloudfumes.com",
+      "github.com/cloudfumes/cloudfumes-tutorials"
+     ],
+     "lines": [
+      {
+       "say": "If you'd like your services moved onto Container Apps, [p] or a second opinion on your Azure setup, [p] that's what we do at CloudFumes. [p] The link is in the description. [pp]"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
