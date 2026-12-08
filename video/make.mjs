@@ -22,7 +22,8 @@ import { renderMedia, renderStill, selectComposition } from "@remotion/renderer"
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(HERE, "public");
 const OUT = path.join(HERE, "out");
-const CACHE = path.join(HERE, ".tts-cache");
+// MOCK voices are silent: keep them in their own folder so they can never stand in for real ones.
+const CACHE = path.join(HERE, process.env.MOCK === "1" ? ".tts-mock" : ".tts-cache");
 const FPS = 30;
 const RATE = 48000;
 const MOCK = process.env.MOCK === "1";
@@ -65,7 +66,11 @@ async function sarvam(text, speaker, pace, wav) {
 async function phraseAudio(text, speaker, pace) {
   const id = crypto.createHash("sha1").update(JSON.stringify([text, speaker, pace, process.env.SARVAM_TTS_MODEL || "bulbul:v3"])).digest("hex").slice(0, 16);
   const file = path.join(CACHE, `${id}.wav`);
-  if (fs.existsSync(file)) return file;
+  if (fs.existsSync(file) && !MOCK && fs.statSync(file).size > 0) {
+    const peak = Math.max(...fs.readFileSync(file).subarray(44).filter((_, i) => i % 64 === 1));
+    if (peak > 2) return file;          // real speech
+    fs.rmSync(file);                     // silent leftover: voice it again
+  } else if (fs.existsSync(file)) return file;
   if (MOCK) {
     const words = text.split(/\s+/).length;
     ff(["-f", "lavfi", "-i", `anullsrc=r=${RATE}:cl=mono`, "-t", (words / 2.4).toFixed(2), "-c:a", "pcm_s16le", file]);
