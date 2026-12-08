@@ -1,0 +1,6 @@
+{
+  "identity": "UserAssigned",
+  "maxReplicas": 10,
+  "minReplicas": 0,
+  "revision": "hello-api--ks65ubb"
+}

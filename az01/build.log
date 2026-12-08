@@ -1,8 +1,8 @@
-#10 exporting layers
-#10 exporting layers 0.6s done
-#10 writing image sha256:a965f08b7d7d3bcae7794063bdfc3a4ccf79cbb2c829f5a1dbd9bad1ed5f2edf done
-#10 naming to cloudfumessbx8f1375ef.azurecr.io/hello-api:v1 0.0s done
-#10 DONE 0.6s
-9824221b0d15: Pushed
+#10 exporting to image
+#10 exporting layers 0.1s done
+#10 writing image sha256:52c4110e44b396a6739799235db440307574ff07773f0d6df896dc4a38440db2 done
+#10 naming to cloudfumessbx8f1375ef.azurecr.io/hello-api:v1 done
+#10 DONE 0.1s
+04329ab26b01: Pushed
 54ae9782e24f: Pushed
-v1: digest: sha256:70422d2d08c58ccc032ec7fdacd7035ecba8fe072901484856847b2593607e5a size: 1783
+v1: digest: sha256:bb867d21f8b39a97269578b56890c290b70b3558406f822db3536d0051f8accf size: 1783
