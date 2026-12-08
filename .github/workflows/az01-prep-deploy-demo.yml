@@ -1,0 +1,25 @@
+name: Az01 - prepare the GitHub deploy demo (single revision mode)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  prep:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - run: |
+          set -euo pipefail
+          az config set extension.use_dynamic_install=yes_without_prompt --only-show-errors
+          az extension add --name containerapp --upgrade --only-show-errors
+          az containerapp revision set-mode -n hello-api -g cloudfumes-sandbox --mode single --only-show-errors -o none
+          az containerapp update -n hello-api -g cloudfumes-sandbox --min-replicas 0 --only-show-errors -o none
+          az containerapp revision list -n hello-api -g cloudfumes-sandbox --query "[].{Revision:name,Active:properties.active,Traffic:properties.trafficWeight}" -o table

@@ -1,0 +1,25 @@
+name: Deploy hello-api
+on:
+  push:
+    branches: [main]
+    paths: ["az01-container-apps/app/**"]
+  workflow_dispatch:
+permissions:
+  id-token: write   # lets GitHub ask Azure for a short-lived token
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/container-apps-deploy-action@v2
+        with:
+          appSourcePath: ${{ github.workspace }}/az01-container-apps/app
+          acrName: cloudfumessbx8f1375ef
+          containerAppName: hello-api
+          resourceGroup: cloudfumes-sandbox

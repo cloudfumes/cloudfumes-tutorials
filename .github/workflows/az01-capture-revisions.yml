@@ -1,0 +1,38 @@
+name: Az01 - capture revisions after the GitHub deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - run: |
+          set -euo pipefail
+          az config set extension.use_dynamic_install=yes_without_prompt --only-show-errors
+          az extension add --name containerapp --upgrade --only-show-errors
+          mkdir -p out
+          { echo '$ az containerapp revision list --name hello-api --resource-group cloudfumes-sandbox -o table'
+            az containerapp revision list -n hello-api -g cloudfumes-sandbox --query "[].{Revision:name,Created:properties.createdTime,Active:properties.active,Traffic:properties.trafficWeight,Health:properties.healthState}" -o table
+            URL="https://$(az containerapp show -n hello-api -g cloudfumes-sandbox --query properties.configuration.ingress.fqdn -o tsv)"
+            echo "\$ curl $URL"
+            curl -s -m 60 "$URL/"; echo
+          } 2>&1 | tee out/revisions.txt
+      - if: always()
+        run: |
+          cp -r out /tmp/cap
+          git config user.name "cloudfumes-bot"; git config user.email "support@cloudfumes.com"
+          git fetch origin previews && git checkout -B previews origin/previews
+          mkdir -p az01/github-deploy && cp -r /tmp/cap/. az01/github-deploy/
+          git add az01 && git commit -qm "Az01 GitHub deploy capture" || true
+          git push -q origin previews
