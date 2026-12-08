@@ -2,6 +2,7 @@ import { registerRoot, Composition } from "remotion";
 import "@fontsource/schibsted-grotesk/400.css";
 import "@fontsource/schibsted-grotesk/600.css";
 import "@fontsource/schibsted-grotesk/800.css";
+import "@fontsource/caveat/700.css";
 import { Tutorial, FPS } from "./Tutorial.jsx";
 
 const Root = () => (

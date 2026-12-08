@@ -1,12 +1,19 @@
 // Renders a CloudFumes tutorial video from an episode spec.
 //   node make.mjs ../ep01-night-shift-lead-agent/video/episode.json
-// Voices each chapter (Sarvam with SARVAM_API_KEY, or Gemini with GEMINI_API_KEY; the spec's
-// "voice_provider" picks), times each shot to its share
-// of the narration, and writes out/<slug>.mp4 and out/<slug>.srt (captions for YouTube).
-// MOCK=1 uses a silent placeholder voice, to check the layout without a key.
-// FRAME_RANGE=0-300 renders only part; STILLS=120,900 renders single frames to out/.
+//
+// Narration: Sarvam (Indian English), spoken phrase by phrase so the pauses are real.
+// In a line's text:  [p] = short pause (0.45 s), [pp] = long pause (0.9 s), "..." = a beat (0.35 s).
+// A line can set "pace" (default 0.95; 0.85 = slower, for key points).
+// Each shot has "lines": [{ "say": "...", ...cue }]. A cue (zoom, highlight, dot, reveal, lines, mark,
+// callout) takes effect at the moment its line starts, so the picture follows the words.
+//
+// Writes out/<slug>.mp4 and out/<slug>.srt (captions for YouTube).
+// MOCK=1: silent placeholder voice (layout check without a key). STILLS=120,900: single frames only.
+// FRAME_RANGE=0-300: part of the video. Voice clips are cached in .tts-cache/ by text, so a re-render
+// only pays for lines that changed.
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { bundle } from "@remotion/bundler";
@@ -15,41 +22,18 @@ import { renderMedia, renderStill, selectComposition } from "@remotion/renderer"
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(HERE, "public");
 const OUT = path.join(HERE, "out");
+const CACHE = path.join(HERE, ".tts-cache");
 const FPS = 30;
-const KEY = process.env.GEMINI_API_KEY || "";
+const RATE = 48000;
 const MOCK = process.env.MOCK === "1";
-const API = "https://generativelanguage.googleapis.com/v1beta";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ff = (args) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args]);
 const seconds = (file) => parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).toString());
+const PAUSE = { p: 0.45, pp: 0.9, beat: 0.35, line: 0.3 };
 
-async function api(url, body, tries = 5) {
-  for (let i = 1; ; i++) {
-    const res = await fetch(url, {
-      method: body ? "POST" : "GET",
-      headers: { "x-goog-api-key": KEY, "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (res.ok) return res.json();
-    const text = (await res.text()).replace(/\s+/g, " ").slice(0, 300);
-    if (i >= tries || ![429, 500, 502, 503, 504].includes(res.status)) throw new Error(`Gemini ${res.status}: ${text}`);
-    await sleep(6000 * i);
-  }
-}
+/* ---------- voice ---------- */
 
-let ttsModel = process.env.GEMINI_TTS_MODEL || "";
-async function pickTts() {
-  if (ttsModel) return ttsModel;
-  const names = ((await api(`${API}/models?pageSize=1000`)).models || []).map((m) => m.name.replace(/^models\//, "")).filter((n) => /tts/.test(n));
-  names.sort((a, b) => (/flash/.test(b) ? 1 : 0) - (/flash/.test(a) ? 1 : 0) || (/lite/.test(a) ? 1 : 0) - (/lite/.test(b) ? 1 : 0) || b.localeCompare(a, "en", { numeric: true }));
-  if (!names.length) throw new Error("No Gemini text-to-speech model for this key");
-  ttsModel = names[0];
-  console.log(`Voice model: ${ttsModel}`);
-  return ttsModel;
-}
-
-// Sarvam (Indian English): one request per chapter (a chapter stays under Sarvam's 2,500 characters).
-async function sarvamSpeak(text, speaker, wav) {
+async function sarvam(text, speaker, pace, wav) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new Error("SARVAM_API_KEY is not set");
   let res, rate = 48000;
@@ -58,66 +42,76 @@ async function sarvamSpeak(text, speaker, wav) {
       method: "POST",
       headers: { "api-subscription-key": key, "Content-Type": "application/json" },
       body: JSON.stringify({ text, language_code: "en-IN", model: process.env.SARVAM_TTS_MODEL || "bulbul:v3", speaker,
-        pace: Number(process.env.SARVAM_PACE || 1.0), temperature: 0.6, speech_sample_rate: rate, output_audio_codec: "wav" }),
+        pace, temperature: Number(process.env.SARVAM_TEMPERATURE || 0.75), speech_sample_rate: rate, output_audio_codec: "wav" }),
     });
     if (res.ok) break;
     const body = (await res.text()).replace(/\s+/g, " ").slice(0, 300);
     if (res.status === 400 && rate !== 24000) { rate = 24000; continue; }
-    if (i < 4 && [429, 500, 502, 503, 504].includes(res.status)) { await sleep(5000 * i); continue; }
-    throw new Error(`Sarvam ${res.status}: ${body}`);
+    if (i < 5 && [429, 500, 502, 503, 504].includes(res.status)) { await sleep(4000 * i); continue; }
+    throw new Error(`Sarvam ${res.status} for "${text.slice(0, 60)}": ${body}`);
   }
   const data = await res.json();
   if (!data.audios?.length) throw new Error("Sarvam returned no audio");
-  const parts = data.audios.map((a, i) => { const f = `${wav}.${i}.wav`; fs.writeFileSync(f, Buffer.from(a, "base64")); return f; });
+  const parts = data.audios.map((a, i) => { const f = `${wav}.${i}.raw.wav`; fs.writeFileSync(f, Buffer.from(a, "base64")); return f; });
   const list = `${wav}.txt`;
   fs.writeFileSync(list, parts.map((f) => `file '${f}'`).join("\n"));
+  // trim silence at both ends; we add our own pauses
   ff(["-f", "concat", "-safe", "0", "-i", list, "-af",
-    "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse",
-    "-ar", "48000", "-ac", "1", wav]);
+    "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse",
+    "-ar", String(RATE), "-ac", "1", "-c:a", "pcm_s16le", wav]);
   for (const f of [...parts, list]) fs.rmSync(f);
 }
 
-async function speak(text, voice, direction, wav, provider = "gemini") {
-  if (!MOCK && provider === "sarvam") return sarvamSpeak(text, voice, wav);
+async function phraseAudio(text, speaker, pace) {
+  const id = crypto.createHash("sha1").update(JSON.stringify([text, speaker, pace, process.env.SARVAM_TTS_MODEL || "bulbul:v3"])).digest("hex").slice(0, 16);
+  const file = path.join(CACHE, `${id}.wav`);
+  if (fs.existsSync(file)) return file;
   if (MOCK) {
     const words = text.split(/\s+/).length;
-    ff(["-f", "lavfi", "-i", `anullsrc=r=48000:cl=mono`, "-t", (words / 2.5).toFixed(2), wav]);
-    return;
+    ff(["-f", "lavfi", "-i", `anullsrc=r=${RATE}:cl=mono`, "-t", (words / 2.4).toFixed(2), "-c:a", "pcm_s16le", file]);
+  } else {
+    await sarvam(text, speaker, pace, file);
   }
-  const model = await pickTts();
-  const words = text.split(/\s+/).length;
-  for (let take = 1; take <= 3; take++) {
-    const res = await api(`${API}/models/${model}:generateContent`, {
-      contents: [{ parts: [{ text: `${direction}${text}` }] }],
-      generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
-    });
-    const part = res.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
-    if (!part) throw new Error("No audio came back");
-    const rate = Number((part.inlineData.mimeType || "").match(/rate=(\d+)/)?.[1] || 24000);
-    const pcm = wav + ".pcm";
-    fs.writeFileSync(pcm, Buffer.from(part.inlineData.data, "base64"));
-    ff(["-f", "s16le", "-ar", String(rate), "-ac", "1", "-i", pcm, "-af",
-      "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse",
-      "-ar", "48000", wav]);
-    fs.rmSync(pcm);
-    const d = seconds(wav);
-    // Far longer than the words need usually means the direction was read aloud too.
-    if (d <= words / 2.1 + 3 || take === 3) return;
-    console.log(`  take ${take} is ${d.toFixed(1)} s for ${words} words; taking it again`);
-  }
+  return file;
 }
 
-// Rect helpers for screenshots: fractions of the image.
+function silence(sec) {
+  const file = path.join(CACHE, `silence-${Math.round(sec * 1000)}.wav`);
+  if (!fs.existsSync(file)) ff(["-f", "lavfi", "-i", `anullsrc=r=${RATE}:cl=mono`, "-t", sec.toFixed(3), "-c:a", "pcm_s16le", file]);
+  return file;
+}
+
+// "It's two a.m. [p] Someone..." -> [{text, pause}, ...]
+function phrases(say) {
+  const out = [];
+  const re = /\[(pp|p)\]|\.\.\.|…/g;
+  let last = 0, m;
+  while ((m = re.exec(say))) {
+    const text = say.slice(last, m.index).trim();
+    const pause = m[1] ? PAUSE[m[1]] : PAUSE.beat;
+    if (text) out.push({ text: m[1] ? text : text + "...", pause });
+    else if (out.length) out[out.length - 1].pause += pause;
+    last = m.index + m[0].length;
+  }
+  const rest = say.slice(last).trim();
+  if (rest) out.push({ text: rest, pause: PAUSE.line });
+  return out;
+}
+const plain = (say) => say.replace(/\[(pp|p)\]/g, "").replace(/\s+/g, " ").trim();
+
+/* ---------- screenshots ---------- */
+
 function union(rects) {
   const x = Math.min(...rects.map((r) => r.x)), y = Math.min(...rects.map((r) => r.y));
   const x2 = Math.max(...rects.map((r) => r.x + r.w)), y2 = Math.max(...rects.map((r) => r.y + r.h));
   return { x, y, w: x2 - x, h: y2 - y };
 }
-function frameRect(r, pad = 0.04) {
-  // grow to 16:9 around the centre, with padding, inside the image
+// Grow a rect to 16:9 around its centre (with padding), inside the image.
+function frameRect(r, pad = 0.03, minW = 0.2) {
   let w = r.w + pad * 2, h = r.h + pad * 2;
-  if (w / h > 16 / 9) h = w * 9 / 16; else w = h * 16 / 9;
-  w = Math.min(1, Math.max(w, 0.22)); h = Math.min(1, Math.max(h, 0.22));
+  if (w / h > 16 / 9) h = (w * 9) / 16; else w = (h * 16) / 9;
+  if (w < minW) { w = minW; h = (minW * 9) / 16; }
+  w = Math.min(1, w); h = Math.min(1, h);
   const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
   return { x: Math.min(1 - w, Math.max(0, cx - w / 2)), y: Math.min(1 - h, Math.max(0, cy - h / 2)), w, h };
 }
@@ -128,16 +122,19 @@ const srtTime = (s) => {
   return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)},${p(ms % 1000, 3)}`;
 };
 
+/* ---------- build ---------- */
+
 async function main(specPath) {
   const spec = JSON.parse(fs.readFileSync(specPath, "utf8"));
   const specDir = path.dirname(path.resolve(specPath));
   const slug = spec.slug;
-  const provider = spec.voice_provider || "gemini";
-  if (!MOCK && provider === "gemini" && !KEY) throw new Error("GEMINI_API_KEY is not set");
+  const speaker = spec.sarvam_speaker || "advait";
+  const basePace = spec.pace || 0.95;
   fs.rmSync(PUBLIC, { recursive: true, force: true });
   fs.mkdirSync(path.join(PUBLIC, "voice"), { recursive: true });
   fs.mkdirSync(OUT, { recursive: true });
-  for (const f of fs.readdirSync(path.join(HERE, "assets"))) fs.copyFileSync(path.join(HERE, "assets", f), path.join(PUBLIC, f));
+  fs.mkdirSync(CACHE, { recursive: true });
+  fs.cpSync(path.join(HERE, "assets"), PUBLIC, { recursive: true });
   const capDir = path.join(specDir, spec.captures || "captures");
   let boxes = {};
   if (fs.existsSync(capDir)) {
@@ -146,65 +143,112 @@ async function main(specPath) {
   }
   const rectOf = (names) => {
     const rs = names.map((n) => boxes[n]).filter(Boolean);
-    if (rs.length !== names.length) console.log(`  warning: no box for ${names.filter((n) => !boxes[n]).join(", ")}`);
+    const missing = names.filter((n) => !boxes[n]);
+    if (missing.length) console.log(`  warning: no box for ${missing.join(", ")}`);
     return rs.length ? union(rs) : null;
   };
 
-  const voice = provider === "sarvam" ? spec.sarvam_speaker || "advait" : spec.voice || "Sulafat";
-  const direction = spec.direction || "Say in a warm, clear, friendly teaching voice, like explaining to a smart friend, at a natural pace with small pauses between sentences: ";
-  const chapters = [], shots = [], srt = [];
-  let at = 0;
+  // 1. Voice every phrase (a few at a time), in order.
+  const jobs = [];
+  for (const ch of spec.chapters) for (const s of ch.shots) for (const l of s.lines || []) {
+    l._phrases = phrases(l.say);
+    for (const ph of l._phrases) jobs.push({ ph, pace: l.pace || basePace });
+  }
+  let done = 0;
+  for (let i = 0; i < jobs.length; i += 4) {
+    await Promise.all(jobs.slice(i, i + 4).map(async (j) => { j.ph.file = await phraseAudio(j.ph.text, speaker, j.pace); }));
+    done = Math.min(jobs.length, i + 4);
+    if (done % 40 === 0 || done === jobs.length) console.log(`voice: ${done}/${jobs.length} phrases`);
+  }
+
+  // 2. Lay out each chapter: audio, line start times, shots and cues.
+  const chapters = [], shots = [], srt = [], callouts = [];
+  let at = 0; // seconds
   for (const [ci, ch] of spec.chapters.entries()) {
-    const text = ch.shots.map((s) => (s.say || "").trim()).filter(Boolean).join(" ");
-    let dur = 0, audio = null;
-    if (text) {
-      audio = `voice/ch${String(ci + 1).padStart(2, "0")}.wav`;
-      await speak(text, voice, direction, path.join(PUBLIC, audio), provider);
-      dur = seconds(path.join(PUBLIC, audio));
-      console.log(`chapter ${ci + 1} "${ch.label || ""}": ${dur.toFixed(1)} s`);
-    }
-    const lead = 0.3, tail = ch.tail ?? 0.7;
-    const total = Math.max(dur + lead + tail, ch.shots.reduce((n, s) => n + (s.say ? 0 : s.seconds || 3), 0));
-    const sayChars = ch.shots.reduce((n, s) => n + (s.say ? s.say.length : 0), 0);
-    const fixed = ch.shots.reduce((n, s) => n + (s.say ? 0 : s.seconds || 3), 0);
-    const flexible = Math.max(0, total - fixed);
-    const from = Math.round(at * FPS);
-    // Share the narration time by words, but give every shot at least 2 seconds on screen.
-    const lens = ch.shots.map((s) => (s.say ? flexible * (s.say.length / sayChars) : s.seconds || 3));
-    const MIN = 2.0;
-    const short = lens.map((l, i) => (ch.shots[i].say && l < MIN ? MIN - l : 0));
-    const extra = short.reduce((a, b) => a + b, 0);
-    const donors = lens.map((l, i) => (ch.shots[i].say && l > MIN + 1 ? l - MIN : 0));
-    const pool = donors.reduce((a, b) => a + b, 0);
-    if (extra > 0 && pool > extra) lens.forEach((l, i) => { lens[i] = short[i] ? MIN : l - (donors[i] / pool) * extra; });
-    let t = at;
-    for (const [si, s] of ch.shots.entries()) {
-      const len = lens[si];
-      const shot = { ...s, from: Math.round(t * FPS), frames: Math.max(15, Math.round((t + len) * FPS) - Math.round(t * FPS)) };
-      if (s.type === "image" && !fs.existsSync(path.join(PUBLIC, "captures", s.src || "-"))) {
-        console.log(`  warning: screenshot ${s.src} is missing; showing a title card instead`);
-        Object.assign(shot, { type: "title", title: s.caption || s.fallback || "", sub: s.fallback_sub || null });
-      } else if (s.type === "image") {
-        shot.src = `captures/${s.src}`;
-        const z = s.rect ? s.rect : s.zoom ? rectOf(s.zoom) : null;
-        const zs = s.zoom_from ? rectOf(s.zoom_from) : null;
-        shot.start = zs ? frameRect(zs, s.pad ?? 0.04) : { x: 0, y: 0, w: 1, h: 1 };
-        shot.end = z ? frameRect(z, s.pad ?? (s.rect ? 0 : 0.04)) : shot.start;
-        shot.highlights = (s.highlight || []).map((n) => boxes[n]).filter(Boolean);
+    const lead = 0.5;
+    const files = [silence(lead)];
+    let t = lead;
+    const chStart = at;
+    const shotTimes = [];
+    for (const s of ch.shots) {
+      const start = t;
+      const lineTimes = [];
+      for (const l of s.lines || []) {
+        const ls = t;
+        for (const ph of l._phrases) {
+          files.push(ph.file);
+          t += seconds(ph.file);
+          files.push(silence(ph.pause));
+          t += ph.pause;
+        }
+        lineTimes.push({ start: ls, end: t, line: l });
+        srt.push({ start: chStart + ls, end: chStart + t - 0.1, text: plain(l.say) });
       }
-      if (s.say) srt.push({ start: t + lead, end: t + len, text: s.say });
-      shots.push(shot);
-      t += len;
+      if (!(s.lines || []).length) { t += s.seconds || 3; files.push(silence(s.seconds || 3)); }
+      shotTimes.push({ s, start, end: t, lineTimes });
     }
-    chapters.push({ from, frames: Math.round((at + total) * FPS) - from, label: ch.label || null, audio: audio ? audio : null, voiceStart: lead });
+    t += ch.tail ?? 0.4;
+    files.push(silence(ch.tail ?? 0.4));
+    const audio = `voice/ch${String(ci + 1).padStart(2, "0")}.wav`;
+    const list = path.join(OUT, `ch${ci + 1}.txt`);
+    fs.writeFileSync(list, files.map((f) => `file '${f}'`).join("\n"));
+    ff(["-f", "concat", "-safe", "0", "-i", list, "-c:a", "pcm_s16le", path.join(PUBLIC, audio)]);
+    const total = seconds(path.join(PUBLIC, audio));
+    console.log(`chapter ${ci + 1} "${ch.label || ""}": ${total.toFixed(1)} s`);
+
+    for (const [si, st] of shotTimes.entries()) {
+      const from = Math.round((chStart + (si === 0 ? 0 : st.start - 0.15)) * FPS);
+      const endSec = si + 1 < shotTimes.length ? chStart + shotTimes[si + 1].start - 0.15 : chStart + total;
+      const shot = { ...st.s, from, frames: Math.max(20, Math.round(endSec * FPS) - from) };
+      delete shot.lines;
+      shot.cues = st.lineTimes.map((lt) => {
+        const { say, _phrases, pace, ...cue } = lt.line;
+        return { at: Math.max(0, Math.round((chStart + lt.start) * FPS) - from), ...cue };
+      });
+      if (shot.type === "image") {
+        if (!fs.existsSync(path.join(PUBLIC, "captures", shot.src || "-"))) throw new Error(`screenshot ${shot.src} is missing`);
+        shot.src = `captures/${shot.src}`;
+        const base = shot.rect ? frameRect(shot.rect, 0) : shot.zoom ? frameRect(rectOf(shot.zoom)) : { x: 0, y: 0, w: 1, h: 1 };
+        shot.cues = shot.cues.map((c) => ({
+          ...c,
+          rect: c.rect ? frameRect(c.rect, 0) : c.zoom ? frameRect(rectOf(c.zoom)) : null,
+          highlights: c.highlight ? c.highlight.map((n) => boxes[n]).filter(Boolean) : null,
+        }));
+        let cur = base, hl = (shot.highlight || []).map((n) => boxes[n]).filter(Boolean);
+        for (const c of shot.cues) { if (c.rect) cur = c.rect; else c.rect = cur; if (c.highlights) hl = c.highlights; else c.highlights = hl; }
+        shot.base = base;
+      }
+      for (const c of shot.cues) if (c.callout) callouts.push({ from: shot.from + c.at, frames: Math.min(150, shot.frames - c.at), text: c.callout });
+      shots.push(shot);
+    }
+    chapters.push({ from: Math.round(chStart * FPS), frames: Math.round((chStart + total) * FPS) - Math.round(chStart * FPS), label: ch.label || null, audio });
     at += total;
   }
-  // voice starts a moment into each chapter
-  for (const c of chapters) c.audioFrom = Math.round(c.voiceStart * FPS);
-  const props = { total: Math.round(at * FPS), chapters, shots, music: spec.music ? `${spec.music}.mp3` : null };
+
+  // 3. Sound design: every visible action gets a small sound (synthesised in tools/make_sfx.py).
+  const sfx = [];
+  for (const [i, s] of shots.entries()) {
+    if (i > 0) sfx.push({ at: s.from, name: "whoosh", vol: 0.1 });
+    let lastHl = "";
+    for (const c of s.cues || []) {
+      const at = s.from + c.at;
+      if (s.type === "image" && c.highlights && c.highlights.length && JSON.stringify(c.highlights) !== lastHl) {
+        sfx.push({ at: at + 26, name: "click", vol: 0.35 });
+        lastHl = JSON.stringify(c.highlights);
+      }
+      if (s.type === "diagram" && c.dot) sfx.push({ at, name: "whoosh", vol: 0.14 });
+      if ((s.type === "bullets" || s.type === "table") && c.reveal) sfx.push({ at, name: "pop", vol: 0.22 });
+      if (c.mark) sfx.push({ at, name: "marker", vol: 0.12 });
+      if (c.callout) sfx.push({ at, name: "chime", vol: 0.14 });
+    }
+    if (s.type === "diagram") s.nodes.forEach((n, k) => sfx.push({ at: s.from + 6 + k * 10, name: "marker", vol: 0.1 }));
+  }
+  const props = { total: Math.round(at * FPS), chapters, shots, callouts, sfx, music: spec.music ? `${spec.music}.mp3` : null };
   fs.writeFileSync(path.join(OUT, `${slug}.props.json`), JSON.stringify(props, null, 1));
   fs.writeFileSync(path.join(OUT, `${slug}.srt`), srt.map((c, i) => `${i + 1}\n${srtTime(c.start)} --> ${srtTime(c.end)}\n${c.text}\n`).join("\n"));
-  console.log(`total ${(at / 60).toFixed(1)} min, ${shots.length} shots`);
+  const chapterList = chapters.map((c) => `${Math.floor(c.from / FPS / 60)}:${String(Math.floor(c.from / FPS) % 60).padStart(2, "0")} ${c.label || ""}`).join("\n");
+  fs.writeFileSync(path.join(OUT, `${slug}.chapters.txt`), chapterList + "\n");
+  console.log(`total ${(at / 60).toFixed(2)} min, ${shots.length} shots\n${chapterList}`);
   if (process.env.PROPS_ONLY === "1") return;
 
   const serveUrl = await bundle({ entryPoint: path.join(HERE, "src", "index.jsx"), publicDir: PUBLIC });
@@ -212,7 +256,7 @@ async function main(specPath) {
   const composition = await selectComposition({ serveUrl, id: "Tutorial", inputProps: props, browserExecutable });
   if (process.env.STILLS) {
     for (const fr of process.env.STILLS.split(",").map(Number)) {
-      await renderStill({ composition, serveUrl, inputProps: props, frame: fr, output: path.join(OUT, `still-${fr}.jpg`), imageFormat: "jpeg", jpegQuality: 85, browserExecutable });
+      await renderStill({ composition, serveUrl, inputProps: props, frame: fr, output: path.join(OUT, `still-${fr}.jpg`), imageFormat: "jpeg", jpegQuality: 88, browserExecutable });
       console.log("still", fr);
     }
     return;
@@ -220,12 +264,14 @@ async function main(specPath) {
   const tmp = path.join(OUT, `${slug}.part.mp4`);
   let last = -1;
   await renderMedia({
-    composition, serveUrl, codec: "h264", crf: 23, outputLocation: tmp, inputProps: props, browserExecutable,
+    composition, serveUrl, codec: "h264", crf: 18, outputLocation: tmp, inputProps: props, browserExecutable,
     concurrency: process.env.RENDER_CONCURRENCY ? Number(process.env.RENDER_CONCURRENCY) : null,
     frameRange: process.env.FRAME_RANGE ? process.env.FRAME_RANGE.split("-").map(Number) : null,
     onProgress: ({ progress }) => { const p = Math.floor(progress * 10) * 10; if (p !== last) { last = p; process.stdout.write(` ${p}%`); } },
   });
-  fs.renameSync(tmp, path.join(OUT, `${slug}.mp4`));
+  // Even out the voice and bring the whole mix to YouTube's loudness (-14 LUFS).
+  ff(["-i", tmp, "-c:v", "copy", "-af", "acompressor=threshold=-20dB:ratio=3:attack=5:release=80,loudnorm=I=-14:TP=-1.5:LRA=9", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", path.join(OUT, `${slug}.mp4`)]);
+  fs.rmSync(tmp);
   console.log(`\n${slug}: done`);
 }
 
