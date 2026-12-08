@@ -63,8 +63,39 @@ async function sarvam(text, speaker, pace, wav) {
   for (const f of [...parts, list]) fs.rmSync(f);
 }
 
+
+/** Azure AI Speech (default narrator since 8 Dec 2026: en-US-AndrewNeural). */
+async function azure(text, voice, pace, wav) {
+  const key = process.env.AZURE_SPEECH_KEY, region = process.env.AZURE_SPEECH_REGION;
+  if (!key || !region) throw new Error("AZURE_SPEECH_KEY / AZURE_SPEECH_REGION are not set");
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const rate = `${Math.round((pace - 1) * 100)}%`;
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${voice.slice(0, 5)}">`
+    + `<voice name="${voice}"><prosody rate="${rate}">${esc(text)}</prosody></voice></speak>`;
+  let res;
+  for (let i = 1; ; i++) {
+    res = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: "POST",
+      headers: { "Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml",
+        "X-Microsoft-OutputFormat": "riff-48khz-16bit-mono-pcm", "User-Agent": "cloudfumes-tutorials" },
+      body: ssml,
+    });
+    if (res.ok) break;
+    const body = (await res.text()).slice(0, 300);
+    if (i < 5 && [429, 500, 502, 503, 504].includes(res.status)) { await sleep(4000 * i); continue; }
+    throw new Error(`Azure Speech ${res.status} for "${text.slice(0, 60)}": ${body}`);
+  }
+  const raw = `${wav}.raw.wav`;
+  fs.writeFileSync(raw, Buffer.from(await res.arrayBuffer()));
+  ff(["-i", raw, "-af",
+    "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse",
+    "-ar", String(RATE), "-ac", "1", "-c:a", "pcm_s16le", wav]);
+  fs.rmSync(raw);
+}
+
 async function phraseAudio(text, speaker, pace) {
-  const id = crypto.createHash("sha1").update(JSON.stringify([text, speaker, pace, process.env.SARVAM_TTS_MODEL || "bulbul:v3"])).digest("hex").slice(0, 16);
+  const isAzure = /^[a-z]{2}-[A-Z]{2}-/.test(speaker);
+  const id = crypto.createHash("sha1").update(JSON.stringify([text, speaker, pace, isAzure ? "azure" : (process.env.SARVAM_TTS_MODEL || "bulbul:v3")])).digest("hex").slice(0, 16);
   const file = path.join(CACHE, `${id}.wav`);
   if (fs.existsSync(file) && !MOCK && fs.statSync(file).size > 0) {
     const peak = Math.max(...fs.readFileSync(file).subarray(44).filter((_, i) => i % 64 === 1));
@@ -74,6 +105,8 @@ async function phraseAudio(text, speaker, pace) {
   if (MOCK) {
     const words = text.split(/\s+/).length;
     ff(["-f", "lavfi", "-i", `anullsrc=r=${RATE}:cl=mono`, "-t", (words / 2.4).toFixed(2), "-c:a", "pcm_s16le", file]);
+  } else if (isAzure) {
+    await azure(text, speaker, pace, file);
   } else {
     await sarvam(text, speaker, pace, file);
   }
@@ -133,7 +166,7 @@ async function main(specPath) {
   const spec = JSON.parse(fs.readFileSync(specPath, "utf8"));
   const specDir = path.dirname(path.resolve(specPath));
   const slug = spec.slug;
-  const speaker = spec.sarvam_speaker || "advait";
+  const speaker = spec.voice || spec.sarvam_speaker || "en-US-AndrewNeural";
   const basePace = spec.pace || 0.95;
   fs.rmSync(PUBLIC, { recursive: true, force: true });
   fs.mkdirSync(path.join(PUBLIC, "voice"), { recursive: true });
