@@ -1,6 +1,7 @@
 // Renders a CloudFumes tutorial video from an episode spec.
 //   node make.mjs ../ep01-night-shift-lead-agent/video/episode.json
-// Voices each chapter with Gemini text-to-speech (GEMINI_API_KEY), times each shot to its share
+// Voices each chapter (Sarvam with SARVAM_API_KEY, or Gemini with GEMINI_API_KEY; the spec's
+// "voice_provider" picks), times each shot to its share
 // of the narration, and writes out/<slug>.mp4 and out/<slug>.srt (captions for YouTube).
 // MOCK=1 uses a silent placeholder voice, to check the layout without a key.
 // FRAME_RANGE=0-300 renders only part; STILLS=120,900 renders single frames to out/.
@@ -47,7 +48,37 @@ async function pickTts() {
   return ttsModel;
 }
 
-async function speak(text, voice, direction, wav) {
+// Sarvam (Indian English): one request per chapter (a chapter stays under Sarvam's 2,500 characters).
+async function sarvamSpeak(text, speaker, wav) {
+  const key = process.env.SARVAM_API_KEY;
+  if (!key) throw new Error("SARVAM_API_KEY is not set");
+  let res, rate = 48000;
+  for (let i = 1; ; i++) {
+    res = await fetch("https://api.sarvam.ai/text-to-speech", {
+      method: "POST",
+      headers: { "api-subscription-key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({ text, language_code: "en-IN", model: process.env.SARVAM_TTS_MODEL || "bulbul:v3", speaker,
+        pace: Number(process.env.SARVAM_PACE || 1.0), temperature: 0.6, speech_sample_rate: rate, output_audio_codec: "wav" }),
+    });
+    if (res.ok) break;
+    const body = (await res.text()).replace(/\s+/g, " ").slice(0, 300);
+    if (res.status === 400 && rate !== 24000) { rate = 24000; continue; }
+    if (i < 4 && [429, 500, 502, 503, 504].includes(res.status)) { await sleep(5000 * i); continue; }
+    throw new Error(`Sarvam ${res.status}: ${body}`);
+  }
+  const data = await res.json();
+  if (!data.audios?.length) throw new Error("Sarvam returned no audio");
+  const parts = data.audios.map((a, i) => { const f = `${wav}.${i}.wav`; fs.writeFileSync(f, Buffer.from(a, "base64")); return f; });
+  const list = `${wav}.txt`;
+  fs.writeFileSync(list, parts.map((f) => `file '${f}'`).join("\n"));
+  ff(["-f", "concat", "-safe", "0", "-i", list, "-af",
+    "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse",
+    "-ar", "48000", "-ac", "1", wav]);
+  for (const f of [...parts, list]) fs.rmSync(f);
+}
+
+async function speak(text, voice, direction, wav, provider = "gemini") {
+  if (!MOCK && provider === "sarvam") return sarvamSpeak(text, voice, wav);
   if (MOCK) {
     const words = text.split(/\s+/).length;
     ff(["-f", "lavfi", "-i", `anullsrc=r=48000:cl=mono`, "-t", (words / 2.5).toFixed(2), wav]);
@@ -101,7 +132,8 @@ async function main(specPath) {
   const spec = JSON.parse(fs.readFileSync(specPath, "utf8"));
   const specDir = path.dirname(path.resolve(specPath));
   const slug = spec.slug;
-  if (!KEY && !MOCK) throw new Error("GEMINI_API_KEY is not set");
+  const provider = spec.voice_provider || "gemini";
+  if (!MOCK && provider === "gemini" && !KEY) throw new Error("GEMINI_API_KEY is not set");
   fs.rmSync(PUBLIC, { recursive: true, force: true });
   fs.mkdirSync(path.join(PUBLIC, "voice"), { recursive: true });
   fs.mkdirSync(OUT, { recursive: true });
@@ -118,7 +150,7 @@ async function main(specPath) {
     return rs.length ? union(rs) : null;
   };
 
-  const voice = spec.voice || "Sulafat";
+  const voice = provider === "sarvam" ? spec.sarvam_speaker || "advait" : spec.voice || "Sulafat";
   const direction = spec.direction || "Say in a warm, clear, friendly teaching voice, like explaining to a smart friend, at a natural pace with small pauses between sentences: ";
   const chapters = [], shots = [], srt = [];
   let at = 0;
@@ -127,7 +159,7 @@ async function main(specPath) {
     let dur = 0, audio = null;
     if (text) {
       audio = `voice/ch${String(ci + 1).padStart(2, "0")}.wav`;
-      await speak(text, voice, direction, path.join(PUBLIC, audio));
+      await speak(text, voice, direction, path.join(PUBLIC, audio), provider);
       dur = seconds(path.join(PUBLIC, audio));
       console.log(`chapter ${ci + 1} "${ch.label || ""}": ${dur.toFixed(1)} s`);
     }

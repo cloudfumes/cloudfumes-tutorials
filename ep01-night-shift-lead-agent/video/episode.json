@@ -1,7 +1,8 @@
 {
  "slug": "ep01-night-shift-lead-agent",
- "title": "Build an AI Agent That Answers Your Leads at 2 AM (n8n + Gemini, free)",
- "voice": "Sulafat",
+ "title": "Build an AI Agent That Answers Your Leads at 2 AM (n8n + Claude)",
+ "voice_provider": "sarvam",
+ "sarvam_speaker": "advait",
  "music": "lofi",
  "captures": "captures",
  "chapters": [
@@ -34,9 +35,9 @@
     {
      "type": "title",
      "dark": true,
-     "kicker": "n8n + Gemini · free tools",
+     "kicker": "n8n + Claude",
      "title": "Build an AI agent that answers your leads at 2 AM",
-     "say": "Today we build that agent, step by step, with free tools. Everything you need is linked below."
+     "say": "Today we build that agent, step by step. Everything you need is linked below."
     }
    ]
   },
@@ -62,7 +63,7 @@
       },
       {
        "id": "gemini",
-       "label": "Gemini writes the reply",
+       "label": "Claude writes the reply",
        "x": 800,
        "y": 160,
        "tone": "ember"
@@ -123,7 +124,7 @@
        "brief"
       ]
      ],
-     "say": "Here's the whole agent on one screen. A lead comes in from your website. Gemini, Google's AI, reads it and writes a reply using only your business facts, so it never invents a price. Real enquiries get that reply by email. Spam, like those \"first page of Google\" pitches, gets nothing. Every lead is saved in a table. And every morning, the agent writes you a short briefing."
+     "say": "Here's the whole agent on one screen. A lead comes in from your website. Claude, Anthropic's AI, reads it and writes a reply using only your business facts, so it never invents a price. Real enquiries get that reply by email. Spam, like those \"first page of Google\" pitches, gets nothing. Every lead is saved in a table. And every morning, the agent writes you a short briefing."
     },
     {
      "type": "image",
@@ -151,9 +152,9 @@
      "items": [
       "n8n: runs the agent (free when you host it)",
       "Mailpit: a practice inbox, so nothing reaches real people",
-      "A Gemini API key: free from Google AI Studio"
+      "A Claude API key: from the Claude Console, pay as you go"
      ],
-     "say": "We need three things. n8n, the tool that runs the agent. It's free if you run it yourself. Mailpit, a practice inbox. It catches every email the agent sends, so nothing reaches a real person while we test. And a Gemini API key, free from Google AI Studio."
+     "say": "We need three things. n8n, the tool that runs the agent. It's free if you run it yourself. Mailpit, a practice inbox. It catches every email the agent sends, so nothing reaches a real person while we test. And a Claude API key from the Claude Console. You pay as you go, and a few dollars lasts a long time."
     },
     {
      "type": "terminal",
@@ -196,9 +197,9 @@
      ],
      "rows": [
       [
-       "Gemini API key",
+       "Claude API key",
        "Header Auth",
-       "Name: x-goog-api-key · Value: your key"
+       "Name: x-api-key · Value: your key"
       ],
       [
        "Practice inbox",
@@ -206,7 +207,7 @@
        "Host: mailpit · Port: 1025 · SSL off"
       ]
      ],
-     "say": "In n8n, import the workflow file, and add two credentials: your Gemini key as a Header Auth called x-goog-api-key, and the practice inbox as an SMTP account on host mailpit, port ten twenty-five."
+     "say": "In n8n, import the workflow file, and add two credentials: your Claude key as a Header Auth called x-api-key, and the practice inbox as an SMTP account on host mailpit, port ten twenty-five."
     }
    ]
   },
@@ -236,7 +237,7 @@
     {
      "type": "code",
      "title": "Check the lead",
-     "code": "// Clean up what the website sent, and prepare the request for Gemini.\nconst input = $('Your business settings').item.json;\nconst body = input.body || {};\nconst clean = (v) => String(v ?? '').trim().slice(0, 2000);\n\nconst lead = {\n  name: clean(body.name),\n  email: clean(body.email).toLowerCase(),\n  company: clean(body.company),\n  message: clean(body.message),\n  received_at: new Date().toISOString(),\n};\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(lead.email)) {\n  throw new Error('This lead has no valid email address, so there is nobody to reply to.');\n}",
+     "code": "// Clean up what the website sent, and prepare the request for Claude.\nconst input = $('Your business settings').item.json;\nconst body = input.body || {};\nconst clean = (v) => String(v ?? '').trim().slice(0, 2000);\n\nconst lead = {\n  name: clean(body.name),\n  email: clean(body.email).toLowerCase(),\n  company: clean(body.company),\n  message: clean(body.message),\n  received_at: new Date().toISOString(),\n};\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(lead.email)) {\n  throw new Error('This lead has no valid email address, so there is nobody to reply to.');\n}",
      "highlight": [
       [
        1,
@@ -260,7 +261,7 @@
      "zoom": [
       "Check the lead",
       "Tell the website: got it",
-      "Ask Gemini to write the reply"
+      "Ask Claude to write the reply"
      ],
      "highlight": [
       "Tell the website: got it"
@@ -270,11 +271,11 @@
    ]
   },
   {
-   "label": "Step 2 · Gemini writes the reply",
+   "label": "Step 2 · Claude writes the reply",
    "shots": [
     {
      "type": "code",
-     "title": "The instructions Gemini gets",
+     "title": "The instructions Claude gets",
      "code": "const instructions = `You are the after-hours assistant for ${settings.business_name}.\nA new enquiry arrived while the owner, ${settings.owner_name}, is away.\n\nWrite a short, warm, human reply email (under 120 words):\n- Thank them by first name.\n- Answer only what the business facts below cover. Never invent prices, dates or promises.\n- Invite them to pick a call time with this link: ${settings.booking_link}\n- Sign off as \"${settings.owner_name}'s assistant at ${settings.business_name}\".\n\nAlso classify the enquiry for the owner.\nIf it is a sales pitch for SEO, backlinks, marketing services or similar, set intent to \"spam\".\n\nBusiness facts:\n${settings.business_facts}`;",
      "highlight": [
       [
@@ -290,35 +291,39 @@
        8
       ]
      ],
-     "say": "Step two is the brain. We send Gemini the lead and a set of instructions. Write a short, warm reply. Thank them by first name. Answer only what the business facts cover, never invent prices or promises. Invite them to book a call with this link."
+     "say": "Step two is the brain. We send Claude the lead and a set of instructions. Write a short, warm reply. Thank them by first name. Answer only what the business facts cover, never invent prices or promises. Invite them to book a call with this link."
     },
     {
      "type": "code",
      "title": "Structured answers we can trust",
-     "code": "const geminiRequest = {\n  // ...the lead and the instructions...\n  generationConfig: {\n    temperature: 0.6,\n    thinkingConfig: { thinkingLevel: 'low' },  // a short email needs little \"thinking\": faster and cheaper\n    responseMimeType: 'application/json',\n    responseSchema: {\n      type: 'OBJECT',\n      properties: {\n        intent: { type: 'STRING', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'STRING', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'STRING', description: 'One line for the owner' },\n        reply_subject: { type: 'STRING' },\n        reply_body: { type: 'STRING' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  },\n};",
+     "code": "// Claude fills in a form (a \"tool\") for us, so every answer has the same fields.\nconst claudeRequest = {\n  model: settings.ai_model,\n  max_tokens: 1024,\n  system: instructions,\n  messages: [{\n    role: 'user',\n    content: `Name: ${lead.name}\\nEmail: ${lead.email}\\nCompany: ${lead.company}\\nMessage: ${lead.message}`,\n  }],\n  tools: [{\n    name: 'lead_reply',\n    description: 'Your reply email, and how you classified the enquiry for the owner.',\n    input_schema: {\n      type: 'object',\n      properties: {\n        intent: { type: 'string', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'string', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'string', description: 'One line for the owner' },\n        reply_subject: { type: 'string' },\n        reply_body: { type: 'string' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  }],\n  tool_choice: { type: 'tool', name: 'lead_reply' },\n};",
      "highlight": [
-      [
-       6,
-       7
-      ],
       [
        10,
-       14
+       12
+      ],
+      [
+       16,
+       20
+      ],
+      [
+       25,
+       25
       ]
      ],
-     "say": "We also ask Gemini to fill in a form for us: is this a quote, a question or spam? How urgent is it? And one line for the owner. Asking for structured answers like this means the next steps can trust what comes back."
+     "say": "We also ask Claude to fill in a form for us, which Claude calls a tool: is this a quote, a question or spam? How urgent is it? And one line for the owner. Forcing the answer into this form means the next steps can trust what comes back."
     },
     {
      "type": "code",
      "title": "Structured answers we can trust",
-     "code": "const geminiRequest = {\n  // ...the lead and the instructions...\n  generationConfig: {\n    temperature: 0.6,\n    thinkingConfig: { thinkingLevel: 'low' },  // a short email needs little \"thinking\": faster and cheaper\n    responseMimeType: 'application/json',\n    responseSchema: {\n      type: 'OBJECT',\n      properties: {\n        intent: { type: 'STRING', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'STRING', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'STRING', description: 'One line for the owner' },\n        reply_subject: { type: 'STRING' },\n        reply_body: { type: 'STRING' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  },\n};",
+     "code": "// Claude fills in a form (a \"tool\") for us, so every answer has the same fields.\nconst claudeRequest = {\n  model: settings.ai_model,\n  max_tokens: 1024,\n  system: instructions,\n  messages: [{\n    role: 'user',\n    content: `Name: ${lead.name}\\nEmail: ${lead.email}\\nCompany: ${lead.company}\\nMessage: ${lead.message}`,\n  }],\n  tools: [{\n    name: 'lead_reply',\n    description: 'Your reply email, and how you classified the enquiry for the owner.',\n    input_schema: {\n      type: 'object',\n      properties: {\n        intent: { type: 'string', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'string', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'string', description: 'One line for the owner' },\n        reply_subject: { type: 'string' },\n        reply_body: { type: 'string' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  }],\n  tool_choice: { type: 'tool', name: 'lead_reply' },\n};",
      "highlight": [
       [
-       5,
-       5
+       3,
+       4
       ]
      ],
-     "say": "One more trick: we set Gemini's thinking level to low. A short email doesn't need deep reasoning, so the reply is faster and cheaper."
+     "say": "One more choice: we use Claude Haiku, the fast, low-cost model. A short email doesn't need the biggest model, and each reply costs about three paise."
     }
    ]
   },
@@ -330,7 +335,7 @@
      "src": "canvas.jpg",
      "url": "localhost:5678 · n8n",
      "zoom": [
-      "Read Gemini's answer",
+      "Read Claude's answer",
       "Is it a real enquiry?",
       "Email the reply to the lead"
      ],
@@ -349,7 +354,7 @@
     {
      "type": "code",
      "title": "Prepare the row",
-     "code": "// One row for the Leads table (whether or not the AI could help).\nconst answered = $(\"Read Gemini's answer\").isExecuted;\nconst { lead, ai } = answered ? $(\"Read Gemini's answer\").item.json : $('AI unavailable: keep the lead').item.json;\nreturn { json: {\n  name: lead.name,\n  email: lead.email,\n  company: lead.company,\n  message: lead.message,\n  intent: ai.intent,\n  urgency: ai.urgency,\n  summary: ai.summary,\n  auto_reply: !answered ? 'not sent (AI unavailable)' : ai.intent === 'spam' ? 'no (spam)' : 'sent',\n  received_at: lead.received_at,\n  status: 'new',\n} };",
+     "code": "// One row for the Leads table (whether or not the AI could help).\nconst answered = $(\"Read Claude's answer\").isExecuted;\nconst { lead, ai } = answered ? $(\"Read Claude's answer\").item.json : $('AI unavailable: keep the lead').item.json;\nreturn { json: {\n  name: lead.name,\n  email: lead.email,\n  company: lead.company,\n  message: lead.message,\n  intent: ai.intent,\n  urgency: ai.urgency,\n  summary: ai.summary,\n  auto_reply: !answered ? 'not sent (AI unavailable)' : ai.intent === 'spam' ? 'no (spam)' : 'sent',\n  received_at: lead.received_at,\n  status: 'new',\n} };",
      "highlight": [
       [
        5,
@@ -390,7 +395,7 @@
      "src": "email-priya.jpg",
      "url": "Practice inbox",
      "fallback": "Your morning briefing",
-     "say": "asks Gemini to write a short briefing, who came in, who to call first, how many spam messages were filtered, emails it to you,"
+     "say": "asks Claude to write a short briefing, who came in, who to call first, how many spam messages were filtered, emails it to you,"
     },
     {
      "type": "image",
@@ -471,20 +476,20 @@
      "dark": true,
      "kicker": "Real errors from this build",
      "title": "503: high demand · 429: too many requests",
-     "say": "Here's what most tutorials skip. AI services get busy. While building this, Google's free tier told us \"high demand\" and \"too many requests\" more than once."
+     "say": "Here's what most tutorials skip. AI services get busy. While building this, the free AI tier we started on answered \"high demand\" and \"too many requests\" more than once."
     },
     {
      "type": "image",
      "src": "canvas.jpg",
      "url": "localhost:5678 · n8n",
      "zoom": [
-      "Ask Gemini to write the reply",
+      "Ask Claude to write the reply",
       "Main model busy: try the backup"
      ],
      "highlight": [
       "Main model busy: try the backup"
      ],
-     "say": "So the agent has a plan. It retries, then switches to a backup model."
+     "say": "So the agent has a plan. It retries, then switches to a backup model, Claude Sonnet."
     },
     {
      "type": "image",
@@ -528,19 +533,19 @@
        "Free"
       ],
       [
-       "Gemini free tier",
-       "Free, with daily limits: fine for testing"
+       "Claude Haiku 5.5",
+       "About 3 paise per lead ($0.10 / $0.50 per million tokens)"
       ],
       [
-       "Gemini paid tier",
-       "A fraction of a rupee per lead; higher limits; your data isn't used to improve Google's products"
+       "A hundred leads a month",
+       "About 3 rupees"
       ],
       [
        "Mailpit",
        "Free (testing only)"
       ]
      ],
-     "say": "Costs. n8n on your own machine: free. Gemini's free tier: free, with daily limits, fine for testing. For a real business, use the paid tier: higher limits, and Google doesn't use your data to improve its products, for a fraction of a rupee per lead."
+     "say": "Costs. n8n on your own machine: free. Claude Haiku: about three paise per lead, so a hundred leads a month costs about three rupees. Mailpit: free."
     },
     {
      "type": "code",

@@ -1,6 +1,6 @@
 name: "Ep01 - render the video"
 
-# Voices the approved script with Gemini, renders the 1080p video with Remotion,
+# Voices the approved script with Sarvam (Indian English), renders the 1080p video with Remotion,
 # and publishes it (plus YouTube captions) as a release download.
 on:
   workflow_dispatch:
@@ -29,7 +29,7 @@ jobs:
           cd video && npm ci --no-audit --no-fund
       - name: Voice and render
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
         run: cd video && node make.mjs ../ep01-night-shift-lead-agent/video/episode.json
       - name: Preview and contact sheet (for review)
         run: |

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # End-to-end test: start n8n + Mailpit, load the workflow, send three sample leads,
 # check the replies arrive, then ask for the morning briefing.
-# Needs Docker and GEMINI_API_KEY in the environment.
+# Needs Docker and ANTHROPIC_API_KEY in the environment.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -45,7 +45,7 @@ echo "--- Waiting for the replies (the spam pitch should get none)"
 for _ in $(seq 1 120); do [ "$(count_mail)" -ge 2 ] && break; sleep 2; done
 sleep 15
 replies=$(count_mail)
-# 2 real enquiries -> 2 replies when the AI works. When Gemini is down or out of quota,
+# 2 real enquiries -> 2 replies when the AI works. When the AI is down or out of quota,
 # a lead gets no reply but is still saved and flagged, so 0 or 1 replies is also correct.
 if [ "$replies" -eq 2 ]; then mode="AI working: 2 replies sent, spam ignored"
 elif [ "$replies" -le 1 ]; then mode="AI partly unavailable: $replies reply sent, the other leads kept for a personal reply"

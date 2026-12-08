@@ -4,7 +4,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "e7f68cf3-9b64-468e-a5d9-39bf6b95a5f5",
+      "id": "965ba250-f04b-4255-b5aa-43f960af7ba6",
       "name": "New lead from your website",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "302222b2-bcad-4198-a28e-78329ff8cb3c",
+      "id": "065a7274-8a10-4ca7-b925-263dac77d661",
       "name": "Every morning at 8",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -41,7 +41,7 @@
       }
     },
     {
-      "id": "b1bcf108-c715-4309-90a4-925f20efb8c3",
+      "id": "14e5f241-7225-40ab-8f7b-2c9ae3fa841f",
       "name": "Send the briefing now (for testing)",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -58,7 +58,7 @@
       }
     },
     {
-      "id": "fc7e6ce9-985a-4dff-af81-e6ea099ba01e",
+      "id": "1dc2d6eb-0dcb-45ce-a033-9578b52b2852",
       "name": "Your business settings",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -70,51 +70,51 @@
         "assignments": {
           "assignments": [
             {
-              "id": "74adee3a-38c4-4035-b7bd-ec37526612f3",
+              "id": "9cac3f62-19d3-4447-96ff-e730fbc12dad",
               "name": "business_name",
               "value": "Priya's Bakery",
               "type": "string"
             },
             {
-              "id": "1d272305-a4a0-48cc-9d93-d08949f72d7a",
+              "id": "ab0047f8-c603-4be5-9c8c-8d3477b71813",
               "name": "owner_name",
               "value": "Priya",
               "type": "string"
             },
             {
-              "id": "7ccd2965-c02b-469a-955c-dad212e09c1b",
+              "id": "195b6f24-b90e-4167-bb25-6e289ac174a6",
               "name": "owner_email",
               "value": "priya@priyasbakery.example",
               "type": "string"
             },
             {
-              "id": "22f44289-41d5-4559-b129-28b7a6e0b0c6",
+              "id": "007376f3-fa36-458f-b2db-d050ba21e404",
               "name": "from_email",
               "value": "hello@priyasbakery.example",
               "type": "string"
             },
             {
-              "id": "9e53973c-2517-48be-98ed-36534063f4f5",
+              "id": "4406c9cd-4ced-4abf-8df2-76120afbdfb7",
               "name": "booking_link",
               "value": "https://cal.com/priyas-bakery/15min",
               "type": "string"
             },
             {
-              "id": "f0bca30e-f6c4-4402-886b-44a4ea6d262a",
+              "id": "66d2f9ee-8657-48e0-a3ef-33a1a2a71b54",
               "name": "business_facts",
               "value": "Fresh bread and pastries daily. Custom cakes need 3 days' notice. Wedding cakes are planned in a free 15-minute call. Open 7 am to 7 pm, Monday to Saturday. Delivery within 10 km. Eggless options on request.",
               "type": "string"
             },
             {
-              "id": "75399550-e68a-4083-a688-eed0d1d9e2cd",
-              "name": "gemini_model",
-              "value": "gemini-3.5-flash",
+              "id": "04057bf0-f603-4885-ab5a-7ceb21384406",
+              "name": "ai_model",
+              "value": "claude-haiku-5-5",
               "type": "string"
             },
             {
-              "id": "fa09b170-7744-4b2b-ae2b-aacc99bf2f09",
+              "id": "6caa4eb4-6e34-402b-bc8b-4f3bb490c40a",
               "name": "backup_model",
-              "value": "gemini-3.6-flash",
+              "value": "claude-sonnet-5-5",
               "type": "string"
             }
           ]
@@ -124,7 +124,7 @@
       }
     },
     {
-      "id": "a479dc31-6602-4a24-a932-9a495e6bb739",
+      "id": "827fb60f-775f-4bef-8c1a-9ec842acb079",
       "name": "Make sure the Leads table exists",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -187,7 +187,7 @@
       }
     },
     {
-      "id": "ab646a5f-1e70-4546-916b-54b3b3c5c219",
+      "id": "8b845dac-0377-4e9c-8e1e-d05462a0340e",
       "name": "New lead or morning briefing?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -205,7 +205,7 @@
           },
           "conditions": [
             {
-              "id": "bbfc27d2-a730-47f5-9487-df9c7156fee2",
+              "id": "dbe00181-dc9a-4a70-937f-4724f7ade980",
               "leftValue": "={{ $('Your business settings').item.json.body?.email ?? '' }}",
               "rightValue": "",
               "operator": {
@@ -221,7 +221,7 @@
       }
     },
     {
-      "id": "b8906c67-93c0-4b47-861e-3fdbb0bfc5a0",
+      "id": "7a0cf629-9f12-4f50-8018-0cbb2decd575",
       "name": "Check the lead",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -230,12 +230,12 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Clean up what the website sent, and prepare the request for Gemini.\nconst input = $('Your business settings').item.json;\nconst body = input.body || {};\nconst clean = (v) => String(v ?? '').trim().slice(0, 2000);\n\nconst lead = {\n  name: clean(body.name),\n  email: clean(body.email).toLowerCase(),\n  company: clean(body.company),\n  message: clean(body.message),\n  received_at: new Date().toISOString(),\n};\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(lead.email)) {\n  throw new Error('This lead has no valid email address, so there is nobody to reply to.');\n}\n\nconst settings = {\n  business_name: input.business_name,\n  owner_name: input.owner_name,\n  owner_email: input.owner_email,\n  from_email: input.from_email,\n  booking_link: input.booking_link,\n  business_facts: input.business_facts,\n  gemini_model: input.gemini_model,\n  backup_model: input.backup_model,\n};\n\nconst instructions = `You are the after-hours assistant for ${settings.business_name}.\nA new enquiry arrived while the owner, ${settings.owner_name}, is away.\n\nWrite a short, warm, human reply email (under 120 words):\n- Thank them by first name.\n- Answer only what the business facts below cover. Never invent prices, dates or promises.\n- Invite them to pick a call time with this link: ${settings.booking_link}\n- Sign off as \"${settings.owner_name}'s assistant at ${settings.business_name}\".\n\nAlso classify the enquiry for the owner.\nIf it is a sales pitch for SEO, backlinks, marketing services or similar, set intent to \"spam\".\n\nBusiness facts:\n${settings.business_facts}`;\n\nconst geminiRequest = {\n  system_instruction: { parts: [{ text: instructions }] },\n  contents: [{\n    role: 'user',\n    parts: [{ text: `Name: ${lead.name}\\nEmail: ${lead.email}\\nCompany: ${lead.company}\\nMessage: ${lead.message}` }],\n  }],\n  generationConfig: {\n    temperature: 0.6,\n    thinkingConfig: { thinkingLevel: 'low' },  // a short email needs little \"thinking\": faster and cheaper\n    responseMimeType: 'application/json',\n    responseSchema: {\n      type: 'OBJECT',\n      properties: {\n        intent: { type: 'STRING', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'STRING', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'STRING', description: 'One line for the owner' },\n        reply_subject: { type: 'STRING' },\n        reply_body: { type: 'STRING' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  },\n};\n\nreturn { json: { lead, settings, geminiRequest } };",
+        "jsCode": "// Clean up what the website sent, and prepare the request for Claude.\nconst input = $('Your business settings').item.json;\nconst body = input.body || {};\nconst clean = (v) => String(v ?? '').trim().slice(0, 2000);\n\nconst lead = {\n  name: clean(body.name),\n  email: clean(body.email).toLowerCase(),\n  company: clean(body.company),\n  message: clean(body.message),\n  received_at: new Date().toISOString(),\n};\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(lead.email)) {\n  throw new Error('This lead has no valid email address, so there is nobody to reply to.');\n}\n\nconst settings = {\n  business_name: input.business_name,\n  owner_name: input.owner_name,\n  owner_email: input.owner_email,\n  from_email: input.from_email,\n  booking_link: input.booking_link,\n  business_facts: input.business_facts,\n  ai_model: input.ai_model,\n  backup_model: input.backup_model,\n};\n\nconst instructions = `You are the after-hours assistant for ${settings.business_name}.\nA new enquiry arrived while the owner, ${settings.owner_name}, is away.\n\nWrite a short, warm, human reply email (under 120 words):\n- Thank them by first name.\n- Answer only what the business facts below cover. Never invent prices, dates or promises.\n- Invite them to pick a call time with this link: ${settings.booking_link}\n- Sign off as \"${settings.owner_name}'s assistant at ${settings.business_name}\".\n\nAlso classify the enquiry for the owner.\nIf it is a sales pitch for SEO, backlinks, marketing services or similar, set intent to \"spam\".\n\nBusiness facts:\n${settings.business_facts}`;\n\n// Claude fills in a form (a \"tool\") for us, so every answer has the same fields.\nconst claudeRequest = {\n  model: settings.ai_model,\n  max_tokens: 1024,\n  system: instructions,\n  messages: [{\n    role: 'user',\n    content: `Name: ${lead.name}\\nEmail: ${lead.email}\\nCompany: ${lead.company}\\nMessage: ${lead.message}`,\n  }],\n  tools: [{\n    name: 'lead_reply',\n    description: 'Your reply email, and how you classified the enquiry for the owner.',\n    input_schema: {\n      type: 'object',\n      properties: {\n        intent: { type: 'string', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'string', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'string', description: 'One line for the owner' },\n        reply_subject: { type: 'string' },\n        reply_body: { type: 'string' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  }],\n  tool_choice: { type: 'tool', name: 'lead_reply' },\n};\n\nreturn { json: { lead, settings, claudeRequest } };",
         "mode": "runOnceForEachItem"
       }
     },
     {
-      "id": "57680a54-0a42-4d23-be52-54497443a4cd",
+      "id": "ad44780a-88b5-47d5-b34f-4c53146d4933",
       "name": "Tell the website: got it",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -250,8 +250,8 @@
       }
     },
     {
-      "id": "e8402705-d4b7-464c-ad51-c3eeaab33335",
-      "name": "Ask Gemini to write the reply",
+      "id": "8df6994e-1134-463a-827f-c9c0a12d7cda",
+      "name": "Ask Claude to write the reply",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -263,26 +263,35 @@
       "waitBetweenTries": 5000,
       "parameters": {
         "method": "POST",
-        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $json.settings.gemini_model }}:generateContent",
+        "url": "https://api.anthropic.com/v1/messages",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.geminiRequest) }}",
+        "jsonBody": "={{ JSON.stringify($json.claudeRequest) }}",
         "options": {
           "timeout": 120000
         }
       },
       "credentials": {
         "httpHeaderAuth": {
-          "id": "GeminiKeyCred001",
-          "name": "Gemini API key"
+          "id": "ClaudeKeyCred001",
+          "name": "Claude API key"
         }
       },
       "onError": "continueErrorOutput"
     },
     {
-      "id": "80ccf814-c284-40b7-b420-8437bfe65e5c",
+      "id": "55f08359-95e8-423a-85dc-842c45ddf5e4",
       "name": "Main model busy: try the backup",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -295,27 +304,36 @@
       "waitBetweenTries": 5000,
       "parameters": {
         "method": "POST",
-        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $('Check the lead').item.json.settings.backup_model }}:generateContent",
+        "url": "https://api.anthropic.com/v1/messages",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($('Check the lead').item.json.geminiRequest) }}",
+        "jsonBody": "={{ JSON.stringify({ ...$('Check the lead').item.json.claudeRequest, model: $('Check the lead').item.json.settings.backup_model }) }}",
         "options": {
           "timeout": 120000
         }
       },
       "credentials": {
         "httpHeaderAuth": {
-          "id": "GeminiKeyCred001",
-          "name": "Gemini API key"
+          "id": "ClaudeKeyCred001",
+          "name": "Claude API key"
         }
       },
       "onError": "continueErrorOutput"
     },
     {
-      "id": "34ec23c3-b806-4acc-bb5f-64b255b16278",
-      "name": "Read Gemini's answer",
+      "id": "1b5e9bbd-3223-44cf-803e-77ddee29476a",
+      "name": "Read Claude's answer",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -323,12 +341,12 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Gemini answers with JSON text: turn it into fields we can use.\nconst text = ($json.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');\nlet ai;\ntry {\n  ai = JSON.parse(text);\n} catch (e) {\n  throw new Error('Gemini did not return valid JSON: ' + text.slice(0, 200));\n}\nconst { lead, settings } = $('Check the lead').item.json;\nreturn { json: { lead, settings, ai } };",
+        "jsCode": "// Claude answers by filling in our form: pick out those fields.\nconst form = ($json.content || []).find((b) => b.type === 'tool_use');\nif (!form) throw new Error('Claude did not fill in the reply form: ' + JSON.stringify($json).slice(0, 200));\nconst { lead, settings } = $('Check the lead').item.json;\nreturn { json: { lead, settings, ai: form.input } };",
         "mode": "runOnceForEachItem"
       }
     },
     {
-      "id": "ec2d0502-9292-4176-b85a-007dc5b89af4",
+      "id": "2f19f686-c221-4ea2-8ee9-874781536715",
       "name": "AI unavailable: keep the lead",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -342,7 +360,7 @@
       }
     },
     {
-      "id": "bf1ef8c0-1ac9-489e-90aa-6abf9df21e8f",
+      "id": "c60a421f-1d85-4a7c-93eb-347c1e3709f6",
       "name": "Is it a real enquiry?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -360,7 +378,7 @@
           },
           "conditions": [
             {
-              "id": "4ced7422-fcd3-46e6-adfb-55169ad11fb2",
+              "id": "dfee252d-2bdc-406b-824f-b511bc29f7fc",
               "leftValue": "={{ $json.ai.intent }}",
               "rightValue": "spam",
               "operator": {
@@ -375,7 +393,7 @@
       }
     },
     {
-      "id": "07688f3b-9940-44d5-9003-17c1e71e67ff",
+      "id": "082d0337-a138-4590-bac2-f023934c24cb",
       "name": "Email the reply to the lead",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
@@ -402,7 +420,7 @@
       }
     },
     {
-      "id": "40cf2921-209f-4c50-a348-9a84baba71d6",
+      "id": "00ee2672-0ca1-4d06-9cf6-973bbe677d98",
       "name": "Prepare the row",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -411,12 +429,12 @@
         300
       ],
       "parameters": {
-        "jsCode": "// One row for the Leads table (whether or not the AI could help).\nconst answered = $(\"Read Gemini's answer\").isExecuted;\nconst { lead, ai } = answered ? $(\"Read Gemini's answer\").item.json : $('AI unavailable: keep the lead').item.json;\nreturn { json: {\n  name: lead.name,\n  email: lead.email,\n  company: lead.company,\n  message: lead.message,\n  intent: ai.intent,\n  urgency: ai.urgency,\n  summary: ai.summary,\n  auto_reply: !answered ? 'not sent (AI unavailable)' : ai.intent === 'spam' ? 'no (spam)' : 'sent',\n  received_at: lead.received_at,\n  status: 'new',\n} };",
+        "jsCode": "// One row for the Leads table (whether or not the AI could help).\nconst answered = $(\"Read Claude's answer\").isExecuted;\nconst { lead, ai } = answered ? $(\"Read Claude's answer\").item.json : $('AI unavailable: keep the lead').item.json;\nreturn { json: {\n  name: lead.name,\n  email: lead.email,\n  company: lead.company,\n  message: lead.message,\n  intent: ai.intent,\n  urgency: ai.urgency,\n  summary: ai.summary,\n  auto_reply: !answered ? 'not sent (AI unavailable)' : ai.intent === 'spam' ? 'no (spam)' : 'sent',\n  received_at: lead.received_at,\n  status: 'new',\n} };",
         "mode": "runOnceForEachItem"
       }
     },
     {
-      "id": "6ba8d868-d67f-4e85-983d-a580571104a7",
+      "id": "af894a92-948b-4829-b3f7-80f71c8133d3",
       "name": "Save the lead to the Leads table",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -440,7 +458,7 @@
       }
     },
     {
-      "id": "a67367a2-ceb4-4b3b-a795-7c018315a5aa",
+      "id": "2c331326-8303-4adc-af2d-62996946dfbd",
       "name": "Get last night's leads",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -470,7 +488,7 @@
       }
     },
     {
-      "id": "ea9ad2e6-ed6f-42ef-89be-7a6285f5b053",
+      "id": "28bf7021-62a9-479b-bddd-d2097280ad24",
       "name": "Write the briefing request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -479,12 +497,12 @@
         700
       ],
       "parameters": {
-        "jsCode": "// Turn last night's rows into a request for a short briefing.\nconst s = $('Your business settings').first().json;\nconst settings = {\n  owner_name: s.owner_name, owner_email: s.owner_email, from_email: s.from_email,\n  business_name: s.business_name, gemini_model: s.gemini_model, backup_model: s.backup_model,\n};\nconst leads = $input.all().map((i) => i.json);\nconst list = leads.map((l, i) =>\n  `${i + 1}. ${l.name || '(no name)'} <${l.email}>${l.company ? ', ' + l.company : ''}` +\n  ` | ${l.intent}, ${l.urgency} urgency | ${l.summary} | auto-reply: ${l.auto_reply} | ${l.received_at}`\n).join('\\n');\n\nconst geminiRequest = {\n  contents: [{ parts: [{ text:\n`Write a short morning briefing email for ${settings.owner_name}, owner of ${settings.business_name}.\nPlain text, under 180 words, friendly and direct. Start with \"Good morning ${settings.owner_name},\".\nSay how many enquiries came in overnight, which to call first (high urgency first) and why,\none line per real enquiry, and how many spam messages were filtered.\nDo not invent anything that is not in the list.\n\nOvernight enquiries (${leads.length}):\n${list}` }] }],\n  generationConfig: { temperature: 0.5, thinkingConfig: { thinkingLevel: 'low' } },\n};\n\nreturn [{ json: { settings, count: leads.length, plain_list: list, geminiRequest } }];"
+        "jsCode": "// Turn last night's rows into a request for a short briefing.\nconst s = $('Your business settings').first().json;\nconst settings = {\n  owner_name: s.owner_name, owner_email: s.owner_email, from_email: s.from_email,\n  business_name: s.business_name, ai_model: s.ai_model, backup_model: s.backup_model,\n};\nconst leads = $input.all().map((i) => i.json);\nconst list = leads.map((l, i) =>\n  `${i + 1}. ${l.name || '(no name)'} <${l.email}>${l.company ? ', ' + l.company : ''}` +\n  ` | ${l.intent}, ${l.urgency} urgency | ${l.summary} | auto-reply: ${l.auto_reply} | ${l.received_at}`\n).join('\\n');\n\nconst claudeRequest = {\n  model: settings.ai_model,\n  max_tokens: 700,\n  messages: [{ role: 'user', content:\n`Write a short morning briefing email for ${settings.owner_name}, owner of ${settings.business_name}.\nPlain text, under 180 words, friendly and direct. Start with \"Good morning ${settings.owner_name},\".\nSay how many enquiries came in overnight, which to call first (high urgency first) and why,\none line per real enquiry, and how many spam messages were filtered.\nDo not invent anything that is not in the list.\n\nOvernight enquiries (${leads.length}):\n${list}` }],\n};\n\nreturn [{ json: { settings, count: leads.length, plain_list: list, claudeRequest } }];"
       }
     },
     {
-      "id": "abc59cd5-12ba-4c49-bdc9-84fdd662fd62",
-      "name": "Ask Gemini for the briefing",
+      "id": "27f17093-c3f5-4872-8a65-a1ba06dfc8e6",
+      "name": "Ask Claude for the briefing",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -496,26 +514,35 @@
       "waitBetweenTries": 5000,
       "parameters": {
         "method": "POST",
-        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $json.settings.gemini_model }}:generateContent",
+        "url": "https://api.anthropic.com/v1/messages",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.geminiRequest) }}",
+        "jsonBody": "={{ JSON.stringify($json.claudeRequest) }}",
         "options": {
           "timeout": 120000
         }
       },
       "credentials": {
         "httpHeaderAuth": {
-          "id": "GeminiKeyCred001",
-          "name": "Gemini API key"
+          "id": "ClaudeKeyCred001",
+          "name": "Claude API key"
         }
       },
       "onError": "continueErrorOutput"
     },
     {
-      "id": "30aaa3bc-2115-48fd-a192-30cf23eb3fe1",
+      "id": "cbeccd5c-f767-4c6a-9801-c1f93adbf914",
       "name": "Briefing: try the backup model",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -528,26 +555,35 @@
       "waitBetweenTries": 5000,
       "parameters": {
         "method": "POST",
-        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $('Write the briefing request').item.json.settings.backup_model }}:generateContent",
+        "url": "https://api.anthropic.com/v1/messages",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($('Write the briefing request').item.json.geminiRequest) }}",
+        "jsonBody": "={{ JSON.stringify({ ...$('Write the briefing request').item.json.claudeRequest, model: $('Write the briefing request').item.json.settings.backup_model }) }}",
         "options": {
           "timeout": 120000
         }
       },
       "credentials": {
         "httpHeaderAuth": {
-          "id": "GeminiKeyCred001",
-          "name": "Gemini API key"
+          "id": "ClaudeKeyCred001",
+          "name": "Claude API key"
         }
       },
       "onError": "continueErrorOutput"
     },
     {
-      "id": "ace8a4d9-b859-4ce3-b7e9-ec859f4e95d5",
+      "id": "ca5e96af-03c2-4913-b98b-f22a859575be",
       "name": "AI unavailable: plain list",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -556,12 +592,12 @@
         900
       ],
       "parameters": {
-        "jsCode": "// Gemini is down: send the plain list instead of a written briefing.\nconst r = $('Write the briefing request').item.json;\nreturn { json: { candidates: [{ content: { parts: [{ text:\n  `Good morning ${r.settings.owner_name},\\n\\nThe AI was unavailable, so here is the plain list of ` +\n  `${r.count} overnight enquiries:\\n\\n${r.plain_list}` }] } }] } };",
+        "jsCode": "// Claude is unavailable: send the plain list instead of a written briefing.\nconst r = $('Write the briefing request').item.json;\nreturn { json: { content: [{ type: 'text', text:\n  `Good morning ${r.settings.owner_name},\\n\\nThe AI was unavailable, so here is the plain list of ` +\n  `${r.count} overnight enquiries:\\n\\n${r.plain_list}` }] } };",
         "mode": "runOnceForEachItem"
       }
     },
     {
-      "id": "ed4c164e-4429-42ee-add5-a0076b2b138b",
+      "id": "4720e0a9-0c1d-4528-b04c-701d2b84139e",
       "name": "Email the briefing to you",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
@@ -574,7 +610,7 @@
         "toEmail": "={{ $('Write the briefing request').item.json.settings.owner_email }}",
         "subject": "=Overnight enquiries: {{ $('Write the briefing request').item.json.count }}",
         "emailFormat": "text",
-        "text": "={{ $json.candidates[0].content.parts.map(p => p.text || '').join('') }}",
+        "text": "={{ ($json.content || []).filter(b => b.type === 'text').map(b => b.text).join('') }}",
         "options": {
           "appendAttribution": false
         }
@@ -587,7 +623,7 @@
       }
     },
     {
-      "id": "8d9e5575-d99e-40d8-969c-51250745e9e7",
+      "id": "a93f7f4e-6091-4787-bbe2-b77e4b34e709",
       "name": "List the leads we just briefed",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -600,7 +636,7 @@
       }
     },
     {
-      "id": "ad20f707-3eee-464e-bbcf-cd143d9d269c",
+      "id": "ee9e463b-f6bc-462a-b54e-81a7f0c45739",
       "name": "Mark them as briefed",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -636,7 +672,7 @@
       }
     },
     {
-      "id": "10174512-39df-46d8-a70a-81af1c555aa7",
+      "id": "2b234c90-2fbd-46d4-b5ba-19c37c485bac",
       "name": "Done: show which leads were briefed",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -650,7 +686,7 @@
       }
     },
     {
-      "id": "a6a652b9-2779-484b-901f-a62c444e7f75",
+      "id": "573e5097-6ab7-47ac-b352-6dd9bbdbc2c7",
       "name": "Note: how it works",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -661,7 +697,7 @@
       "parameters": {
         "width": 860,
         "height": 220,
-        "content": "## Night-shift lead agent\n1. A lead arrives from your website form (POST /webhook/new-lead).\n2. Gemini writes a warm reply from **your business facts** and sorts out spam (with a backup model if the first is busy).\n3. Real enquiries get the reply by email within a minute; every lead goes into the **Night-shift leads** table.\n4. At 8 am you get one briefing email: who to call first.\n\nEdit **Your business settings**, add your Gemini key and email (SMTP) credentials, then Publish."
+        "content": "## Night-shift lead agent\n1. A lead arrives from your website form (POST /webhook/new-lead).\n2. Claude writes a warm reply from **your business facts** and sorts out spam (with a backup model if the first is busy).\n3. Real enquiries get the reply by email within a minute; every lead goes into the **Night-shift leads** table.\n4. At 8 am you get one briefing email: who to call first.\n\nEdit **Your business settings**, add your Claude API key and email (SMTP) credentials, then Publish."
       }
     }
   ],
@@ -748,18 +784,18 @@
             "index": 0
           },
           {
-            "node": "Ask Gemini to write the reply",
+            "node": "Ask Claude to write the reply",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Ask Gemini to write the reply": {
+    "Ask Claude to write the reply": {
       "main": [
         [
           {
-            "node": "Read Gemini's answer",
+            "node": "Read Claude's answer",
             "type": "main",
             "index": 0
           }
@@ -777,7 +813,7 @@
       "main": [
         [
           {
-            "node": "Read Gemini's answer",
+            "node": "Read Claude's answer",
             "type": "main",
             "index": 0
           }
@@ -802,7 +838,7 @@
         ]
       ]
     },
-    "Read Gemini's answer": {
+    "Read Claude's answer": {
       "main": [
         [
           {
@@ -868,14 +904,14 @@
       "main": [
         [
           {
-            "node": "Ask Gemini for the briefing",
+            "node": "Ask Claude for the briefing",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Ask Gemini for the briefing": {
+    "Ask Claude for the briefing": {
       "main": [
         [
           {

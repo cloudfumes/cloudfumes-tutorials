@@ -64,7 +64,7 @@ log("node boxes", Object.keys(boxes).length);
 // 3. A few node panels, opened the way a viewer would (double-click).
 const panels = [
   ["Your business settings", "node-settings"],
-  ["Ask Gemini to write the reply", "node-gemini"],
+  ["Ask Claude to write the reply", "node-claude"],
   ["Email the reply to the lead", "node-email"],
   ["Is it a real enquiry?", "node-if"],
   ["Save the lead to the Leads table", "node-save"],

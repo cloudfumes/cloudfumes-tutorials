@@ -1,7 +1,7 @@
 name: "Ep01 - capture screenshots for the video"
 
 # Runs the agent with the three sample leads, then photographs n8n and the practice inbox.
-# Manual only: each run makes about six Gemini calls.
+# Manual only: each run makes about six Claude calls (well under one rupee).
 on:
   workflow_dispatch:
 
@@ -24,7 +24,7 @@ jobs:
           node-version: 22
       - name: Run the agent with the sample leads
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: ep01-night-shift-lead-agent/tests/run-e2e.sh
       - name: Install the browser
         run: |

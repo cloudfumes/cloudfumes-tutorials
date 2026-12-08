@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run the agent end to end
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: ep01-night-shift-lead-agent/tests/run-e2e.sh
       - name: n8n log (on failure)
         if: failure()
