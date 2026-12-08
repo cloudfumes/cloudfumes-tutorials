@@ -1,0 +1,33 @@
+name: Voice samples (Azure Speech)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  samples:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the samples
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: python3 tools/voice_samples.py
+      - name: Save them on the previews branch (for review)
+        run: |
+          mkdir -p /tmp/out && cp -r samples /tmp/out/voice-samples
+          git config user.name "cloudfumes-bot"
+          git config user.email "support@cloudfumes.com"
+          git fetch origin previews || true
+          if git rev-parse --verify origin/previews >/dev/null 2>&1; then
+            git checkout -B previews origin/previews
+          else
+            git checkout --orphan previews && git rm -rfq . || true
+          fi
+          rm -rf voice-samples && cp -r /tmp/out/voice-samples .
+          git add voice-samples
+          git commit -qm "Voice samples" || true
+          git push -q origin previews
