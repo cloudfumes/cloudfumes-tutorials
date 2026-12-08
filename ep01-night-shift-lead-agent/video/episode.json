@@ -296,19 +296,19 @@
     {
      "type": "code",
      "title": "Structured answers we can trust",
-     "code": "// Claude fills in a form (a \"tool\") for us, so every answer has the same fields.\nconst claudeRequest = {\n  model: settings.ai_model,\n  max_tokens: 1024,\n  system: instructions,\n  messages: [{\n    role: 'user',\n    content: `Name: ${lead.name}\\nEmail: ${lead.email}\\nCompany: ${lead.company}\\nMessage: ${lead.message}`,\n  }],\n  tools: [{\n    name: 'lead_reply',\n    description: 'Your reply email, and how you classified the enquiry for the owner.',\n    input_schema: {\n      type: 'object',\n      properties: {\n        intent: { type: 'string', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'string', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'string', description: 'One line for the owner' },\n        reply_subject: { type: 'string' },\n        reply_body: { type: 'string' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  }],\n  tool_choice: { type: 'tool', name: 'lead_reply' },\n};",
+     "code": "// Claude fills in a form (a \"tool\") for us, so every answer has the same fields.\nconst claudeRequest = {\n  model: settings.ai_model,\n  max_tokens: 2000,\n  output_config: { effort: 'low' },  // a short email needs little \"thinking\": faster and cheaper\n  system: instructions,\n  messages: [{\n    role: 'user',\n    content: `Name: ${lead.name}\\nEmail: ${lead.email}\\nCompany: ${lead.company}\\nMessage: ${lead.message}`,\n  }],\n  tools: [{\n    name: 'lead_reply',\n    description: 'Your reply email, and how you classified the enquiry for the owner.',\n    input_schema: {\n      type: 'object',\n      properties: {\n        intent: { type: 'string', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'string', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'string', description: 'One line for the owner' },\n        reply_subject: { type: 'string' },\n        reply_body: { type: 'string' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  }],\n  tool_choice: { type: 'tool', name: 'lead_reply' },\n};",
      "highlight": [
       [
-       10,
-       12
+       11,
+       13
       ],
       [
-       16,
-       20
+       17,
+       21
       ],
       [
-       25,
-       25
+       26,
+       26
       ]
      ],
      "say": "We also ask Claude to fill in a form for us, which Claude calls a tool: is this a quote, a question or spam? How urgent is it? And one line for the owner. Forcing the answer into this form means the next steps can trust what comes back."
@@ -316,14 +316,14 @@
     {
      "type": "code",
      "title": "Structured answers we can trust",
-     "code": "// Claude fills in a form (a \"tool\") for us, so every answer has the same fields.\nconst claudeRequest = {\n  model: settings.ai_model,\n  max_tokens: 1024,\n  system: instructions,\n  messages: [{\n    role: 'user',\n    content: `Name: ${lead.name}\\nEmail: ${lead.email}\\nCompany: ${lead.company}\\nMessage: ${lead.message}`,\n  }],\n  tools: [{\n    name: 'lead_reply',\n    description: 'Your reply email, and how you classified the enquiry for the owner.',\n    input_schema: {\n      type: 'object',\n      properties: {\n        intent: { type: 'string', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'string', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'string', description: 'One line for the owner' },\n        reply_subject: { type: 'string' },\n        reply_body: { type: 'string' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  }],\n  tool_choice: { type: 'tool', name: 'lead_reply' },\n};",
+     "code": "// Claude fills in a form (a \"tool\") for us, so every answer has the same fields.\nconst claudeRequest = {\n  model: settings.ai_model,\n  max_tokens: 2000,\n  output_config: { effort: 'low' },  // a short email needs little \"thinking\": faster and cheaper\n  system: instructions,\n  messages: [{\n    role: 'user',\n    content: `Name: ${lead.name}\\nEmail: ${lead.email}\\nCompany: ${lead.company}\\nMessage: ${lead.message}`,\n  }],\n  tools: [{\n    name: 'lead_reply',\n    description: 'Your reply email, and how you classified the enquiry for the owner.',\n    input_schema: {\n      type: 'object',\n      properties: {\n        intent: { type: 'string', enum: ['quote', 'question', 'support', 'spam', 'other'] },\n        urgency: { type: 'string', enum: ['high', 'medium', 'low'] },\n        summary: { type: 'string', description: 'One line for the owner' },\n        reply_subject: { type: 'string' },\n        reply_body: { type: 'string' },\n      },\n      required: ['intent', 'urgency', 'summary', 'reply_subject', 'reply_body'],\n    },\n  }],\n  tool_choice: { type: 'tool', name: 'lead_reply' },\n};",
      "highlight": [
       [
        3,
-       4
+       5
       ]
      ],
-     "say": "One more choice: we use Claude Haiku, the fast, low-cost model. A short email doesn't need the biggest model, and each reply costs about three paise."
+     "say": "One more choice: we use Claude Haiku, the fast, low-cost model, with its effort set to low. A short email doesn't need deep thinking, so the reply is faster, and each one costs about three paise."
     }
    ]
   },
