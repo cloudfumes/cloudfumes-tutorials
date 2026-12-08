@@ -69,4 +69,5 @@ fi
 wait_mail $((replies + 1)) 200 || true
 
 python3 tests/show_inbox.py | tee inbox.txt
+grep -q "Good morning" inbox.txt || { echo "The morning briefing email is empty"; exit 1; }
 echo "PASS ($mode): all 3 leads saved and covered in the morning briefing"

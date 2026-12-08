@@ -4,7 +4,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "965ba250-f04b-4255-b5aa-43f960af7ba6",
+      "id": "1682f007-0275-48be-b54f-3e4e42a448e9",
       "name": "New lead from your website",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "065a7274-8a10-4ca7-b925-263dac77d661",
+      "id": "6d5bce64-093a-41a2-91cb-462cca54efec",
       "name": "Every morning at 8",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -41,7 +41,7 @@
       }
     },
     {
-      "id": "14e5f241-7225-40ab-8f7b-2c9ae3fa841f",
+      "id": "4108ace9-315d-4dd5-b8ae-56880694f90f",
       "name": "Send the briefing now (for testing)",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -58,7 +58,7 @@
       }
     },
     {
-      "id": "1dc2d6eb-0dcb-45ce-a033-9578b52b2852",
+      "id": "b034b43f-7b04-4d28-922a-df6d997c2d93",
       "name": "Your business settings",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -70,49 +70,49 @@
         "assignments": {
           "assignments": [
             {
-              "id": "9cac3f62-19d3-4447-96ff-e730fbc12dad",
+              "id": "244dfc6b-cb2d-4025-9c2c-16452e07fb4f",
               "name": "business_name",
               "value": "Priya's Bakery",
               "type": "string"
             },
             {
-              "id": "ab0047f8-c603-4be5-9c8c-8d3477b71813",
+              "id": "21037324-2681-474d-b329-cbe18ce5d94e",
               "name": "owner_name",
               "value": "Priya",
               "type": "string"
             },
             {
-              "id": "195b6f24-b90e-4167-bb25-6e289ac174a6",
+              "id": "961fbc60-1416-42c3-af01-4246ac73396a",
               "name": "owner_email",
               "value": "priya@priyasbakery.example",
               "type": "string"
             },
             {
-              "id": "007376f3-fa36-458f-b2db-d050ba21e404",
+              "id": "348f1d81-7647-482a-aa5a-7e768d28438e",
               "name": "from_email",
               "value": "hello@priyasbakery.example",
               "type": "string"
             },
             {
-              "id": "4406c9cd-4ced-4abf-8df2-76120afbdfb7",
+              "id": "060b33c2-1de2-4614-973e-acf055b902b8",
               "name": "booking_link",
               "value": "https://cal.com/priyas-bakery/15min",
               "type": "string"
             },
             {
-              "id": "66d2f9ee-8657-48e0-a3ef-33a1a2a71b54",
+              "id": "7b232a28-075d-4660-a098-8666808dbdca",
               "name": "business_facts",
               "value": "Fresh bread and pastries daily. Custom cakes need 3 days' notice. Wedding cakes are planned in a free 15-minute call. Open 7 am to 7 pm, Monday to Saturday. Delivery within 10 km. Eggless options on request.",
               "type": "string"
             },
             {
-              "id": "04057bf0-f603-4885-ab5a-7ceb21384406",
+              "id": "35eb5d42-815f-47b6-a0c4-44983cefb710",
               "name": "ai_model",
               "value": "claude-haiku-5-5",
               "type": "string"
             },
             {
-              "id": "6caa4eb4-6e34-402b-bc8b-4f3bb490c40a",
+              "id": "73d4a4b6-393e-4f4c-a652-bab2954eb33a",
               "name": "backup_model",
               "value": "claude-sonnet-5-5",
               "type": "string"
@@ -124,7 +124,7 @@
       }
     },
     {
-      "id": "827fb60f-775f-4bef-8c1a-9ec842acb079",
+      "id": "525754db-40cd-4921-a88a-064cd6a8bcd6",
       "name": "Make sure the Leads table exists",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -187,7 +187,7 @@
       }
     },
     {
-      "id": "8b845dac-0377-4e9c-8e1e-d05462a0340e",
+      "id": "01460f04-332a-4fdc-94f7-43689458a4d2",
       "name": "New lead or morning briefing?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -205,7 +205,7 @@
           },
           "conditions": [
             {
-              "id": "dbe00181-dc9a-4a70-937f-4724f7ade980",
+              "id": "f8cd4018-c263-4831-9239-3c079d12e230",
               "leftValue": "={{ $('Your business settings').item.json.body?.email ?? '' }}",
               "rightValue": "",
               "operator": {
@@ -221,7 +221,7 @@
       }
     },
     {
-      "id": "7a0cf629-9f12-4f50-8018-0cbb2decd575",
+      "id": "25ac20be-9206-4359-bb2b-b6f48ff60a53",
       "name": "Check the lead",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -235,7 +235,7 @@
       }
     },
     {
-      "id": "ad44780a-88b5-47d5-b34f-4c53146d4933",
+      "id": "ba230765-641c-4a3a-86a2-5d8c589585dc",
       "name": "Tell the website: got it",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -250,7 +250,7 @@
       }
     },
     {
-      "id": "8df6994e-1134-463a-827f-c9c0a12d7cda",
+      "id": "9087b9a1-b75e-42d1-a858-adfb44fb3420",
       "name": "Ask Claude to write the reply",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -291,7 +291,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "55f08359-95e8-423a-85dc-842c45ddf5e4",
+      "id": "155adcaf-815c-4b6b-818e-8e5025fbeab2",
       "name": "Main model busy: try the backup",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -332,7 +332,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "1b5e9bbd-3223-44cf-803e-77ddee29476a",
+      "id": "a366e366-8633-42b1-bd21-9ec911a96a68",
       "name": "Read Claude's answer",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -346,7 +346,7 @@
       }
     },
     {
-      "id": "2f19f686-c221-4ea2-8ee9-874781536715",
+      "id": "49e089a6-d786-4517-a770-71b2295fdfc5",
       "name": "AI unavailable: keep the lead",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -360,7 +360,7 @@
       }
     },
     {
-      "id": "c60a421f-1d85-4a7c-93eb-347c1e3709f6",
+      "id": "b83fd7af-5098-4d2f-95a3-6fee9b0d33d4",
       "name": "Is it a real enquiry?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -378,7 +378,7 @@
           },
           "conditions": [
             {
-              "id": "dfee252d-2bdc-406b-824f-b511bc29f7fc",
+              "id": "5bb0b4c9-f27e-4d82-b090-06cd4435218e",
               "leftValue": "={{ $json.ai.intent }}",
               "rightValue": "spam",
               "operator": {
@@ -393,7 +393,7 @@
       }
     },
     {
-      "id": "082d0337-a138-4590-bac2-f023934c24cb",
+      "id": "af534f4a-fd4f-4dbe-817e-826ea4e051b0",
       "name": "Email the reply to the lead",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
@@ -420,7 +420,7 @@
       }
     },
     {
-      "id": "00ee2672-0ca1-4d06-9cf6-973bbe677d98",
+      "id": "92b262ec-b338-462f-b837-ceb6b699770a",
       "name": "Prepare the row",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -434,7 +434,7 @@
       }
     },
     {
-      "id": "af894a92-948b-4829-b3f7-80f71c8133d3",
+      "id": "fef04dc3-ab98-49f4-a233-f8b9c269d56b",
       "name": "Save the lead to the Leads table",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -458,7 +458,7 @@
       }
     },
     {
-      "id": "2c331326-8303-4adc-af2d-62996946dfbd",
+      "id": "5b3a06ed-6d3f-4dbd-bdba-55f6c4c2de99",
       "name": "Get last night's leads",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -488,7 +488,7 @@
       }
     },
     {
-      "id": "28bf7021-62a9-479b-bddd-d2097280ad24",
+      "id": "27fb75ad-5766-4cc3-9736-ac2b4a229ec0",
       "name": "Write the briefing request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -501,7 +501,7 @@
       }
     },
     {
-      "id": "27f17093-c3f5-4872-8a65-a1ba06dfc8e6",
+      "id": "9f5e2471-992a-4d9b-be13-fc72693b15f2",
       "name": "Ask Claude for the briefing",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -542,7 +542,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "cbeccd5c-f767-4c6a-9801-c1f93adbf914",
+      "id": "c9a74ec9-df9e-4d23-9baa-7082febf6f27",
       "name": "Briefing: try the backup model",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -583,26 +583,25 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "ca5e96af-03c2-4913-b98b-f22a859575be",
-      "name": "AI unavailable: plain list",
+      "id": "8e10ef84-ea48-4b47-95a2-21f0d7b7661a",
+      "name": "Read the briefing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1780,
-        900
+        760
       ],
       "parameters": {
-        "jsCode": "// Claude is unavailable: send the plain list instead of a written briefing.\nconst r = $('Write the briefing request').item.json;\nreturn { json: { content: [{ type: 'text', text:\n  `Good morning ${r.settings.owner_name},\\n\\nThe AI was unavailable, so here is the plain list of ` +\n  `${r.count} overnight enquiries:\\n\\n${r.plain_list}` }] } };",
-        "mode": "runOnceForEachItem"
+        "jsCode": "// Take Claude's briefing text. If the AI was unavailable (or sent nothing back),\n// send the plain list instead, so you never get an empty email.\nconst r = $('Write the briefing request').first().json;\nconst blocks = $input.first().json.content || [];\nlet text = blocks.filter((b) => b.type === 'text').map((b) => b.text).join('').trim();\nconst fromAI = text.length > 0;\nif (!fromAI) {\n  text = `Good morning ${r.settings.owner_name},\\n\\nThe AI was unavailable, so here is the plain list of ` +\n    `${r.count} overnight enquiries:\\n\\n${r.plain_list}`;\n}\nreturn [{ json: { text, from_ai: fromAI, response_keys: Object.keys($input.first().json) } }];"
       }
     },
     {
-      "id": "4720e0a9-0c1d-4528-b04c-701d2b84139e",
+      "id": "bb59d970-0e69-43c6-9bb0-ed6b50784f74",
       "name": "Email the briefing to you",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        1780,
+        2000,
         700
       ],
       "parameters": {
@@ -610,7 +609,7 @@
         "toEmail": "={{ $('Write the briefing request').item.json.settings.owner_email }}",
         "subject": "=Overnight enquiries: {{ $('Write the briefing request').item.json.count }}",
         "emailFormat": "text",
-        "text": "={{ ($json.content || []).filter(b => b.type === 'text').map(b => b.text).join('') }}",
+        "text": "={{ $json.text }}",
         "options": {
           "appendAttribution": false
         }
@@ -623,12 +622,12 @@
       }
     },
     {
-      "id": "a93f7f4e-6091-4787-bbe2-b77e4b34e709",
+      "id": "cf4bf19b-df08-4250-b670-e852e140fad7",
       "name": "List the leads we just briefed",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2000,
+        2220,
         700
       ],
       "parameters": {
@@ -636,12 +635,12 @@
       }
     },
     {
-      "id": "ee9e463b-f6bc-462a-b54e-81a7f0c45739",
+      "id": "996b3e8b-2d34-4431-a3af-1f97adde272c",
       "name": "Mark them as briefed",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        2220,
+        2440,
         700
       ],
       "parameters": {
@@ -672,12 +671,12 @@
       }
     },
     {
-      "id": "2b234c90-2fbd-46d4-b5ba-19c37c485bac",
+      "id": "4a6a2ac5-70bc-42c6-97d6-3df20fcae717",
       "name": "Done: show which leads were briefed",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        2440,
+        2660,
         700
       ],
       "parameters": {
@@ -686,7 +685,7 @@
       }
     },
     {
-      "id": "573e5097-6ab7-47ac-b352-6dd9bbdbc2c7",
+      "id": "ddff1652-2e50-4c24-b3f1-4808d8480b9c",
       "name": "Note: how it works",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -915,7 +914,7 @@
       "main": [
         [
           {
-            "node": "Email the briefing to you",
+            "node": "Read the briefing",
             "type": "main",
             "index": 0
           }
@@ -933,21 +932,21 @@
       "main": [
         [
           {
-            "node": "Email the briefing to you",
+            "node": "Read the briefing",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "AI unavailable: plain list",
+            "node": "Read the briefing",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "AI unavailable: plain list": {
+    "Read the briefing": {
       "main": [
         [
           {
