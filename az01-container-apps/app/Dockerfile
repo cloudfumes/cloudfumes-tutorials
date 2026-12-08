@@ -1,5 +1,5 @@
 FROM python:3.12-slim
-ARG APP_VERSION=v1
+ARG APP_VERSION=v3
 ENV APP_VERSION=${APP_VERSION}
 WORKDIR /app
 RUN pip install --no-cache-dir fastapi uvicorn
