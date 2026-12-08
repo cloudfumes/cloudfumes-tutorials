@@ -7,8 +7,8 @@ Good morning Priya,
 
 The AI was unavailable, so here is the plain list of 3 overnight enquiries:
 
-1. Ananya Rao <ananya.rao@example.com>, Rao Events | other, high urgency | AI was unavailable, so no reply was sent. Please reply personally. | auto-reply: not sent (AI unavailable) | 2026-12-07T16:10:21.195Z
-2. Mark Ellis <mark@greenleafcafe.example>, Greenleaf Cafe | other, high urgency | AI was unavailable, so no reply was sent. Please reply personally. | auto-reply: not sent (AI unavailable) | 2026-12-07T16:10:23.244Z
-3. Kevin <kevin@rankboost.example>, RankBoost SEO | other, high urgency | AI was unavailable, so no reply was sent. Please reply personally. | auto-reply: not sent (AI unavailable) | 2026-12-07T16:10:25.283Z
+1. Ananya Rao <ananya.rao@example.com>, Rao Events | other, high urgency | AI was unavailable, so no reply was sent. Please reply personally. | auto-reply: not sent (AI unavailable) | 2026-12-08T06:58:38.501Z
+2. Mark Ellis <mark@greenleafcafe.example>, Greenleaf Cafe | other, high urgency | AI was unavailable, so no reply was sent. Please reply personally. | auto-reply: not sent (AI unavailable) | 2026-12-08T06:58:40.564Z
+3. Kevin <kevin@rankboost.example>, RankBoost SEO | other, high urgency | AI was unavailable, so no reply was sent. Please reply personally. | auto-reply: not sent (AI unavailable) | 2026-12-08T06:58:42.610Z
 ======================================================================
 1 email(s) in the practice inbox
