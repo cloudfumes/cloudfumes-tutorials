@@ -277,14 +277,14 @@ async function main(specPath) {
         lastHl = JSON.stringify(c.highlights);
       }
       if (s.type === "diagram" && c.dot) sfx.push({ at, name: "whoosh", vol: 0.14 });
-      if (["bullets", "table", "whiteboard", "iso", "keynote", "blueprint"].includes(s.type) && c.reveal) sfx.push({ at, name: "pop", vol: 0.22 });
+      if (["bullets", "table", "whiteboard", "iso", "keynote", "blueprint", "vbars", "vdraw", "vsplit", "vnews"].includes(s.type) && c.reveal) sfx.push({ at, name: "pop", vol: 0.22 });
       if (c.mark) sfx.push({ at, name: "marker", vol: 0.12 });
       if (c.stamp) sfx.push({ at, name: "pop", vol: 0.35 });
       if (c.callout) sfx.push({ at, name: "chime", vol: 0.14 });
     }
     if (s.type === "diagram") s.nodes.forEach((n, k) => sfx.push({ at: s.from + 6 + k * 10, name: "marker", vol: 0.1 }));
   }
-  const props = { total: Math.round(at * FPS), chapters, shots, callouts, sfx, caps, music: spec.music ? `${spec.music}.mp3` : null };
+  const props = { total: Math.round(at * FPS), chapters, shots, callouts, sfx, caps, capStyle: spec.captions || "mark", music: spec.music ? `${spec.music}.mp3` : null };
   const COMP = spec.format === "vertical" ? "Short" : "Tutorial";
   fs.writeFileSync(path.join(OUT, `${slug}.props.json`), JSON.stringify(props, null, 1));
   fs.writeFileSync(path.join(OUT, `${slug}.srt`), srt.map((c, i) => `${i + 1}\n${srtTime(c.start)} --> ${srtTime(c.end)}\n${c.text}\n`).join("\n"));

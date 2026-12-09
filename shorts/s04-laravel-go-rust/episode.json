@@ -1,0 +1,214 @@
+{
+ "slug": "short-04-laravel-go-rust",
+ "title": "Laravel now runs on Go and Rust",
+ "format": "vertical",
+ "voice": "en-US-AndrewNeural",
+ "pace": 1.05,
+ "music": "news",
+ "captions": "bar",
+ "chapters": [
+  {
+   "label": null,
+   "shots": [
+    {
+     "type": "vnews",
+     "banner": "NEW RELEASE",
+     "date": "DEC 1-2, 2026",
+     "kicker": "Laravel, the PHP framework",
+     "head": "Laravel now runs on ==Go== and ==Rust==",
+     "ticker": "Laravel Rust beta: Dec 1  \u00b7  Laravel Go beta: Dec 2  \u00b7  Laravel Cloud now hosts Go, Rust, Rails, Django and more  \u00b7  Laravel PHP stays fully supported  \u00b7  ",
+     "lines": [
+      {
+       "say": "Laravel just stepped outside PHP. [p]"
+      },
+      {
+       "say": "On December first it launched Laravel Rust, [p] and one day later, Laravel Go. [p] Both are in beta. [p]"
+      }
+     ],
+     "size": 150
+    },
+    {
+     "type": "vbars",
+     "title": "Same app. Same instance.",
+     "unit": "requests per second, Laravel's own benchmark",
+     "bars": [
+      {
+       "label": "Laravel PHP",
+       "v": 97,
+       "color": "#8a94a6"
+      },
+      {
+       "label": "Laravel Rust",
+       "v": 1774,
+       "show": "1,774",
+       "color": "#f46b2a"
+      }
+     ],
+     "source": "laravel.com/blog: Laravel Rust and Laravel Cloud for every framework",
+     "lines": [
+      {
+       "say": "Laravel ran the same app on the same instance size. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "PHP handled ninety-seven requests a second. [p]",
+       "reveal": 1
+      },
+      {
+       "say": "Rust handled one thousand seven hundred and seventy-four. [p]",
+       "reveal": 2
+      },
+      {
+       "say": "That's eighteen times more. [p]",
+       "badge": "18x"
+      }
+     ]
+    },
+    {
+     "type": "vsplit",
+     "before": {
+      "tag": "LARAVEL PHP",
+      "name": "Today",
+      "rows": [
+       {
+        "k": "CPU at 50 requests/s",
+        "v": "~52%",
+        "m": 0.52
+       },
+       {
+        "k": "Wake from scale-to-zero",
+        "v": "712 ms",
+        "m": 1
+       },
+       {
+        "k": "Cold build",
+        "v": "27 s",
+        "m": 0.15
+       }
+      ]
+     },
+     "after": {
+      "tag": "LARAVEL RUST",
+      "name": "Beta",
+      "rows": [
+       {
+        "k": "CPU at 50 requests/s",
+        "v": "~4%",
+        "m": 0.04
+       },
+       {
+        "k": "Wake from scale-to-zero",
+        "v": "154 ms",
+        "m": 0.22
+       },
+       {
+        "k": "Cold build",
+        "v": "~3 min",
+        "m": 1
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "At a steady load, Rust used about four percent CPU, [p] where PHP needed fifty-two. [p]",
+       "reveal": 2
+      },
+      {
+       "say": "The catch: [p] a cold build takes about three minutes, instead of twenty-seven seconds. [p]"
+      }
+     ]
+    },
+    {
+     "type": "vkinetic",
+     "bg": "#00add8",
+     "ink": "#08263a",
+     "accent": "#ffffff",
+     "size": 140,
+     "words": [
+      "And Go?",
+      "Close to Rust",
+      "speed.",
+      "==Much faster== builds."
+     ],
+     "lines": [
+      {
+       "say": "And Go? [p] Laravel says it gives up a little raw speed, [p] for very similar real-world throughput, [p] much faster compiles, and simpler code. [p]"
+      }
+     ]
+    },
+    {
+     "type": "vnews",
+     "banner": "ALSO NEW",
+     "date": "LARAVEL CLOUD",
+     "kicker": "Hosting, every plan, no extra cost",
+     "head": "Not just Laravel any more",
+     "chipsTop": 800,
+     "chips": [
+      {
+       "t": "Laravel"
+      },
+      {
+       "t": "Rails"
+      },
+      {
+       "t": "Django"
+      },
+      {
+       "t": "FastAPI"
+      },
+      {
+       "t": "Next.js"
+      },
+      {
+       "t": "NestJS"
+      },
+      {
+       "t": "Go",
+       "hot": true
+      },
+      {
+       "t": "Rust",
+       "hot": true
+      }
+     ],
+     "ticker": "Laravel Cloud runs Laravel, Symfony, Rails, Django, FastAPI, Flask, Express, NestJS, Hono, Next.js, Nuxt, Go and Rust apps  \u00b7  ",
+     "lines": [
+      {
+       "say": "Laravel Cloud now hosts Rails, Django, Next.js, Go and Rust apps too, [p] on every plan, at no extra cost. [p]"
+      }
+     ]
+    },
+    {
+     "type": "vkinetic",
+     "bg": "#111418",
+     "ink": "#ffffff",
+     "accent": "#ffd23f",
+     "size": 150,
+     "words": [
+      "Rewrite",
+      "your PHP app?",
+      "==Not yet.=="
+     ],
+     "lines": [
+      {
+       "say": "So, should you rewrite your PHP app? [p] Not yet. [p] Both are beta, and Laravel says PHP stays fully supported. [p]"
+      },
+      {
+       "say": "Pick your slowest, busiest endpoint, and benchmark it first. [p]"
+      }
+     ]
+    },
+    {
+     "type": "vend",
+     "title": "New launch, explained",
+     "sub": "Follow for the launches that matter to your stack",
+     "lines": [
+      {
+       "say": "Follow for the launches that actually matter to your stack. [pp]"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

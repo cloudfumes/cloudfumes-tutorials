@@ -129,16 +129,187 @@ const VEnd = ({ s }) => {
   );
 };
 
-const VSHOTS = { vbig: VBig, vcard: VCard, vtimeline: VTimeline, vterm: VTerm, vlist: VList, vend: VEnd };
+
+// ---- Formats added 9 Dec 2026 so Shorts don't all look the same ----
+const RED = "#e5332a", GREEN = "#2fbf71";
+const count = (v, k) => { const n = v * k; return v >= 100 ? Math.round(n).toLocaleString("en-US") : (Math.round(n * 10) / 10).toString(); };
+
+// News desk: "NEW RELEASE" banner, date chip, flipping headline, logo chips, ticker.
+const VNews = ({ s }) => {
+  const f = useCurrentFrame();
+  const head = latest(s.cues, f, "head", s.head), sub = latest(s.cues, f, "sub", s.sub);
+  const hf = since(s.cues, f, "head");
+  const shown = latest(s.cues, f, "reveal", (s.chips || []).length);
+  const words = String(head).split(" ");
+  return (
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, #0b1020 0%, #121a33 60%, #0b1020 100%)", fontFamily: FONT, color: "#fff" }}>
+      <div style={{ position: "absolute", inset: 0, backgroundImage: "repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 2px, transparent 2px 90px)" }} />
+      <div style={{ position: "absolute", top: 230, left: 0, display: "flex", alignItems: "center", transform: `translateX(${(1 - p(f, 0, 10)) * -700}px)` }}>
+        <div style={{ background: RED, padding: "16px 40px 16px 70px", fontSize: 58, fontWeight: 900, letterSpacing: 4 }}>{s.banner || "NEW RELEASE"}</div>
+        <div style={{ background: "#fff", color: "#0b1020", padding: "16px 30px", fontSize: 50, fontWeight: 800 }}>{s.date}</div>
+      </div>
+      {s.kicker ? <div style={{ position: "absolute", top: 400, left: 80, right: 80, fontSize: 52, color: "#9fb0d6", fontWeight: 700, opacity: p(f, 6, 16) }}>{s.kicker}</div> : null}
+      <div style={{ position: "absolute", top: 480, left: 80, right: 80, fontSize: s.size || 118, fontWeight: 900, lineHeight: 1.02, letterSpacing: -3, perspective: 900 }}>
+        {words.map((w, i) => {
+          const k = p(hf - i * 3, 2, 12);
+          const hot = w.startsWith("==");
+          return <span key={head + i} style={{ display: "inline-block", marginRight: 26, opacity: k, transform: `rotateX(${(1 - k) * 85}deg)`, transformOrigin: "50% 100%", color: hot ? "#ffd23f" : "#fff" }}>{w.replace(/==/g, "")}</span>;
+        })}
+      </div>
+      {sub ? <div style={{ position: "absolute", top: 980, left: 80, right: 80, fontSize: 58, lineHeight: 1.2, color: "#d6def0", opacity: p(since(s.cues, f, "sub"), 8, 18) }}>{sub}</div> : null}
+      {s.chips ? <div style={{ position: "absolute", top: s.chipsTop || 1010, left: 80, right: 80, display: "flex", flexWrap: "wrap", gap: 22 }}>
+        {s.chips.map((c, i) => { const at = (s.cues || []).find((x) => x.reveal > i); const k = i < shown ? p(f - (at ? at.at : 0) - (at ? 0 : i * 4), 0, 8) : 0; return <div key={i} style={{ fontSize: 50, fontWeight: 800, padding: "12px 30px", borderRadius: 50, background: c.hot ? "#ffd23f" : "rgba(255,255,255,.12)", color: c.hot ? "#0b1020" : "#fff", border: "3px solid rgba(255,255,255,.35)", opacity: k, transform: `scale(${0.6 + 0.4 * k})` }}>{c.t}</div>; })}
+      </div> : null}
+      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 110, background: RED, display: "flex", alignItems: "center", overflow: "hidden" }}>
+        <div style={{ background: "#0b1020", height: "100%", display: "flex", alignItems: "center", padding: "0 30px", fontSize: 44, fontWeight: 900, zIndex: 2 }}>LIVE</div>
+        <div style={{ whiteSpace: "nowrap", fontSize: 46, fontWeight: 700, transform: `translateX(${1080 - f * 6}px)` }}>{s.ticker}</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// Bar race: vertical columns grow to their values, numbers count up, a badge pops.
+const VBars = ({ s }) => {
+  const f = useCurrentFrame();
+  const shown = latest(s.cues, f, "reveal", s.bars.length);
+  const badge = latest(s.cues, f, "badge", s.badge || null);
+  const max = Math.max(...s.bars.map((b) => b.v));
+  const H = 760, W = Math.min(280, 900 / s.bars.length - 40);
+  return (
+    <AbsoluteFill style={{ background: s.bg || "radial-gradient(circle at 50% 30%, #23262b, #0d0e10 75%)", fontFamily: FONT, color: "#fff" }}>
+      <div style={{ position: "absolute", top: 220, left: 80, right: 80, fontSize: 64, fontWeight: 800, opacity: p(f, 0, 10) }}>{s.title}</div>
+      {s.unit ? <div style={{ position: "absolute", top: 305, left: 80, fontSize: 40, color: "#9aa3ab", opacity: p(f, 4, 14) }}>{s.unit}</div> : null}
+      <div style={{ position: "absolute", left: 80, right: 80, top: 1270, height: 5, background: "#555" }} />
+      <div style={{ position: "absolute", left: 80, right: 80, top: 1270 - H, height: H, display: "flex", justifyContent: "space-around", alignItems: "flex-end" }}>
+        {s.bars.map((b, i) => {
+          const at = (s.cues || []).find((c) => c.reveal > i);
+          const t0 = at ? at.at : i * 10;
+          const k = i < shown ? interpolate(f - t0, [0, 26], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) }) : 0;
+          const h = Math.max(8, (b.v / max) * (H - 150) * k);
+          return (
+            <div key={i} style={{ width: W, display: "flex", flexDirection: "column", alignItems: "center" }}>
+              <div style={{ fontSize: 70, fontWeight: 900, marginBottom: 12, opacity: k, color: b.color || "#fff" }}>{b.show && k > 0.98 ? b.show : count(b.v, k)}</div>
+              <div style={{ width: "100%", height: h, borderRadius: "18px 18px 0 0", background: b.color || "#7d8790", boxShadow: `0 0 40px ${b.color || "#7d8790"}55` }} />
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ position: "absolute", left: 80, right: 80, top: 1290, display: "flex", justifyContent: "space-around" }}>
+        {s.bars.map((b, i) => <div key={i} style={{ width: W, textAlign: "center", fontSize: 40, fontWeight: 700, color: "#d0d5da", opacity: i < shown ? 1 : 0.3 }}>{b.label}</div>)}
+      </div>
+      {badge ? (() => { const k = p(since(s.cues, f, "badge"), 0, 8); return <div style={{ position: "absolute", top: 380, right: 70, background: s.badgeColor || "#ffd23f", color: "#111", fontSize: 110, fontWeight: 900, padding: "10px 40px", borderRadius: 30, transform: `rotate(-6deg) scale(${0.3 + 0.7 * k + 0.12 * Math.sin(k * Math.PI)})`, opacity: k }}>{badge}</div>; })() : null}
+      {s.source ? <div style={{ position: "absolute", left: 80, right: 80, top: 1350, fontSize: 30, color: "#7f878e" }}>Source: {s.source}</div> : null}
+    </AbsoluteFill>
+  );
+};
+
+// Split screen: old way on top, new way below, each with rows and a meter.
+const Panel = ({ d, f, k, top, good }) => (
+  <div style={{ position: "absolute", left: 50, right: 50, top, height: 520, borderRadius: 36, padding: "34px 44px", background: good ? "#0f2a1c" : "#2a1414", border: `4px solid ${good ? GREEN : RED}`, opacity: k, transform: `translateX(${(1 - k) * (good ? 300 : -300)}px)` }}>
+    <div style={{ fontSize: 44, fontWeight: 900, letterSpacing: 3, color: good ? GREEN : "#ff7a70" }}>{d.tag}</div>
+    <div style={{ fontSize: 64, fontWeight: 800, color: "#fff", margin: "8px 0 24px" }}>{d.name}</div>
+    {(d.rows || []).map((r, i) => (
+      <div key={i} style={{ marginBottom: 22 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 44, color: "#e8ecef" }}><span>{r.k}</span><b>{r.v}</b></div>
+        <div style={{ height: 22, borderRadius: 11, background: "rgba(255,255,255,.12)", marginTop: 8 }}><div style={{ height: "100%", width: `${r.m * 100 * p(f, 6, 30)}%`, borderRadius: 11, background: good ? GREEN : RED }} /></div>
+      </div>
+    ))}
+  </div>
+);
+const VSplit = ({ s }) => {
+  const f = useCurrentFrame();
+  const shown = latest(s.cues, f, "reveal", 2);
+  const at2 = (s.cues || []).find((c) => c.reveal > 1);
+  return (
+    <AbsoluteFill style={{ background: "#0a0c0e", fontFamily: FONT }}>
+      <Panel d={s.before} f={f} k={p(f, 0, 12)} top={180} />
+      {shown > 1 ? <Panel d={s.after} f={f - (at2 ? at2.at : 0)} k={p(f - (at2 ? at2.at : 0), 0, 12)} top={760} good /> : null}
+      <div style={{ position: "absolute", left: "50%", top: 690, transform: `translateX(-50%) scale(${p(f, 8, 16)})`, width: 120, height: 120, borderRadius: 60, background: "#fff", color: "#111", fontFamily: FONT, fontWeight: 900, fontSize: 52, display: "flex", alignItems: "center", justifyContent: "center", zIndex: 3 }}>VS</div>
+    </AbsoluteFill>
+  );
+};
+
+// Whiteboard draw-on: boxes, groups and arrows draw themselves stroke by stroke.
+const VDraw = ({ s }) => {
+  const f = useCurrentFrame();
+  const has = (s.cues || []).some((c) => c.reveal !== undefined);
+  const shown = has ? latest(s.cues, f, "reveal", 0) : s.items.length;
+  const C = "#1f2b36";
+  return (
+    <AbsoluteFill style={{ background: "#fdfdfb", fontFamily: HAND, fontWeight: 700 }}>
+      <Grid />
+      {s.title ? <div style={{ position: "absolute", top: 200, left: 80, right: 80, fontSize: 96, color: C }}>{s.title}</div> : null}
+      <svg width="1080" height="1920" style={{ position: "absolute", inset: 0 }}>
+        <defs><marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill={C} /></marker></defs>
+        {s.items.map((it, i) => {
+          if (i >= shown) return null;
+          const ci = has ? s.cues.findIndex((c) => c.reveal > i) : -1;
+          const prev = ci > 0 ? Math.max(0, ...s.cues.slice(0, ci).map((c) => c.reveal || 0)) : 0;
+          const at = has ? (ci >= 0 ? s.cues[ci].at : 0) + (i - prev) * 7 : i * 14;
+          const t = p(f - at, 0, 18), tl = p(f - at, 12, 22);
+          const col = it.color || C;
+          if (it.kind === "arrow") {
+            const len = Math.hypot(it.x2 - it.x1, it.y2 - it.y1);
+            return <g key={i}><line x1={it.x1} y1={it.y1} x2={it.x2} y2={it.y2} stroke={col} strokeWidth="7" strokeLinecap="round" strokeDasharray={len} strokeDashoffset={len * (1 - t)} markerEnd={t > 0.95 ? "url(#ah)" : undefined} />
+              {it.label ? <text x={(it.x1 + it.x2) / 2 + (it.dx || 20)} y={(it.y1 + it.y2) / 2 + (it.dy || 0)} fontSize="44" fill="#d97757" opacity={tl} fontFamily='"Caveat", cursive' fontWeight="700">{it.label}</text> : null}</g>;
+          }
+          const per = 2 * (it.w + it.h);
+          return <g key={i}>
+            <rect x={it.x} y={it.y} width={it.w} height={it.h} rx="22" fill={it.fill ? `${it.fill}` : "none"} fillOpacity={it.fill ? 0.25 * tl : 0} stroke={col} strokeWidth={it.kind === "group" ? 5 : 7} strokeDasharray={it.kind === "group" ? undefined : per} strokeDashoffset={it.kind === "group" ? 0 : per * (1 - t)} opacity={it.kind === "group" ? t : 1} style={it.kind === "group" ? { strokeDasharray: "18 14" } : undefined} />
+            <text x={it.x + it.w / 2} y={it.kind === "group" ? it.y - 18 : it.y + it.h / 2 + (it.sub ? -6 : 18)} textAnchor="middle" fontSize={it.size || 60} fill={col} opacity={tl} fontFamily='"Caveat", cursive' fontWeight="700">{it.label}</text>
+            {it.sub ? <text x={it.x + it.w / 2} y={it.y + it.h / 2 + 46} textAnchor="middle" fontSize="38" fill="#5c6670" opacity={tl} fontFamily='"Caveat", cursive'>{it.sub}</text> : null}
+          </g>;
+        })}
+      </svg>
+      {s.source ? <div style={{ position: "absolute", left: 80, right: 80, top: 1310, fontSize: 30, fontFamily: FONT, fontWeight: 400, color: "#6b747c" }}>Source: {s.source}</div> : null}
+    </AbsoluteFill>
+  );
+};
+
+// Kinetic text: words slam in one by one on a solid colour; ==word== gets the accent.
+const VKinetic = ({ s }) => {
+  const f = useCurrentFrame();
+  const lines = s.words || [];
+  const flat = []; lines.forEach((l, li) => l.split(" ").forEach((w) => flat.push({ w, li })));
+  const span = Math.max(1, (s.frames * 0.7) / flat.length);
+  const bg = s.bg || "#ffd23f", ink = s.ink || "#111", acc = s.accent || RED;
+  let idx = 0;
+  return (
+    <AbsoluteFill style={{ background: bg, fontFamily: FONT, padding: "300px 70px 0" }}>
+      {lines.map((l, li) => (
+        <div key={li} style={{ display: "flex", flexWrap: "wrap", gap: "0 28px", marginBottom: 10 }}>
+          {l.split(" ").map((w, wi) => {
+            const n = idx++; const k = p(f - n * span, 0, 5);
+            const hot = w.startsWith("==");
+            return <span key={wi} style={{ fontSize: s.size || 150, fontWeight: 900, lineHeight: 1.02, letterSpacing: -4, color: hot ? acc : ink, opacity: k, transform: `scale(${1.8 - 0.8 * k})`, display: "inline-block" }}>{w.replace(/==/g, "")}</span>;
+          })}
+        </div>
+      ))}
+    </AbsoluteFill>
+  );
+};
+
+const VSHOTS = { vbig: VBig, vcard: VCard, vtimeline: VTimeline, vterm: VTerm, vlist: VList, vend: VEnd, vnews: VNews, vbars: VBars, vsplit: VSplit, vdraw: VDraw, vkinetic: VKinetic };
 
 // Word-by-word captions: the phrase is shown, the word being spoken is marked.
-const Captions = ({ caps }) => {
+const Captions = ({ caps, style = "mark" }) => {
   const f = useCurrentFrame();
   const c = caps.find((x) => f >= x.from && f < x.to + 6);
-  if (!c) return null;
+  if (!c || style === "none") return null;
   const words = c.text.split(/\s+/).filter(Boolean);
   const per = Math.max(1, (c.to - c.from) / words.length);
   const cur = Math.min(words.length - 1, Math.floor((f - c.from) / per));
+  if (style === "pop") {
+    // One word at a time, big, white with a black outline (the "MrBeast" caption look).
+    const k = p(f - c.from - cur * per, 0, 3);
+    return <div style={{ position: "absolute", left: 40, right: 40, top: 1440, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 120, color: "#fff", WebkitTextStroke: "10px #000", paintOrder: "stroke fill", textTransform: "uppercase", transform: `scale(${1.25 - 0.25 * k})` }}>{words[cur]}</div>;
+  }
+  if (style === "bar") {
+    // News lower-third: the whole phrase on a white bar, spoken words fill in.
+    return <div style={{ position: "absolute", left: 50, right: 50, top: 1420, background: "#fff", borderLeft: "16px solid #e5332a", padding: "18px 30px", fontFamily: FONT, fontWeight: 800, fontSize: 58, lineHeight: 1.2 }}>
+      {words.map((w, i) => <span key={i} style={{ color: i <= cur ? "#0b1020" : "#b5bcc8" }}>{w} </span>)}
+    </div>;
+  }
   return (
     <div style={{ position: "absolute", left: 60, right: 60, top: 1380, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "10px 18px", fontFamily: FONT, fontWeight: 800, fontSize: 70, lineHeight: 1.15 }}>
       {words.map((w, i) => (
@@ -148,7 +319,7 @@ const Captions = ({ caps }) => {
   );
 };
 
-export const Short = ({ total, chapters, shots, sfx = [], caps = [], music }) => {
+export const Short = ({ total, chapters, shots, sfx = [], caps = [], capStyle = "mark", music }) => {
   const { fps } = useVideoConfig();
   return (
     <AbsoluteFill style={{ background: "#000" }}>
@@ -156,7 +327,7 @@ export const Short = ({ total, chapters, shots, sfx = [], caps = [], music }) =>
         const Shot = VSHOTS[s.type] || VBig;
         return <Sequence key={i} from={s.from} durationInFrames={s.frames + (i === shots.length - 1 ? 0 : 6)}><Shot s={s} /></Sequence>;
       })}
-      <Captions caps={caps} />
+      <Captions caps={caps} style={capStyle} />
       <div style={{ position: "absolute", top: 70, left: "50%", transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 14, background: "rgba(15,22,28,.78)", padding: "10px 26px 10px 12px", borderRadius: 40 }}>
         <Img src={staticFile("logo.png")} style={{ width: 56, height: 56, borderRadius: 12, background: "#fff", padding: 4 }} />
         <span style={{ fontFamily: FONT, fontWeight: 800, fontSize: 40, color: "#fff", textShadow: "0 2px 10px rgba(0,0,0,.6)" }}>cloudfumes</span>

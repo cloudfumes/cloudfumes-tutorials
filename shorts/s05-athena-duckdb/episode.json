@@ -1,0 +1,255 @@
+{
+ "slug": "short-05-athena-duckdb",
+ "title": "Athena now runs on DuckDB",
+ "format": "vertical",
+ "voice": "en-US-AndrewNeural",
+ "pace": 1.05,
+ "music": "pulse",
+ "captions": "pop",
+ "chapters": [
+  {
+   "label": null,
+   "shots": [
+    {
+     "type": "vkinetic",
+     "bg": "#fff200",
+     "ink": "#111111",
+     "accent": "#e5332a",
+     "size": 150,
+     "words": [
+      "Same SQL.",
+      "Same S3 data.",
+      "==Half== the cost?"
+     ],
+     "lines": [
+      {
+       "say": "Same SQL. [p] Same S3 data. [p] Up to half the cost. [p] Here's the catch. [p]"
+      }
+     ]
+    },
+    {
+     "type": "vdraw",
+     "title": "Athena, rebuilt on DuckDB",
+     "items": [
+      {
+       "kind": "box",
+       "x": 80,
+       "y": 430,
+       "w": 400,
+       "h": 180,
+       "label": "Amazon S3",
+       "sub": "your data",
+       "fill": "#2fbf71"
+      },
+      {
+       "kind": "box",
+       "x": 600,
+       "y": 430,
+       "w": 400,
+       "h": 180,
+       "label": "Glue Catalog",
+       "sub": "tables you already have",
+       "fill": "#2f6fdc"
+      },
+      {
+       "kind": "arrow",
+       "x1": 280,
+       "y1": 615,
+       "x2": 430,
+       "y2": 735
+      },
+      {
+       "kind": "arrow",
+       "x1": 800,
+       "y1": 615,
+       "x2": 650,
+       "y2": 735
+      },
+      {
+       "kind": "box",
+       "x": 240,
+       "y": 745,
+       "w": 600,
+       "h": 170,
+       "label": "Athena",
+       "sub": "new DuckDB engine",
+       "fill": "#ffd23f",
+       "size": 70
+      },
+      {
+       "kind": "arrow",
+       "x1": 540,
+       "y1": 920,
+       "x2": 540,
+       "y2": 975,
+       "label": "big query? split it",
+       "dx": 30
+      },
+      {
+       "kind": "group",
+       "x": 110,
+       "y": 1080,
+       "w": 860,
+       "h": 200,
+       "label": "DuckDB Scales",
+       "color": "#d97757"
+      },
+      {
+       "kind": "box",
+       "x": 150,
+       "y": 1115,
+       "w": 170,
+       "h": 130,
+       "label": "worker",
+       "size": 46
+      },
+      {
+       "kind": "box",
+       "x": 350,
+       "y": 1115,
+       "w": 170,
+       "h": 130,
+       "label": "worker",
+       "size": 46
+      },
+      {
+       "kind": "box",
+       "x": 560,
+       "y": 1115,
+       "w": 170,
+       "h": 130,
+       "label": "worker",
+       "size": 46
+      },
+      {
+       "kind": "box",
+       "x": 760,
+       "y": 1115,
+       "w": 170,
+       "h": 130,
+       "label": "worker",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "At re:Invent on December first, AWS rebuilt Athena on DuckDB, [p] the open-source analytics database. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "It still reads your data in S3, [p]",
+       "reveal": 1
+      },
+      {
+       "say": "and the tables already in your Glue Data Catalog. [p]",
+       "reveal": 5
+      },
+      {
+       "say": "Big queries get split across many workers. [p]",
+       "reveal": 11
+      }
+     ]
+    },
+    {
+     "type": "vsplit",
+     "before": {
+      "tag": "ATHENA ENGINE V3",
+      "name": "Trino / Presto",
+      "rows": [
+       {
+        "k": "Query speed",
+        "v": "1x",
+        "m": 0.5
+       },
+       {
+        "k": "Cost, queries of 100 GB+",
+        "v": "100%",
+        "m": 1
+       }
+      ]
+     },
+     "after": {
+      "tag": "POWERED BY DUCKDB",
+      "name": "Preview",
+      "rows": [
+       {
+        "k": "Query speed",
+        "v": "up to 2x",
+        "m": 1
+       },
+       {
+        "k": "Cost, queries of 100 GB+",
+        "v": "up to 50% less",
+        "m": 0.5
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "AWS says queries run up to twice as fast as Athena engine version three. [p]",
+       "reveal": 1
+      },
+      {
+       "say": "And on queries of a hundred gigabytes or more, they cost up to fifty percent less. [p]",
+       "reveal": 2
+      }
+     ]
+    },
+    {
+     "type": "vterm",
+     "termLines": [
+      {
+       "out": "Engine v3:  $ per TB scanned"
+      },
+      {
+       "out": "DuckDB:     $ per DPU-hour",
+       "atCue": 1
+      },
+      {
+       "out": "BytesScannedCutoffPerQuery",
+       "atCue": 2
+      },
+      {
+       "out": "NOT ENFORCED",
+       "big": true,
+       "alert": true
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the catch. [p] The old engine bills for data scanned. [p]"
+      },
+      {
+       "say": "The new one bills for compute time, in DPU hours. [p]"
+      },
+      {
+       "say": "And the per-query data-scanned limit many teams rely on [p] is not enforced. [p] Set a max DPU count and a CloudWatch alarm instead. [p]"
+      }
+     ]
+    },
+    {
+     "type": "vbig",
+     "kicker": "Status",
+     "big": "PREVIEW",
+     "size": 200,
+     "sub": "N. Virginia \u00b7 Ohio \u00b7 Oregon \u00b7 Ireland \u00b7 Tokyo. Not Mumbai yet.",
+     "lines": [
+      {
+       "say": "It's in preview, in North Virginia, Ohio, Oregon, Ireland and Tokyo. [p] Not Mumbai yet. [p] AWS's own advice: keep production on engine version three until general availability. [p]"
+      }
+     ]
+    },
+    {
+     "type": "vend",
+     "title": "New launch, explained",
+     "sub": "Test it on your three most expensive queries",
+     "lines": [
+      {
+       "say": "Test it on your three most expensive queries, and compare the bill, not just the speed. [p] Follow for more launches that matter. [pp]"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
