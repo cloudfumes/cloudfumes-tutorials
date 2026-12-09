@@ -109,7 +109,7 @@ const VList = ({ s }) => {
         return (
           <div key={i} style={{ display: "flex", gap: 30, marginBottom: 50, opacity: k, color: hot === i ? "#d97757" : INK }}>
             <div style={{ fontSize: 96, color: "#2a5cb3", minWidth: 70 }}>{i + 1}</div>
-            <div style={{ fontSize: 78, lineHeight: 1.1, clipPath: `inset(0 ${100 - k * 100}% 0 0)` }}>{it}</div>
+            <div style={{ fontSize: 66, lineHeight: 1.12, maxWidth: 820, clipPath: `inset(0 ${100 - k * 100}% 0 0)` }}>{it}</div>
           </div>
         );
       })}
