@@ -3,7 +3,7 @@
 // (#44 Blueprint), crt (#62 CRT ASCII Terminal), whiteboard (#15 Whiteboard Explainer).
 // Cues work as in Tutorial.jsx: each cue starts with its line of narration (cue.at, in frames).
 import React from "react";
-import { AbsoluteFill, useCurrentFrame, interpolate, Easing } from "remotion";
+import { AbsoluteFill, useCurrentFrame, interpolate, Easing, Img, staticFile } from "remotion";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" };
 const ease = Easing.inOut(Easing.cubic);
@@ -286,3 +286,126 @@ export const WhiteboardShot = ({ s }) => {
 };
 
 export const STYLE_SHOTS = { keynote: KeynoteShot, iso: IsoShot, blueprint: BlueprintShot, crt: CrtShot, whiteboard: WhiteboardShot };
+
+/* ---------- Storytelling shots learned from NotebookLM's explainer format ---------- */
+const PAPER = "#fbfaf6", INK2 = "#1d2329", MARK = "#ffe27a", BLUE2 = "#2f6fdc";
+// Text with ==marked== words: a yellow marker sweeps under them once the shot starts.
+export const Marked = ({ text, f, delay = 10 }) => {
+  const parts = String(text).split(/(==[^=]+==)/g);
+  let k = 0;
+  return parts.map((pt, i) => {
+    if (!pt.startsWith("==")) return <span key={i}>{pt}</span>;
+    const w = p(f, delay + k * 8, delay + k * 8 + 14) * 100; k++;
+    return <span key={i} style={{ background: `linear-gradient(transparent 12%, ${MARK} 12%, ${MARK} 88%, transparent 88%) no-repeat`, backgroundSize: `${w}% 100%`, padding: "0 6px" }}>{pt.slice(2, -2)}</span>;
+  });
+};
+const Art = ({ src, style, f, delay = 6 }) => src ? (
+  <Img src={staticFile(`art/${src}`)} style={{ mixBlendMode: "multiply", opacity: p(f, delay, delay + 14), transform: `translateY(${(1 - p(f, delay, delay + 18)) * 30}px) rotate(${Math.sin(f / 40) * 1.2}deg)`, ...style }} />
+) : null;
+const Grid = () => <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(#eceae3 1px, transparent 1px), linear-gradient(90deg, #eceae3 1px, transparent 1px)", backgroundSize: "48px 48px", opacity: 0.6 }} />;
+
+// A big question with marked words and illustrations around it.
+export const HookShot = ({ s }) => {
+  const f = useCurrentFrame();
+  const text = latest(s.cues, f, "text", s.text);
+  return (
+    <AbsoluteFill style={{ background: PAPER, fontFamily: FONT, alignItems: "center", justifyContent: "center" }}>
+      <Grid />
+      <div style={{ position: "absolute", fontSize: 900, fontWeight: 800, color: "#e8eef9", top: -120 }}>?</div>
+      {(s.art || []).map((a, i) => <Art key={i} src={a.src} f={f} delay={8 + i * 10} style={{ position: "absolute", width: a.w || 420, left: a.x, top: a.y }} />)}
+      <div style={{ position: "relative", fontSize: 108, fontWeight: 800, color: INK2, textAlign: "center", lineHeight: 1.15, maxWidth: 1300, letterSpacing: -2, opacity: p(f, 0, 10) }}>
+        <Marked text={text} f={since(s.cues, f, "text")} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// The agenda: numbered cards appear one by one.
+export const AgendaShot = ({ s }) => {
+  const f = useCurrentFrame();
+  const shown = latest(s.cues, f, "reveal", s.items.length);
+  return (
+    <AbsoluteFill style={{ background: PAPER, fontFamily: FONT, padding: "120px 150px" }}>
+      <Grid />
+      <div style={{ position: "relative", fontSize: 74, fontWeight: 800, color: INK2, marginBottom: 50, opacity: p(f, 0, 10) }}>{s.title}</div>
+      <div style={{ position: "relative", display: "flex", flexWrap: "wrap", gap: 40 }}>
+        {s.items.map((it, i) => {
+          const at = (s.cues || []).find((c) => c.reveal > i);
+          const k = i < shown ? p(f - (at ? at.at : 0), 0, 12) : 0;
+          return (
+            <div key={i} style={{ width: 480, height: 250, borderRadius: 28, border: `4px solid ${INK2}`, background: "#fff", boxShadow: `10px 10px 0 ${BLUE2}`, padding: "30px 38px", opacity: k, transform: `translateY(${(1 - k) * 30}px)` }}>
+              <div style={{ fontSize: 64, fontWeight: 800, color: BLUE2 }}>{i + 1}</div>
+              <div style={{ fontSize: 50, fontWeight: 700, color: INK2, marginTop: 10, lineHeight: 1.15 }}>{it}</div>
+            </div>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// A chapter card: a giant number on a blue field, title on a white panel, one illustration.
+export const ChapterShot = ({ s }) => {
+  const f = useCurrentFrame();
+  const slide = p(f, 0, 16);
+  return (
+    <AbsoluteFill style={{ background: BLUE2, fontFamily: FONT, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: 60, top: 60, fontSize: 900, fontWeight: 800, lineHeight: 0.85, color: "#fff", WebkitTextStroke: `14px ${INK2}`, transform: `translateX(${(1 - slide) * -300}px)` }}>{s.num}</div>
+      <div style={{ position: "absolute", left: 620, right: -60, top: 230, height: 620, background: "#fff", borderRadius: "300px 0 0 300px", border: `6px solid ${INK2}`, transform: `translateX(${(1 - slide) * 1200}px)`, padding: "150px 0 0 140px" }}>
+        <div style={{ fontSize: 110, fontWeight: 700, color: INK2, letterSpacing: -2, opacity: p(f, 10, 22) }}>{s.title}</div>
+        <div style={{ fontSize: 56, color: "#4a5560", marginTop: 20, opacity: p(f, 14, 26) }}>{s.sub}</div>
+        <Art src={s.art} f={f} delay={16} style={{ position: "absolute", right: 120, bottom: 20, width: 330 }} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// A statement card: marked text on paper with an illustration beside it.
+export const CardShot = ({ s }) => {
+  const f = useCurrentFrame();
+  const text = latest(s.cues, f, "text", s.text);
+  const art = latest(s.cues, f, "art", s.art);
+  const big = latest(s.cues, f, "big", s.big);
+  return (
+    <AbsoluteFill style={{ background: PAPER, fontFamily: FONT, flexDirection: "row", alignItems: "center", padding: "0 130px", gap: 70 }}>
+      <Grid />
+      <div style={{ position: "relative", flex: 1.3 }}>
+        {s.kicker ? <div style={{ fontSize: 46, fontWeight: 700, color: BLUE2, marginBottom: 20, opacity: p(f, 0, 10) }}>{s.kicker}</div> : null}
+        {big ? <div style={{ fontSize: 190, fontWeight: 800, color: INK2, lineHeight: 1, letterSpacing: -4, WebkitTextStroke: `3px ${INK2}`, textShadow: `8px 8px 0 ${BLUE2}`, marginBottom: 26, opacity: p(since(s.cues, f, "big"), 0, 10) }}>{big}</div> : null}
+        <div style={{ fontSize: 70, fontWeight: 600, color: INK2, lineHeight: 1.25 }}><Marked text={text} f={since(s.cues, f, "text")} /></div>
+        {s.source ? <div style={{ fontSize: 32, color: "#6b747c", marginTop: 34 }}>Source: {s.source}</div> : null}
+      </div>
+      <div style={{ position: "relative", flex: 1, display: "flex", justifyContent: "center" }}>
+        <Art key={art} src={art} f={since(s.cues, f, "art")} delay={4} style={{ width: 640 }} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// The closing flow: boxes connected by arrows, revealed in order.
+export const FlowShot = ({ s }) => {
+  const f = useCurrentFrame();
+  const shown = latest(s.cues, f, "reveal", s.steps.length);
+  return (
+    <AbsoluteFill style={{ background: PAPER, fontFamily: FONT, padding: "110px 110px" }}>
+      <Grid />
+      <div style={{ position: "relative", fontSize: 72, fontWeight: 800, color: INK2, marginBottom: 70 }}>{s.title}</div>
+      <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 0 }}>
+        {s.steps.map((st, i) => {
+          const k = i < shown ? 1 : 0;
+          return (
+            <React.Fragment key={i}>
+              {i > 0 ? <div style={{ width: 60, height: 6, background: INK2, opacity: k, position: "relative" }}><div style={{ position: "absolute", right: -4, top: -11, borderLeft: `22px solid ${INK2}`, borderTop: "14px solid transparent", borderBottom: "14px solid transparent" }} /></div> : null}
+              <div style={{ width: 280, minHeight: 300, borderRadius: 24, border: `4px solid ${INK2}`, background: "#fff", padding: "26px 24px", opacity: k, transform: `scale(${0.9 + 0.1 * k})`, boxShadow: i === shown - 1 ? `8px 8px 0 ${MARK}` : `8px 8px 0 ${BLUE2}` }}>
+                <div style={{ fontSize: 48, fontWeight: 800, color: INK2 }}>{st.title}</div>
+                <div style={{ fontSize: 34, color: "#4a5560", marginTop: 14, lineHeight: 1.25 }}>{st.text}</div>
+              </div>
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+Object.assign(STYLE_SHOTS, { hook: HookShot, agenda: AgendaShot, chapter: ChapterShot, card: CardShot, flow: FlowShot });
