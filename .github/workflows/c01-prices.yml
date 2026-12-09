@@ -1,0 +1,16 @@
+name: C01 - EC2 On-Demand prices (public AWS Price List)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  prices:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p out && python3 aws-c01-ec2/prices.py
+      - run: |
+          cp out/prices.json /tmp/prices.json
+          git config user.name "cloudfumes-bot"; git config user.email "support@cloudfumes.com"
+          git fetch origin previews && git checkout -B previews origin/previews
+          mkdir -p c01 && cp /tmp/prices.json c01/prices.json
+          git add c01 && git commit -qm "C01 prices" && git push -q origin previews
