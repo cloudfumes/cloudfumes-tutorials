@@ -1,11 +1,0 @@
-WARNING: The behavior of this command has been altered by the following extension: containerapp
-WARNING: Using resource group 'cloudfumes-sandbox'
-WARNING: Creating ContainerAppEnvironment 'hello-api-env' in resource group cloudfumes-sandbox
-WARNING: No Log Analytics workspace provided.
-WARNING: Generating a Log Analytics workspace with name "workspace-cloudfumessandbox4Kau"
-/ Running ..| Running ..\ Running ..- Running ../ Running ..| Running ..\ Running ..- Running ../ Running ..| Running ..\ Running ..- Running ../ Running ..| Running ..\ Running ..- Running ../ Running ..| Running ..\ Running ..- Running ../ Running ..| Running ..\ Running ..- Running ../ Running ..| Running ..\ Running ..- Running ../ Running ..| Running ..\ Running ..- Running ../ Running ..| Running ..\ Running ..- Running ../ Running ..| Running ..\ Running ..- Running ../ Running ..| Running ..\ Running ..- Running ../ Running ..[KWARNING: Dockerfile detected. Running the build through ACR.
-WARNING: Creating Azure Container Registry ca067cfe2b13acr in resource group cloudfumes-sandbox
-ERROR: (TasksOperationsNotAllowed) ACR Tasks requests for the registry ca067cfe2b13acr and 8f1375ef-b5ae-4e03-b2c2-7da14ad79660 are not permitted. Please file an Azure support request at http://aka.ms/azuresupport for assistance.
-Code: TasksOperationsNotAllowed
-Message: ACR Tasks requests for the registry ca067cfe2b13acr and 8f1375ef-b5ae-4e03-b2c2-7da14ad79660 are not permitted. Please file an Azure support request at http://aka.ms/azuresupport for assistance.
-Target: request
