@@ -1,0 +1,43 @@
+name: "Short - render a vertical Short (Andrew voice)"
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: "Path to the Short's episode.json, e.g. shorts/s01-aws-key-leak/episode.json"
+        required: true
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          cd video && npm ci --no-audit --no-fund
+      - name: Voice and render
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: cd video && node make.mjs "../${{ inputs.spec }}"
+      - name: Publish as a release download and save a review copy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          S=$(python3 -c "import json;print(json.load(open('${{ inputs.spec }}'))['slug'])")
+          cd video/out
+          gh release view shorts >/dev/null 2>&1 || gh release create shorts --title "Shorts" --notes "Rendered vertical Shorts."
+          gh release upload shorts $S.mp4 $S.srt --clobber
+          cp $S.mp4 /tmp/$S.mp4
+          cd ../..
+          git config user.name "cloudfumes-bot"; git config user.email "support@cloudfumes.com"
+          git fetch origin previews && git checkout -B previews origin/previews
+          mkdir -p shorts && cp /tmp/$S.mp4 shorts/
+          git add shorts && git commit -qm "Short review copy: $S" && git push -q origin previews

@@ -200,7 +200,7 @@ async function main(specPath) {
   }
 
   // 2. Lay out each chapter: audio, line start times, shots and cues.
-  const chapters = [], shots = [], srt = [], callouts = [];
+  const chapters = [], shots = [], srt = [], callouts = [], caps = [];
   let at = 0; // seconds
   for (const [ci, ch] of spec.chapters.entries()) {
     const lead = 0.5;
@@ -215,7 +215,9 @@ async function main(specPath) {
         const ls = t;
         for (const ph of l._phrases) {
           files.push(ph.file);
-          t += seconds(ph.file);
+          const d = seconds(ph.file);
+          caps.push({ from: Math.round((chStart + t) * FPS), to: Math.round((chStart + t + d) * FPS), text: ph.text.replace(/\.\.\.$/, "") });
+          t += d;
           files.push(silence(ph.pause));
           t += ph.pause;
         }
@@ -282,7 +284,8 @@ async function main(specPath) {
     }
     if (s.type === "diagram") s.nodes.forEach((n, k) => sfx.push({ at: s.from + 6 + k * 10, name: "marker", vol: 0.1 }));
   }
-  const props = { total: Math.round(at * FPS), chapters, shots, callouts, sfx, music: spec.music ? `${spec.music}.mp3` : null };
+  const props = { total: Math.round(at * FPS), chapters, shots, callouts, sfx, caps, music: spec.music ? `${spec.music}.mp3` : null };
+  const COMP = spec.format === "vertical" ? "Short" : "Tutorial";
   fs.writeFileSync(path.join(OUT, `${slug}.props.json`), JSON.stringify(props, null, 1));
   fs.writeFileSync(path.join(OUT, `${slug}.srt`), srt.map((c, i) => `${i + 1}\n${srtTime(c.start)} --> ${srtTime(c.end)}\n${c.text}\n`).join("\n"));
   const chapterList = chapters.map((c) => `${Math.floor(c.from / FPS / 60)}:${String(Math.floor(c.from / FPS) % 60).padStart(2, "0")} ${c.label || ""}`).join("\n");
@@ -292,7 +295,7 @@ async function main(specPath) {
 
   const serveUrl = await bundle({ entryPoint: path.join(HERE, "src", "index.jsx"), publicDir: PUBLIC });
   const browserExecutable = process.env.CHROME_PATH || null;
-  const composition = await selectComposition({ serveUrl, id: "Tutorial", inputProps: props, browserExecutable });
+  const composition = await selectComposition({ serveUrl, id: COMP, inputProps: props, browserExecutable });
   if (process.env.STILLS) {
     for (const fr of process.env.STILLS.split(",").map(Number)) {
       await renderStill({ composition, serveUrl, inputProps: props, frame: fr, output: path.join(OUT, `still-${fr}.jpg`), imageFormat: "jpeg", jpegQuality: 88, browserExecutable });
