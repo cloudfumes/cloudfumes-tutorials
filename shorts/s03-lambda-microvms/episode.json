@@ -1,0 +1,166 @@
+{
+ "slug": "short-03-lambda-microvms",
+ "title": "Lambda MicroVMs",
+ "format": "vertical",
+ "voice": "en-US-AndrewNeural",
+ "pace": 1.0,
+ "music": "lofi",
+ "chapters": [
+  {
+   "label": null,
+   "shots": [
+    {
+     "type": "vbig",
+     "kicker": "Your AI agent wrote code",
+     "big": "Where do you run it?",
+     "size": 150,
+     "lines": [
+      {
+       "say": "Your AI agent just wrote some code. [p] Where do you run it? [p]"
+      }
+     ]
+    },
+    {
+     "type": "vlist",
+     "title": "Until June, pick one",
+     "items": [
+      "Strong isolation",
+      "Fast start",
+      "Keep state"
+     ],
+     "lines": [
+      {
+       "say": "Running untrusted code next to your app is how incidents start. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "Until June, you had to choose: [p] strong isolation, [p]",
+       "reveal": 1
+      },
+      {
+       "say": "fast start, [p]",
+       "reveal": 2
+      },
+      {
+       "say": "or keeping state. [p]",
+       "reveal": 3
+      }
+     ]
+    },
+    {
+     "type": "vcard",
+     "kicker": "New on AWS · June 2026",
+     "text": "Lambda MicroVMs: ==all three==, one microVM per user or session",
+     "source": "AWS What's New: Lambda MicroVMs",
+     "lines": [
+      {
+       "say": "AWS Lambda MicroVMs gives you all three. [p] Each user or session gets its own Firecracker microVM, the same technology behind Lambda itself. [p]"
+      }
+     ]
+    },
+    {
+     "type": "vtimeline",
+     "title": "LIFECYCLE",
+     "stops": [
+      {
+       "t": "start",
+       "label": "Near-instant, from a snapshot"
+      },
+      {
+       "t": "work",
+       "label": "Memory and disk state kept"
+      },
+      {
+       "t": "8 h",
+       "label": "Suspend and resume for up to 8 hours"
+      }
+     ],
+     "lines": [
+      {
+       "say": "It starts near-instantly from a snapshot, [p]",
+       "reveal": 1
+      },
+      {
+       "say": "keeps its memory and disk state, [p]",
+       "reveal": 2
+      },
+      {
+       "say": "and can suspend and resume for up to eight hours. [p]",
+       "reveal": 3
+      }
+     ]
+    },
+    {
+     "type": "vlist",
+     "title": "Built for",
+     "items": [
+      "Coding assistants",
+      "Data notebooks",
+      "Scanning platforms"
+     ],
+     "lines": [
+      {
+       "say": "Think coding assistants, [p]",
+       "reveal": 1
+      },
+      {
+       "say": "data notebooks, or scanning platforms, [p]",
+       "reveal": 3
+      },
+      {
+       "say": "where every user brings their own code. [p]"
+      }
+     ]
+    },
+    {
+     "type": "vterm",
+     "termLines": [
+      {
+       "out": "N. Virginia   LIVE",
+       "ok": true
+      },
+      {
+       "out": "Ohio          LIVE",
+       "ok": true
+      },
+      {
+       "out": "Oregon        LIVE",
+       "ok": true
+      },
+      {
+       "out": "Tokyo         LIVE",
+       "ok": true
+      },
+      {
+       "out": "Ireland       LIVE",
+       "ok": true
+      },
+      {
+       "out": "Mumbai     NOT YET",
+       "alert": true,
+       "atCue": 1
+      }
+     ],
+     "lines": [
+      {
+       "say": "It's live in five Regions: N. Virginia, Ohio, Oregon, Tokyo and Ireland. [p]"
+      },
+      {
+       "say": "Not Mumbai yet. [p]"
+      }
+     ]
+    },
+    {
+     "type": "vend",
+     "title": "AI agents, safely",
+     "sub": "Follow: one new AWS launch, explained, every week",
+     "lines": [
+      {
+       "say": "Building AI agents that run code? [p] We help teams do it safely. [p] Follow for one new AWS launch, explained, every week. [pp]"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

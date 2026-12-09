@@ -1,0 +1,149 @@
+{
+ "slug": "short-02-s3-files",
+ "title": "Mount S3 like a disk",
+ "format": "vertical",
+ "voice": "en-US-AndrewNeural",
+ "pace": 1.0,
+ "music": "lofi",
+ "chapters": [
+  {
+   "label": null,
+   "shots": [
+    {
+     "type": "vbig",
+     "kicker": "New on AWS",
+     "big": "mount S3",
+     "size": 200,
+     "sub": "like a disk. No copying.",
+     "lines": [
+      {
+       "say": "You can now mount an S3 bucket like a disk. [p] No copying. No second file system. [p]"
+      }
+     ]
+    },
+    {
+     "type": "vcard",
+     "kicker": "S3 Files · April 2026",
+     "text": "Any S3 bucket becomes a ==shared file system==",
+     "art": "dev-desk.jpg",
+     "artW": 900,
+     "source": "AWS News Blog: Launching S3 Files",
+     "lines": [
+      {
+       "say": "It's called S3 Files, and it launched in April. [p] Any general purpose bucket can become a shared file system. [p]"
+      }
+     ]
+    },
+    {
+     "type": "vlist",
+     "title": "Mount it from",
+     "items": [
+      "EC2 instances",
+      "ECS and EKS containers",
+      "Lambda functions"
+     ],
+     "lines": [
+      {
+       "say": "Your EC2 instances, [p]",
+       "reveal": 1
+      },
+      {
+       "say": "your containers on ECS and EKS, [p]",
+       "reveal": 2
+      },
+      {
+       "say": "even Lambda functions can mount it, and use normal file commands. [p]",
+       "reveal": 3
+      }
+     ]
+    },
+    {
+     "type": "vterm",
+     "termLines": [
+      {
+       "cmd": "sudo mount -t s3files fs-0aa8...:/ /mnt/s3files"
+      },
+      {
+       "cmd": "ls /mnt/s3files",
+       "atCue": 1
+      },
+      {
+       "out": "reports/  videos/  logs/  model.bin",
+       "ok": true
+      },
+      {
+       "out": "your bucket, as files",
+       "big": true,
+       "ok": true
+      }
+     ],
+     "lines": [
+      {
+       "say": "One mount command, [p]"
+      },
+      {
+       "say": "and your bucket shows up as files and folders. [p]"
+      }
+     ]
+    },
+    {
+     "type": "vtimeline",
+     "title": "HOW IT WORKS",
+     "stops": [
+      {
+       "t": "edit",
+       "label": "Change a file on the file system"
+      },
+      {
+       "t": "sync",
+       "label": "It syncs back to the bucket automatically"
+      },
+      {
+       "t": "~1 ms",
+       "label": "Latency for active data (built on Amazon EFS)"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Changes you make on the file system [p]",
+       "reveal": 1
+      },
+      {
+       "say": "sync back to the bucket automatically. [p]",
+       "reveal": 2
+      },
+      {
+       "say": "Under the hood it's built on Amazon EFS, with about one millisecond latency for active data. [p]",
+       "reveal": 3
+      }
+     ]
+    },
+    {
+     "type": "vcard",
+     "kicker": "Why it matters",
+     "text": "No more copying S3 into a separate file system and back",
+     "source": "aws.amazon.com/s3/features/files",
+     "lines": [
+      {
+       "say": "Why it matters: [p] teams used to copy data from S3 into a separate file system, run the job, and copy results back. [p]"
+      },
+      {
+       "say": "AWS says S3 Files can cut that cost by up to ninety percent. [p]",
+       "text": "Up to ==90% lower cost== than copying data between S3 and a separate file system"
+      }
+     ]
+    },
+    {
+     "type": "vend",
+     "title": "New on AWS",
+     "sub": "Follow: one new AWS launch, explained, every week",
+     "lines": [
+      {
+       "say": "If you're paying for S3 and a separate file system for the same data, test this first. [p] Follow for one new AWS launch, explained, every week. [pp]"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
