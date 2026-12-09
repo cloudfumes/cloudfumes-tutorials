@@ -33,6 +33,17 @@
      "items": [
       {
        "kind": "box",
+       "x": 240,
+       "y": 745,
+       "w": 600,
+       "h": 170,
+       "label": "Athena",
+       "sub": "new DuckDB engine",
+       "fill": "#ffd23f",
+       "size": 70
+      },
+      {
+       "kind": "box",
        "x": 80,
        "y": 430,
        "w": 400,
@@ -40,6 +51,13 @@
        "label": "Amazon S3",
        "sub": "your data",
        "fill": "#2fbf71"
+      },
+      {
+       "kind": "arrow",
+       "x1": 280,
+       "y1": 615,
+       "x2": 430,
+       "y2": 735
       },
       {
        "kind": "box",
@@ -53,28 +71,10 @@
       },
       {
        "kind": "arrow",
-       "x1": 280,
-       "y1": 615,
-       "x2": 430,
-       "y2": 735
-      },
-      {
-       "kind": "arrow",
        "x1": 800,
        "y1": 615,
        "x2": 650,
        "y2": 735
-      },
-      {
-       "kind": "box",
-       "x": 240,
-       "y": 745,
-       "w": 600,
-       "h": 170,
-       "label": "Athena",
-       "sub": "new DuckDB engine",
-       "fill": "#ffd23f",
-       "size": 70
       },
       {
        "kind": "arrow",
@@ -134,11 +134,11 @@
      "lines": [
       {
        "say": "At re:Invent on December first, AWS rebuilt Athena on DuckDB, [p] the open-source analytics database. [p]",
-       "reveal": 0
+       "reveal": 1
       },
       {
        "say": "It still reads your data in S3, [p]",
-       "reveal": 1
+       "reveal": 3
       },
       {
        "say": "and the tables already in your Glue Data Catalog. [p]",
