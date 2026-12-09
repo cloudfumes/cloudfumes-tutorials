@@ -1,6 +1,6 @@
-0:00 Where EC2 money goes
-0:29 Read an instance name
-1:08 Lever one: Graviton and newer generations
-2:20 Lever two: stop paying for idle CPU
-3:03 Lever three: right-size with Compute Optimizer
-3:38 A checklist for your team
+0:00 Are you overpaying?
+0:36 Read an instance name
+1:16 Lever one: Graviton and newer generations
+2:29 Lever two: stop paying for idle CPU
+3:12 Lever three: right-size with Compute Optimizer
+3:48 A checklist for your team

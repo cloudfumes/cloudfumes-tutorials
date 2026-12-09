@@ -1,183 +1,199 @@
 1
-00:00:00,500 --> 00:00:03,933
-Open your AWS bill and look at the EC2 line.
+00:00:00,500 --> 00:00:10,914
+Open your AWS bill and look at the EC2 line. For most companies it's the biggest number on the page... and a lot of it pays for capacity nobody uses.
 
 2
-00:00:04,033 --> 00:00:10,914
-For most companies it's the biggest number on the page... and a lot of it pays for capacity nobody uses.
-
-3
 00:00:11,014 --> 00:00:13,289
 It usually comes from three habits.
 
-4
+3
 00:00:13,389 --> 00:00:16,566
 Picking an instance type once and never looking again.
 
-5
+4
 00:00:16,666 --> 00:00:19,006
 Sizing for the busiest hour of the year.
 
-6
+5
 00:00:19,106 --> 00:00:22,590
 And staying on an old generation because it works.
 
+6
+00:00:22,690 --> 00:00:26,554
+Here's the plan. We'll read an instance name in five seconds,
+
 7
-00:00:22,690 --> 00:00:28,801
-Today we fix all three, with AWS's own tools and AWS's own prices.
+00:00:26,654 --> 00:00:33,494
+then pull three levers: newer hardware, paying only for the CPU you use, and right-sizing.
 
 8
-00:00:29,801 --> 00:00:34,949
-First, the name tells you almost everything. Take c7gn dot xlarge.
+00:00:33,594 --> 00:00:36,305
+And we'll finish with a checklist for your team.
 
 9
-00:00:35,049 --> 00:00:37,866
-C is the series: compute optimised.
+00:00:37,305 --> 00:00:40,353
+First, the name tells you almost everything.
 
 10
-00:00:37,966 --> 00:00:39,712
-Seven is the generation.
+00:00:40,453 --> 00:00:42,903
+Take c7gn dot xlarge.
 
 11
-00:00:39,812 --> 00:00:46,087
-The letters after it are options: g means a Graviton processor, n means extra network bandwidth.
+00:00:43,003 --> 00:00:45,819
+C is the series: compute optimised.
 
 12
-00:00:46,187 --> 00:00:48,268
-And xlarge is the size.
+00:00:45,919 --> 00:00:47,665
+Seven is the generation.
 
 13
-00:00:48,368 --> 00:00:51,717
-The series you'll use most: M for general purpose,
+00:00:47,765 --> 00:00:54,041
+The letters after it are options: g means a Graviton processor, n means extra network bandwidth.
 
 14
-00:00:51,817 --> 00:00:53,596
-C for compute-heavy work,
+00:00:54,141 --> 00:00:56,222
+And xlarge is the size.
 
 15
-00:00:53,696 --> 00:00:56,872
-R for memory-heavy work like databases and caches,
+00:00:56,322 --> 00:00:59,672
+The series you'll use most: M for general purpose,
 
 16
-00:00:56,972 --> 00:00:59,144
-and T for burstable instances.
+00:00:59,772 --> 00:01:01,551
+C for compute-heavy work,
 
 17
-00:00:59,244 --> 00:01:07,886
-And the option letters to watch: g for Graviton, a for AMD, i for Intel, and d for local instance storage.
+00:01:01,651 --> 00:01:04,826
+R for memory-heavy work like databases and caches,
 
 18
-00:01:08,886 --> 00:01:19,210
-Lever one is the easiest: newer hardware. AWS says Graviton-based instances cost up to twenty percent less than comparable x86 instances,
+00:01:04,926 --> 00:01:07,098
+and T for burstable instances.
 
 19
-00:01:19,310 --> 00:01:24,590
-and AWS reports customers seeing up to forty percent better price performance.
+00:01:07,198 --> 00:01:15,840
+And the option letters to watch: g for Graviton, a for AMD, i for Intel, and d for local instance storage.
 
 20
-00:01:24,690 --> 00:01:29,747
-The newest, Graviton5 in M9g, launched this year.
+00:01:16,840 --> 00:01:20,195
+Lever one is the easiest: newer hardware.
 
 21
-00:01:29,847 --> 00:01:40,411
-So what does that look like on the price list? Here's what AWS charges per hour today in North Virginia, for the same size: two virtual CPUs and eight gigabytes of memory.
+00:01:20,295 --> 00:01:27,615
+AWS says Graviton-based instances cost up to twenty percent less than comparable x86 instances,
 
 22
-00:01:40,511 --> 00:01:43,464
-The old m5: nine point six cents.
+00:01:27,715 --> 00:01:32,995
+and AWS reports customers seeing up to forty percent better price performance.
 
 23
-00:01:43,564 --> 00:01:46,824
-The newer m7i-flex: about the same.
+00:01:33,095 --> 00:01:38,152
+The newest, Graviton5 in M9g, launched this year.
 
 24
-00:01:46,924 --> 00:01:54,882
-And Graviton m8g: about nine cents. Cheaper per hour, before you even count the extra performance.
+00:01:38,252 --> 00:01:48,815
+So what does that look like on the price list? Here's what AWS charges per hour today in North Virginia, for the same size: two virtual CPUs and eight gigabytes of memory.
 
 25
-00:01:54,982 --> 00:02:07,449
-And in Mumbai, the gap is far bigger. The Graviton m8g costs about thirty-six percent less per hour than an m5. If you run in India and haven't looked at Graviton, start here.
+00:01:48,915 --> 00:01:51,868
+The old m5: nine point six cents.
 
 26
-00:02:07,549 --> 00:02:10,528
-One honest caveat: Graviton is Arm.
+00:01:51,968 --> 00:01:55,229
+The newer m7i-flex: about the same.
 
 27
-00:02:10,628 --> 00:02:14,233
-Interpreted languages and most containers move easily.
+00:01:55,329 --> 00:02:03,286
+And Graviton m8g: about nine cents. Cheaper per hour, before you even count the extra performance.
 
 28
-00:02:14,333 --> 00:02:20,318
-Software built only for x86, or licensed per core, needs checking first.
+00:02:03,386 --> 00:02:15,853
+And in Mumbai, the gap is far bigger. The Graviton m8g costs about thirty-six percent less per hour than an m5. If you run in India and haven't looked at Graviton, start here.
 
 29
-00:02:21,318 --> 00:02:27,587
-Lever two: most servers don't use their CPU most of the time. Flex instances are built for that.
+00:02:15,953 --> 00:02:18,933
+One honest caveat: Graviton is Arm.
 
 30
-00:02:27,687 --> 00:02:34,797
-An m7i-flex guarantees forty percent of its CPU, and gives full performance most of the time...
+00:02:19,033 --> 00:02:22,637
+Interpreted languages and most containers move easily.
 
 31
-00:02:34,897 --> 00:02:41,460
-and AWS says it delivers up to nineteen percent better price performance than m6i.
+00:02:22,737 --> 00:02:28,723
+Software built only for x86, or licensed per core, needs checking first.
 
 32
-00:02:41,560 --> 00:02:52,117
-The burstable T family is a trap if you don't watch it. T3 launches in Unlimited mode by default, so a busy T3 keeps going... and bills you for the extra.
+00:02:29,723 --> 00:02:34,445
+Lever two: most servers don't use their CPU most of the time.
 
 33
-00:02:52,217 --> 00:03:02,558
-AWS's own numbers: if a t3 dot large averages more than about forty-two percent CPU across the day, a regular M instance is cheaper.
+00:02:34,545 --> 00:02:43,651
+Flex instances are built for that. An m7i-flex guarantees forty percent of its CPU, and gives full performance most of the time...
 
 34
-00:03:03,558 --> 00:03:08,650
-Lever three is right-sizing, and AWS will do the analysis for you, free.
+00:02:43,751 --> 00:02:50,314
+and AWS says it delivers up to nineteen percent better price performance than m6i.
 
 35
-00:03:08,750 --> 00:03:18,137
-Compute Optimizer looks at the last fourteen days of each instance's metrics and labels it: over-provisioned, under-provisioned, or optimised.
+00:02:50,414 --> 00:03:01,421
+The burstable T family is a trap if you don't watch it. T3 launches in Unlimited mode by default, so a busy T3 keeps going... and bills you for the extra.
 
 36
-00:03:18,237 --> 00:03:23,971
-For each one it suggests up to three better types, with the monthly saving and the risk.
+00:03:01,521 --> 00:03:11,863
+AWS's own numbers: if a t3 dot large averages more than about forty-two percent CPU across the day, a regular M instance is cheaper.
 
 37
-00:03:24,071 --> 00:03:25,793
-Two settings make it much better.
+00:03:12,863 --> 00:03:18,404
+Lever three is right-sizing, and AWS will do the analysis for you, free.
 
 38
-00:03:25,893 --> 00:03:30,981
-Install the CloudWatch agent, because without it Compute Optimizer can't see memory.
+00:03:18,504 --> 00:03:27,892
+Compute Optimizer looks at the last fourteen days of each instance's metrics and labels it: over-provisioned, under-provisioned, or optimised.
 
 39
-00:03:31,081 --> 00:03:38,346
-And switch on the Graviton view, which shows what each instance would cost on Graviton, and how hard the move would be.
+00:03:27,992 --> 00:03:33,726
+For each one it suggests up to three better types, with the monthly saving and the risk.
 
 40
-00:03:39,346 --> 00:03:41,491
-So here's the checklist to give your team.
+00:03:33,826 --> 00:03:35,548
+Two settings make it much better.
 
 41
-00:03:41,591 --> 00:03:46,545
-One: open Compute Optimizer and fix every over-provisioned instance.
+00:03:35,648 --> 00:03:40,736
+Install the CloudWatch agent, because without it Compute Optimizer can't see memory.
 
 42
-00:03:46,645 --> 00:03:53,448
-Two: move anything on generation five or older to a current generation, and try Graviton first.
+00:03:40,836 --> 00:03:48,101
+And switch on the Graviton view, which shows what each instance would cost on Graviton, and how hard the move would be.
 
 43
-00:03:53,548 --> 00:03:57,769
-Three: put steady, low-CPU servers on Flex instances.
+00:03:49,101 --> 00:03:51,696
+So here's the checklist to give your team.
 
 44
-00:03:57,869 --> 00:04:02,485
-Four: find every T instance running hot in Unlimited mode.
+00:03:51,796 --> 00:03:56,750
+One: open Compute Optimizer and fix every over-provisioned instance.
 
 45
-00:04:02,585 --> 00:04:08,936
-And five: only after all that, commit to Savings Plans... which is our next video.
+00:03:56,850 --> 00:04:03,652
+Two: move anything on generation five or older to a current generation, and try Graviton first.
 
 46
-00:04:09,036 --> 00:04:16,678
+00:04:03,752 --> 00:04:07,974
+Three: put steady, low-CPU servers on Flex instances.
+
+47
+00:04:08,074 --> 00:04:12,690
+Four: find every T instance running hot in Unlimited mode.
+
+48
+00:04:12,790 --> 00:04:19,140
+And five: only after all that, commit to Savings Plans... which is our next video.
+
+49
+00:04:19,240 --> 00:04:22,402
+So, what would you build with the money you save?
+
+50
+00:04:22,502 --> 00:04:30,144
 If you'd like a second pair of eyes on your EC2 bill, that's exactly what we do at CloudFumes. The link's in the description.
