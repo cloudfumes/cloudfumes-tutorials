@@ -1,0 +1,89 @@
+name: C01 - EC2 test (m5 vs m7i-flex vs m8g, same app, same load)
+
+# Needs the AWS sandbox: repository secret AWS_ROLE_ARN (from the CloudFormation stack's Outputs).
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: write
+
+env:
+  AWS_REGION: us-east-1
+  TYPES: "m5.large m7i-flex.large m8g.large"
+
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Launch three instances
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          MYIP=$(curl -s https://checkip.amazonaws.com)
+          VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query 'Vpcs[0].VpcId' --output text)
+          SG=$(aws ec2 create-security-group --group-name c01-bench-$GITHUB_RUN_ID --description "C01 test" --vpc-id $VPC --query GroupId --output text)
+          echo "SG=$SG" >> $GITHUB_ENV
+          aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port 8000 --cidr $MYIP/32
+          APP=$(base64 -w0 aws-c01-ec2/app/app.py)
+          cat > /tmp/ud.sh <<UD
+          #!/bin/bash
+          dnf install -y python3-pip
+          pip3 install fastapi uvicorn
+          echo $APP | base64 -d > /opt/app.py
+          cd /opt && nohup python3 -m uvicorn app:app --host 0.0.0.0 --port 8000 --workers 2 >/var/log/app.log 2>&1 &
+          UD
+          for T in $TYPES; do
+            case $T in *g.*) ARCH=arm64;; *) ARCH=x86_64;; esac
+            AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-$ARCH --query Parameter.Value --output text)
+            ID=$(aws ec2 run-instances --image-id $AMI --instance-type $T --security-group-ids $SG \
+              --user-data file:///tmp/ud.sh --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=c01-$T},{Key=project,Value=c01-bench}]" \
+              --query 'Instances[0].InstanceId' --output text)
+            echo "$T $ID" >> out/instances.txt
+          done
+          cat out/instances.txt
+          aws ec2 wait instance-running --instance-ids $(awk '{print $2}' out/instances.txt)
+      - name: Wait for the app on each
+        run: |
+          set -euo pipefail
+          while read T ID; do
+            IP=$(aws ec2 describe-instances --instance-ids $ID --query 'Reservations[0].Instances[0].PublicIpAddress' --output text)
+            echo "$T $ID $IP" >> out/hosts.txt
+            for i in $(seq 1 60); do curl -sf -m 5 http://$IP:8000/healthz && break; sleep 10; done
+          done < out/instances.txt
+          cat out/hosts.txt
+      - name: Load test (same load on each, 3 minutes each, one at a time)
+        run: |
+          set -euo pipefail
+          curl -sL https://hey-release.s3.us-east-2.amazonaws.com/hey_linux_amd64 -o /tmp/hey && chmod +x /tmp/hey
+          echo "type,requests_per_second,p50_ms,p99_ms" > out/results.csv
+          while read T ID IP; do
+            /tmp/hey -z 30s -c 32 http://$IP:8000/ > /dev/null   # warm-up
+            /tmp/hey -z 180s -c 32 http://$IP:8000/ | tee out/hey-$T.txt
+            RPS=$(grep 'Requests/sec' out/hey-$T.txt | awk '{print $2}')
+            P50=$(grep '50%% in\|50% in' out/hey-$T.txt | awk '{print $3*1000}')
+            P99=$(grep '99% in' out/hey-$T.txt | awk '{print $3*1000}')
+            echo "$T,$RPS,$P50,$P99" >> out/results.csv
+          done < out/hosts.txt
+          cat out/results.csv
+      - name: Clean up (always)
+        if: always()
+        run: |
+          IDS=$(awk '{print $2}' out/instances.txt 2>/dev/null | xargs)
+          [ -n "$IDS" ] && aws ec2 terminate-instances --instance-ids $IDS >/dev/null && aws ec2 wait instance-terminated --instance-ids $IDS
+          [ -n "${SG:-}" ] && aws ec2 delete-security-group --group-id $SG
+          echo cleaned
+      - name: Save results on the previews branch
+        if: always()
+        run: |
+          cp -r out /tmp/c01b
+          git config user.name "cloudfumes-bot"; git config user.email "support@cloudfumes.com"
+          git fetch origin previews && git checkout -B previews origin/previews
+          mkdir -p c01/bench && cp /tmp/c01b/results.csv /tmp/c01b/hey-*.txt c01/bench/ 2>/dev/null || true
+          git add c01 && git commit -qm "C01 EC2 test results" && git push -q origin previews || true
