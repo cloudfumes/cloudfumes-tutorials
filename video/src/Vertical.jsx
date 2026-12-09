@@ -17,7 +17,7 @@ const since = (cues, f, key) => { let at = 0; (cues || []).forEach((c) => { if (
 const Marked = ({ text, f }) => String(text).split(/(==[^=]+==)/g).map((pt, i) => pt.startsWith("==")
   ? <span key={i} style={{ background: `linear-gradient(transparent 14%, ${MARK} 14%, ${MARK} 86%, transparent 86%) no-repeat`, backgroundSize: `${p(f, 8, 22) * 100}% 100%`, padding: "0 8px" }}>{pt.slice(2, -2)}</span>
   : <span key={i}>{pt}</span>);
-const Art = ({ src, f, style }) => src ? <Img src={staticFile(`art/${src}`)} style={{ mixBlendMode: "multiply", opacity: p(f, 4, 16), transform: `translateY(${(1 - p(f, 4, 20)) * 40}px)`, ...style }} /> : null;
+const Art = ({ src, f, style }) => src ? <Img src={staticFile(`art/${src}`)} style={{ mixBlendMode: "multiply", borderRadius: 28, opacity: p(f, 4, 16), transform: `translateY(${(1 - p(f, 4, 20)) * 40}px)`, ...style }} /> : null;
 const Grid = () => <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(#ece9e0 1px, transparent 1px), linear-gradient(90deg, #ece9e0 1px, transparent 1px)", backgroundSize: "54px 54px", opacity: 0.6 }} />;
 
 // One giant number or phrase on black, lime accent (#67 Dark Tech Keynote, vertical).
@@ -44,7 +44,7 @@ const VCard = ({ s }) => {
       {s.kicker ? <div style={{ position: "relative", fontSize: 54, fontWeight: 700, color: BLUE, marginBottom: 26 }}>{s.kicker}</div> : null}
       <div style={{ position: "relative", fontSize: 96, fontWeight: 800, color: INK, lineHeight: 1.12, letterSpacing: -2 }}><Marked text={text} f={since(s.cues, f, "text")} /></div>
       <div style={{ position: "relative", display: "flex", justifyContent: "center", marginTop: 60 }}><Art src={s.art} f={f} style={{ width: s.artW || 640 }} /></div>
-      {s.source ? <div style={{ position: "absolute", left: 80, right: 80, top: 1180, fontSize: 34, color: "#6b747c" }}>Source: {s.source}</div> : null}
+      {s.source ? <div style={{ position: "absolute", left: 80, right: 80, top: 1305, fontSize: 32, color: "#6b747c" }}>Source: {s.source}</div> : null}
     </AbsoluteFill>
   );
 };

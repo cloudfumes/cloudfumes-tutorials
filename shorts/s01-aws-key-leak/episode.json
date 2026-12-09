@@ -24,12 +24,13 @@
      "type": "vcard",
      "kicker": "What really happens",
      "text": "Your AWS key just ==leaked== to a public GitHub repo",
-     "art": "trap.jpg",
+     "art": "dev-desk.jpg",
      "lines": [
       {
        "say": "Here's what really happens when an AWS access key lands in a public GitHub repo. [p]"
       }
-     ]
+     ],
+     "artW": 900
     },
     {
      "type": "vtimeline",
@@ -106,7 +107,9 @@
        "say": "It denies certain actions... [p] but the key stays active until you delete it. [p]",
        "text": "It denies certain actions. The key ==stays active== until you delete it."
       }
-     ]
+     ],
+     "art": "trap.jpg",
+     "artW": 520
     },
     {
      "type": "vlist",
