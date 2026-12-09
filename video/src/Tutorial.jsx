@@ -6,6 +6,7 @@ import {
   AbsoluteFill, Sequence, Audio, Img, staticFile, useCurrentFrame, useVideoConfig,
   interpolate, spring, Easing,
 } from "remotion";
+import { STYLE_SHOTS } from "./Styles.jsx";
 
 export const FPS = 30;
 const C = {
@@ -389,7 +390,7 @@ const EndShot = ({ s }) => (
   </AbsoluteFill>
 );
 
-const SHOTS = { title: TitleShot, phone: PhoneShot, image: ImageShot, diagram: DiagramShot, code: CodeShot, terminal: TerminalShot, table: TableShot, bullets: BulletsShot, email: EmailShot, inbox: InboxShot, end: EndShot };
+const SHOTS = { title: TitleShot, phone: PhoneShot, image: ImageShot, diagram: DiagramShot, code: CodeShot, terminal: TerminalShot, table: TableShot, bullets: BulletsShot, email: EmailShot, inbox: InboxShot, end: EndShot, ...STYLE_SHOTS };
 
 /* ---------- frame chrome ---------- */
 

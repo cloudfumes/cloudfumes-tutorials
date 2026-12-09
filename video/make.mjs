@@ -275,8 +275,9 @@ async function main(specPath) {
         lastHl = JSON.stringify(c.highlights);
       }
       if (s.type === "diagram" && c.dot) sfx.push({ at, name: "whoosh", vol: 0.14 });
-      if ((s.type === "bullets" || s.type === "table") && c.reveal) sfx.push({ at, name: "pop", vol: 0.22 });
+      if (["bullets", "table", "whiteboard", "iso", "keynote", "blueprint"].includes(s.type) && c.reveal) sfx.push({ at, name: "pop", vol: 0.22 });
       if (c.mark) sfx.push({ at, name: "marker", vol: 0.12 });
+      if (c.stamp) sfx.push({ at, name: "pop", vol: 0.35 });
       if (c.callout) sfx.push({ at, name: "chime", vol: 0.14 });
     }
     if (s.type === "diagram") s.nodes.forEach((n, k) => sfx.push({ at: s.from + 6 + k * 10, name: "marker", vol: 0.1 }));

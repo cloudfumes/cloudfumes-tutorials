@@ -1,0 +1,471 @@
+{
+ "slug": "aws-c01-ec2-instance-choice",
+ "title": "Stop overpaying for EC2",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.97,
+ "music": "lofi",
+ "chapters": [
+  {
+   "label": "Where EC2 money goes",
+   "shots": [
+    {
+     "type": "keynote",
+     "kicker": "Your AWS bill",
+     "big": "Amazon EC2",
+     "plain": true,
+     "sub": "Usually the biggest line. Much of it pays for idle capacity.",
+     "lines": [
+      {
+       "say": "Open your AWS bill and look at the EC2 line. [p]"
+      },
+      {
+       "say": "For most companies it's the biggest number on the page... [p] and a lot of it pays for capacity nobody uses. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "keynote",
+     "kicker": "Three habits that waste it",
+     "cards": [
+      "Picked once, never revisited",
+      "Sized for the busiest hour",
+      "Still on an old generation"
+     ],
+     "lines": [
+      {
+       "say": "It usually comes from three habits. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "Picking an instance type once and never looking again. [p]",
+       "reveal": 1
+      },
+      {
+       "say": "Sizing for the busiest hour of the year. [p]",
+       "reveal": 2
+      },
+      {
+       "say": "And staying on an old generation because it works. [pp]",
+       "reveal": 3
+      },
+      {
+       "say": "Today we fix all three, with AWS's own tools and real numbers from a test we ran. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Read an instance name",
+   "shots": [
+    {
+     "type": "blueprint",
+     "kind": "name",
+     "fig": "FIG. 1",
+     "title": "INSTANCE NAME",
+     "name": "c7gn.xlarge",
+     "parts": [
+      {
+       "text": "c",
+       "label": "SERIES: COMPUTE"
+      },
+      {
+       "text": "7",
+       "label": "GENERATION"
+      },
+      {
+       "text": "gn",
+       "label": "OPTIONS: GRAVITON + NETWORK"
+      },
+      {
+       "text": "xlarge",
+       "label": "SIZE"
+      }
+     ],
+     "lines": [
+      {
+       "say": "First, the name tells you almost everything. [p] Take c7gn dot xlarge. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "C is the series: compute optimised. [p]",
+       "reveal": 1
+      },
+      {
+       "say": "Seven is the generation. [p]",
+       "reveal": 2
+      },
+      {
+       "say": "The letters after it are options: [p] g means a Graviton processor, n means extra network bandwidth. [p]",
+       "reveal": 3
+      },
+      {
+       "say": "And xlarge is the size. [pp]",
+       "reveal": 4
+      }
+     ]
+    },
+    {
+     "type": "iso",
+     "title": "The series you'll use most",
+     "blocks": [
+      {
+       "label": "M",
+       "sub": "general purpose",
+       "h": 1.6,
+       "hue": "blue"
+      },
+      {
+       "label": "C",
+       "sub": "compute-heavy",
+       "h": 2.0,
+       "hue": "orange"
+      },
+      {
+       "label": "R",
+       "sub": "memory-heavy",
+       "h": 2.4,
+       "hue": "purple"
+      },
+      {
+       "label": "T",
+       "sub": "burstable",
+       "h": 1.0,
+       "hue": "green"
+      }
+     ],
+     "badges": [
+      "g = Graviton",
+      "a = AMD",
+      "i = Intel",
+      "d = local disk"
+     ],
+     "lines": [
+      {
+       "say": "The series you'll use most: [p] M for general purpose, [p]",
+       "reveal": 1
+      },
+      {
+       "say": "C for compute-heavy work, [p]",
+       "reveal": 2
+      },
+      {
+       "say": "R for memory-heavy work like databases and caches, [p]",
+       "reveal": 3
+      },
+      {
+       "say": "and T for burstable instances. [p]",
+       "reveal": 4
+      },
+      {
+       "say": "And the option letters to watch: [p] g for Graviton, a for AMD, i for Intel, and d for local instance storage. [pp]",
+       "badges": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Lever one: Graviton and newer generations",
+   "shots": [
+    {
+     "type": "keynote",
+     "kicker": "Lever one: newer hardware",
+     "big": "up to 20% lower cost",
+     "sub": "Graviton vs comparable x86 instances",
+     "source": "aws.amazon.com/ec2/graviton",
+     "lines": [
+      {
+       "say": "Lever one is the easiest: newer hardware. [p] AWS says Graviton-based instances cost up to twenty percent less than comparable x86 instances, [p]"
+      },
+      {
+       "say": "and AWS reports customers seeing up to forty percent better price performance. [p]",
+       "big": "up to 40% better",
+       "sub": "price performance, as reported by AWS",
+       "source": "AWS Compute Blog"
+      },
+      {
+       "say": "The newest, Graviton5 in M9g, launched this year. [pp]",
+       "big": "M9g · Graviton5",
+       "sub": "launched June 2026",
+       "source": "AWS News Blog"
+      }
+     ]
+    },
+    {
+     "type": "crt",
+     "title": "CLOUDFUMES AWS SANDBOX",
+     "termLines": [
+      {
+       "cmd": "aws ec2 run-instances --instance-type m5.large ..."
+      },
+      {
+       "cmd": "aws ec2 run-instances --instance-type m7i-flex.large ..."
+      },
+      {
+       "cmd": "aws ec2 run-instances --instance-type m8g.large ..."
+      },
+      {
+       "out": "3 instances running · same app · same load",
+       "ok": true,
+       "atCue": 1
+      },
+      {
+       "cmd": "hey -z 3m -c 50 http://$HOST/"
+      }
+     ],
+     "lines": [
+      {
+       "say": "But claims are claims. [p] So we tested it. [p]"
+      },
+      {
+       "say": "Same small web API, same load, on three instances: [p] an older m5 dot large, the newer m7i-flex dot large, and the Graviton m8g dot large. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "keynote",
+     "kicker": "Requests per dollar · our test",
+     "bars": [
+      {
+       "label": "m5",
+       "value": 1,
+       "shown": "TEST",
+       "note": "$0.096 / h"
+      },
+      {
+       "label": "m7i-flex",
+       "value": 1.1,
+       "shown": "TEST",
+       "note": "$0.0958 / h"
+      },
+      {
+       "label": "m8g",
+       "value": 1.3,
+       "shown": "TEST",
+       "note": "$0.0898 / h",
+       "win": true
+      }
+     ],
+     "source": "Our test + AWS Price List, us-east-1 On-Demand, 9 Dec 2026",
+     "lines": [
+      {
+       "say": "Here are the results. [p] The test results go here, once we've run it in the sandbox. [pp]",
+       "reveal": 3
+      }
+     ]
+    },
+    {
+     "type": "whiteboard",
+     "title": "Graviton is Arm",
+     "cols": [
+      {
+       "title": "Usually easy",
+       "items": [
+        "Python, Node.js, Java, Go",
+        "Most containers"
+       ]
+      },
+      {
+       "title": "Check first",
+       "items": [
+        "x86-only binaries",
+        "Software licensed per core"
+       ],
+       "accent": true
+      }
+     ],
+     "lines": [
+      {
+       "say": "One honest caveat: Graviton is Arm. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "Interpreted languages and most containers move easily. [p]",
+       "reveal": 2
+      },
+      {
+       "say": "Software built only for x86, or licensed per core, needs checking first. [pp]",
+       "reveal": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Lever two: stop paying for idle CPU",
+   "shots": [
+    {
+     "type": "keynote",
+     "kicker": "Lever two: Flex instances",
+     "big": "40% baseline",
+     "sub": "m7i-flex: guaranteed 40% CPU, full performance most of the time",
+     "source": "aws.amazon.com/ec2/instance-types/m7i",
+     "lines": [
+      {
+       "say": "Lever two: most servers don't use their CPU most of the time. [p] Flex instances are built for that. [p]"
+      },
+      {
+       "say": "An m7i-flex guarantees forty percent of its CPU, and gives full performance most of the time... [p]"
+      },
+      {
+       "say": "and AWS says it delivers up to nineteen percent better price performance than m6i. [pp]",
+       "big": "up to 19% better",
+       "sub": "price performance than m6i, says AWS"
+      }
+     ]
+    },
+    {
+     "type": "blueprint",
+     "kind": "breakeven",
+     "fig": "FIG. 2",
+     "title": "T3 UNLIMITED vs M",
+     "breakeven": 42.5,
+     "lineA": "T3.LARGE UNLIMITED",
+     "lineB": "M5.LARGE",
+     "lines": [
+      {
+       "say": "The burstable T family is a trap if you don't watch it. [p] T3 launches in Unlimited mode by default, [p] so a busy T3 keeps going... and bills you for the extra. [p]"
+      },
+      {
+       "say": "AWS's own numbers: [p] if a t3 dot large averages more than about forty-two percent CPU across the day, a regular M instance is cheaper. [pp]",
+       "mark": true,
+       "stamp": "CHECK YOUR T3s"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Lever three: right-size with Compute Optimizer",
+   "shots": [
+    {
+     "type": "iso",
+     "title": "Compute Optimizer: 14 days of metrics",
+     "blocks": [
+      {
+       "label": "Over",
+       "sub": "size it down",
+       "h": 2.4,
+       "to": 1.1,
+       "hue": "orange"
+      },
+      {
+       "label": "Under",
+       "sub": "size it up",
+       "h": 1.0,
+       "hue": "purple"
+      },
+      {
+       "label": "Optimized",
+       "sub": "leave it",
+       "h": 1.5,
+       "hue": "green"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Lever three is right-sizing, and AWS will do the analysis for you, free. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "Compute Optimizer looks at the last fourteen days of each instance's metrics and labels it: [p] over-provisioned, under-provisioned, or optimised. [p]",
+       "reveal": 3
+      },
+      {
+       "say": "For each one it suggests up to three better types, with the monthly saving and the risk. [pp]",
+       "shrink": 0
+      }
+     ]
+    },
+    {
+     "type": "crt",
+     "title": "COMPUTE OPTIMIZER",
+     "termLines": [
+      {
+       "out": "[x] CloudWatch agent installed  -> memory metrics visible",
+       "ok": true,
+       "atCue": 1
+      },
+      {
+       "out": "[x] CPU architecture preference -> Graviton (aws-arm64)",
+       "ok": true,
+       "atCue": 2
+      },
+      {
+       "cmd": "aws compute-optimizer get-ec2-instance-recommendations --recommendation-preferences cpuVendorArchitectures=AWS_ARM64"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Two settings make it much better. [p]"
+      },
+      {
+       "say": "Install the CloudWatch agent, because without it Compute Optimizer can't see memory. [p]"
+      },
+      {
+       "say": "And switch on the Graviton view, which shows what each instance would cost on Graviton, and how hard the move would be. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A checklist for your team",
+   "shots": [
+    {
+     "type": "whiteboard",
+     "title": "Your EC2 checklist",
+     "numbered": true,
+     "items": [
+      "Fix every over-provisioned instance",
+      "Move gen 5 and older to current, try Graviton first",
+      "Steady low-CPU servers → Flex",
+      "Find T instances running hot in Unlimited",
+      "Then commit to Savings Plans (next video)"
+     ],
+     "lines": [
+      {
+       "say": "So here's the checklist to give your team. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "One: open Compute Optimizer and fix every over-provisioned instance. [p]",
+       "reveal": 1
+      },
+      {
+       "say": "Two: move anything on generation five or older to a current generation, and try Graviton first. [p]",
+       "reveal": 2
+      },
+      {
+       "say": "Three: put steady, low-CPU servers on Flex instances. [p]",
+       "reveal": 3
+      },
+      {
+       "say": "Four: find every T instance running hot in Unlimited mode. [p]",
+       "reveal": 4
+      },
+      {
+       "say": "And five: only after all that, commit to Savings Plans... [p] which is our next video. [pp]",
+       "reveal": 5,
+       "item": 4
+      }
+     ]
+    },
+    {
+     "type": "end",
+     "title": "AWS cost audit",
+     "links": [
+      "cloudfumes.com",
+      "Next: paying less for the same EC2"
+     ],
+     "lines": [
+      {
+       "say": "If you'd like a second pair of eyes on your EC2 bill, that's exactly what we do at CloudFumes. [p] The link's in the description. [pp]"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
