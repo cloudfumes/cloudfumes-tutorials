@@ -1,0 +1,6 @@
+0:00 Where EC2 money goes
+0:29 Read an instance name
+1:08 Lever one: Graviton and newer generations
+2:04 Lever two: stop paying for idle CPU
+2:46 Lever three: right-size with Compute Optimizer
+3:22 A checklist for your team
