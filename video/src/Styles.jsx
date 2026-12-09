@@ -333,9 +333,9 @@ export const AgendaShot = ({ s }) => {
           const at = (s.cues || []).find((c) => c.reveal > i);
           const k = i < shown ? p(f - (at ? at.at : 0), 0, 12) : 0;
           return (
-            <div key={i} style={{ width: 480, height: 250, borderRadius: 28, border: `4px solid ${INK2}`, background: "#fff", boxShadow: `10px 10px 0 ${BLUE2}`, padding: "30px 38px", opacity: k, transform: `translateY(${(1 - k) * 30}px)` }}>
+            <div key={i} style={{ width: 500, height: 270, borderRadius: 28, border: `4px solid ${INK2}`, background: "#fff", boxShadow: `10px 10px 0 ${BLUE2}`, padding: "30px 38px", opacity: k, transform: `translateY(${(1 - k) * 30}px)` }}>
               <div style={{ fontSize: 64, fontWeight: 800, color: BLUE2 }}>{i + 1}</div>
-              <div style={{ fontSize: 50, fontWeight: 700, color: INK2, marginTop: 10, lineHeight: 1.15 }}>{it}</div>
+              <div style={{ fontSize: 44, fontWeight: 700, color: INK2, marginTop: 8, lineHeight: 1.15 }}>{it}</div>
             </div>
           );
         })}
@@ -395,9 +395,9 @@ export const FlowShot = ({ s }) => {
           const k = i < shown ? 1 : 0;
           return (
             <React.Fragment key={i}>
-              {i > 0 ? <div style={{ width: 60, height: 6, background: INK2, opacity: k, position: "relative" }}><div style={{ position: "absolute", right: -4, top: -11, borderLeft: `22px solid ${INK2}`, borderTop: "14px solid transparent", borderBottom: "14px solid transparent" }} /></div> : null}
-              <div style={{ width: 280, minHeight: 300, borderRadius: 24, border: `4px solid ${INK2}`, background: "#fff", padding: "26px 24px", opacity: k, transform: `scale(${0.9 + 0.1 * k})`, boxShadow: i === shown - 1 ? `8px 8px 0 ${MARK}` : `8px 8px 0 ${BLUE2}` }}>
-                <div style={{ fontSize: 48, fontWeight: 800, color: INK2 }}>{st.title}</div>
+              {i > 0 ? <div style={{ width: 44, height: 6, background: INK2, opacity: k, position: "relative" }}><div style={{ position: "absolute", right: -4, top: -11, borderLeft: `22px solid ${INK2}`, borderTop: "14px solid transparent", borderBottom: "14px solid transparent" }} /></div> : null}
+              <div style={{ width: 300, minHeight: 330, borderRadius: 24, border: `4px solid ${INK2}`, background: "#fff", padding: "26px 24px", opacity: k, transform: `scale(${0.9 + 0.1 * k})`, boxShadow: i === shown - 1 ? `8px 8px 0 ${MARK}` : `8px 8px 0 ${BLUE2}` }}>
+                <div style={{ fontSize: 42, fontWeight: 800, color: INK2 }}>{st.title}</div>
                 <div style={{ fontSize: 34, color: "#4a5560", marginTop: 14, lineHeight: 1.25 }}>{st.text}</div>
               </div>
             </React.Fragment>

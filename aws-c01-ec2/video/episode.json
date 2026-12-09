@@ -6,20 +6,28 @@
  "music": "lofi",
  "chapters": [
   {
-   "label": "Where EC2 money goes",
+   "label": "Are you overpaying?",
    "shots": [
     {
-     "type": "keynote",
-     "kicker": "Your AWS bill",
-     "big": "Amazon EC2",
-     "plain": true,
-     "sub": "Usually the biggest line. Much of it pays for idle capacity.",
-     "lines": [
+     "type": "hook",
+     "text": "Are you ==overpaying== for EC2?",
+     "art": [
       {
-       "say": "Open your AWS bill and look at the EC2 line. [p]"
+       "src": "server-money.jpg",
+       "x": 60,
+       "y": 520,
+       "w": 460
       },
       {
-       "say": "For most companies it's the biggest number on the page... [p] and a lot of it pays for capacity nobody uses. [pp]"
+       "src": "piggy.jpg",
+       "x": 1400,
+       "y": 540,
+       "w": 440
+      }
+     ],
+     "lines": [
+      {
+       "say": "Open your AWS bill and look at the EC2 line. [p] For most companies it's the biggest number on the page... [p] and a lot of it pays for capacity nobody uses. [pp]"
       }
      ]
     },
@@ -47,9 +55,31 @@
       {
        "say": "And staying on an old generation because it works. [pp]",
        "reveal": 3
+      }
+     ]
+    },
+    {
+     "type": "agenda",
+     "title": "What we'll cover",
+     "items": [
+      "Read an instance name",
+      "Graviton and newer generations",
+      "Flex, and the T3 trap",
+      "Right-sizing, for free",
+      "Your team's checklist"
+     ],
+     "lines": [
+      {
+       "say": "Here's the plan. [p] We'll read an instance name in five seconds, [p]",
+       "reveal": 1
       },
       {
-       "say": "Today we fix all three, with AWS's own tools and AWS's own prices. [pp]"
+       "say": "then pull three levers: newer hardware, [p] paying only for the CPU you use, [p] and right-sizing. [p]",
+       "reveal": 4
+      },
+      {
+       "say": "And we'll finish with a checklist for your team. [pp]",
+       "reveal": 5
       }
      ]
     }
@@ -58,6 +88,18 @@
   {
    "label": "Read an instance name",
    "shots": [
+    {
+     "type": "chapter",
+     "num": "1",
+     "title": "Read the name",
+     "sub": "It tells you almost everything",
+     "art": "magnifier.jpg",
+     "lines": [
+      {
+       "say": "First, the name tells you almost everything. [pp]"
+      }
+     ]
+    },
     {
      "type": "blueprint",
      "kind": "name",
@@ -84,7 +126,7 @@
      ],
      "lines": [
       {
-       "say": "First, the name tells you almost everything. [p] Take c7gn dot xlarge. [p]",
+       "say": "Take c7gn dot xlarge. [p]",
        "reveal": 0
       },
       {
@@ -169,26 +211,37 @@
    "label": "Lever one: Graviton and newer generations",
    "shots": [
     {
-     "type": "keynote",
-     "kicker": "Lever one: newer hardware",
-     "big": "up to 20% lower cost",
-     "sub": "Graviton vs comparable x86 instances",
+     "type": "chapter",
+     "num": "2",
+     "title": "Newer hardware",
+     "sub": "Graviton and current generations",
+     "art": "chip.jpg",
+     "lines": [
+      {
+       "say": "Lever one is the easiest: newer hardware. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "kicker": "AWS says",
+     "big": "up to 20%",
+     "text": "lower cost than ==comparable x86== instances",
+     "art": "chip.jpg",
      "source": "aws.amazon.com/ec2/graviton",
      "lines": [
       {
-       "say": "Lever one is the easiest: newer hardware. [p] AWS says Graviton-based instances cost up to twenty percent less than comparable x86 instances, [p]"
+       "say": "AWS says Graviton-based instances cost up to twenty percent less than comparable x86 instances, [p]"
       },
       {
        "say": "and AWS reports customers seeing up to forty percent better price performance. [p]",
-       "big": "up to 40% better",
-       "sub": "price performance, as reported by AWS",
-       "source": "AWS Compute Blog"
+       "big": "up to 40%",
+       "text": "better ==price performance==, as AWS reports"
       },
       {
        "say": "The newest, Graviton5 in M9g, launched this year. [pp]",
-       "big": "M9g · Graviton5",
-       "sub": "launched June 2026",
-       "source": "AWS News Blog"
+       "big": "M9g",
+       "text": "==Graviton5==, launched June 2026"
       }
      ]
     },
@@ -289,22 +342,44 @@
    "label": "Lever two: stop paying for idle CPU",
    "shots": [
     {
-     "type": "keynote",
-     "kicker": "Lever two: Flex instances",
-     "big": "40% baseline",
-     "sub": "m7i-flex: guaranteed 40% CPU, full performance most of the time",
+     "type": "chapter",
+     "num": "3",
+     "title": "Idle CPU",
+     "sub": "Flex instances and the T3 trap",
+     "art": "trap.jpg",
+     "lines": [
+      {
+       "say": "Lever two: most servers don't use their CPU most of the time. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "kicker": "Flex instances",
+     "big": "40%",
+     "text": "guaranteed CPU baseline, ==full performance== most of the time",
+     "art": "piggy.jpg",
      "source": "aws.amazon.com/ec2/instance-types/m7i",
      "lines": [
       {
-       "say": "Lever two: most servers don't use their CPU most of the time. [p] Flex instances are built for that. [p]"
-      },
-      {
-       "say": "An m7i-flex guarantees forty percent of its CPU, and gives full performance most of the time... [p]"
+       "say": "Flex instances are built for that. [p] An m7i-flex guarantees forty percent of its CPU, and gives full performance most of the time... [p]"
       },
       {
        "say": "and AWS says it delivers up to nineteen percent better price performance than m6i. [pp]",
-       "big": "up to 19% better",
-       "sub": "price performance than m6i, says AWS"
+       "big": "up to 19%",
+       "text": "better price performance than ==m6i==, says AWS"
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "kicker": "The T3 trap",
+     "text": "T3 launches in ==Unlimited== mode: a busy T3 keeps going, and ==bills you for the extra==",
+     "art": "trap.jpg",
+     "source": "docs.aws.amazon.com (burstable instances, Unlimited mode)",
+     "lines": [
+      {
+       "say": "The burstable T family is a trap if you don't watch it. [p] T3 launches in Unlimited mode by default, [p] so a busy T3 keeps going... and bills you for the extra. [pp]"
       }
      ]
     },
@@ -318,9 +393,6 @@
      "lineB": "M5.LARGE",
      "lines": [
       {
-       "say": "The burstable T family is a trap if you don't watch it. [p] T3 launches in Unlimited mode by default, [p] so a busy T3 keeps going... and bills you for the extra. [p]"
-      },
-      {
        "say": "AWS's own numbers: [p] if a t3 dot large averages more than about forty-two percent CPU across the day, a regular M instance is cheaper. [pp]",
        "mark": true,
        "stamp": "CHECK YOUR T3s"
@@ -332,6 +404,18 @@
   {
    "label": "Lever three: right-size with Compute Optimizer",
    "shots": [
+    {
+     "type": "chapter",
+     "num": "4",
+     "title": "Right-size",
+     "sub": "AWS Compute Optimizer, free",
+     "art": "magnifier.jpg",
+     "lines": [
+      {
+       "say": "Lever three is right-sizing, and AWS will do the analysis for you, free. [pp]"
+      }
+     ]
+    },
     {
      "type": "iso",
      "title": "Compute Optimizer: 14 days of metrics",
@@ -357,10 +441,6 @@
       }
      ],
      "lines": [
-      {
-       "say": "Lever three is right-sizing, and AWS will do the analysis for you, free. [p]",
-       "reveal": 0
-      },
       {
        "say": "Compute Optimizer looks at the last fourteen days of each instance's metrics and labels it: [p] over-provisioned, under-provisioned, or optimised. [p]",
        "reveal": 3
@@ -407,21 +487,43 @@
    "label": "A checklist for your team",
    "shots": [
     {
-     "type": "whiteboard",
-     "title": "Your EC2 checklist",
-     "numbered": true,
-     "items": [
-      "Fix every over-provisioned instance",
-      "Move gen 5 and older to current, try Graviton first",
-      "Steady low-CPU servers → Flex",
-      "Find T instances running hot in Unlimited",
-      "Then commit to Savings Plans (next video)"
-     ],
+     "type": "chapter",
+     "num": "5",
+     "title": "Your checklist",
+     "sub": "Five steps for your team",
+     "art": "checklist.jpg",
      "lines": [
       {
-       "say": "So here's the checklist to give your team. [p]",
-       "reveal": 0
+       "say": "So here's the checklist to give your team. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "flow",
+     "title": "In this order",
+     "steps": [
+      {
+       "title": "Right-size",
+       "text": "Fix every over-provisioned instance"
       },
+      {
+       "title": "Modernise",
+       "text": "Gen 5 and older to current; try Graviton first"
+      },
+      {
+       "title": "Use Flex",
+       "text": "Steady, low-CPU servers"
+      },
+      {
+       "title": "Audit T3",
+       "text": "Find T instances running hot"
+      },
+      {
+       "title": "Commit",
+       "text": "Then Savings Plans (next video)"
+      }
+     ],
+     "lines": [
       {
        "say": "One: open Compute Optimizer and fix every over-provisioned instance. [p]",
        "reveal": 1
@@ -440,8 +542,30 @@
       },
       {
        "say": "And five: only after all that, commit to Savings Plans... [p] which is our next video. [pp]",
-       "reveal": 5,
-       "item": 4
+       "reveal": 5
+      }
+     ]
+    },
+    {
+     "type": "hook",
+     "text": "What will you ==build== with the money you save?",
+     "art": [
+      {
+       "src": "piggy.jpg",
+       "x": 80,
+       "y": 560,
+       "w": 420
+      },
+      {
+       "src": "chip.jpg",
+       "x": 1420,
+       "y": 560,
+       "w": 400
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, [p] what would you build with the money you save? [pp]"
       }
      ]
     },
