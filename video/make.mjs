@@ -239,7 +239,7 @@ async function main(specPath) {
     for (const [si, st] of shotTimes.entries()) {
       const from = Math.round((chStart + (si === 0 ? 0 : st.start - 0.15)) * FPS);
       const endSec = si + 1 < shotTimes.length ? chStart + shotTimes[si + 1].start - 0.15 : chStart + total;
-      const shot = { ...st.s, from, frames: Math.max(20, Math.round(endSec * FPS) - from) };
+      const shot = { tag: ch.tag ?? null, track: ch.track ?? null, ...st.s, from, frames: Math.max(20, Math.round(endSec * FPS) - from) };
       delete shot.lines;
       shot.cues = st.lineTimes.map((lt) => {
         const { say, _phrases, pace, ...cue } = lt.line;
@@ -277,15 +277,17 @@ async function main(specPath) {
         lastHl = JSON.stringify(c.highlights);
       }
       if (s.type === "diagram" && c.dot) sfx.push({ at, name: "whoosh", vol: 0.14 });
-      if (["bullets", "table", "whiteboard", "iso", "keynote", "blueprint", "vbars", "vdraw", "vsplit", "vnews"].includes(s.type) && c.reveal) sfx.push({ at, name: "pop", vol: 0.22 });
+      if (["bullets", "table", "whiteboard", "iso", "keynote", "blueprint", "vbars", "vdraw", "vsplit", "vnews", "xmistakes"].includes(s.type) && c.reveal) sfx.push({ at, name: "pop", vol: 0.22 });
+      if (s.type === "xstage" && c.show && c.show.length) sfx.push({ at: at + 2, name: "pop", vol: 0.14 });
+      if ((s.type === "xtable" && c.row) || (s.type === "xcheck" && c.item)) sfx.push({ at, name: "pop", vol: 0.2 });
       if (c.mark) sfx.push({ at, name: "marker", vol: 0.12 });
       if (c.stamp) sfx.push({ at, name: "pop", vol: 0.35 });
       if (c.callout) sfx.push({ at, name: "chime", vol: 0.14 });
     }
     if (s.type === "diagram") s.nodes.forEach((n, k) => sfx.push({ at: s.from + 6 + k * 10, name: "marker", vol: 0.1 }));
   }
-  const props = { total: Math.round(at * FPS), chapters, shots, callouts, sfx, caps, capStyle: spec.captions || "mark", music: spec.music ? `${spec.music}.mp3` : null };
-  const COMP = spec.format === "vertical" ? "Short" : "Tutorial";
+  const props = { total: Math.round(at * FPS), chapters, shots, callouts, sfx, caps, capStyle: spec.captions || "mark", tracker: spec.tracker || [], music: spec.music ? `${spec.music}.mp3` : null };
+  const COMP = spec.format === "vertical" ? "Short" : spec.format === "explainer" ? "Explainer" : "Tutorial";
   fs.writeFileSync(path.join(OUT, `${slug}.props.json`), JSON.stringify(props, null, 1));
   fs.writeFileSync(path.join(OUT, `${slug}.srt`), srt.map((c, i) => `${i + 1}\n${srtTime(c.start)} --> ${srtTime(c.end)}\n${c.text}\n`).join("\n"));
   const chapterList = chapters.map((c) => `${Math.floor(c.from / FPS / 60)}:${String(Math.floor(c.from / FPS) % 60).padStart(2, "0")} ${c.label || ""}`).join("\n");

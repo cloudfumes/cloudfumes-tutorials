@@ -1,0 +1,2374 @@
+{
+ "slug": "aws-iam-in-15-minutes",
+ "title": "AWS IAM in 15 minutes",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 1.0,
+ "music": "pulse",
+ "tracker": [
+  "REQUEST",
+  "POLICIES",
+  "ROLES",
+  "GUARDRAILS",
+  "LEAST PRIV",
+  "SHIP"
+ ],
+ "chapters": [
+  {
+   "label": "A leaked key, in one minute",
+   "tag": "COLD OPEN",
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "A key just ==leaked==",
+     "illustrative": true,
+     "terminal": {
+      "title": "attacker's laptop",
+      "size": 32,
+      "lines": [
+       {
+        "t": "export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE",
+        "kind": "cmd",
+        "at": 0
+       },
+       {
+        "t": "aws sts get-caller-identity",
+        "kind": "cmd",
+        "at": 1
+       },
+       {
+        "t": "\"Arn\": \"arn:aws:iam::111122223333:user/deploy-bot\"",
+        "kind": "out",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "aws iam list-attached-user-policies --user-name deploy-bot",
+        "kind": "cmd",
+        "at": 2
+       },
+       {
+        "t": "\"PolicyName\": \"AdministratorAccess\"",
+        "kind": "err",
+        "at": 2,
+        "d": 50
+       },
+       {
+        "t": "aws s3 ls",
+        "kind": "cmd",
+        "at": 3
+       },
+       {
+        "t": "kartly-customer-invoices\nkartly-db-backups",
+        "kind": "out",
+        "at": 3,
+        "d": 25
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "This is an AWS access key from an online store we'll call Kartly. [p] Somebody just found it in an old commit. [p]"
+      },
+      {
+       "say": "One command tells the attacker who they are. [p] A user called deploy-bot. [p]"
+      },
+      {
+       "say": "One more tells them what it can do. [p] Administrator access. [p] Everything. [p]"
+      },
+      {
+       "say": "And here are the customer invoices, [p] and the database backups. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xmistakes",
+     "cards": [
+      {
+       "k": "DAY-ONE MISTAKE #1",
+       "t": "One IAM user with ==keys for everything=="
+      },
+      {
+       "k": "DAY-ONE MISTAKE #2",
+       "t": "Least privilege means writing ==perfect JSON== on day one"
+      }
+     ],
+     "notes": [
+      {
+       "id": "q",
+       "kind": "hand",
+       "x": 180,
+       "y": 760,
+       "text": "and: why does an ADMIN get \"AccessDenied\"?"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Most teams get IAM wrong on day one in two ways. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "They create one IAM user with long-lived keys, and use it for everything. [p]",
+       "reveal": 1,
+       "stamp": 0
+      },
+      {
+       "say": "Or they think least privilege means writing a perfect policy by hand before they ship. [p] Both are wrong. [p]",
+       "reveal": 2,
+       "stamp": 1
+      },
+      {
+       "say": "And here's a puzzle we'll solve at the end. [p] An administrator, with full admin rights, runs one command, [p] and AWS says access denied. [p] Why? [pp]",
+       "show": [
+        "q"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "AWS ==IAM== in 15 minutes",
+     "sub": "We lock down Kartly until the stolen key can do nothing",
+     "chips": [
+      {
+       "t": "Request",
+       "icon": "→",
+       "color": "blue"
+      },
+      {
+       "t": "Policies",
+       "icon": "{ }",
+       "color": "teal"
+      },
+      {
+       "t": "Roles",
+       "icon": "R",
+       "color": "purple"
+      },
+      {
+       "t": "Guardrails",
+       "icon": "SCP",
+       "color": "red"
+      },
+      {
+       "t": "Least privilege",
+       "icon": "LP",
+       "color": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "In the next fifteen minutes we'll fix Kartly, piece by piece. [p]",
+       "lit": -1
+      },
+      {
+       "say": "How AWS decides every single request. [p]",
+       "lit": 0
+      },
+      {
+       "say": "How policies are written. [p]",
+       "lit": 1
+      },
+      {
+       "say": "Roles, so nobody holds a permanent key. [p]",
+       "lit": 2
+      },
+      {
+       "say": "Guardrails that even an admin can't break. [p]",
+       "lit": 3
+      },
+      {
+       "say": "And least privilege, without guessing. [p] By the end, that stolen key will do nothing at all. [pp]",
+       "lit": 4
+      }
+     ],
+     "size": 128
+    }
+   ]
+  },
+  {
+   "label": "How AWS decides every request",
+   "tag": "THE REQUEST",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Every request answers ==four questions==",
+     "nodes": [
+      {
+       "id": "req",
+       "x": 330,
+       "y": 530,
+       "w": 440,
+       "icon": "→",
+       "color": "blue",
+       "label": "A request",
+       "sub": "upload invoice.pdf"
+      },
+      {
+       "id": "who",
+       "x": 1060,
+       "y": 290,
+       "w": 600,
+       "icon": "?",
+       "color": "orange",
+       "label": "WHO",
+       "sub": "the principal: a user, a role"
+      },
+      {
+       "id": "what",
+       "x": 1060,
+       "y": 450,
+       "w": 600,
+       "icon": "API",
+       "color": "teal",
+       "label": "WHAT",
+       "sub": "the action: s3:PutObject"
+      },
+      {
+       "id": "which",
+       "x": 1060,
+       "y": 610,
+       "w": 600,
+       "icon": "ARN",
+       "color": "purple",
+       "label": "WHICH",
+       "sub": "the resource: one bucket"
+      },
+      {
+       "id": "when",
+       "x": 1060,
+       "y": 770,
+       "w": 600,
+       "icon": "if",
+       "color": "yellow",
+       "label": "UNDER WHAT CONDITIONS",
+       "sub": "MFA? network? tags?",
+       "size": 34
+      },
+      {
+       "id": "dec",
+       "x": 1660,
+       "y": 530,
+       "w": 300,
+       "icon": "✓",
+       "color": "green",
+       "label": "Allow",
+       "sub": "or deny"
+      }
+     ],
+     "edges": [
+      {
+       "from": "req",
+       "to": "who",
+       "dx1": 220
+      },
+      {
+       "from": "req",
+       "to": "what",
+       "dx1": 220
+      },
+      {
+       "from": "req",
+       "to": "which",
+       "dx1": 220
+      },
+      {
+       "from": "req",
+       "to": "when",
+       "dx1": 220
+      },
+      {
+       "from": "who",
+       "to": "dec",
+       "dx1": 300,
+       "dx2": -150,
+       "id": "w>d"
+      },
+      {
+       "from": "what",
+       "to": "dec",
+       "dx1": 300,
+       "dx2": -150,
+       "id": "x>d"
+      },
+      {
+       "from": "which",
+       "to": "dec",
+       "dx1": 300,
+       "dx2": -150,
+       "id": "y>d"
+      },
+      {
+       "from": "when",
+       "to": "dec",
+       "dx1": 300,
+       "dx2": -150,
+       "id": "z>d"
+      }
+     ],
+     "notes": [
+      {
+       "id": "arn",
+       "kind": "chip",
+       "x": 120,
+       "y": 700,
+       "text": "arn:aws:s3:::kartly-invoices/*"
+      },
+      {
+       "id": "arnh",
+       "kind": "hand",
+       "x": 130,
+       "y": 760,
+       "text": "ARN = a resource's full address",
+       "size": 44
+      },
+      {
+       "id": "def",
+       "kind": "warn",
+       "x": 120,
+       "y": 860,
+       "text": "default answer: DENY"
+      }
+     ],
+     "lines": [
+      {
+       "say": "IAM stands for identity and access management. [p] It's AWS's permission system, and it sits in front of every single request. [p]",
+       "show": [
+        "req"
+       ]
+      },
+      {
+       "say": "Every request answers four questions. [p] Who is asking? [p] AWS calls that the principal. [p] A user, or a role. [p]",
+       "show": [
+        "who",
+        "req>who"
+       ]
+      },
+      {
+       "say": "What do they want to do? [p] That's the action, like put object in S3. [p]",
+       "show": [
+        "what",
+        "req>what"
+       ]
+      },
+      {
+       "say": "Which thing? [p] That's the resource. [p] Every resource has a full address called an ARN, [p] like this bucket, and every file inside it. [p]",
+       "show": [
+        "which",
+        "req>which",
+        "arn",
+        "arnh"
+       ]
+      },
+      {
+       "say": "And under what conditions? [p] Did they use MFA? [p] Are they on the company network? [p]",
+       "show": [
+        "when",
+        "req>when"
+       ]
+      },
+      {
+       "say": "IAM checks those answers against your policies, and returns allow or deny. [p]",
+       "show": [
+        "dec",
+        "w>d",
+        "x>d",
+        "y>d",
+        "z>d"
+       ],
+       "hot": "dec"
+      },
+      {
+       "say": "Here's the rule that explains half of all access denied errors. [p] The default answer is no. [p] If no policy says yes, the answer is deny. [pp]",
+       "show": [
+        "def"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Policies, line by line",
+   "tag": "POLICIES",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "A policy, ==line by line==",
+     "split": 1000,
+     "editor": {
+      "file": "invoice-writer-policy.json",
+      "size": 30,
+      "lines": [
+       {
+        "t": "{",
+        "at": 0
+       },
+       {
+        "t": "  \"Version\": \"2012-10-17\",",
+        "at": 0
+       },
+       {
+        "t": "  \"Statement\": [{",
+        "at": 0
+       },
+       {
+        "t": "    \"Effect\": \"Allow\",",
+        "at": 1
+       },
+       {
+        "t": "    \"Action\": [\"s3:PutObject\"],",
+        "at": 2
+       },
+       {
+        "t": "    \"Resource\": \"arn:aws:s3:::kartly-invoices/*\",",
+        "at": 3
+       },
+       {
+        "t": "    \"Condition\": {",
+        "at": 4
+       },
+       {
+        "t": "      \"Bool\": {\"aws:SecureTransport\": \"true\"}",
+        "at": 4
+       },
+       {
+        "t": "    }",
+        "at": 4
+       },
+       {
+        "t": "  }]",
+        "at": 4
+       },
+       {
+        "t": "}",
+        "at": 4
+       }
+      ]
+     },
+     "terminal": {
+      "title": "what it means",
+      "size": 30,
+      "lines": [
+       {
+        "t": "Effect    → yes or no",
+        "at": 1
+       },
+       {
+        "t": "Action    → which API calls",
+        "at": 2
+       },
+       {
+        "t": "Resource  → on which ARN",
+        "at": 3
+       },
+       {
+        "t": "Condition → only if...",
+        "at": 4
+       },
+       {
+        "t": "",
+        "at": 5
+       },
+       {
+        "t": "Kartly's app can write invoices.",
+        "kind": "ok",
+        "at": 5
+       },
+       {
+        "t": "It cannot read them, delete them,",
+        "kind": "dim",
+        "at": 5
+       },
+       {
+        "t": "or touch any other bucket.",
+        "kind": "dim",
+        "at": 5
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "A policy is a small JSON document. [p] Let's write the one Kartly's app actually needs. [p] It saves invoice PDFs, and nothing else. [p]",
+       "hl": [
+        0,
+        2
+       ]
+      },
+      {
+       "say": "Effect: allow. [p] A statement either allows or denies. [p]",
+       "hl": [
+        3,
+        3
+       ]
+      },
+      {
+       "say": "Action: S3 put object. [p] That's the API call that uploads a file. [p] Not read, not delete. [p]",
+       "hl": [
+        4,
+        4
+       ]
+      },
+      {
+       "say": "Resource: the invoices bucket, and the files inside it. [p] That's the ARN from before. [p]",
+       "hl": [
+        5,
+        5
+       ]
+      },
+      {
+       "say": "And a condition. [p] Only over an encrypted connection. [p] Conditions are how you say only if. [p]",
+       "hl": [
+        6,
+        8
+       ]
+      },
+      {
+       "say": "Read it out loud and it's a sentence. [p] This app can upload files to the invoices bucket, over HTTPS. [p] That's all. [pp]",
+       "hl": null
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Two places a policy can ==live==",
+     "nodes": [
+      {
+       "id": "app",
+       "x": 420,
+       "y": 470,
+       "w": 440,
+       "icon": "λ",
+       "color": "orange",
+       "label": "Kartly app",
+       "sub": "the WHO"
+      },
+      {
+       "id": "bkt",
+       "x": 1450,
+       "y": 470,
+       "w": 460,
+       "icon": "S3",
+       "color": "green",
+       "label": "kartly-invoices",
+       "sub": "the THING"
+      }
+     ],
+     "edges": [
+      {
+       "from": "app",
+       "to": "bkt",
+       "dx1": 220,
+       "dx2": -230,
+       "label": "s3:PutObject"
+      }
+     ],
+     "notes": [
+      {
+       "id": "id",
+       "kind": "chip",
+       "x": 230,
+       "y": 600,
+       "text": "identity-based policy\nattached to the WHO"
+      },
+      {
+       "id": "rb",
+       "kind": "chip",
+       "x": 1240,
+       "y": 600,
+       "text": "resource-based policy\nattached to the THING\n(e.g. a bucket policy)"
+      },
+      {
+       "id": "or",
+       "kind": "ok",
+       "x": 640,
+       "y": 800,
+       "text": "same account: either one can say yes"
+      },
+      {
+       "id": "dn",
+       "kind": "warn",
+       "x": 640,
+       "y": 870,
+       "text": "any explicit Deny anywhere wins"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Policies can live in two places. [p]",
+       "show": [
+        "app",
+        "bkt",
+        "app>bkt"
+       ]
+      },
+      {
+       "say": "Attached to the who. [p] That's an identity-based policy, like the one we just wrote. [p]",
+       "show": [
+        "id"
+       ],
+       "hot": "app"
+      },
+      {
+       "say": "Or attached to the thing itself. [p] That's a resource-based policy. [p] The most common one is an S3 bucket policy. [p]",
+       "show": [
+        "rb"
+       ],
+       "hot": "bkt"
+      },
+      {
+       "say": "Inside one account, either of them can say yes. [p]",
+       "show": [
+        "or"
+       ],
+       "hot": null
+      },
+      {
+       "say": "But if any policy says deny, explicitly, that deny wins. [p] Always. [p] Remember that, because it's the answer to our puzzle. [pp]",
+       "show": [
+        "dn"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Roles: no more permanent keys",
+   "tag": "ROLES",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Users hold keys. ==Roles== hand out badges.",
+     "nodes": [
+      {
+       "id": "u",
+       "x": 470,
+       "y": 380,
+       "w": 600,
+       "icon": "🔑",
+       "color": "red",
+       "label": "IAM user: deploy-bot",
+       "sub": "access key, valid until deleted",
+       "size": 34
+      },
+      {
+       "id": "r",
+       "x": 1430,
+       "y": 380,
+       "w": 600,
+       "icon": "R",
+       "color": "purple",
+       "label": "IAM role: invoice-writer",
+       "sub": "anyone trusted can assume it",
+       "size": 34
+      }
+     ],
+     "notes": [
+      {
+       "id": "u1",
+       "kind": "warn",
+       "x": 230,
+       "y": 520,
+       "text": "lives in laptops, CI secrets, old commits"
+      },
+      {
+       "id": "u2",
+       "kind": "warn",
+       "x": 230,
+       "y": 590,
+       "text": "leaks → works until someone notices"
+      },
+      {
+       "id": "r1",
+       "kind": "ok",
+       "x": 1190,
+       "y": 520,
+       "text": "temporary credentials"
+      },
+      {
+       "id": "r2",
+       "kind": "ok",
+       "x": 1190,
+       "y": 590,
+       "text": "expire on their own, usually in hours"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 560,
+       "y": 760,
+       "text": "a role is a visitor badge, not a house key",
+       "size": 58
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, deploy-bot. [p] It's an IAM user with an access key. [p] That key never expires. [p] It sits in laptops, in CI secrets, in old commits, [p] and if it leaks, it keeps working until somebody notices. [p]",
+       "show": [
+        "u",
+        "u1",
+        "u2"
+       ]
+      },
+      {
+       "say": "The fix is a role. [p] A role has permissions, but no password and no permanent key. [p]",
+       "show": [
+        "r"
+       ]
+      },
+      {
+       "say": "Someone it trusts assumes the role, and gets temporary credentials. [p] They expire on their own, usually within hours. [p]",
+       "show": [
+        "r1",
+        "r2"
+       ]
+      },
+      {
+       "say": "Think of a user as a house key, [p] and a role as a visitor badge that stops working at the end of the day. [pp]",
+       "show": [
+        "h"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Every role has ==two doors==",
+     "groups": [
+      {
+       "id": "gt",
+       "x": 110,
+       "y": 250,
+       "w": 760,
+       "h": 520,
+       "label": "TRUST POLICY · who can wear it",
+       "color": "purple"
+      },
+      {
+       "id": "gp",
+       "x": 1050,
+       "y": 250,
+       "w": 760,
+       "h": 520,
+       "label": "PERMISSIONS · what it can do",
+       "color": "teal"
+      }
+     ],
+     "nodes": [
+      {
+       "id": "lam",
+       "x": 490,
+       "y": 400,
+       "w": 560,
+       "icon": "λ",
+       "color": "orange",
+       "label": "lambda.amazonaws.com",
+       "sub": "the Lambda service",
+       "size": 34
+      },
+      {
+       "id": "role",
+       "x": 960,
+       "y": 860,
+       "w": 480,
+       "icon": "R",
+       "color": "purple",
+       "label": "invoice-writer"
+      },
+      {
+       "id": "pol",
+       "x": 1430,
+       "y": 400,
+       "w": 560,
+       "icon": "{ }",
+       "color": "teal",
+       "label": "s3:PutObject",
+       "sub": "on kartly-invoices/*",
+       "size": 34
+      }
+     ],
+     "notes": [
+      {
+       "id": "t1",
+       "kind": "chip",
+       "x": 200,
+       "y": 520,
+       "text": "\"Principal\": {\"Service\":\n  \"lambda.amazonaws.com\"}"
+      },
+      {
+       "id": "t2",
+       "kind": "chip",
+       "x": 1140,
+       "y": 520,
+       "text": "the policy we wrote\nin the last chapter"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Every role has two doors, [p] and people mix them up all the time. [p]",
+       "show": [
+        "gt",
+        "gp",
+        "role"
+       ]
+      },
+      {
+       "say": "Door one is the trust policy. [p] It says who is allowed to wear the role. [p] Here, only the Lambda service. [p]",
+       "show": [
+        "lam",
+        "t1"
+       ],
+       "hot": "lam"
+      },
+      {
+       "say": "Door two is the permissions policy. [p] It says what the role can do once it's worn. [p] That's our invoice policy. [p]",
+       "show": [
+        "pol",
+        "t2"
+       ],
+       "hot": "pol"
+      },
+      {
+       "say": "When access fails on a role, check both doors. [p] Can they assume it? [p] And once they do, are they allowed? [pp]",
+       "hot": [
+        "lam",
+        "pol"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Kartly's three fixes",
+     "nodes": [
+      {
+       "id": "a1",
+       "x": 330,
+       "y": 330,
+       "w": 420,
+       "icon": "λ",
+       "color": "orange",
+       "label": "The app",
+       "sub": "runs on Lambda"
+      },
+      {
+       "id": "b1",
+       "x": 960,
+       "y": 330,
+       "w": 520,
+       "icon": "R",
+       "color": "purple",
+       "label": "Execution role",
+       "sub": "AWS hands it credentials"
+      },
+      {
+       "id": "a2",
+       "x": 330,
+       "y": 540,
+       "w": 420,
+       "icon": "GH",
+       "color": "grey",
+       "label": "GitHub Actions",
+       "sub": "deploys the app"
+      },
+      {
+       "id": "b2",
+       "x": 960,
+       "y": 540,
+       "w": 520,
+       "icon": "R",
+       "color": "purple",
+       "label": "OIDC role",
+       "sub": "trusts one repo, one branch"
+      },
+      {
+       "id": "a3",
+       "x": 330,
+       "y": 750,
+       "w": 420,
+       "icon": "U",
+       "color": "blue",
+       "label": "The people",
+       "sub": "devs, admins, contractor"
+      },
+      {
+       "id": "b3",
+       "x": 960,
+       "y": 750,
+       "w": 520,
+       "icon": "ID",
+       "color": "teal",
+       "label": "IAM Identity Center",
+       "sub": "one login, MFA, short sessions"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a1",
+       "to": "b1",
+       "dx1": 210,
+       "dx2": -260
+      },
+      {
+       "from": "a2",
+       "to": "b2",
+       "dx1": 210,
+       "dx2": -260
+      },
+      {
+       "from": "a3",
+       "to": "b3",
+       "dx1": 210,
+       "dx2": -260
+      }
+     ],
+     "notes": [
+      {
+       "id": "k1",
+       "kind": "ok",
+       "x": 1290,
+       "y": 305,
+       "text": "no key in the code"
+      },
+      {
+       "id": "k2",
+       "kind": "ok",
+       "x": 1290,
+       "y": 515,
+       "text": "no key in GitHub secrets"
+      },
+      {
+       "id": "k3",
+       "kind": "ok",
+       "x": 1290,
+       "y": 725,
+       "text": "no shared logins"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So Kartly replaces deploy-bot in three places. [p]"
+      },
+      {
+       "say": "First, the app. [p] It runs on Lambda, so it gets an execution role. [p] AWS hands it fresh credentials automatically. [p] The code just calls S3, with no key anywhere. [p]",
+       "show": [
+        "a1",
+        "b1",
+        "a1>b1",
+        "k1"
+       ]
+      },
+      {
+       "say": "Second, the deploy pipeline. [p] GitHub Actions can prove who it is with a signed token, using a standard called OIDC. [p] AWS checks the token, and hands back temporary credentials. [p]",
+       "show": [
+        "a2",
+        "b2",
+        "a2>b2",
+        "k2"
+       ]
+      },
+      {
+       "say": "Third, the humans. [p] IAM Identity Center gives every person one login, with MFA, [p] and short sessions into each account. [p] When someone leaves, you turn off one identity, and every door closes. [pp]",
+       "show": [
+        "a3",
+        "b3",
+        "a3>b3",
+        "k3"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The line that ==matters== in OIDC",
+     "split": 1180,
+     "illustrative": true,
+     "editor": {
+      "file": "deploy-role-trust.json",
+      "size": 30,
+      "lines": [
+       {
+        "t": "\"Effect\": \"Allow\",",
+        "at": 0
+       },
+       {
+        "t": "\"Principal\": {\"Federated\":",
+        "at": 0
+       },
+       {
+        "t": "  \"arn:aws:iam::111122223333:oidc-provider/",
+        "at": 0
+       },
+       {
+        "t": "   token.actions.githubusercontent.com\"},",
+        "at": 0
+       },
+       {
+        "t": "\"Action\": \"sts:AssumeRoleWithWebIdentity\",",
+        "at": 0
+       },
+       {
+        "t": "\"Condition\": {\"StringEquals\": {",
+        "at": 1
+       },
+       {
+        "t": "  \"token.actions.githubusercontent.com:sub\":",
+        "at": 1
+       },
+       {
+        "t": "    \"repo:kartly/shop:ref:refs/heads/main\"",
+        "at": 1
+       },
+       {
+        "t": "}}",
+        "at": 1
+       }
+      ]
+     },
+     "terminal": {
+      "title": "github actions log",
+      "size": 28,
+      "lines": [
+       {
+        "t": "Assuming role with OIDC",
+        "kind": "dim",
+        "at": 2
+       },
+       {
+        "t": "arn:aws:sts::111122223333:",
+        "kind": "out",
+        "at": 2,
+        "d": 15
+       },
+       {
+        "t": "  assumed-role/deploy/GitHubActions",
+        "kind": "out",
+        "at": 2,
+        "d": 15
+       },
+       {
+        "t": "Expiration: in 1 hour",
+        "kind": "ok",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "",
+        "at": 3
+       },
+       {
+        "t": "fork / other branch:",
+        "kind": "dim",
+        "at": 3
+       },
+       {
+        "t": "Not authorized to perform",
+        "kind": "err",
+        "at": 3,
+        "d": 15
+       },
+       {
+        "t": "sts:AssumeRoleWithWebIdentity",
+        "kind": "err",
+        "at": 3,
+        "d": 15
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's that deploy role's trust policy. [p] It trusts GitHub's token service. [p]",
+       "hl": [
+        1,
+        4
+       ]
+      },
+      {
+       "say": "And this condition is the line that matters. [p] Only the main branch of one repository can wear this role. [p] Leave it out, and any GitHub repository could try. [p]",
+       "hl": [
+        5,
+        8
+       ]
+      },
+      {
+       "say": "On a normal run, the workflow gets a session that expires in an hour. [p]",
+       "hl": null
+      },
+      {
+       "say": "From a fork or another branch, AWS says no. [p] Nothing to steal, and nothing to rotate. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Guardrails, and the admin puzzle",
+   "tag": "GUARDRAILS",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "How AWS ==really== decides",
+     "nodes": [
+      {
+       "id": "s0",
+       "x": 210,
+       "y": 420,
+       "w": 300,
+       "icon": "→",
+       "color": "blue",
+       "label": "Request",
+       "size": 34
+      },
+      {
+       "id": "s1",
+       "x": 570,
+       "y": 420,
+       "w": 320,
+       "icon": "!",
+       "color": "red",
+       "label": "Explicit deny?",
+       "sub": "in any policy",
+       "size": 32
+      },
+      {
+       "id": "s2",
+       "x": 940,
+       "y": 420,
+       "w": 330,
+       "icon": "Org",
+       "color": "yellow",
+       "label": "SCP & RCP allow?",
+       "sub": "organization limits",
+       "size": 32
+      },
+      {
+       "id": "s3",
+       "x": 1310,
+       "y": 420,
+       "w": 320,
+       "icon": "B",
+       "color": "purple",
+       "label": "Boundary allows?",
+       "sub": "if one is set",
+       "size": 32
+      },
+      {
+       "id": "s4",
+       "x": 1680,
+       "y": 420,
+       "w": 330,
+       "icon": "{ }",
+       "color": "teal",
+       "label": "A policy allows?",
+       "sub": "identity or resource",
+       "size": 32
+      },
+      {
+       "id": "ok",
+       "x": 1680,
+       "y": 760,
+       "w": 300,
+       "icon": "✓",
+       "color": "green",
+       "label": "ALLOW"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s0",
+       "to": "s1",
+       "dx1": 150,
+       "dx2": -160
+      },
+      {
+       "from": "s1",
+       "to": "s2",
+       "dx1": 160,
+       "dx2": -165,
+       "label": "no"
+      },
+      {
+       "from": "s2",
+       "to": "s3",
+       "dx1": 165,
+       "dx2": -160,
+       "label": "yes"
+      },
+      {
+       "from": "s3",
+       "to": "s4",
+       "dx1": 160,
+       "dx2": -165,
+       "label": "yes"
+      },
+      {
+       "from": "s4",
+       "to": "ok",
+       "dy1": 70,
+       "dy2": -60,
+       "label": "yes",
+       "lx": 50
+      }
+     ],
+     "notes": [
+      {
+       "id": "d1",
+       "kind": "warn",
+       "x": 470,
+       "y": 560,
+       "text": "yes → DENY"
+      },
+      {
+       "id": "d2",
+       "kind": "warn",
+       "x": 840,
+       "y": 560,
+       "text": "no → DENY"
+      },
+      {
+       "id": "d3",
+       "kind": "warn",
+       "x": 1210,
+       "y": 560,
+       "text": "no → DENY"
+      },
+      {
+       "id": "d4",
+       "kind": "warn",
+       "x": 1260,
+       "y": 760,
+       "text": "no → DENY"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 180,
+       "y": 760,
+       "text": "every gate must say yes.\none deny anywhere ends it.",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the full picture of how AWS decides. [p] Every request walks through a few gates. [p]",
+       "show": [
+        "s0"
+       ]
+      },
+      {
+       "say": "Gate one. [p] Is there an explicit deny, in any policy at all? [p] If yes, it's over. [p] Deny. [p]",
+       "show": [
+        "s1",
+        "s0>s1",
+        "d1"
+       ],
+       "hot": "s1"
+      },
+      {
+       "say": "Gate two. [p] If your account is in AWS Organizations, the organization's limits must allow it. [p] Service control policies cap what people in an account can do. [p] Resource control policies cap what can be done to your resources. [p]",
+       "show": [
+        "s2",
+        "s1>s2",
+        "d2"
+       ],
+       "hot": "s2"
+      },
+      {
+       "say": "Gate three. [p] If the role has a permissions boundary, the boundary must allow it too. [p]",
+       "show": [
+        "s3",
+        "s2>s3",
+        "d3"
+       ],
+       "hot": "s3"
+      },
+      {
+       "say": "And only then, does an identity or resource policy actually allow it? [p]",
+       "show": [
+        "s4",
+        "s3>s4",
+        "d4"
+       ],
+       "hot": "s4"
+      },
+      {
+       "say": "If every gate says yes, the request goes through. [p] Here's the key idea. [p] SCPs and boundaries never grant anything. [p] They only set the ceiling. [pp]",
+       "show": [
+        "ok",
+        "s4>ok",
+        "h"
+       ],
+       "hot": "ok"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The puzzle: an admin gets ==AccessDenied==",
+     "split": 760,
+     "illustrative": true,
+     "editor": {
+      "file": "protect-logging.scp.json",
+      "size": 30,
+      "lines": [
+       {
+        "t": "{",
+        "at": 0
+       },
+       {
+        "t": "  \"Effect\": \"Deny\",",
+        "at": 0
+       },
+       {
+        "t": "  \"Action\": [",
+        "at": 0
+       },
+       {
+        "t": "    \"cloudtrail:StopLogging\",",
+        "at": 0
+       },
+       {
+        "t": "    \"cloudtrail:DeleteTrail\"",
+        "at": 0
+       },
+       {
+        "t": "  ],",
+        "at": 0
+       },
+       {
+        "t": "  \"Resource\": \"*\"",
+        "at": 0
+       },
+       {
+        "t": "}",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "maya (AdministratorAccess)",
+      "size": 27,
+      "lines": [
+       {
+        "t": "aws cloudtrail stop-logging --name org-trail",
+        "kind": "cmd",
+        "at": 1
+       },
+       {
+        "t": "An error occurred (AccessDeniedException) when",
+        "kind": "err",
+        "at": 1,
+        "d": 45
+       },
+       {
+        "t": "calling the StopLogging operation: User:",
+        "kind": "err",
+        "at": 1,
+        "d": 45
+       },
+       {
+        "t": "arn:aws:sts::111122223333:assumed-role/Admin/maya",
+        "kind": "err",
+        "at": 1,
+        "d": 45
+       },
+       {
+        "t": "is not authorized to perform:",
+        "kind": "err",
+        "at": 1,
+        "d": 45
+       },
+       {
+        "t": "cloudtrail:StopLogging",
+        "kind": "err",
+        "at": 1,
+        "d": 45
+       },
+       {
+        "t": "with an explicit deny in a service control policy",
+        "kind": "ok",
+        "at": 2
+       },
+       {
+        "t": "arn:aws:organizations::999988887777:policy/...",
+        "kind": "dim",
+        "at": 2
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "So, our puzzle. [p] Kartly's organization attaches this service control policy to the account. [p] It denies stopping or deleting the audit log. [p]"
+      },
+      {
+       "say": "Maya has administrator access. [p] She tries to stop the trail, [p] and AWS says access denied. [p]"
+      },
+      {
+       "say": "Look at the end of the message. [p] Explicit deny, in a service control policy. [p] Since early twenty twenty-six, AWS names the policy that blocked you, when it's in your own account or organization. [p]"
+      },
+      {
+       "say": "Her admin policy says yes. [p] But the deny at gate one wins. [p] And that's exactly what you want. [p] Even a stolen admin session can't switch off your audit log. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Let developers create roles, ==safely==",
+     "nodes": [
+      {
+       "id": "dev",
+       "x": 290,
+       "y": 470,
+       "w": 420,
+       "icon": "U",
+       "color": "blue",
+       "label": "A developer",
+       "sub": "may create roles"
+      },
+      {
+       "id": "new",
+       "x": 950,
+       "y": 470,
+       "w": 500,
+       "icon": "R",
+       "color": "purple",
+       "label": "new-role",
+       "sub": "asks for AdministratorAccess",
+       "size": 34
+      },
+      {
+       "id": "eff",
+       "x": 1600,
+       "y": 470,
+       "w": 440,
+       "icon": "✓",
+       "color": "green",
+       "label": "What it really gets",
+       "sub": "S3, DynamoDB, logs",
+       "size": 34
+      }
+     ],
+     "groups": [
+      {
+       "id": "bd",
+       "x": 680,
+       "y": 330,
+       "w": 540,
+       "h": 280,
+       "label": "PERMISSIONS BOUNDARY",
+       "color": "purple"
+      }
+     ],
+     "edges": [
+      {
+       "from": "dev",
+       "to": "new",
+       "dx1": 180,
+       "dx2": -250
+      },
+      {
+       "from": "new",
+       "to": "eff",
+       "dx1": 250,
+       "dx2": -220
+      }
+     ],
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "chip",
+       "x": 700,
+       "y": 650,
+       "text": "boundary = the most this role can ever do"
+      },
+      {
+       "id": "n2",
+       "kind": "ok",
+       "x": 700,
+       "y": 720,
+       "text": "effective = policy ∩ boundary"
+      },
+      {
+       "id": "n3",
+       "kind": "hand",
+       "x": 260,
+       "y": 840,
+       "text": "RCPs do the same for resources:\n\"nobody outside our org reads these buckets\"",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "One more guardrail, for growing teams. [p] Kartly wants developers to create roles for their own Lambda functions, [p] without becoming admins by accident. [p]",
+       "show": [
+        "dev"
+       ]
+      },
+      {
+       "say": "So every role a developer creates must carry a permissions boundary. [p] The boundary is the most that role can ever do. [p]",
+       "show": [
+        "bd",
+        "n1"
+       ]
+      },
+      {
+       "say": "Even if the developer attaches administrator access, [p] the role only gets what's in both the policy and the boundary. [p]",
+       "show": [
+        "new",
+        "dev>new",
+        "eff",
+        "new>eff",
+        "n2"
+       ],
+       "hot": "eff"
+      },
+      {
+       "say": "And resource control policies do the same job for your data. [p] For example, nobody outside your organization can read your buckets, [p] whatever a bucket policy says. [pp]",
+       "show": [
+        "n3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Least privilege, without guessing",
+   "tag": "LEAST PRIVILEGE",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Least privilege, ==without guessing==",
+     "nodes": [
+      {
+       "id": "ct",
+       "x": 330,
+       "y": 420,
+       "w": 420,
+       "icon": "CT",
+       "color": "yellow",
+       "label": "CloudTrail",
+       "sub": "logs every API call"
+      },
+      {
+       "id": "aa",
+       "x": 960,
+       "y": 420,
+       "w": 480,
+       "icon": "AA",
+       "color": "orange",
+       "label": "IAM Access Analyzer",
+       "sub": "reads what was used",
+       "size": 34
+      },
+      {
+       "id": "gen",
+       "x": 1590,
+       "y": 420,
+       "w": 440,
+       "icon": "{ }",
+       "color": "teal",
+       "label": "Generated policy",
+       "sub": "only what you used"
+      }
+     ],
+     "edges": [
+      {
+       "from": "ct",
+       "to": "aa",
+       "dx1": 210,
+       "dx2": -240,
+       "label": "up to 90 days",
+       "ly": -46
+      },
+      {
+       "from": "aa",
+       "to": "gen",
+       "dx1": 240,
+       "dx2": -220
+      }
+     ],
+     "notes": [
+      {
+       "id": "f1",
+       "kind": "warn",
+       "x": 640,
+       "y": 600,
+       "text": "unused roles"
+      },
+      {
+       "id": "f2",
+       "kind": "warn",
+       "x": 910,
+       "y": 600,
+       "text": "unused access keys"
+      },
+      {
+       "id": "f3",
+       "kind": "warn",
+       "x": 1265,
+       "y": 600,
+       "text": "unused passwords"
+      },
+      {
+       "id": "f4",
+       "kind": "warn",
+       "x": 640,
+       "y": 670,
+       "text": "unused services and actions on active roles"
+      },
+      {
+       "id": "c1",
+       "kind": "ok",
+       "x": 640,
+       "y": 790,
+       "text": "policy checks in CI: validate-policy · check-no-new-access"
+      },
+      {
+       "id": "p1",
+       "kind": "chip",
+       "x": 640,
+       "y": 860,
+       "text": "external access findings: free · unused access: priced per role or user"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now mistake number two. [p] You don't have to guess the perfect policy up front. [p] Start a little wider, then let AWS show you what's really used. [p]",
+       "show": [
+        "ct"
+       ]
+      },
+      {
+       "say": "CloudTrail logs every API call in the account. [p] IAM Access Analyzer can read up to ninety days of that history, [p] and generate a policy with only the actions the role actually used. [p]",
+       "show": [
+        "aa",
+        "ct>aa",
+        "gen",
+        "aa>gen"
+       ],
+       "hot": "gen"
+      },
+      {
+       "say": "It also keeps watching. [p] Unused roles. [p] Access keys nobody has used in months. [p] Old passwords. [p] And on active roles, the services and actions they never touch. [p]",
+       "show": [
+        "f1",
+        "f2",
+        "f3",
+        "f4"
+       ],
+       "hot": "aa"
+      },
+      {
+       "say": "And before a change ships, policy checks can run in your pipeline, [p] and fail the build if a policy grants new access you didn't intend. [p]",
+       "show": [
+        "c1"
+       ],
+       "hot": null
+      },
+      {
+       "say": "One cost note. [p] External access findings are free. [p] Unused access findings are priced per role or user analyzed. [pp]",
+       "show": [
+        "p1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "deploy-bot, ==before and after==",
+     "split": 860,
+     "illustrative": true,
+     "editor": {
+      "file": "before.json",
+      "size": 32,
+      "lines": [
+       {
+        "t": "\"Effect\": \"Allow\",",
+        "at": 0
+       },
+       {
+        "t": "\"Action\": \"*\",",
+        "at": 0
+       },
+       {
+        "t": "\"Resource\": \"*\"",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 0
+       },
+       {
+        "t": "# AdministratorAccess:",
+        "at": 0
+       },
+       {
+        "t": "# every action, every resource",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "generated from 90 days of CloudTrail",
+      "size": 28,
+      "lines": [
+       {
+        "t": "\"Action\": [",
+        "kind": "out",
+        "at": 1
+       },
+       {
+        "t": "  \"lambda:UpdateFunctionCode\",",
+        "kind": "ok",
+        "at": 1,
+        "d": 8
+       },
+       {
+        "t": "  \"lambda:GetFunction\",",
+        "kind": "ok",
+        "at": 1,
+        "d": 14
+       },
+       {
+        "t": "  \"s3:PutObject\",",
+        "kind": "ok",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "  \"cloudformation:DescribeStacks\"",
+        "kind": "ok",
+        "at": 1,
+        "d": 26
+       },
+       {
+        "t": "],",
+        "kind": "out",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "\"Resource\": [ ...kartly ARNs only... ]",
+        "kind": "out",
+        "at": 2
+       },
+       {
+        "t": "",
+        "at": 3
+       },
+       {
+        "t": "→ attach to the new deploy role",
+        "kind": "ok",
+        "at": 3
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's deploy-bot before. [p] Every action, on every resource. [p]"
+      },
+      {
+       "say": "And here's what Access Analyzer generated from its real activity. [p] A handful of actions. [p] Update the function code, [p] read it, [p] upload the build, [p] check the stack. [p]"
+      },
+      {
+       "say": "You review it, tighten the resources to Kartly's own ARNs, [p]"
+      },
+      {
+       "say": "and attach it to the new deploy role. [p] Least privilege, written from evidence, not guesswork. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Root, and now ==AI agents==",
+     "nodes": [
+      {
+       "id": "root",
+       "x": 470,
+       "y": 380,
+       "w": 520,
+       "icon": "#",
+       "color": "red",
+       "label": "Root user",
+       "sub": "can do anything in its account",
+       "size": 36
+      },
+      {
+       "id": "ag",
+       "x": 1430,
+       "y": 380,
+       "w": 520,
+       "icon": "AI",
+       "color": "purple",
+       "label": "AI agents",
+       "sub": "new kind of workload",
+       "size": 36
+      }
+     ],
+     "notes": [
+      {
+       "id": "r1",
+       "kind": "ok",
+       "x": 230,
+       "y": 510,
+       "text": "MFA: required on every root user"
+      },
+      {
+       "id": "r2",
+       "kind": "ok",
+       "x": 230,
+       "y": 580,
+       "text": "organizations: delete member-account\nroot credentials, centrally"
+      },
+      {
+       "id": "r3",
+       "kind": "chip",
+       "x": 230,
+       "y": 700,
+       "text": "new member accounts: no root credentials"
+      },
+      {
+       "id": "a1",
+       "kind": "chip",
+       "x": 1190,
+       "y": 510,
+       "text": "re:Invent 2026: IAM for agents (preview)"
+      },
+      {
+       "id": "a2",
+       "kind": "ok",
+       "x": 1190,
+       "y": 580,
+       "text": "each agent gets its own identity"
+      },
+      {
+       "id": "a3",
+       "kind": "hand",
+       "x": 1200,
+       "y": 680,
+       "text": "same rule: a role, never a key",
+       "size": 52
+      }
+     ],
+     "lines": [
+      {
+       "say": "Two special cases. [p] The root user can do anything in its account. [p]",
+       "show": [
+        "root"
+       ]
+      },
+      {
+       "say": "AWS now requires MFA on every root user. [p] And if you use Organizations, you can centrally delete the root credentials of member accounts. [p] New member accounts are created without them. [p]",
+       "show": [
+        "r1",
+        "r2",
+        "r3"
+       ]
+      },
+      {
+       "say": "The newest case is AI agents. [p] At re:Invent twenty twenty-six, AWS previewed IAM for agents, which gives each agent its own identity. [p]",
+       "show": [
+        "ag",
+        "a1",
+        "a2"
+       ]
+      },
+      {
+       "say": "But the rule doesn't change. [p] An agent is a workload. [p] Give it a narrow role, never a key. [pp]",
+       "show": [
+        "a3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The full picture, and which one when",
+   "tag": "BEFORE YOU SHIP",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Kartly, ==after==",
+     "groups": [
+      {
+       "id": "org",
+       "x": 560,
+       "y": 220,
+       "w": 1260,
+       "h": 700,
+       "label": "ORGANIZATION · SCP protects logging",
+       "color": "yellow"
+      },
+      {
+       "id": "acct",
+       "x": 600,
+       "y": 290,
+       "w": 1180,
+       "h": 590,
+       "label": "KARTLY PROD ACCOUNT"
+      }
+     ],
+     "nodes": [
+      {
+       "id": "ppl",
+       "x": 290,
+       "y": 380,
+       "w": 400,
+       "icon": "U",
+       "color": "blue",
+       "label": "People",
+       "sub": "via Identity Center"
+      },
+      {
+       "id": "gh",
+       "x": 290,
+       "y": 640,
+       "w": 400,
+       "icon": "GH",
+       "color": "grey",
+       "label": "GitHub Actions",
+       "sub": "via OIDC"
+      },
+      {
+       "id": "adm",
+       "x": 900,
+       "y": 380,
+       "w": 420,
+       "icon": "R",
+       "color": "purple",
+       "label": "Admin / Dev roles",
+       "sub": "short sessions, MFA",
+       "size": 34
+      },
+      {
+       "id": "dep",
+       "x": 900,
+       "y": 640,
+       "w": 420,
+       "icon": "R",
+       "color": "purple",
+       "label": "deploy role",
+       "sub": "main branch only",
+       "size": 34
+      },
+      {
+       "id": "lam",
+       "x": 1450,
+       "y": 500,
+       "w": 400,
+       "icon": "λ",
+       "color": "orange",
+       "label": "Kartly app",
+       "sub": "execution role"
+      },
+      {
+       "id": "s3",
+       "x": 1450,
+       "y": 760,
+       "w": 400,
+       "icon": "S3",
+       "color": "green",
+       "label": "invoices",
+       "sub": "PutObject only"
+      },
+      {
+       "id": "aa",
+       "x": 1450,
+       "y": 340,
+       "w": 400,
+       "icon": "AA",
+       "color": "orange",
+       "label": "Access Analyzer",
+       "sub": "watching unused access",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "ppl",
+       "to": "adm",
+       "dx1": 200,
+       "dx2": -210
+      },
+      {
+       "from": "gh",
+       "to": "dep",
+       "dx1": 200,
+       "dx2": -210
+      },
+      {
+       "from": "dep",
+       "to": "lam",
+       "dx1": 210,
+       "dx2": -200
+      },
+      {
+       "from": "lam",
+       "to": "s3",
+       "dy1": 60,
+       "dy2": -60
+      }
+     ],
+     "notes": [
+      {
+       "id": "nk",
+       "kind": "ok",
+       "x": 120,
+       "y": 760,
+       "text": "long-term keys: 0"
+      },
+      {
+       "id": "dn",
+       "kind": "hand",
+       "x": 110,
+       "y": 810,
+       "text": "start small.\nadd pieces when\nyou need them.",
+       "size": 42
+      }
+     ],
+     "lines": [
+      {
+       "say": "So here's Kartly, after. [p] People sign in through Identity Center, into short admin and developer sessions. [p]",
+       "show": [
+        "acct",
+        "ppl",
+        "adm",
+        "ppl>adm"
+       ]
+      },
+      {
+       "say": "GitHub deploys through a role that trusts one branch. [p] The app writes invoices with its own execution role, and nothing more. [p]",
+       "show": [
+        "gh",
+        "dep",
+        "gh>dep",
+        "lam",
+        "dep>lam",
+        "s3",
+        "lam>s3"
+       ]
+      },
+      {
+       "say": "The organization's guardrail protects the audit log, [p] and Access Analyzer keeps watching for access nobody uses. [p]",
+       "show": [
+        "org",
+        "aa"
+       ]
+      },
+      {
+       "say": "Long-term keys in this account: zero. [p] And you don't need every box on day one. [p] Start with roles, then add guardrails as you grow. [pp]",
+       "show": [
+        "nk",
+        "dn"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtable",
+     "title": "Which one, ==when==?",
+     "head": [
+      "",
+      "Use it for",
+      "Watch out for"
+     ],
+     "colors": [
+      "",
+      "teal",
+      "orange"
+     ],
+     "colW": [
+      380,
+      700,
+      640
+     ],
+     "rows": [
+      [
+       "IAM USER + KEY",
+       "Only when roles truly aren't possible",
+       "Rotate, scope tightly, alert on use"
+      ],
+      [
+       "IDENTITY CENTER",
+       "Every human, every account",
+       "Keep permission sets small"
+      ],
+      [
+       "ROLE",
+       "Anything running in AWS",
+       "Check both doors: trust + permissions"
+      ],
+      [
+       "OIDC ROLE",
+       "CI/CD and other clouds",
+       "Pin the repo and branch in the condition"
+      ],
+      [
+       "SCP / RCP",
+       "Things nobody may ever do",
+       "They cap, they never grant"
+      ],
+      [
+       "BOUNDARY",
+       "Letting teams create roles",
+       "Effective = policy ∩ boundary"
+      ],
+      [
+       "RESOURCE POLICY",
+       "Sharing a bucket or key across accounts",
+       "Read it with Access Analyzer"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "So which tool, when? [p] An IAM user with a key, only when a role truly isn't possible, [p] like some third-party tools. [p] Then rotate it, and alert on its use. [p]",
+       "row": 1
+      },
+      {
+       "say": "Identity Center, for every human. [p]",
+       "row": 2
+      },
+      {
+       "say": "A role, for anything running inside AWS. [p] And when it fails, check both doors. [p]",
+       "row": 3
+      },
+      {
+       "say": "An OIDC role, for pipelines and other clouds. [p] Always pin the repository and branch. [p]",
+       "row": 4
+      },
+      {
+       "say": "Service and resource control policies, for the things nobody may ever do. [p] They cap. [p] They never grant. [p]",
+       "row": 5
+      },
+      {
+       "say": "Boundaries, when teams create their own roles. [p]",
+       "row": 6
+      },
+      {
+       "say": "And resource policies, when you share a bucket or a key with another account. [pp]",
+       "row": 7
+      }
+     ]
+    },
+    {
+     "type": "xcheck",
+     "title": "Before you ship: ==5 checks==",
+     "listTitle": "SHIP CHECKLIST",
+     "items": [
+      {
+       "t": "No long-term keys",
+       "sub": "find them in the credential report",
+       "icon": "🔑",
+       "color": "red",
+       "code": "aws iam generate-credential-report\naws iam get-credential-report"
+      },
+      {
+       "t": "MFA everywhere",
+       "sub": "root users, and every human login",
+       "icon": "MFA",
+       "color": "orange"
+      },
+      {
+       "t": "Access Analyzer on",
+       "sub": "external access, plus unused access",
+       "icon": "AA",
+       "color": "teal"
+      },
+      {
+       "t": "CloudTrail + alerts",
+       "sub": "AccessDenied spikes, quarantine policy attached",
+       "icon": "CT",
+       "color": "yellow"
+      },
+      {
+       "t": "One guardrail SCP",
+       "sub": "nobody can turn off logging",
+       "icon": "SCP",
+       "color": "purple",
+       "code": "\"Effect\": \"Deny\",\n\"Action\": \"cloudtrail:StopLogging\""
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you ship, five checks. [p] One. [p] No long-term keys. [p] The IAM credential report lists every user, and when each key was last used. [p]",
+       "item": 1
+      },
+      {
+       "say": "Two. [p] MFA everywhere. [p] On root, and on every human login. [p]",
+       "item": 2
+      },
+      {
+       "say": "Three. [p] Access Analyzer turned on, for external and unused access. [p]",
+       "item": 3
+      },
+      {
+       "say": "Four. [p] CloudTrail, with alerts. [p] A spike in access denied errors, or AWS's quarantine policy appearing on a user, [p] means someone is testing a key. [p]",
+       "item": 4
+      },
+      {
+       "say": "Five. [p] At least one guardrail. [p] Nobody, not even an admin, can switch off your logging. [pp]",
+       "item": 5
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Remember that ==stolen key==?",
+     "illustrative": true,
+     "terminal": {
+      "title": "attacker's laptop",
+      "size": 32,
+      "lines": [
+       {
+        "t": "export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE",
+        "kind": "cmd",
+        "at": 0
+       },
+       {
+        "t": "aws sts get-caller-identity",
+        "kind": "cmd",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "An error occurred (InvalidClientTokenId) when calling the",
+        "kind": "err",
+        "at": 1
+       },
+       {
+        "t": "GetCallerIdentity operation: The security token included",
+        "kind": "err",
+        "at": 1
+       },
+       {
+        "t": "in the request is invalid.",
+        "kind": "err",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "# deploy-bot is gone. Nothing left to steal.",
+        "kind": "ok",
+        "at": 2
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "And that stolen key from the start? [p]"
+      },
+      {
+       "say": "Deploy-bot doesn't exist anymore. [p] The key is invalid. [p]"
+      },
+      {
+       "say": "Every machine now uses a role, and every person signs in with MFA. [p] There's nothing left to steal. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "So, ==recap==",
+     "notes": [
+      {
+       "id": "a",
+       "kind": "big",
+       "x": 110,
+       "y": 240,
+       "text": "Default is ==deny==. One explicit deny beats any allow.",
+       "size": 52
+      },
+      {
+       "id": "b",
+       "kind": "big",
+       "x": 110,
+       "y": 340,
+       "text": "A policy is a sentence: effect, action, resource, condition.",
+       "size": 52
+      },
+      {
+       "id": "c",
+       "kind": "big",
+       "x": 110,
+       "y": 440,
+       "text": "==Roles==, not keys. Check both doors.",
+       "size": 52
+      },
+      {
+       "id": "d",
+       "kind": "big",
+       "x": 110,
+       "y": 540,
+       "text": "Guardrails cap. They never grant.",
+       "size": 52
+      },
+      {
+       "id": "e",
+       "kind": "big",
+       "x": 110,
+       "y": 640,
+       "text": "Least privilege comes from ==evidence==, not guesswork.",
+       "size": 52
+      },
+      {
+       "id": "f",
+       "kind": "chip",
+       "x": 110,
+       "y": 790,
+       "text": "Want this done across your accounts?  cloudfumes.com"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, let's recap. [p] The default is deny, and one explicit deny beats any allow. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "A policy is just a sentence. [p] Effect, action, resource, condition. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Use roles, not keys, [p] and when a role fails, check both doors. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "Guardrails like SCPs and boundaries cap what's possible. [p] They never grant. [p]",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "And least privilege comes from evidence, with Access Analyzer, not from guessing. [p]",
+       "show": [
+        "e"
+       ]
+      },
+      {
+       "say": "If you want this done across your AWS accounts, that's what we do at CloudFumes. [p] Next time, we'll go deeper on multi-account guardrails. [p] Subscribe so you don't miss it. [pp]",
+       "show": [
+        "f"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

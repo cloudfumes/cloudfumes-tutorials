@@ -1,0 +1,53 @@
+name: "C02 - render the IAM in 15 minutes video"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: c02-video
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          cd video && npm ci --no-audit --no-fund
+      - name: Voice and render
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: cd video && node make.mjs ../aws-c02-iam/video/episode.json
+      - name: Preview and contact sheet
+        run: |
+          cd video/out
+          S=aws-iam-in-15-minutes
+          ffmpeg -y -loglevel error -i $S.mp4 -vf scale=1280:-2 -c:v libx264 -crf 26 -preset veryfast -c:a aac -b:a 96k preview.mp4
+          ffmpeg -y -loglevel error -i $S.mp4 -vf "fps=1/10,scale=480:-2,tile=6x15" -frames:v 1 sheet.jpg
+          ls -la
+      - name: Publish full video as a release download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd video/out
+          gh release view c02-video >/dev/null 2>&1 || gh release create c02-video --title "AWS IAM in 15 minutes video" --notes "Rendered video and captions."
+          gh release upload c02-video aws-iam-in-15-minutes.mp4 aws-iam-in-15-minutes.srt --clobber
+      - name: Save the review copy on the previews branch (adds, never wipes)
+        run: |
+          mkdir -p /tmp/r && cp video/out/preview.mp4 video/out/sheet.jpg video/out/*.srt video/out/*.chapters.txt /tmp/r/
+          git config user.name "cloudfumes-bot"; git config user.email "support@cloudfumes.com"
+          git fetch origin previews && git checkout -B previews origin/previews
+          mkdir -p c02/render && cp /tmp/r/* c02/render/
+          git add c02 && git commit -qm "C02 review render" && git push -q origin previews
