@@ -1,0 +1,7 @@
+0:00 A leaked key, in one minute
+1:04 How AWS decides every request
+1:51 Policies, line by line
+2:57 Roles: no more permanent keys
+4:58 Guardrails, and the admin puzzle
+6:54 Least privilege, without guessing
+8:38 The full picture, and which one when
