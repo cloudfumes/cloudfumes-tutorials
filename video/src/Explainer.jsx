@@ -175,8 +175,8 @@ const XStage = ({ s }) => {
 // Editor + terminal. editor.lines: [{t, at: cueIndex}] typed char by char from that cue; cue.hl = [from, to] line range.
 // terminal.lines: [{t, at, kind: cmd|out|ok|err|dim}].
 const syntax = (t) => {
-  const parts = String(t).split(/("(?:[^"\\]|\\.)*"|#.*$|\b(?:Allow|Deny|true|false)\b)/);
-  return parts.map((x, i) => x.startsWith('"') ? <span key={i} style={{ color: "#a5e3c9" }}>{x}</span> : x.startsWith("#") ? <span key={i} style={{ color: K.faint }}>{x}</span> : /^(Allow|true)$/.test(x) ? <span key={i} style={{ color: K.green }}>{x}</span> : /^(Deny|false)$/.test(x) ? <span key={i} style={{ color: K.red }}>{x}</span> : <span key={i}>{x}</span>);
+  const parts = String(t).split(/("(?:[^"\\]|\\.)*"|#.*$|\/\/.*$|\b(?:Allow|Deny|true|false)\b)/);
+  return parts.map((x, i) => x.startsWith('"') ? <span key={i} style={{ color: "#a5e3c9" }}>{x}</span> : (x.startsWith("#") || x.startsWith("//")) ? <span key={i} style={{ color: K.faint }}>{x}</span> : /^(Allow|true)$/.test(x) ? <span key={i} style={{ color: K.green }}>{x}</span> : /^(Deny|false)$/.test(x) ? <span key={i} style={{ color: K.red }}>{x}</span> : <span key={i}>{x}</span>);
 };
 const Win = ({ title, x, y, w, h, children, k }) => (
   <div style={{ position: "absolute", left: x, top: y, width: w, height: h, background: "#0d1426", border: `2px solid ${K.line}`, borderRadius: 18, overflow: "hidden", opacity: k, transform: `translateY(${(1 - k) * 20}px)`, boxShadow: "0 20px 50px rgba(0,0,0,.45)" }}>
