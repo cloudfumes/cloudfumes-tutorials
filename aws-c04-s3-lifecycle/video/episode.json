@@ -1,0 +1,1704 @@
+{
+ "slug": "s3-lifecycle-rules-in-15-minutes",
+ "title": "S3 lifecycle rules in 15 minutes",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 1.0,
+ "music": "pulse",
+ "tracker": [
+  "THE BILL",
+  "CLASSES",
+  "RULES",
+  "CLEANUP",
+  "TRAPS",
+  "SHIP"
+ ],
+ "chapters": [
+  {
+   "label": "A bill that only goes up",
+   "tag": "COLD OPEN",
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "An S3 bill that ==only goes up==",
+     "nodes": [
+      {
+       "id": "m1",
+       "x": 300,
+       "y": 620,
+       "w": 300,
+       "icon": "$",
+       "color": "grey",
+       "label": "$640",
+       "sub": "January"
+      },
+      {
+       "id": "m2",
+       "x": 700,
+       "y": 540,
+       "w": 300,
+       "icon": "$",
+       "color": "grey",
+       "label": "$820",
+       "sub": "April"
+      },
+      {
+       "id": "m3",
+       "x": 1100,
+       "y": 460,
+       "w": 300,
+       "icon": "$",
+       "color": "yellow",
+       "label": "$1,010",
+       "sub": "August"
+      },
+      {
+       "id": "m4",
+       "x": 1500,
+       "y": 380,
+       "w": 320,
+       "icon": "$",
+       "color": "red",
+       "label": "$1,150",
+       "sub": "December · 50 TB"
+      }
+     ],
+     "edges": [
+      {
+       "from": "m1",
+       "to": "m2",
+       "dx1": 150,
+       "dx2": -150
+      },
+      {
+       "from": "m2",
+       "to": "m3",
+       "dx1": 150,
+       "dx2": -150
+      },
+      {
+       "from": "m3",
+       "to": "m4",
+       "dx1": 150,
+       "dx2": -160
+      }
+     ],
+     "notes": [
+      {
+       "id": "all",
+       "kind": "warn",
+       "x": 1200,
+       "y": 520,
+       "text": "every byte in S3 Standard"
+      },
+      {
+       "id": "q",
+       "kind": "hand",
+       "x": 160,
+       "y": 780,
+       "text": "the cheapest class is 23x cheaper.\nso why not move everything there?",
+       "size": 52
+      },
+      {
+       "id": "lab",
+       "kind": "chip",
+       "x": 160,
+       "y": 330,
+       "text": "illustrative example · AWS list prices, US East"
+      }
+     ],
+     "lines": [
+      {
+       "say": "This is Kartly's S3 bill, the online store from our last two videos. [p]",
+       "show": [
+        "lab",
+        "m1"
+       ]
+      },
+      {
+       "say": "It goes up every single month. [p]",
+       "show": [
+        "m2",
+        "m1>m2",
+        "m3",
+        "m2>m3"
+       ]
+      },
+      {
+       "say": "Fifty terabytes, eleven hundred and fifty dollars a month, [p] and every byte sits in S3 Standard, the most expensive general storage class. [p]",
+       "show": [
+        "m4",
+        "m3>m4",
+        "all"
+       ],
+       "hot": "m4"
+      },
+      {
+       "say": "Here's the twist. [p] S3's cheapest storage class costs about twenty-three times less per gigabyte. [p] So why not just move everything there? [p] Hold that thought. [p] By the end, you'll see why that would be a terrible idea, [p] and what to do instead. [pp]",
+       "show": [
+        "q"
+       ],
+       "hot": null
+      }
+     ]
+    },
+    {
+     "type": "xmistakes",
+     "cards": [
+      {
+       "k": "DAY-ONE MISTAKE #1",
+       "t": "Everything in ==S3 Standard==, forever"
+      },
+      {
+       "k": "DAY-ONE MISTAKE #2",
+       "t": "\"Just send the old data to ==Glacier==\""
+      }
+     ],
+     "lines": [
+      {
+       "say": "Most teams make one of two mistakes with S3. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "They leave everything in S3 Standard, forever, because nobody owns the cleanup. [p]",
+       "reveal": 1,
+       "stamp": 0
+      },
+      {
+       "say": "Or they hear about Glacier, move all their old data there in one go, [p] and get surprised by fees they didn't know existed. [p] Both cost money. [pp]",
+       "reveal": 2,
+       "stamp": 1
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "S3 ==lifecycle== rules in 15 minutes",
+     "size": 120,
+     "sub": "We cut Kartly's storage bill by about 70%, safely",
+     "chips": [
+      {
+       "t": "The bill",
+       "icon": "$",
+       "color": "red"
+      },
+      {
+       "t": "Storage classes",
+       "icon": "S3",
+       "color": "green"
+      },
+      {
+       "t": "Lifecycle rules",
+       "icon": "{ }",
+       "color": "teal"
+      },
+      {
+       "t": "Cleanup",
+       "icon": "X",
+       "color": "purple"
+      },
+      {
+       "t": "The traps",
+       "icon": "!",
+       "color": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "In the next fifteen minutes we'll cut Kartly's storage bill by about seventy percent, [p] without losing anything it needs. [p]",
+       "lit": -1
+      },
+      {
+       "say": "What's really in the bill. [p]",
+       "lit": 0
+      },
+      {
+       "say": "The storage classes, in plain words. [p]",
+       "lit": 1
+      },
+      {
+       "say": "Lifecycle rules that move data automatically. [p]",
+       "lit": 2
+      },
+      {
+       "say": "The hidden waste almost every bucket has. [p]",
+       "lit": 3
+      },
+      {
+       "say": "And the traps that turn savings into a bigger bill. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "What is really in the bill",
+   "tag": "THE BILL",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "What's really in those ==50 TB==",
+     "nodes": [
+      {
+       "id": "img",
+       "x": 380,
+       "y": 330,
+       "w": 560,
+       "icon": "IMG",
+       "color": "green",
+       "label": "Product images · 5 TB",
+       "sub": "read all day, every day",
+       "size": 34
+      },
+      {
+       "id": "inv",
+       "x": 380,
+       "y": 510,
+       "w": 560,
+       "icon": "PDF",
+       "color": "blue",
+       "label": "Invoices · 10 TB",
+       "sub": "new ones read, old ones almost never",
+       "size": 34
+      },
+      {
+       "id": "log",
+       "x": 380,
+       "y": 690,
+       "w": 560,
+       "icon": "LOG",
+       "color": "yellow",
+       "label": "App logs · 20 TB",
+       "sub": "only the last 30 days are read",
+       "size": 34
+      },
+      {
+       "id": "bak",
+       "x": 1340,
+       "y": 330,
+       "w": 560,
+       "icon": "DB",
+       "color": "purple",
+       "label": "Database backups · 12 TB",
+       "sub": "daily, read only in a disaster",
+       "size": 34
+      },
+      {
+       "id": "ver",
+       "x": 1340,
+       "y": 510,
+       "w": 560,
+       "icon": "V",
+       "color": "grey",
+       "label": "Old versions · 2 TB",
+       "sub": "nobody knew they were there",
+       "size": 34
+      },
+      {
+       "id": "mpu",
+       "x": 1340,
+       "y": 690,
+       "w": 560,
+       "icon": "?",
+       "color": "red",
+       "label": "Failed uploads · 1 TB",
+       "sub": "invisible in the console",
+       "size": 34
+      }
+     ],
+     "notes": [
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 300,
+       "y": 840,
+       "text": "same price per GB for all of it. that's the problem.",
+       "size": 54
+      }
+     ],
+     "lines": [
+      {
+       "say": "So let's open the bill. [p] Kartly's fifty terabytes are really six different kinds of data. [p]"
+      },
+      {
+       "say": "Product images. [p] Five terabytes, read all day, every day. [p]",
+       "show": [
+        "img"
+       ]
+      },
+      {
+       "say": "Invoices. [p] New ones are downloaded often. [p] Ones older than three months, almost never, but they must still open instantly when a customer asks. [p]",
+       "show": [
+        "inv"
+       ]
+      },
+      {
+       "say": "App logs. [p] Twenty terabytes, but only the last thirty days are ever searched. [p]",
+       "show": [
+        "log"
+       ]
+      },
+      {
+       "say": "Database backups. [p] Taken daily, and read only on a very bad day. [p]",
+       "show": [
+        "bak"
+       ]
+      },
+      {
+       "say": "Old versions of files, kept by versioning, that nobody knew about, [p] and failed uploads that never finished. [p] More on those two later. [p]",
+       "show": [
+        "ver",
+        "mpu"
+       ]
+      },
+      {
+       "say": "And all of it pays the same price per gigabyte. [p] That's the real problem. [pp]",
+       "show": [
+        "h"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Storage classes in plain words",
+   "tag": "CLASSES",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xtable",
+     "title": "Storage classes, ==in plain words==",
+     "head": [
+      "CLASS",
+      "Price per GB-month",
+      "Getting data back",
+      "Billed for at least"
+     ],
+     "colors": [
+      "",
+      "teal",
+      "purple",
+      "orange"
+     ],
+     "colW": [
+      430,
+      380,
+      520,
+      390
+     ],
+     "rows": [
+      [
+       "S3 STANDARD",
+       "$0.023",
+       "instant, no fee",
+       "no minimum"
+      ],
+      [
+       "STANDARD-IA",
+       "$0.0125",
+       "instant, per-GB fee",
+       "30 days"
+      ],
+      [
+       "ONE ZONE-IA",
+       "$0.01",
+       "instant, one Availability Zone",
+       "30 days"
+      ],
+      [
+       "GLACIER INSTANT",
+       "$0.004",
+       "instant, higher per-GB fee",
+       "90 days"
+      ],
+      [
+       "GLACIER FLEXIBLE",
+       "$0.0036",
+       "restore first: minutes to hours",
+       "90 days"
+      ],
+      [
+       "GLACIER DEEP ARCHIVE",
+       "$0.00099",
+       "restore first: up to 12 hours",
+       "180 days"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "S3 has a ladder of storage classes. [p] The cheaper the storage, the more it costs, or the longer it takes, to get data back. [p] These are AWS list prices in North Virginia. [p] S3 Standard, two point three cents a gigabyte. [p] Instant, no retrieval fee. [p]",
+       "row": 1
+      },
+      {
+       "say": "Standard Infrequent Access. [p] About half the price, still instant, [p] but you pay per gigabyte when you read it, and you're billed for at least thirty days. [p]",
+       "row": 2
+      },
+      {
+       "say": "One Zone IA is a bit cheaper, because it keeps data in only one availability zone. [p] Fine for data you can recreate. [p]",
+       "row": 3
+      },
+      {
+       "say": "Glacier Instant Retrieval. [p] Under half a cent, and still opens in milliseconds, [p] with a higher read fee, and a ninety-day minimum. [p]",
+       "row": 4
+      },
+      {
+       "say": "Glacier Flexible Retrieval. [p] Slightly cheaper, but now you must restore an object before you can read it, [p] which takes minutes to hours. [p]",
+       "row": 5
+      },
+      {
+       "say": "And Glacier Deep Archive. [p] Less than a tenth of a cent per gigabyte. [p] Restores take up to twelve hours, and you're billed for at least a hundred and eighty days. [pp]",
+       "row": 6
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Unknown pattern? ==Intelligent-Tiering==",
+     "nodes": [
+      {
+       "id": "f",
+       "x": 300,
+       "y": 400,
+       "w": 400,
+       "icon": "F",
+       "color": "green",
+       "label": "Frequent",
+       "sub": "$0.023 · new objects"
+      },
+      {
+       "id": "i",
+       "x": 760,
+       "y": 400,
+       "w": 400,
+       "icon": "I",
+       "color": "teal",
+       "label": "Infrequent",
+       "sub": "$0.0125 · 30 days unread"
+      },
+      {
+       "id": "a",
+       "x": 1220,
+       "y": 400,
+       "w": 420,
+       "icon": "AI",
+       "color": "blue",
+       "label": "Archive Instant",
+       "sub": "$0.004 · 90 days unread"
+      },
+      {
+       "id": "d",
+       "x": 1660,
+       "y": 640,
+       "w": 380,
+       "icon": "DA",
+       "color": "purple",
+       "label": "Optional archives",
+       "sub": "Archive · Deep Archive",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "f",
+       "to": "i",
+       "dx1": 200,
+       "dx2": -200
+      },
+      {
+       "from": "i",
+       "to": "a",
+       "dx1": 200,
+       "dx2": -210
+      },
+      {
+       "from": "a",
+       "to": "d",
+       "dy1": 55,
+       "dy2": -55,
+       "dashed": true
+      }
+     ],
+     "notes": [
+      {
+       "id": "back",
+       "kind": "ok",
+       "x": 200,
+       "y": 560,
+       "text": "read it again → back to Frequent, automatically"
+      },
+      {
+       "id": "fee",
+       "kind": "chip",
+       "x": 200,
+       "y": 640,
+       "text": "monitoring: $0.0025 per 1,000 objects a month"
+      },
+      {
+       "id": "free",
+       "kind": "ok",
+       "x": 200,
+       "y": 710,
+       "text": "no retrieval fees when it moves data back"
+      },
+      {
+       "id": "small",
+       "kind": "warn",
+       "x": 200,
+       "y": 780,
+       "text": "objects under 128 KB: never tiered, stay Frequent"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 1000,
+       "y": 840,
+       "text": "great for unknown patterns.\nnot free for millions of tiny files.",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "If you don't know how often data is read, there's a class that figures it out for you. [p] S3 Intelligent-Tiering. [p]",
+       "show": [
+        "f"
+       ]
+      },
+      {
+       "say": "New objects start in the frequent tier. [p] Not read for thirty days, they move to infrequent, at about half the price. [p]",
+       "show": [
+        "i",
+        "f>i"
+       ],
+       "hot": "i"
+      },
+      {
+       "say": "Not read for ninety days, they move to archive instant, still opening in milliseconds. [p]",
+       "show": [
+        "a",
+        "i>a"
+       ],
+       "hot": "a"
+      },
+      {
+       "say": "Read one again, and it moves back to frequent on its own, [p] with no retrieval fee. [p]",
+       "show": [
+        "back",
+        "free"
+       ],
+       "hot": null
+      },
+      {
+       "say": "You can also switch on two optional archive tiers, for data that can wait hours. [p]",
+       "show": [
+        "d",
+        "a>d"
+       ]
+      },
+      {
+       "say": "The cost is a small monitoring fee per object, [p] and objects under a hundred and twenty-eight kilobytes are never tiered at all. [p] So it's great for big files with unknown patterns, [p] and not free for millions of tiny files. [pp]",
+       "show": [
+        "fee",
+        "small",
+        "h"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Lifecycle rules, line by line",
+   "tag": "RULES",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "One rule per ==kind of data==",
+     "nodes": [
+      {
+       "id": "img",
+       "x": 330,
+       "y": 320,
+       "w": 440,
+       "icon": "IMG",
+       "color": "green",
+       "label": "images/",
+       "sub": "5 TB"
+      },
+      {
+       "id": "inv",
+       "x": 330,
+       "y": 480,
+       "w": 440,
+       "icon": "PDF",
+       "color": "blue",
+       "label": "invoices/",
+       "sub": "10 TB"
+      },
+      {
+       "id": "log",
+       "x": 330,
+       "y": 640,
+       "w": 440,
+       "icon": "LOG",
+       "color": "yellow",
+       "label": "logs/",
+       "sub": "20 TB"
+      },
+      {
+       "id": "bak",
+       "x": 330,
+       "y": 800,
+       "w": 440,
+       "icon": "DB",
+       "color": "purple",
+       "label": "backups/",
+       "sub": "12 TB"
+      },
+      {
+       "id": "r1",
+       "x": 1180,
+       "y": 320,
+       "w": 820,
+       "icon": "=",
+       "color": "grey",
+       "label": "Stay in Standard",
+       "sub": "hot data: moving it would cost more",
+       "size": 34
+      },
+      {
+       "id": "r2",
+       "x": 1180,
+       "y": 480,
+       "w": 820,
+       "icon": "→",
+       "color": "blue",
+       "label": "Day 90 → Glacier Instant Retrieval",
+       "sub": "still opens instantly for customers",
+       "size": 34
+      },
+      {
+       "id": "r3",
+       "x": 1180,
+       "y": 640,
+       "w": 820,
+       "icon": "→",
+       "color": "yellow",
+       "label": "Day 30 → Glacier Flexible · Day 365 → delete",
+       "sub": "searchable when fresh, kept a year",
+       "size": 34
+      },
+      {
+       "id": "r4",
+       "x": 1180,
+       "y": 800,
+       "w": 820,
+       "icon": "→",
+       "color": "purple",
+       "label": "Day 7 → Glacier Flexible · Day 365 → delete",
+       "sub": "a restore can wait a few hours",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "img",
+       "to": "r1",
+       "dx1": 220,
+       "dx2": -410
+      },
+      {
+       "from": "inv",
+       "to": "r2",
+       "dx1": 220,
+       "dx2": -410
+      },
+      {
+       "from": "log",
+       "to": "r3",
+       "dx1": 220,
+       "dx2": -410
+      },
+      {
+       "from": "bak",
+       "to": "r4",
+       "dx1": 220,
+       "dx2": -410
+      }
+     ],
+     "lines": [
+      {
+       "say": "A lifecycle rule tells S3 to move or delete objects automatically, based on their age. [p] The trick is one rule per kind of data, usually by folder prefix, or by tag. [p]",
+       "show": [
+        "img",
+        "inv",
+        "log",
+        "bak"
+       ]
+      },
+      {
+       "say": "Product images stay in Standard. [p] They're hot, and moving hot data costs more than it saves. [p]",
+       "show": [
+        "r1",
+        "img>r1"
+       ],
+       "hot": "r1"
+      },
+      {
+       "say": "Invoices move to Glacier Instant Retrieval at ninety days. [p] Cheap to keep, and a customer can still download one instantly. [p]",
+       "show": [
+        "r2",
+        "inv>r2"
+       ],
+       "hot": "r2"
+      },
+      {
+       "say": "Logs move to Glacier Flexible after thirty days, and are deleted after a year. [p]",
+       "show": [
+        "r3",
+        "log>r3"
+       ],
+       "hot": "r3"
+      },
+      {
+       "say": "And backups go to Glacier Flexible after a week, and are deleted after a year. [p] In a disaster, waiting a few hours for a restore is acceptable. [pp]",
+       "show": [
+        "r4",
+        "bak>r4"
+       ],
+       "hot": "r4"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The logs rule, ==line by line==",
+     "split": 1060,
+     "illustrative": true,
+     "editor": {
+      "file": "lifecycle.json",
+      "size": 30,
+      "lines": [
+       {
+        "t": "{\"Rules\": [{",
+        "at": 0
+       },
+       {
+        "t": "  \"ID\": \"logs-archive-then-delete\",",
+        "at": 0
+       },
+       {
+        "t": "  \"Status\": \"Enabled\",",
+        "at": 0
+       },
+       {
+        "t": "  \"Filter\": {\"Prefix\": \"logs/\"},",
+        "at": 1
+       },
+       {
+        "t": "  \"Transitions\": [{",
+        "at": 2
+       },
+       {
+        "t": "    \"Days\": 30,",
+        "at": 2
+       },
+       {
+        "t": "    \"StorageClass\": \"GLACIER\"",
+        "at": 2
+       },
+       {
+        "t": "  }],",
+        "at": 2
+       },
+       {
+        "t": "  \"Expiration\": {\"Days\": 365}",
+        "at": 3
+       },
+       {
+        "t": "}]}",
+        "at": 3
+       }
+      ]
+     },
+     "terminal": {
+      "title": "terminal",
+      "size": 26,
+      "lines": [
+       {
+        "t": "aws s3api put-bucket-lifecycle-configuration \\",
+        "kind": "cmd",
+        "at": 4
+       },
+       {
+        "t": "  --bucket kartly-data \\",
+        "kind": "out",
+        "at": 4,
+        "d": 30
+       },
+       {
+        "t": "  --lifecycle-configuration file://lifecycle.json",
+        "kind": "out",
+        "at": 4,
+        "d": 35
+       },
+       {
+        "t": "",
+        "at": 5
+       },
+       {
+        "t": "aws s3api get-bucket-lifecycle-configuration \\",
+        "kind": "cmd",
+        "at": 5
+       },
+       {
+        "t": "  --bucket kartly-data",
+        "kind": "out",
+        "at": 5,
+        "d": 30
+       },
+       {
+        "t": "\"ID\": \"logs-archive-then-delete\"",
+        "kind": "ok",
+        "at": 5,
+        "d": 45
+       },
+       {
+        "t": "\"Status\": \"Enabled\"",
+        "kind": "ok",
+        "at": 5,
+        "d": 50
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's the logs rule. [p] A name, so the next person knows what it does, and a status. [p]",
+       "hl": [
+        1,
+        2
+       ]
+      },
+      {
+       "say": "A filter. [p] Only objects under the logs prefix. [p] Without a filter, a rule applies to the whole bucket, which is rarely what you want. [p]",
+       "hl": [
+        3,
+        3
+       ]
+      },
+      {
+       "say": "A transition. [p] Thirty days after an object is created, move it to Glacier Flexible Retrieval. [p] In the API, that class is simply called glacier. [p]",
+       "hl": [
+        4,
+        7
+       ]
+      },
+      {
+       "say": "And an expiration. [p] After three hundred and sixty-five days, delete it. [p] Deleting data you don't need is the biggest saving of all. [p]",
+       "hl": [
+        8,
+        8
+       ]
+      },
+      {
+       "say": "One command applies it to the bucket. [p]",
+       "hl": null
+      },
+      {
+       "say": "And another reads it back, so you can check. [p] S3 then runs the rule for you every day. [p] Nobody has to remember anything. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Cleanup: the hidden waste",
+   "tag": "CLEANUP",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "The waste you ==can't see== in the console",
+     "nodes": [
+      {
+       "id": "v",
+       "x": 480,
+       "y": 380,
+       "w": 640,
+       "icon": "V",
+       "color": "grey",
+       "label": "Old versions",
+       "sub": "every overwrite keeps the previous copy",
+       "size": 36
+      },
+      {
+       "id": "m",
+       "x": 1440,
+       "y": 380,
+       "w": 640,
+       "icon": "?",
+       "color": "red",
+       "label": "Incomplete multipart uploads",
+       "sub": "parts of big uploads that never finished",
+       "size": 34
+      }
+     ],
+     "notes": [
+      {
+       "id": "v1",
+       "kind": "warn",
+       "x": 200,
+       "y": 500,
+       "text": "versioning on → a nightly overwrite\nkeeps 365 copies a year"
+      },
+      {
+       "id": "m1",
+       "kind": "warn",
+       "x": 1160,
+       "y": 500,
+       "text": "not shown as objects\nbut billed as storage"
+      },
+      {
+       "id": "sl",
+       "kind": "ok",
+       "x": 200,
+       "y": 680,
+       "text": "S3 Storage Lens shows both, per bucket and per account"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 260,
+       "y": 790,
+       "text": "Kartly: 3 TB of storage nobody could see",
+       "size": 54
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, the waste you can't see in the console. [p] First, old versions. [p] With versioning on, every overwrite keeps the previous copy. [p]",
+       "show": [
+        "v"
+       ]
+      },
+      {
+       "say": "A report that's overwritten every night keeps three hundred and sixty-five copies a year. [p] Versioning protects you, but without a cleanup rule, it quietly grows forever. [p]",
+       "show": [
+        "v1"
+       ],
+       "hot": "v"
+      },
+      {
+       "say": "Second, incomplete multipart uploads. [p] Big files are uploaded in parts. [p] If an upload fails halfway, the parts stay behind. [p]",
+       "show": [
+        "m"
+       ],
+       "hot": "m"
+      },
+      {
+       "say": "They don't show up as objects, but you pay for them as storage. [p]",
+       "show": [
+        "m1"
+       ]
+      },
+      {
+       "say": "S3 Storage Lens shows both, per bucket, across all your accounts. [p]",
+       "show": [
+        "sl"
+       ],
+       "hot": null
+      },
+      {
+       "say": "At Kartly, that was three terabytes nobody knew existed. [pp]",
+       "show": [
+        "h"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Two rules ==every bucket== should have",
+     "split": 1060,
+     "illustrative": true,
+     "editor": {
+      "file": "lifecycle.json (added)",
+      "size": 30,
+      "lines": [
+       {
+        "t": "{\"ID\": \"clean-old-versions\",",
+        "at": 0
+       },
+       {
+        "t": " \"Status\": \"Enabled\", \"Filter\": {},",
+        "at": 0
+       },
+       {
+        "t": " \"NoncurrentVersionExpiration\": {",
+        "at": 0
+       },
+       {
+        "t": "   \"NoncurrentDays\": 30,",
+        "at": 0
+       },
+       {
+        "t": "   \"NewerNoncurrentVersions\": 3",
+        "at": 0
+       },
+       {
+        "t": " }},",
+        "at": 0
+       },
+       {
+        "t": "{\"ID\": \"abort-failed-uploads\",",
+        "at": 2
+       },
+       {
+        "t": " \"Status\": \"Enabled\", \"Filter\": {},",
+        "at": 2
+       },
+       {
+        "t": " \"AbortIncompleteMultipartUpload\": {",
+        "at": 2
+       },
+       {
+        "t": "   \"DaysAfterInitiation\": 7",
+        "at": 2
+       },
+       {
+        "t": " }}",
+        "at": 2
+       }
+      ]
+     },
+     "terminal": {
+      "title": "what each one does",
+      "size": 27,
+      "lines": [
+       {
+        "t": "clean-old-versions",
+        "kind": "ok",
+        "at": 0
+       },
+       {
+        "t": "  an old version is deleted 30 days",
+        "kind": "out",
+        "at": 1
+       },
+       {
+        "t": "  after it was replaced,",
+        "kind": "out",
+        "at": 1
+       },
+       {
+        "t": "  but the 3 newest are always kept",
+        "kind": "out",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "abort-failed-uploads",
+        "kind": "ok",
+        "at": 2
+       },
+       {
+        "t": "  parts left behind for 7 days",
+        "kind": "out",
+        "at": 3
+       },
+       {
+        "t": "  are removed",
+        "kind": "out",
+        "at": 3
+       },
+       {
+        "t": "  (AWS suggests 7 days to start)",
+        "kind": "dim",
+        "at": 3
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "So two rules go on every bucket. [p] Rule one cleans old versions. [p]",
+       "hl": [
+        0,
+        5
+       ]
+      },
+      {
+       "say": "An old version is deleted thirty days after it was replaced, [p] but the three newest old versions are always kept, so you can still undo a mistake. [p]",
+       "hl": [
+        3,
+        4
+       ]
+      },
+      {
+       "say": "Rule two removes failed uploads. [p]",
+       "hl": [
+        6,
+        10
+       ]
+      },
+      {
+       "say": "Any parts left behind for seven days are cleaned up. [p] AWS itself suggests seven days as a good starting point. [p] These two rules alone often pay for this whole exercise. [pp]",
+       "hl": [
+        9,
+        9
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The traps, and the question from the start",
+   "tag": "THE TRAPS",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Why not ==Deep Archive== for everything?",
+     "nodes": [
+      {
+       "id": "da",
+       "x": 960,
+       "y": 300,
+       "w": 620,
+       "icon": "DA",
+       "color": "purple",
+       "label": "Everything in Deep Archive",
+       "sub": "$0.00099 per GB · 96% cheaper on paper",
+       "size": 36
+      }
+     ],
+     "notes": [
+      {
+       "id": "t1",
+       "kind": "warn",
+       "x": 140,
+       "y": 440,
+       "text": "1  restore first: up to 12 hours, and you pay for it"
+      },
+      {
+       "id": "t2",
+       "kind": "warn",
+       "x": 140,
+       "y": 510,
+       "text": "2  billed for 180 days, even if you delete on day 10"
+      },
+      {
+       "id": "t3",
+       "kind": "warn",
+       "x": 140,
+       "y": 580,
+       "text": "3  every transition is a request, and requests cost money"
+      },
+      {
+       "id": "t4",
+       "kind": "warn",
+       "x": 140,
+       "y": 650,
+       "text": "4  each archived object adds 40 KB of metadata to pay for"
+      },
+      {
+       "id": "t5",
+       "kind": "warn",
+       "x": 140,
+       "y": 720,
+       "text": "5  objects under 128 KB aren't moved by default (since Sep 2024)"
+      },
+      {
+       "id": "t6",
+       "kind": "warn",
+       "x": 140,
+       "y": 790,
+       "text": "6  it's one-way: getting out means restore, then copy"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 1180,
+       "y": 880,
+       "text": "cheap to keep. expensive to touch.",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, the question from the start. [p] Deep Archive is ninety-six percent cheaper than Standard. [p] Why not put everything there? [p]",
+       "show": [
+        "da"
+       ]
+      },
+      {
+       "say": "One. [p] You can't read it directly. [p] You restore first, which can take up to twelve hours, and you pay for the restore, plus a temporary copy at Standard rates. [p] Kartly's customers can't wait twelve hours for an invoice. [p]",
+       "show": [
+        "t1"
+       ]
+      },
+      {
+       "say": "Two. [p] You're billed for at least a hundred and eighty days, even if you delete the data after ten. [p]",
+       "show": [
+        "t2"
+       ]
+      },
+      {
+       "say": "Three. [p] Every object moved is a transition request, and requests cost money. [p] Millions of objects means millions of requests. [p]",
+       "show": [
+        "t3"
+       ]
+      },
+      {
+       "say": "Four. [p] Each archived object carries forty kilobytes of extra metadata that you also pay for. [p] For tiny files, that's bigger than the file. [p]",
+       "show": [
+        "t4"
+       ]
+      },
+      {
+       "say": "Five. [p] Which is why, since September twenty twenty-four, objects under a hundred and twenty-eight kilobytes aren't transitioned by default. [p]",
+       "show": [
+        "t5"
+       ]
+      },
+      {
+       "say": "And six. [p] It's one-way. [p] Getting data out of Deep Archive means a restore, then a copy. [p] Cheap to keep, expensive to touch. [p] That's the whole game. [pp]",
+       "show": [
+        "t6",
+        "h"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Let ==evidence== pick the class",
+     "nodes": [
+      {
+       "id": "sl",
+       "x": 400,
+       "y": 400,
+       "w": 520,
+       "icon": "SL",
+       "color": "orange",
+       "label": "S3 Storage Lens",
+       "sub": "which buckets cost the most"
+      },
+      {
+       "id": "sca",
+       "x": 1000,
+       "y": 400,
+       "w": 520,
+       "icon": "SCA",
+       "color": "teal",
+       "label": "Storage Class Analysis",
+       "sub": "when does this data go cold?",
+       "size": 34
+      },
+      {
+       "id": "rule",
+       "x": 1580,
+       "y": 400,
+       "w": 420,
+       "icon": "{ }",
+       "color": "green",
+       "label": "Lifecycle rule",
+       "sub": "based on what you saw"
+      }
+     ],
+     "edges": [
+      {
+       "from": "sl",
+       "to": "sca",
+       "dx1": 260,
+       "dx2": -260
+      },
+      {
+       "from": "sca",
+       "to": "rule",
+       "dx1": 260,
+       "dx2": -210
+      }
+     ],
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "chip",
+       "x": 110,
+       "y": 540,
+       "text": "finds buckets with no lifecycle rules,\nfailed uploads, piles of old versions"
+      },
+      {
+       "id": "n2",
+       "kind": "chip",
+       "x": 830,
+       "y": 540,
+       "text": "watches access patterns over time\nrecommends Standard → Standard-IA"
+      },
+      {
+       "id": "n3",
+       "kind": "warn",
+       "x": 830,
+       "y": 680,
+       "text": "ignores objects under 128 KB"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 300,
+       "y": 820,
+       "text": "measure first. then move.",
+       "size": 60
+      }
+     ],
+     "lines": [
+      {
+       "say": "So how do you choose the right days, without guessing? [p] Start with S3 Storage Lens. [p] It shows which buckets cost the most, which have no lifecycle rules, and where the hidden waste is. [p]",
+       "show": [
+        "sl",
+        "n1"
+       ],
+       "hot": "sl"
+      },
+      {
+       "say": "Then turn on Storage Class Analysis for your biggest buckets. [p] It watches how often data is actually read, and shows when it goes cold. [p] It only recommends moving to Standard IA, and it ignores small objects, [p] so treat it as evidence, not as the final answer. [p]",
+       "show": [
+        "sca",
+        "sl>sca",
+        "n2",
+        "n3"
+       ],
+       "hot": "sca"
+      },
+      {
+       "say": "Then write the rule, based on what you saw. [p] Measure first, then move. [pp]",
+       "show": [
+        "rule",
+        "sca>rule",
+        "h"
+       ],
+       "hot": "rule"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The result, and which class when",
+   "tag": "BEFORE YOU SHIP",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xtable",
+     "title": "Kartly's bill, ==before and after==",
+     "head": [
+      "DATA",
+      "Before (all Standard)",
+      "After lifecycle rules"
+     ],
+     "colors": [
+      "",
+      "red",
+      "green"
+     ],
+     "colW": [
+      420,
+      640,
+      660
+     ],
+     "rows": [
+      [
+       "IMAGES · 5 TB",
+       "$115",
+       "$115 · stays in Standard"
+      ],
+      [
+       "INVOICES · 10 TB",
+       "$230",
+       "$59 · 9 TB in Glacier Instant"
+      ],
+      [
+       "LOGS · 20 TB",
+       "$460",
+       "$103 · archived at 30 days"
+      ],
+      [
+       "BACKUPS · 12 TB",
+       "$276",
+       "$47 · archived at 7 days"
+      ],
+      [
+       "OLD VERSIONS + FAILED UPLOADS",
+       "$69",
+       "$7 · cleaned up"
+      ],
+      [
+       "TOTAL / MONTH",
+       "$1,150",
+       "about $330 · roughly 70% less"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "So, here's Kartly's bill. [p] Storage only, at AWS list prices, before request and retrieval fees. [p] Images stay where they are. [p] A hundred and fifteen dollars, before and after. [p]",
+       "row": 1
+      },
+      {
+       "say": "Invoices drop from two hundred and thirty dollars to about fifty-nine. [p]",
+       "row": 2
+      },
+      {
+       "say": "Logs, from four hundred and sixty to about a hundred and three. [p]",
+       "row": 3
+      },
+      {
+       "say": "Backups, from two hundred and seventy-six to about forty-seven. [p]",
+       "row": 4
+      },
+      {
+       "say": "And the hidden waste mostly disappears. [p]",
+       "row": 5
+      },
+      {
+       "say": "Eleven hundred and fifty dollars a month becomes about three hundred and thirty. [p] Roughly seventy percent less, [p] and nothing the business needs was lost. [pp]",
+       "row": 6
+      }
+     ]
+    },
+    {
+     "type": "xtable",
+     "title": "Which class, ==when==?",
+     "head": [
+      "IF THE DATA IS",
+      "Use",
+      "Watch out for"
+     ],
+     "colors": [
+      "",
+      "teal",
+      "orange"
+     ],
+     "colW": [
+      520,
+      560,
+      640
+     ],
+     "rows": [
+      [
+       "READ ALL THE TIME",
+       "S3 Standard",
+       "Nothing to fix"
+      ],
+      [
+       "READ, BUT PATTERN UNKNOWN",
+       "Intelligent-Tiering",
+       "Monitoring fee on millions of tiny objects"
+      ],
+      [
+       "READ RARELY, NEEDED INSTANTLY",
+       "Standard-IA or Glacier Instant",
+       "Per-GB read fees, 30 or 90 day minimum"
+      ],
+      [
+       "RECREATABLE, RARELY READ",
+       "One Zone-IA",
+       "One Availability Zone only"
+      ],
+      [
+       "BACKUPS AND ARCHIVES",
+       "Glacier Flexible or Deep Archive",
+       "Restore time, 90 or 180 day minimum"
+      ],
+      [
+       "NOT NEEDED AT ALL",
+       "An expiration rule",
+       "Check legal retention first"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "So which class, when? [p] Read all the time? [p] Standard. [p]",
+       "row": 1
+      },
+      {
+       "say": "Read, but you don't know the pattern? [p] Intelligent-Tiering. [p] Just watch the monitoring fee on millions of tiny files. [p]",
+       "row": 2
+      },
+      {
+       "say": "Read rarely, but needed instantly? [p] Standard IA, or Glacier Instant Retrieval, if it's even colder. [p]",
+       "row": 3
+      },
+      {
+       "say": "Data you could recreate? [p] One Zone IA. [p]",
+       "row": 4
+      },
+      {
+       "say": "Backups and archives? [p] Glacier Flexible, or Deep Archive, if hours of restore time are fine. [p]",
+       "row": 5
+      },
+      {
+       "say": "And data you don't need at all? [p] Delete it with an expiration rule, after checking how long you're legally required to keep it. [pp]",
+       "row": 6
+      }
+     ]
+    },
+    {
+     "type": "xcheck",
+     "title": "Before you ship: ==5 checks==",
+     "listTitle": "SHIP CHECKLIST",
+     "items": [
+      {
+       "t": "Abort failed uploads",
+       "sub": "on every bucket, after 7 days",
+       "icon": "X",
+       "color": "red"
+      },
+      {
+       "t": "Expire old versions",
+       "sub": "keep a few, delete the rest after 30 days",
+       "icon": "V",
+       "color": "purple"
+      },
+      {
+       "t": "One rule per data type",
+       "sub": "filter by prefix or tag, never the whole bucket blindly",
+       "icon": "{ }",
+       "color": "teal"
+      },
+      {
+       "t": "Mind small objects",
+       "sub": "use a size filter; under 128 KB rarely saves",
+       "icon": "KB",
+       "color": "orange"
+      },
+      {
+       "t": "Check retention first",
+       "sub": "legal and audit rules before any expiration",
+       "icon": "!",
+       "color": "yellow"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you ship, five checks. [p] One. [p] A rule to abort failed uploads, on every bucket. [p]",
+       "item": 1
+      },
+      {
+       "say": "Two. [p] A rule to expire old versions, keeping a few for safety. [p]",
+       "item": 2
+      },
+      {
+       "say": "Three. [p] One rule per kind of data, filtered by prefix or tag. [p]",
+       "item": 3
+      },
+      {
+       "say": "Four. [p] Mind small objects. [p] Under a hundred and twenty-eight kilobytes, moving them rarely saves money. [p]",
+       "item": 4
+      },
+      {
+       "say": "And five. [p] Before any expiration rule, check your legal and audit retention. [p] Deleted is deleted. [pp]",
+       "item": 5
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "So, ==recap==",
+     "notes": [
+      {
+       "id": "a",
+       "kind": "big",
+       "x": 110,
+       "y": 240,
+       "text": "Same price for hot and cold data is the ==real problem==.",
+       "size": 52
+      },
+      {
+       "id": "b",
+       "kind": "big",
+       "x": 110,
+       "y": 340,
+       "text": "Cheaper storage = slower or pricier to read back.",
+       "size": 52
+      },
+      {
+       "id": "c",
+       "kind": "big",
+       "x": 110,
+       "y": 440,
+       "text": "One lifecycle rule per kind of data: ==move==, then ==delete==.",
+       "size": 52
+      },
+      {
+       "id": "d",
+       "kind": "big",
+       "x": 110,
+       "y": 540,
+       "text": "Every bucket: abort failed uploads, expire old versions.",
+       "size": 52
+      },
+      {
+       "id": "e",
+       "kind": "big",
+       "x": 110,
+       "y": 640,
+       "text": "Archives are cheap to keep, ==expensive to touch==.",
+       "size": 52
+      },
+      {
+       "id": "f",
+       "kind": "chip",
+       "x": 110,
+       "y": 790,
+       "text": "Want an S3 cost review across your accounts?  cloudfumes.com"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, let's recap. [p] Paying the same price for hot and cold data is the real problem. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Cheaper storage classes are slower, or more expensive, to read back. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Write one lifecycle rule per kind of data. [p] Move it as it cools, and delete what you don't need. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "Every bucket gets two cleanup rules, for failed uploads and old versions. [p]",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "And remember, archives are cheap to keep, and expensive to touch. [p]",
+       "show": [
+        "e"
+       ]
+      },
+      {
+       "say": "If you'd like an S3 cost review across your AWS accounts, that's what we do at CloudFumes. [p] Next, we'll look at Amazon Cognito, signing in your customers without building auth yourself. [p] Subscribe so you don't miss it. [pp]",
+       "show": [
+        "f"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
