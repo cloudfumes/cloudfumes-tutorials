@@ -19,11 +19,11 @@ And the new AI support bot falls over, because it was still running on one demo 
 Three different problems. In this video, one platform fixes all three: Kubernetes, on AWS.
 
 6
-00:00:31,189 --> 00:00:34,068
+00:00:31,189 --> 00:00:34,067
 But most teams start Kubernetes with two mistakes.
 
 7
-00:00:34,168 --> 00:00:39,155
+00:00:34,167 --> 00:00:39,155
 They copy their servers into pods exactly as they are, and expect things to get better.
 
 8
@@ -35,389 +35,401 @@ And they think scaling on CPU fixes every scaling problem. For a data pipeline o
 And one honest question we'll answer at the end. Kubernetes has a reputation for being complex and expensive. Is it worth it for a twenty-person company? And when should you not use it at all?
 
 10
-00:00:59,121 --> 00:01:00,260
-So here's the plan.
+00:00:59,121 --> 00:01:09,067
+Quick question before we go on. Where does your team run containers today? On EC2, ECS, EKS, or not yet? Drop it in the comments.
 
 11
-00:01:00,360 --> 00:01:02,849
-First, Kubernetes in plain words.
+00:01:09,167 --> 00:01:10,305
+So here's the plan.
 
 12
-00:01:02,949 --> 00:01:11,057
-Then three use cases, each with the business problem, how Kubernetes solves it, and what management actually gets. Safe releases,
+00:01:10,405 --> 00:01:12,895
+First, Kubernetes in plain words.
 
 13
-00:01:11,157 --> 00:01:12,801
-data pipelines that keep up,
+00:01:12,995 --> 00:01:21,102
+Then three use cases, each with the business problem, how Kubernetes solves it, and what management actually gets. Safe releases,
 
 14
-00:01:12,901 --> 00:01:16,322
-and AI services that survive real users.
+00:01:21,202 --> 00:01:22,846
+data pipelines that keep up,
 
 15
-00:01:17,322 --> 00:01:27,717
-First, four words, in plain English. A container is your app, packed with everything it needs to run. It runs the same on a laptop, in test, and in production.
+00:01:22,946 --> 00:01:26,367
+and AI services that survive real users.
 
 16
-00:01:27,817 --> 00:01:33,054
-A pod is one running copy of that container. Want three copies? That's three pods.
+00:01:27,367 --> 00:01:37,763
+First, four words, in plain English. A container is your app, packed with everything it needs to run. It runs the same on a laptop, in test, and in production.
 
 17
-00:01:33,154 --> 00:01:38,342
-Pods run on nodes. On AWS, a node is just an EC2 server.
+00:01:37,863 --> 00:01:43,100
+A pod is one running copy of that container. Want three copies? That's three pods.
 
 18
-00:01:38,442 --> 00:01:50,153
-And the control plane is the brain. It decides which pod runs on which node, and keeps watching. With Amazon EKS, AWS runs that brain for you, for ten cents per cluster per hour.
+00:01:43,200 --> 00:01:48,388
+Pods run on nodes. On AWS, a node is just an EC2 server.
 
 19
-00:01:50,253 --> 00:02:02,012
-Here's the idea that matters most. You don't tell Kubernetes what to do step by step. You tell it what you want, like keep three copies running. If a pod dies, it starts another one. Always.
+00:01:48,488 --> 00:02:00,199
+And the control plane is the brain. It decides which pod runs on which node, and keeps watching. With Amazon EKS, AWS runs that brain for you, for ten cents per cluster per hour.
 
 20
-00:02:02,112 --> 00:02:04,916
-Now scaling, because two different things scale.
+00:02:00,299 --> 00:02:12,058
+Here's the idea that matters most. You don't tell Kubernetes what to do step by step. You tell it what you want, like keep three copies running. If a pod dies, it starts another one. Always.
 
 21
-00:02:05,016 --> 00:02:11,116
-The horizontal pod autoscaler adds pods when the app gets busy, and removes them when it's quiet.
+00:02:12,158 --> 00:02:14,962
+Now scaling, because two different things scale.
 
 22
-00:02:11,216 --> 00:02:22,682
-But pods need room. When new pods don't fit on the nodes you have, Karpenter adds an EC2 server of the right size, On-Demand or Spot, and later removes servers nobody needs.
+00:02:15,062 --> 00:02:21,162
+The horizontal pod autoscaler adds pods when the app gets busy, and removes them when it's quiet.
 
 23
-00:02:22,782 --> 00:02:26,616
-With EKS Auto Mode, AWS runs Karpenter for you.
+00:02:21,262 --> 00:02:32,728
+But pods need room. When new pods don't fit on the nodes you have, Karpenter adds an EC2 server of the right size, On-Demand or Spot, and later removes servers nobody needs.
 
 24
-00:02:26,716 --> 00:02:34,647
-And remember this name: KEDA. It scales on events, like a queue of waiting messages. It's the hero of use case two.
+00:02:32,828 --> 00:02:36,661
+With EKS Auto Mode, AWS runs Karpenter for you.
 
 25
-00:02:35,647 --> 00:02:41,354
-Use case one. Kartly's apps run on EC2 servers, each one set up by hand.
+00:02:36,761 --> 00:02:44,693
+And remember this name: KEDA. It scales on events, like a queue of waiting messages. It's the hero of use case two.
 
 26
-00:02:41,454 --> 00:02:45,664
-Releases are manual, usually after hours, and hard to roll back.
+00:02:45,693 --> 00:02:51,399
+Use case one. Kartly's apps run on EC2 servers, each one set up by hand.
 
 27
-00:02:45,764 --> 00:02:51,909
-Every server is sized for the busiest hour, so most of the day it sits idle, and Kartly still pays for it.
+00:02:51,499 --> 00:02:55,709
+Releases are manual, usually after hours, and hard to roll back.
 
 28
-00:02:52,009 --> 00:02:55,299
-And scaling up for a sale needs an engineer and a ticket.
+00:02:55,809 --> 00:03:01,954
+Every server is sized for the busiest hour, so most of the day it sits idle, and Kartly still pays for it.
 
 29
-00:02:55,399 --> 00:03:02,202
-So the goals are clear. Release faster and more safely, and pay for real demand, not for the peak.
+00:03:02,054 --> 00:03:05,344
+And scaling up for a sale needs an engineer and a ticket.
 
 30
-00:03:02,302 --> 00:03:08,526
-Here's how Kartly fixes it. Each app is packaged once, as a container. Now follow one release.
+00:03:05,444 --> 00:03:12,247
+So the goals are clear. Release faster and more safely, and pay for real demand, not for the peak.
 
 31
-00:03:08,626 --> 00:03:11,461
-A developer merges a reviewed change into Git.
+00:03:12,347 --> 00:03:18,572
+Here's how Kartly fixes it. Each app is packaged once, as a container. Now follow one release.
 
 32
-00:03:11,561 --> 00:03:19,539
-The CI pipeline builds and tests the container image, and pushes it to Amazon ECR, AWS's private image registry.
+00:03:18,672 --> 00:03:21,506
+A developer merges a reviewed change into Git.
 
 33
-00:03:19,639 --> 00:03:30,576
-Now the important part. ArgoCD watches Git, and applies exactly what Git says. Nothing else. Nobody runs commands against production by hand. This is called GitOps.
+00:03:21,606 --> 00:03:29,584
+The CI pipeline builds and tests the container image, and pushes it to Amazon ECR, AWS's private image registry.
 
 34
-00:03:30,676 --> 00:03:38,411
-Helm describes each app once, with small differences per environment, and the apps roll out to the cluster, a few pods at a time.
+00:03:29,684 --> 00:03:40,622
+Now the important part. ArgoCD watches Git, and applies exactly what Git says. Nothing else. Nobody runs commands against production by hand. This is called GitOps.
 
 35
-00:03:38,511 --> 00:03:44,634
-Users come in through Route 53, AWS WAF, and an application load balancer.
+00:03:40,722 --> 00:03:48,456
+Helm describes each app once, with small differences per environment, and the apps roll out to the cluster, a few pods at a time.
 
 36
-00:03:44,734 --> 00:03:53,700
-And on sale night, HPA adds pods and Karpenter adds nodes. When the sale ends, both scale back down, and the bill follows.
+00:03:48,556 --> 00:03:54,679
+Users come in through Route 53, AWS WAF, and an application load balancer.
 
 37
-00:03:53,800 --> 00:03:58,968
-So what does Git actually hold? A small file per environment. Which image, and which version.
+00:03:54,779 --> 00:04:03,745
+And on sale night, HPA adds pods and Karpenter adds nodes. When the sale ends, both scale back down, and the bill follows.
 
 38
-00:03:59,068 --> 00:04:00,736
-Three copies, at minimum.
+00:04:03,845 --> 00:04:09,013
+So what does Git actually hold? A small file per environment. Which image, and which version.
 
 39
-00:04:00,836 --> 00:04:09,787
-Autoscaling between three and thirty pods, adding more when CPU passes sixty percent. For a web shop, CPU is a fair signal.
+00:04:09,113 --> 00:04:10,781
+Three copies, at minimum.
 
 40
-00:04:09,887 --> 00:04:14,713
-And how much CPU and memory each pod asks for, so the cluster can place it.
+00:04:10,881 --> 00:04:19,832
+Autoscaling between three and thirty pods, adding more when CPU passes sixty percent. For a web shop, CPU is a fair signal.
 
 41
-00:04:14,813 --> 00:04:24,500
-To release, you change the version and push. ArgoCD sees Git changed, and rolls the new version out, a few pods at a time, with no downtime.
+00:04:19,932 --> 00:04:24,758
+And how much CPU and memory each pod asks for, so the cluster can place it.
 
 42
-00:04:24,600 --> 00:04:32,915
-And rollback? Revert the commit. ArgoCD puts the old version back. Releases become routine, during working hours.
+00:04:24,858 --> 00:04:34,544
+To release, you change the version and push. ArgoCD sees Git changed, and rolls the new version out, a few pods at a time, with no downtime.
 
 43
-00:04:33,015 --> 00:04:41,632
-So, for the people who sign off on this. Faster, safer releases, because every release takes the same path, and rollback is one step.
+00:04:34,644 --> 00:04:42,960
+And rollback? Revert the commit. ArgoCD puts the old version back. Releases become routine, during working hours.
 
 44
-00:04:41,732 --> 00:04:46,893
-Lower server cost, because apps share one cluster, and capacity follows traffic.
+00:04:43,060 --> 00:04:51,676
+So, for the people who sign off on this. Faster, safer releases, because every release takes the same path, and rollback is one step.
 
 45
-00:04:46,993 --> 00:04:50,936
-Traffic spikes handled automatically, without emergency work.
+00:04:51,776 --> 00:04:56,937
+Lower server cost, because apps share one cluster, and capacity follows traffic.
 
 46
-00:04:51,036 --> 00:04:56,144
-And the same setup in every environment, so fewer surprises in production.
+00:04:57,037 --> 00:05:00,980
+Traffic spikes handled automatically, without emergency work.
 
 47
-00:04:57,144 --> 00:05:07,405
-Use case two. Every order Kartly takes lands on a Kafka topic, and a fixed set of consumer servers reads it, into the warehouse, the ERP and the reports.
+00:05:01,080 --> 00:05:06,189
+And the same setup in every environment, so fewer surprises in production.
 
 48
-00:05:07,505 --> 00:05:17,719
-On sale night, orders arrive faster than four servers can process them. A backlog builds, and the data arrives late, right when management is watching the numbers.
+00:05:06,289 --> 00:05:14,711
+If this is useful so far, subscribe. Next up, Kafka pipelines that keep up, and AI agents that survive real users.
 
 49
-00:05:17,819 --> 00:05:22,387
-At three in the morning, the same servers sit idle, and Kartly still pays for them.
+00:05:15,711 --> 00:05:25,972
+Use case two. Every order Kartly takes lands on a Kafka topic, and a fixed set of consumer servers reads it, into the warehouse, the ERP and the reports.
 
 50
-00:05:22,487 --> 00:05:25,975
-And failed jobs need someone to restart them, usually at night.
+00:05:26,072 --> 00:05:36,285
+On sale night, orders arrive faster than four servers can process them. A backlog builds, and the data arrives late, right when management is watching the numbers.
 
 51
-00:05:26,075 --> 00:05:35,666
-The backlog has a name. Consumer lag. It's simply the number of messages waiting to be processed. And that's the signal we should scale on. Not CPU.
+00:05:36,385 --> 00:05:40,954
+At three in the morning, the same servers sit idle, and Kartly still pays for them.
 
 52
-00:05:35,766 --> 00:05:43,562
-Here's the new design. Orders and events land on Kafka topics in Amazon MSK, AWS's managed Kafka.
+00:05:41,054 --> 00:05:44,541
+And failed jobs need someone to restart them, usually at night.
 
 53
-00:05:43,662 --> 00:05:50,084
-Consumers and Kafka Connect workers now run as pods on one EKS cluster, and read the topics.
+00:05:44,641 --> 00:05:54,233
+The backlog has a name. Consumer lag. It's simply the number of messages waiting to be processed. And that's the signal we should scale on. Not CPU.
 
 54
-00:05:50,184 --> 00:05:58,427
-And KEDA watches the consumer lag. When the backlog grows, it adds consumer pods. When it's quiet, it scales back to a minimum.
+00:05:54,333 --> 00:06:02,128
+Here's the new design. Orders and events land on Kafka topics in Amazon MSK, AWS's managed Kafka.
 
 55
-00:05:58,527 --> 00:06:03,072
-When those pods need room, Karpenter adds nodes, and removes them later.
+00:06:02,228 --> 00:06:08,651
+Consumers and Kafka Connect workers now run as pods on one EKS cluster, and read the topics.
 
 56
-00:06:03,172 --> 00:06:14,668
-Consumers land data in the S3 data lake. Connect keeps the ERP in sync. And ETL jobs load the warehouse. If a job fails, Kubernetes retries it on its own.
+00:06:08,751 --> 00:06:16,993
+And KEDA watches the consumer lag. When the backlog grows, it adds consumer pods. When it's quiet, it scales back to a minimum.
 
 57
-00:06:14,768 --> 00:06:20,363
-One cluster, one deploy process, and one set of dashboards for every pipeline.
+00:06:17,093 --> 00:06:21,639
+When those pods need room, Karpenter adds nodes, and removes them later.
 
 58
-00:06:20,463 --> 00:06:24,956
-Here's the KEDA rule for the orders consumer. It points at the consumer deployment.
+00:06:21,739 --> 00:06:33,234
+Consumers land data in the S3 data lake. Connect keeps the ERP in sync. And ETL jobs load the warehouse. If a job fails, Kubernetes retries it on its own.
 
 59
-00:06:25,056 --> 00:06:28,362
-Never fewer than two pods, never more than twenty-four.
+00:06:33,334 --> 00:06:38,929
+One cluster, one deploy process, and one set of dashboards for every pipeline.
 
 60
-00:06:28,462 --> 00:06:31,247
-Watch the orders topic, for this consumer group.
+00:06:39,029 --> 00:06:43,523
+Here's the KEDA rule for the orders consumer. It points at the consumer deployment.
 
 61
-00:06:31,347 --> 00:06:36,193
-And aim for about five hundred waiting messages per pod. More waiting, more pods.
+00:06:43,623 --> 00:06:46,928
+Never fewer than two pods, never more than twenty-four.
 
 62
-00:06:36,293 --> 00:06:44,607
-On sale night, the lag jumps, and the consumers follow it up, then back down as the backlog clears, and back to two at three in the morning.
+00:06:47,028 --> 00:06:49,814
+Watch the orders topic, for this consumer group.
 
 63
-00:06:44,707 --> 00:06:56,412
-One detail that matters. Kafka can only give each partition to one consumer in a group, so by default, KEDA won't scale past the number of partitions. Plan your partitions for your peak.
+00:06:49,914 --> 00:06:54,759
+And aim for about five hundred waiting messages per pod. More waiting, more pods.
 
 64
-00:06:56,512 --> 00:07:02,286
-So what does management get? No backlog at peak. The data stays current on the busiest days.
+00:06:54,859 --> 00:07:03,173
+On sale night, the lag jumps, and the consumers follow it up, then back down as the backlog clears, and back to two at three in the morning.
 
 65
-00:07:02,386 --> 00:07:06,428
-No paying for idle servers. Compute cost follows data volume.
+00:07:03,273 --> 00:07:14,979
+One detail that matters. Kafka can only give each partition to one consumer in a group, so by default, KEDA won't scale past the number of partitions. Plan your partitions for your peak.
 
 66
-00:07:06,528 --> 00:07:11,130
-Automatic recovery, so fewer missed loads, and less firefighting at night.
+00:07:15,079 --> 00:07:20,852
+So what does management get? No backlog at peak. The data stays current on the busiest days.
 
 67
-00:07:11,230 --> 00:07:15,370
-And one platform for every pipeline, with clear ownership.
+00:07:20,952 --> 00:07:24,994
+No paying for idle servers. Compute cost follows data volume.
 
 68
-00:07:16,370 --> 00:07:24,731
-Use case three, the one every company is facing right now. Kartly's AI support agent started as a pilot, on one demo server.
+00:07:25,094 --> 00:07:29,697
+Automatic recovery, so fewer missed loads, and less firefighting at night.
 
 69
-00:07:24,831 --> 00:07:30,975
-It worked in the demo. But as real customers arrived, answers slowed down, and then it started failing.
+00:07:29,797 --> 00:07:33,936
+And one platform for every pipeline, with clear ownership.
 
 70
-00:07:31,075 --> 00:07:35,245
-Nobody could see the errors, the response times, or who was using it.
+00:07:34,936 --> 00:07:43,298
+Use case three, the one every company is facing right now. Kartly's AI support agent started as a pilot, on one demo server.
 
 71
-00:07:35,345 --> 00:07:37,572
-And the AI bill was hard to predict.
+00:07:43,398 --> 00:07:49,541
+It worked in the demo. But as real customers arrived, answers slowed down, and then it started failing.
 
 72
-00:07:37,672 --> 00:07:45,102
-So the goal is a production home for AI. Reliable, scaling with users, and with a cost management can plan for.
+00:07:49,641 --> 00:07:53,812
+Nobody could see the errors, the response times, or who was using it.
 
 73
-00:07:45,202 --> 00:07:56,659
-Here's the production version. Every request comes through one secure API. AWS WAF filters it, Cognito signs the user in, and API Gateway throttles it.
+00:07:53,912 --> 00:07:56,139
+And the AI bill was hard to predict.
 
 74
-00:07:56,759 --> 00:08:07,574
-Then a private load balancer passes it to the agent APIs on EKS. Always three or more copies, with health checks, so one failing pod never takes the service down.
+00:07:56,239 --> 00:08:03,669
+So the goal is a production home for AI. Reliable, scaling with users, and with a cost management can plan for.
 
 75
-00:08:07,674 --> 00:08:12,819
-The RAG service finds the right company knowledge in an OpenSearch vector index,
+00:08:03,769 --> 00:08:15,226
+Here's the production version. Every request comes through one secure API. AWS WAF filters it, Cognito signs the user in, and API Gateway throttles it.
 
 76
-00:08:12,919 --> 00:08:18,739
-and the agent sends the grounded prompt to Amazon Bedrock, or to an external model if you need one.
+00:08:15,326 --> 00:08:26,141
+Then a private load balancer passes it to the agent APIs on EKS. Always three or more copies, with health checks, so one failing pod never takes the service down.
 
 77
-00:08:18,839 --> 00:08:23,020
-Ingestion workers keep that index current from documents in S3.
+00:08:26,241 --> 00:08:31,386
+The RAG service finds the right company knowledge in an OpenSearch vector index,
 
 78
-00:08:23,120 --> 00:08:38,590
-And three things keep it healthy. Autoscaling on requests and response times, not CPU. Resource limits, and scaling down off-peak, so the cost stays predictable. And Prometheus and Grafana, with alerts before users complain.
+00:08:31,486 --> 00:08:37,306
+and the agent sends the grounded prompt to Amazon Bedrock, or to an external model if you need one.
 
 79
-00:08:38,690 --> 00:08:45,526
-And here are the three lines that turn a demo into production. Three replicas. If one pod fails, two keep serving.
+00:08:37,406 --> 00:08:41,587
+Ingestion workers keep that index current from documents in S3.
 
 80
-00:08:45,626 --> 00:08:54,051
-A readiness probe. Kubernetes sends no traffic to a pod until it says it's ready, so a new version never gets users before it can answer them.
+00:08:41,687 --> 00:08:57,157
+And three things keep it healthy. Autoscaling on requests and response times, not CPU. Resource limits, and scaling down off-peak, so the cost stays predictable. And Prometheus and Grafana, with alerts before users complain.
 
 81
-00:08:54,151 --> 00:09:01,583
-And resource requests and limits. One busy agent can't starve the others, and you know what each copy costs to run.
+00:08:57,257 --> 00:09:04,093
+And here are the three lines that turn a demo into production. Three replicas. If one pod fails, two keep serving.
 
 82
-00:09:01,683 --> 00:09:07,002
-So for management. Reliable AI in production, with no single point of failure.
+00:09:04,193 --> 00:09:12,617
+A readiness probe. Kubernetes sends no traffic to a pod until it says it's ready, so a new version never gets users before it can answer them.
 
 83
-00:09:07,102 --> 00:09:09,696
-Steady response times as usage grows.
+00:09:12,717 --> 00:09:20,150
+And resource requests and limits. One busy agent can't starve the others, and you know what each copy costs to run.
 
 84
-00:09:09,796 --> 00:09:12,366
-Problems spotted before customers complain.
+00:09:20,250 --> 00:09:25,569
+So for management. Reliable AI in production, with no single point of failure.
 
 85
-00:09:12,466 --> 00:09:15,718
-And an AI running cost you can actually plan for.
+00:09:25,669 --> 00:09:28,262
+Steady response times as usage grows.
 
 86
-00:09:16,718 --> 00:09:19,661
-All three use cases stand on the same foundation.
+00:09:28,362 --> 00:09:30,932
+Problems spotted before customers complain.
 
 87
-00:09:19,761 --> 00:09:27,406
-Terraform. The whole platform is written as code, reviewed like code, and can be rebuilt from Git if anything is lost.
+00:09:31,032 --> 00:09:34,285
+And an AI running cost you can actually plan for.
 
 88
-00:09:27,506 --> 00:09:40,891
-Least privilege. Every service gets its own IAM role through EKS Pod Identity, and secrets live in Secrets Manager, not in config files. It's the same two doors from our IAM video, applied to every pod.
+00:09:34,385 --> 00:09:43,621
+Your turn. Which of these three hurts your team the most right now? Releases, data pipelines, or AI in production? Tell me in the comments.
 
 89
-00:09:40,991 --> 00:09:44,714
-And monitoring around the clock, so problems are caught early.
+00:09:44,621 --> 00:09:47,564
+All three use cases stand on the same foundation.
 
 90
-00:09:45,714 --> 00:09:52,232
-Now, the question from the start. Is it worth it for a twenty-person company? Honestly, it depends on what you run.
+00:09:47,664 --> 00:09:55,309
+Terraform. The whole platform is written as code, reviewed like code, and can be rebuilt from Git if anything is lost.
 
 91
-00:09:52,332 --> 00:10:04,444
-If you run many services, data pipelines and AI workloads, like Kartly, one shared platform pays off. If you run one or two apps, ECS on Fargate, or Lambda, is simpler.
+00:09:55,409 --> 00:10:08,794
+Least privilege. Every service gets its own IAM role through EKS Pod Identity, and secrets live in Secrets Manager, not in config files. It's the same two doors from our IAM video, applied to every pod.
 
 92
-00:10:04,544 --> 00:10:10,470
-It shines when traffic is spiky, or driven by queues. Steady, small traffic doesn't need it.
+00:10:08,894 --> 00:10:12,617
+And monitoring around the clock, so problems are caught early.
 
 93
-00:10:10,570 --> 00:10:15,126
-Someone has to own the platform. If nobody can, choose something more managed.
+00:10:13,617 --> 00:10:20,135
+Now, the question from the start. Is it worth it for a twenty-person company? Honestly, it depends on what you run.
 
 94
-00:10:15,226 --> 00:10:22,639
-Every EKS cluster costs ten cents an hour before a single pod runs. So share clusters, don't create one per app.
+00:10:20,235 --> 00:10:32,347
+If you run many services, data pipelines and AI workloads, like Kartly, one shared platform pays off. If you run one or two apps, ECS on Fargate, or Lambda, is simpler.
 
 95
-00:10:22,739 --> 00:10:33,662
-And upgrade on time. A Kubernetes version gets fourteen months of standard support. After that, extended support costs sixty cents per cluster per hour, six times more.
+00:10:32,447 --> 00:10:38,373
+It shines when traffic is spiky, or driven by queues. Steady, small traffic doesn't need it.
 
 96
-00:10:33,762 --> 00:10:41,285
-So don't start with everything. Start with one use case. Step one, assess, and pick the use case with the clearest payback.
+00:10:38,473 --> 00:10:43,029
+Someone has to own the platform. If nobody can, choose something more managed.
 
 97
-00:10:41,385 --> 00:10:45,704
-Containerise one app, properly, not as a copy of the old server.
+00:10:43,129 --> 00:10:50,542
+Every EKS cluster costs ten cents an hour before a single pod runs. So share clusters, don't create one per app.
 
 98
-00:10:45,804 --> 00:10:51,841
-Pilot it end to end, with Terraform, GitOps, autoscaling and dashboards from day one.
+00:10:50,642 --> 00:11:01,565
+And upgrade on time. A Kubernetes version gets fourteen months of standard support. After that, extended support costs sixty cents per cluster per hour, six times more.
 
 99
-00:10:51,941 --> 00:10:57,697
-Show management the numbers. Release time, idle cost, backlog, response times.
+00:11:01,665 --> 00:11:09,189
+So don't start with everything. Start with one use case. Step one, assess, and pick the use case with the clearest payback.
 
 100
-00:10:57,797 --> 00:11:03,775
-Then scale, and reuse the same platform for the next app, pipeline or AI service.
+00:11:09,289 --> 00:11:13,608
+Containerise one app, properly, not as a copy of the old server.
 
 101
-00:11:03,875 --> 00:11:08,988
-So, let's recap. With Kubernetes, you declare what you want, and it keeps it that way.
+00:11:13,708 --> 00:11:19,744
+Pilot it end to end, with Terraform, GitOps, autoscaling and dashboards from day one.
 
 102
-00:11:09,088 --> 00:11:15,275
-Releases follow one path, from Git through CI and ArgoCD, and rollback is a revert.
+00:11:19,844 --> 00:11:25,600
+Show management the numbers. Release time, idle cost, backlog, response times.
 
 103
-00:11:15,375 --> 00:11:19,323
-Data pipelines scale on the backlog with KEDA, not on CPU.
+00:11:25,700 --> 00:11:31,678
+Then scale, and reuse the same platform for the next app, pipeline or AI service.
 
 104
-00:11:19,423 --> 00:11:23,753
-AI services get replicas, health checks, limits and dashboards.
+00:11:31,778 --> 00:11:36,891
+So, let's recap. With Kubernetes, you declare what you want, and it keeps it that way.
 
 105
-00:11:23,853 --> 00:11:28,054
-And it's worth it when you run many workloads. Start with one use case.
+00:11:36,991 --> 00:11:43,178
+Releases follow one path, from Git through CI and ArgoCD, and rollback is a revert.
 
 106
-00:11:28,154 --> 00:11:36,493
+00:11:43,278 --> 00:11:47,226
+Data pipelines scale on the backlog with KEDA, not on CPU.
+
+107
+00:11:47,326 --> 00:11:51,656
+AI services get replicas, health checks, limits and dashboards.
+
+108
+00:11:51,756 --> 00:11:55,957
+And it's worth it when you run many workloads. Start with one use case.
+
+109
+00:11:56,057 --> 00:12:04,396
 If you want help picking your first one, that's what we do at CloudFumes. And tell us in the comments which use case you'd like us to build next, live.

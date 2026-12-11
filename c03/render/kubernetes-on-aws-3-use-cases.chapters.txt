@@ -1,7 +1,7 @@
 0:00 One bad night, three problems
-1:16 Kubernetes in plain words
-2:35 Use case 1: apps from EC2 to EKS
-4:56 Use case 2: Kafka pipelines that keep up
-7:15 Use case 3: AI agents that survive real users
-9:16 The foundation under all three
-9:45 Is it worth it? And when not to use it
+1:26 Kubernetes in plain words
+2:45 Use case 1: apps from EC2 to EKS
+5:15 Use case 2: Kafka pipelines that keep up
+7:34 Use case 3: AI agents that survive real users
+9:44 The foundation under all three
+10:13 Is it worth it? And when not to use it
