@@ -360,6 +360,37 @@
        ]
       }
      ]
+    },
+    {
+     "type": "xstage",
+     "title": "Quick ==question==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "How much of your biggest S3 bucket\nwas read in the last 30 days? Guess.",
+       "size": 64
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 620,
+       "text": "💬  tell me in the comments below"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick question. [p] Think of your biggest S3 bucket. [p] How much of it do you think was read in the last thirty days? [p] Put your guess in the comments. [pp]",
+       "show": [
+        "q",
+        "c"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -911,6 +942,37 @@
        "say": "And another reads it back, so you can check. [p] S3 then runs the rule for you every day. [p] Nobody has to remember anything. [pp]"
       }
      ]
+    },
+    {
+     "type": "xstage",
+     "title": "Finding this ==useful==?",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "s",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "==Subscribe== so you don't miss the next one",
+       "size": 64
+      },
+      {
+       "id": "n",
+       "kind": "chip",
+       "x": 110,
+       "y": 520,
+       "text": "next: Amazon Cognito · the authentication series"
+      }
+     ],
+     "lines": [
+      {
+       "say": "If this is saving you money already, subscribe. [p] Next, we start a full series on authentication, beginning with Amazon Cognito. [pp]",
+       "show": [
+        "s",
+        "n"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1384,6 +1446,37 @@
         "h"
        ],
        "hot": "rule"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Your ==turn==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "Ever been surprised by a Glacier restore\nor an early-delete fee?",
+       "size": 64
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 620,
+       "text": "💬  tell me in the comments below"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Your turn. [p] Have you ever been surprised by a Glacier restore bill, or an early-delete fee? [p] Tell me what happened in the comments. [pp]",
+       "show": [
+        "q",
+        "c"
+       ]
       }
      ]
     }

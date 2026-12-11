@@ -180,6 +180,37 @@
      ]
     },
     {
+     "type": "xstage",
+     "title": "Quick ==question==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "Where does your team run containers today?\nEC2, ECS, EKS, or not yet?",
+       "size": 64
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 620,
+       "text": "💬  tell me in the comments below"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick question before we go on. [p] Where does your team run containers today? [p] On EC2, ECS, EKS, or not yet? [p] Drop it in the comments. [pp]",
+       "show": [
+        "q",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
      "type": "xtitle",
      "text": "Kubernetes on AWS: ==3== real use cases",
      "size": 112,
@@ -1043,6 +1074,37 @@
       {
        "say": "And the same setup in every environment, so fewer surprises in production. [pp]",
        "row": 4
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Finding this ==useful==?",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "s",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "==Subscribe== so you don't miss the next one",
+       "size": 64
+      },
+      {
+       "id": "n",
+       "kind": "chip",
+       "x": 110,
+       "y": 520,
+       "text": "next: Kafka pipelines that keep up · AI agents in production"
+      }
+     ],
+     "lines": [
+      {
+       "say": "If this is useful so far, subscribe. [p] Next up, Kafka pipelines that keep up, and AI agents that survive real users. [pp]",
+       "show": [
+        "s",
+        "n"
+       ]
       }
      ]
     }
@@ -2118,6 +2180,37 @@
       {
        "say": "And an AI running cost you can actually plan for. [pp]",
        "row": 4
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Your ==turn==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "Which of the three hurts your team most?\nReleases, data pipelines, or AI in production?",
+       "size": 64
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 620,
+       "text": "💬  tell me in the comments below"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Your turn. [p] Which of these three hurts your team the most right now? [p] Releases, data pipelines, or AI in production? [p] Tell me in the comments. [pp]",
+       "show": [
+        "q",
+        "c"
+       ]
       }
      ]
     }
