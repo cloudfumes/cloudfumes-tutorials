@@ -1,0 +1,2503 @@
+{
+ "slug": "kubernetes-on-aws-3-use-cases",
+ "title": "Kubernetes on AWS: 3 real use cases",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 1.0,
+ "music": "pulse",
+ "tracker": [
+  "BASICS",
+  "RELEASES",
+  "DATA",
+  "AI",
+  "FOUNDATION",
+  "DECIDE"
+ ],
+ "chapters": [
+  {
+   "label": "One bad night, three problems",
+   "tag": "COLD OPEN",
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Sale night at Kartly",
+     "nodes": [
+      {
+       "id": "web",
+       "x": 330,
+       "y": 400,
+       "w": 480,
+       "icon": "WEB",
+       "color": "red",
+       "label": "The shop is slow",
+       "sub": "servers sized by hand"
+      },
+      {
+       "id": "kafka",
+       "x": 960,
+       "y": 400,
+       "w": 480,
+       "icon": "Q",
+       "color": "red",
+       "label": "Orders are late",
+       "sub": "the data pipeline is behind"
+      },
+      {
+       "id": "ai",
+       "x": 1590,
+       "y": 400,
+       "w": 480,
+       "icon": "AI",
+       "color": "red",
+       "label": "The AI bot is down",
+       "sub": "it ran on one demo server"
+      }
+     ],
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "warn",
+       "x": 150,
+       "y": 540,
+       "text": "release tonight? too risky"
+      },
+      {
+       "id": "n2",
+       "kind": "warn",
+       "x": 780,
+       "y": 540,
+       "text": "backlog growing"
+      },
+      {
+       "id": "n3",
+       "kind": "warn",
+       "x": 1410,
+       "y": 540,
+       "text": "timeouts"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 520,
+       "y": 720,
+       "text": "three problems. one platform fixes all three.",
+       "size": 60
+      },
+      {
+       "id": "lab",
+       "kind": "chip",
+       "x": 150,
+       "y": 880,
+       "text": "illustrative example"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Remember Kartly, the online store from our IAM video? [p] It's sale night, and three things break at once. [p]",
+       "show": [
+        "lab"
+       ]
+      },
+      {
+       "say": "The shop slows down, because its servers were sized by hand, and nobody dares release a fix tonight. [p]",
+       "show": [
+        "web",
+        "n1"
+       ],
+       "hot": "web"
+      },
+      {
+       "say": "The order pipeline falls behind. [p] Orders are coming in faster than the workers can process them. [p]",
+       "show": [
+        "kafka",
+        "n2"
+       ],
+       "hot": "kafka"
+      },
+      {
+       "say": "And the new AI support bot falls over, because it was still running on one demo server. [p]",
+       "show": [
+        "ai",
+        "n3"
+       ],
+       "hot": "ai"
+      },
+      {
+       "say": "Three different problems. [p] In this video, one platform fixes all three: Kubernetes, on AWS. [pp]",
+       "show": [
+        "h"
+       ],
+       "hot": [
+        "web",
+        "kafka",
+        "ai"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmistakes",
+     "cards": [
+      {
+       "k": "DAY-ONE MISTAKE #1",
+       "t": "Kubernetes means moving your VMs ==into pods== as they are"
+      },
+      {
+       "k": "DAY-ONE MISTAKE #2",
+       "t": "Autoscaling on ==CPU== fixes every scaling problem"
+      }
+     ],
+     "notes": [
+      {
+       "id": "q",
+       "kind": "hand",
+       "x": 180,
+       "y": 780,
+       "text": "and: is it worth it for a 20-person company?"
+      }
+     ],
+     "lines": [
+      {
+       "say": "But most teams start Kubernetes with two mistakes. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "They copy their servers into pods exactly as they are, and expect things to get better. [p]",
+       "reveal": 1,
+       "stamp": 0
+      },
+      {
+       "say": "And they think scaling on CPU fixes every scaling problem. [p] For a data pipeline or an AI service, CPU is often the wrong signal. [p]",
+       "reveal": 2,
+       "stamp": 1
+      },
+      {
+       "say": "And one honest question we'll answer at the end. [p] Kubernetes has a reputation for being complex and expensive. [p] Is it worth it for a twenty-person company? [p] And when should you not use it at all? [pp]",
+       "show": [
+        "q"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "Kubernetes on AWS: ==3== real use cases",
+     "size": 112,
+     "sub": "Each one: the problem, how Kubernetes solves it, what management gets",
+     "chips": [
+      {
+       "t": "Basics",
+       "icon": "K8",
+       "color": "blue"
+      },
+      {
+       "t": "Safe releases",
+       "icon": "GIT",
+       "color": "teal"
+      },
+      {
+       "t": "Kafka pipelines",
+       "icon": "Q",
+       "color": "purple"
+      },
+      {
+       "t": "AI in production",
+       "icon": "AI",
+       "color": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So here's the plan. [p]",
+       "lit": -1
+      },
+      {
+       "say": "First, Kubernetes in plain words. [p]",
+       "lit": 0
+      },
+      {
+       "say": "Then three use cases, each with the business problem, how Kubernetes solves it, and what management actually gets. [p] Safe releases, [p]",
+       "lit": 1
+      },
+      {
+       "say": "data pipelines that keep up, [p]",
+       "lit": 2
+      },
+      {
+       "say": "and AI services that survive real users. [pp]",
+       "lit": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Kubernetes in plain words",
+   "tag": "BASICS",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Kubernetes, in ==plain words==",
+     "groups": [
+      {
+       "id": "cl",
+       "x": 700,
+       "y": 250,
+       "w": 1120,
+       "h": 600,
+       "label": "AMAZON EKS CLUSTER",
+       "color": "blue"
+      }
+     ],
+     "nodes": [
+      {
+       "id": "ctr",
+       "x": 330,
+       "y": 400,
+       "w": 440,
+       "icon": "C",
+       "color": "orange",
+       "label": "Container",
+       "sub": "the app + what it needs"
+      },
+      {
+       "id": "pod",
+       "x": 330,
+       "y": 640,
+       "w": 440,
+       "icon": "P",
+       "color": "purple",
+       "label": "Pod",
+       "sub": "one running copy"
+      },
+      {
+       "id": "cp",
+       "x": 1260,
+       "y": 360,
+       "w": 600,
+       "icon": "CP",
+       "color": "orange",
+       "label": "Control plane",
+       "sub": "the brain · run by AWS · $0.10/hr"
+      },
+      {
+       "id": "n1",
+       "x": 990,
+       "y": 640,
+       "w": 440,
+       "icon": "EC2",
+       "color": "yellow",
+       "label": "Node",
+       "sub": "an EC2 server"
+      },
+      {
+       "id": "n2",
+       "x": 1530,
+       "y": 640,
+       "w": 440,
+       "icon": "EC2",
+       "color": "yellow",
+       "label": "Node",
+       "sub": "an EC2 server"
+      }
+     ],
+     "edges": [
+      {
+       "from": "ctr",
+       "to": "pod",
+       "dy1": 60,
+       "dy2": -60
+      },
+      {
+       "from": "cp",
+       "to": "n1",
+       "dy1": 60,
+       "dy2": -60,
+       "dx1": -150
+      },
+      {
+       "from": "cp",
+       "to": "n2",
+       "dy1": 60,
+       "dy2": -60,
+       "dx1": 150
+      }
+     ],
+     "notes": [
+      {
+       "id": "pp1",
+       "kind": "chip",
+       "x": 820,
+       "y": 730,
+       "text": "pod  pod  pod"
+      },
+      {
+       "id": "pp2",
+       "kind": "chip",
+       "x": 1360,
+       "y": 730,
+       "text": "pod  pod"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 120,
+       "y": 800,
+       "text": "you: \"keep 3 copies\"\nit: keeps 3 copies",
+       "size": 52
+      }
+     ],
+     "lines": [
+      {
+       "say": "First, four words, in plain English. [p] A container is your app, packed with everything it needs to run. [p] It runs the same on a laptop, in test, and in production. [p]",
+       "show": [
+        "ctr"
+       ]
+      },
+      {
+       "say": "A pod is one running copy of that container. [p] Want three copies? [p] That's three pods. [p]",
+       "show": [
+        "pod",
+        "ctr>pod"
+       ]
+      },
+      {
+       "say": "Pods run on nodes. [p] On AWS, a node is just an EC2 server. [p]",
+       "show": [
+        "cl",
+        "n1",
+        "n2",
+        "pp1",
+        "pp2"
+       ]
+      },
+      {
+       "say": "And the control plane is the brain. [p] It decides which pod runs on which node, and keeps watching. [p] With Amazon EKS, AWS runs that brain for you, for ten cents per cluster per hour. [p]",
+       "show": [
+        "cp",
+        "cp>n1",
+        "cp>n2"
+       ],
+       "hot": "cp"
+      },
+      {
+       "say": "Here's the idea that matters most. [p] You don't tell Kubernetes what to do step by step. [p] You tell it what you want, like keep three copies running. [p] If a pod dies, it starts another one. [p] Always. [pp]",
+       "show": [
+        "h"
+       ],
+       "hot": null
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Two things ==scale==: pods and nodes",
+     "nodes": [
+      {
+       "id": "hpa",
+       "x": 480,
+       "y": 400,
+       "w": 560,
+       "icon": "HPA",
+       "color": "teal",
+       "label": "Horizontal Pod Autoscaler",
+       "sub": "adds pods when busy",
+       "size": 34
+      },
+      {
+       "id": "kar",
+       "x": 1440,
+       "y": 400,
+       "w": 560,
+       "icon": "K",
+       "color": "yellow",
+       "label": "Karpenter",
+       "sub": "adds nodes when pods don't fit"
+      }
+     ],
+     "notes": [
+      {
+       "id": "a1",
+       "kind": "ok",
+       "x": 220,
+       "y": 520,
+       "text": "busy → more pods\nquiet → fewer pods"
+      },
+      {
+       "id": "b1",
+       "kind": "ok",
+       "x": 1180,
+       "y": 520,
+       "text": "picks right-sized EC2, On-Demand or Spot\nremoves nodes nobody needs"
+      },
+      {
+       "id": "b2",
+       "kind": "chip",
+       "x": 1180,
+       "y": 660,
+       "text": "EKS Auto Mode = Karpenter, run by AWS"
+      },
+      {
+       "id": "k1",
+       "kind": "hand",
+       "x": 220,
+       "y": 780,
+       "text": "and KEDA: scale on events, like a queue. (use case 2)",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now scaling, because two different things scale. [p]",
+       "show": []
+      },
+      {
+       "say": "The horizontal pod autoscaler adds pods when the app gets busy, and removes them when it's quiet. [p]",
+       "show": [
+        "hpa",
+        "a1"
+       ],
+       "hot": "hpa"
+      },
+      {
+       "say": "But pods need room. [p] When new pods don't fit on the nodes you have, Karpenter adds an EC2 server of the right size, On-Demand or Spot, [p] and later removes servers nobody needs. [p]",
+       "show": [
+        "kar",
+        "b1"
+       ],
+       "hot": "kar"
+      },
+      {
+       "say": "With EKS Auto Mode, AWS runs Karpenter for you. [p]",
+       "show": [
+        "b2"
+       ]
+      },
+      {
+       "say": "And remember this name: KEDA. [p] It scales on events, like a queue of waiting messages. [p] It's the hero of use case two. [pp]",
+       "show": [
+        "k1"
+       ],
+       "hot": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Use case 1: apps from EC2 to EKS",
+   "tag": "USE CASE 1",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Releases are risky, and servers ==sit idle==",
+     "nodes": [
+      {
+       "id": "e1",
+       "x": 400,
+       "y": 380,
+       "w": 320,
+       "icon": "EC2",
+       "color": "grey",
+       "label": "App A",
+       "sub": "set up by hand"
+      },
+      {
+       "id": "e2",
+       "x": 760,
+       "y": 380,
+       "w": 320,
+       "icon": "EC2",
+       "color": "grey",
+       "label": "App B",
+       "sub": "set up by hand"
+      },
+      {
+       "id": "e3",
+       "x": 1120,
+       "y": 380,
+       "w": 320,
+       "icon": "EC2",
+       "color": "grey",
+       "label": "App C",
+       "sub": "set up by hand"
+      }
+     ],
+     "notes": [
+      {
+       "id": "p1",
+       "kind": "warn",
+       "x": 240,
+       "y": 520,
+       "text": "manual releases, after hours, hard to roll back"
+      },
+      {
+       "id": "p2",
+       "kind": "warn",
+       "x": 240,
+       "y": 590,
+       "text": "sized for peak traffic, idle most of the day"
+      },
+      {
+       "id": "p3",
+       "kind": "warn",
+       "x": 240,
+       "y": 660,
+       "text": "scaling up needs an engineer and a ticket"
+      },
+      {
+       "id": "o",
+       "kind": "big",
+       "x": 240,
+       "y": 780,
+       "text": "Goal: ==faster, safer== releases and ==lower== server cost",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Use case one. [p] Kartly's apps run on EC2 servers, each one set up by hand. [p]",
+       "show": [
+        "e1",
+        "e2",
+        "e3"
+       ]
+      },
+      {
+       "say": "Releases are manual, usually after hours, and hard to roll back. [p]",
+       "show": [
+        "p1"
+       ]
+      },
+      {
+       "say": "Every server is sized for the busiest hour, so most of the day it sits idle, and Kartly still pays for it. [p]",
+       "show": [
+        "p2"
+       ]
+      },
+      {
+       "say": "And scaling up for a sale needs an engineer and a ticket. [p]",
+       "show": [
+        "p3"
+       ]
+      },
+      {
+       "say": "So the goals are clear. [p] Release faster and more safely, [p] and pay for real demand, not for the peak. [pp]",
+       "show": [
+        "o"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "One ==safe path== for every release",
+     "groups": [
+      {
+       "id": "g",
+       "x": 860,
+       "y": 470,
+       "w": 700,
+       "h": 470,
+       "label": "AMAZON EKS CLUSTER",
+       "color": "orange"
+      }
+     ],
+     "nodes": [
+      {
+       "id": "dev",
+       "x": 230,
+       "y": 300,
+       "w": 300,
+       "icon": "U",
+       "color": "blue",
+       "label": "Developer",
+       "size": 34
+      },
+      {
+       "id": "git",
+       "x": 560,
+       "y": 300,
+       "w": 300,
+       "icon": "GIT",
+       "color": "grey",
+       "label": "Code in Git",
+       "size": 34
+      },
+      {
+       "id": "ci",
+       "x": 900,
+       "y": 300,
+       "w": 320,
+       "icon": "CI",
+       "color": "teal",
+       "label": "CI pipeline",
+       "sub": "build + test",
+       "size": 34
+      },
+      {
+       "id": "ecr",
+       "x": 1260,
+       "y": 300,
+       "w": 320,
+       "icon": "ECR",
+       "color": "orange",
+       "label": "Amazon ECR",
+       "sub": "images",
+       "size": 34
+      },
+      {
+       "id": "argo",
+       "x": 560,
+       "y": 560,
+       "w": 360,
+       "icon": "GO",
+       "color": "orange",
+       "label": "ArgoCD",
+       "sub": "applies what Git says",
+       "size": 34
+      },
+      {
+       "id": "helm",
+       "x": 560,
+       "y": 790,
+       "w": 340,
+       "icon": "H",
+       "color": "blue",
+       "label": "Helm",
+       "sub": "one chart per environment",
+       "size": 34
+      },
+      {
+       "id": "apps",
+       "x": 1210,
+       "y": 610,
+       "w": 420,
+       "icon": "P",
+       "color": "purple",
+       "label": "App A · B · C",
+       "sub": "pods"
+      },
+      {
+       "id": "hpa",
+       "x": 1030,
+       "y": 840,
+       "w": 300,
+       "icon": "HPA",
+       "color": "teal",
+       "label": "HPA",
+       "sub": "adds pods",
+       "size": 34
+      },
+      {
+       "id": "kar",
+       "x": 1390,
+       "y": 840,
+       "w": 320,
+       "icon": "K",
+       "color": "yellow",
+       "label": "Karpenter",
+       "sub": "adds nodes",
+       "size": 34
+      },
+      {
+       "id": "usr",
+       "x": 1720,
+       "y": 300,
+       "w": 300,
+       "icon": "U",
+       "color": "blue",
+       "label": "Your users",
+       "size": 34
+      },
+      {
+       "id": "alb",
+       "x": 1720,
+       "y": 610,
+       "w": 300,
+       "icon": "LB",
+       "color": "purple",
+       "label": "WAF · ALB",
+       "sub": "Route 53 in front",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "dev",
+       "to": "git",
+       "dx1": 150,
+       "dx2": -150
+      },
+      {
+       "from": "git",
+       "to": "ci",
+       "dx1": 150,
+       "dx2": -160
+      },
+      {
+       "from": "ci",
+       "to": "ecr",
+       "dx1": 160,
+       "dx2": -160
+      },
+      {
+       "from": "git",
+       "to": "argo",
+       "dy1": 50,
+       "dy2": -55,
+       "label": "watches",
+       "lx": 70
+      },
+      {
+       "from": "argo",
+       "to": "helm",
+       "dy1": 55,
+       "dy2": -55
+      },
+      {
+       "from": "helm",
+       "to": "apps",
+       "dx1": 170,
+       "dx2": -210
+      },
+      {
+       "from": "ecr",
+       "to": "apps",
+       "dy1": 50,
+       "dy2": -55,
+       "dashed": true,
+       "still": true,
+       "label": "image pull",
+       "lx": 80
+      },
+      {
+       "from": "usr",
+       "to": "alb",
+       "dy1": 50,
+       "dy2": -55
+      },
+      {
+       "from": "alb",
+       "to": "apps",
+       "dx1": -150,
+       "dx2": 210
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's how Kartly fixes it. [p] Each app is packaged once, as a container. [p] Now follow one release. [p]"
+      },
+      {
+       "say": "A developer merges a reviewed change into Git. [p]",
+       "show": [
+        "dev",
+        "git",
+        "dev>git"
+       ]
+      },
+      {
+       "say": "The CI pipeline builds and tests the container image, and pushes it to Amazon ECR, AWS's private image registry. [p]",
+       "show": [
+        "ci",
+        "git>ci",
+        "ecr",
+        "ci>ecr"
+       ]
+      },
+      {
+       "say": "Now the important part. [p] ArgoCD watches Git, and applies exactly what Git says. [p] Nothing else. [p] Nobody runs commands against production by hand. [p] This is called GitOps. [p]",
+       "show": [
+        "argo",
+        "git>argo"
+       ],
+       "hot": "argo"
+      },
+      {
+       "say": "Helm describes each app once, with small differences per environment, [p] and the apps roll out to the cluster, a few pods at a time. [p]",
+       "show": [
+        "g",
+        "helm",
+        "argo>helm",
+        "apps",
+        "helm>apps",
+        "ecr>apps"
+       ],
+       "hot": "apps"
+      },
+      {
+       "say": "Users come in through Route 53, AWS WAF, and an application load balancer. [p]",
+       "show": [
+        "usr",
+        "alb",
+        "usr>alb",
+        "alb>apps"
+       ],
+       "hot": null
+      },
+      {
+       "say": "And on sale night, HPA adds pods and Karpenter adds nodes. [p] When the sale ends, both scale back down, and the bill follows. [pp]",
+       "show": [
+        "hpa",
+        "kar"
+       ],
+       "hot": [
+        "hpa",
+        "kar"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "What Git ==actually== holds",
+     "split": 1000,
+     "illustrative": true,
+     "editor": {
+      "file": "shop/values-prod.yaml",
+      "size": 32,
+      "lines": [
+       {
+        "t": "image:",
+        "at": 0
+       },
+       {
+        "t": "  repository: 111122223333.dkr.ecr...",
+        "at": 0
+       },
+       {
+        "t": "  tag: \"v2.4.1\"",
+        "at": 0
+       },
+       {
+        "t": "replicas: 3",
+        "at": 1
+       },
+       {
+        "t": "autoscaling:",
+        "at": 2
+       },
+       {
+        "t": "  minReplicas: 3",
+        "at": 2
+       },
+       {
+        "t": "  maxReplicas: 30",
+        "at": 2
+       },
+       {
+        "t": "  targetCPUUtilization: 60",
+        "at": 2
+       },
+       {
+        "t": "resources:",
+        "at": 3
+       },
+       {
+        "t": "  requests: {cpu: 250m, memory: 512Mi}",
+        "at": 3
+       }
+      ]
+     },
+     "terminal": {
+      "title": "release v2.4.1",
+      "size": 27,
+      "lines": [
+       {
+        "t": "git commit -m \"shop v2.4.1\" && git push",
+        "kind": "cmd",
+        "at": 4
+       },
+       {
+        "t": "argocd: shop OutOfSync → Syncing",
+        "kind": "out",
+        "at": 4,
+        "d": 40
+       },
+       {
+        "t": "rolling update: 3/3 pods updated",
+        "kind": "ok",
+        "at": 4,
+        "d": 70
+       },
+       {
+        "t": "",
+        "at": 5
+       },
+       {
+        "t": "# error rate up? undo the commit:",
+        "kind": "dim",
+        "at": 5
+       },
+       {
+        "t": "git revert HEAD && git push",
+        "kind": "cmd",
+        "at": 5,
+        "d": 20
+       },
+       {
+        "t": "argocd: shop back on v2.4.0",
+        "kind": "ok",
+        "at": 5,
+        "d": 60
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "So what does Git actually hold? [p] A small file per environment. [p] Which image, and which version. [p]",
+       "hl": [
+        0,
+        2
+       ]
+      },
+      {
+       "say": "Three copies, at minimum. [p]",
+       "hl": [
+        3,
+        3
+       ]
+      },
+      {
+       "say": "Autoscaling between three and thirty pods, [p] adding more when CPU passes sixty percent. [p] For a web shop, CPU is a fair signal. [p]",
+       "hl": [
+        4,
+        7
+       ]
+      },
+      {
+       "say": "And how much CPU and memory each pod asks for, so the cluster can place it. [p]",
+       "hl": [
+        8,
+        9
+       ]
+      },
+      {
+       "say": "To release, you change the version and push. [p] ArgoCD sees Git changed, and rolls the new version out, a few pods at a time, with no downtime. [p]",
+       "hl": [
+        2,
+        2
+       ]
+      },
+      {
+       "say": "And rollback? [p] Revert the commit. [p] ArgoCD puts the old version back. [p] Releases become routine, during working hours. [pp]",
+       "hl": null
+      }
+     ]
+    },
+    {
+     "type": "xtable",
+     "title": "Use case 1: what ==management== gets",
+     "head": [
+      "OBJECTIVE",
+      "How Kubernetes meets it",
+      "What management sees"
+     ],
+     "colors": [
+      "",
+      "teal",
+      "orange"
+     ],
+     "colW": [
+      380,
+      700,
+      640
+     ],
+     "rows": [
+      [
+       "FASTER, SAFER RELEASES",
+       "GitOps with ArgoCD: gradual rollout, one-step rollback",
+       "Releases are routine, in working hours"
+      ],
+      [
+       "LOWER SERVER COST",
+       "Apps share one cluster; capacity follows traffic",
+       "Pay for real demand, not peak-sized servers"
+      ],
+      [
+       "HANDLE TRAFFIC SPIKES",
+       "HPA adds pods, Karpenter adds nodes",
+       "Sale nights without slowdowns or emergency work"
+      ],
+      [
+       "REPEATABLE SETUP",
+       "Same image and Helm chart in every environment",
+       "Fewer surprises between test and production"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "So, for the people who sign off on this. [p] Faster, safer releases, because every release takes the same path, and rollback is one step. [p]",
+       "row": 1
+      },
+      {
+       "say": "Lower server cost, because apps share one cluster, and capacity follows traffic. [p]",
+       "row": 2
+      },
+      {
+       "say": "Traffic spikes handled automatically, without emergency work. [p]",
+       "row": 3
+      },
+      {
+       "say": "And the same setup in every environment, so fewer surprises in production. [pp]",
+       "row": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Use case 2: Kafka pipelines that keep up",
+   "tag": "USE CASE 2",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Data falls behind ==exactly when it matters==",
+     "nodes": [
+      {
+       "id": "t",
+       "x": 420,
+       "y": 420,
+       "w": 440,
+       "icon": "Q",
+       "color": "orange",
+       "label": "Kafka topic: orders",
+       "sub": "messages waiting",
+       "size": 34
+      },
+      {
+       "id": "w",
+       "x": 1120,
+       "y": 420,
+       "w": 480,
+       "icon": "EC2",
+       "color": "grey",
+       "label": "4 consumer servers",
+       "sub": "fixed, always on",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "t",
+       "to": "w",
+       "dx1": 220,
+       "dx2": -240
+      }
+     ],
+     "notes": [
+      {
+       "id": "p1",
+       "kind": "warn",
+       "x": 240,
+       "y": 560,
+       "text": "sale night: backlog grows, data arrives late"
+      },
+      {
+       "id": "p2",
+       "kind": "warn",
+       "x": 240,
+       "y": 630,
+       "text": "3 AM: same servers idle, still paid for"
+      },
+      {
+       "id": "p3",
+       "kind": "warn",
+       "x": 240,
+       "y": 700,
+       "text": "failed jobs need someone, often at night"
+      },
+      {
+       "id": "lag",
+       "kind": "big",
+       "x": 240,
+       "y": 810,
+       "text": "==Consumer lag== = messages waiting to be processed",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Use case two. [p] Every order Kartly takes lands on a Kafka topic, [p] and a fixed set of consumer servers reads it, [p] into the warehouse, the ERP and the reports. [p]",
+       "show": [
+        "t",
+        "w",
+        "t>w"
+       ]
+      },
+      {
+       "say": "On sale night, orders arrive faster than four servers can process them. [p] A backlog builds, and the data arrives late, right when management is watching the numbers. [p]",
+       "show": [
+        "p1"
+       ],
+       "hot": "t"
+      },
+      {
+       "say": "At three in the morning, the same servers sit idle, and Kartly still pays for them. [p]",
+       "show": [
+        "p2"
+       ],
+       "hot": "w"
+      },
+      {
+       "say": "And failed jobs need someone to restart them, usually at night. [p]",
+       "show": [
+        "p3"
+       ],
+       "hot": null
+      },
+      {
+       "say": "The backlog has a name. [p] Consumer lag. [p] It's simply the number of messages waiting to be processed. [p] And that's the signal we should scale on. [p] Not CPU. [pp]",
+       "show": [
+        "lag"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Capacity that ==follows the data==",
+     "groups": [
+      {
+       "id": "g",
+       "x": 520,
+       "y": 270,
+       "w": 900,
+       "h": 650,
+       "label": "AMAZON EKS CLUSTER",
+       "color": "orange"
+      }
+     ],
+     "nodes": [
+      {
+       "id": "src",
+       "x": 250,
+       "y": 340,
+       "w": 340,
+       "icon": "WEB",
+       "color": "blue",
+       "label": "Orders, events",
+       "size": 34
+      },
+      {
+       "id": "msk",
+       "x": 250,
+       "y": 580,
+       "w": 340,
+       "icon": "MSK",
+       "color": "orange",
+       "label": "Amazon MSK",
+       "sub": "Kafka topics",
+       "size": 34
+      },
+      {
+       "id": "cons",
+       "x": 760,
+       "y": 400,
+       "w": 400,
+       "icon": "C",
+       "color": "purple",
+       "label": "Consumers",
+       "sub": "1 ... N pods",
+       "size": 34
+      },
+      {
+       "id": "conn",
+       "x": 760,
+       "y": 610,
+       "w": 400,
+       "icon": "KC",
+       "color": "purple",
+       "label": "Kafka Connect",
+       "sub": "workers",
+       "size": 34
+      },
+      {
+       "id": "etl",
+       "x": 760,
+       "y": 820,
+       "w": 400,
+       "icon": "JOB",
+       "color": "teal",
+       "label": "ETL Jobs",
+       "sub": "retry on failure",
+       "size": 34
+      },
+      {
+       "id": "keda",
+       "x": 1190,
+       "y": 400,
+       "w": 380,
+       "icon": "KEDA",
+       "color": "yellow",
+       "label": "KEDA",
+       "sub": "scales on lag",
+       "size": 34
+      },
+      {
+       "id": "kar",
+       "x": 1190,
+       "y": 610,
+       "w": 380,
+       "icon": "K",
+       "color": "yellow",
+       "label": "Karpenter",
+       "sub": "adds nodes",
+       "size": 34
+      },
+      {
+       "id": "prom",
+       "x": 1190,
+       "y": 820,
+       "w": 380,
+       "icon": "PR",
+       "color": "orange",
+       "label": "Prometheus",
+       "sub": "lag dashboards",
+       "size": 34
+      },
+      {
+       "id": "s3",
+       "x": 1680,
+       "y": 400,
+       "w": 340,
+       "icon": "S3",
+       "color": "green",
+       "label": "Amazon S3",
+       "sub": "data lake",
+       "size": 34
+      },
+      {
+       "id": "erp",
+       "x": 1680,
+       "y": 610,
+       "w": 340,
+       "icon": "DB",
+       "color": "blue",
+       "label": "ERP, ops DB",
+       "size": 34
+      },
+      {
+       "id": "dw",
+       "x": 1680,
+       "y": 820,
+       "w": 340,
+       "icon": "RS",
+       "color": "purple",
+       "label": "Redshift",
+       "sub": "warehouse",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "src",
+       "to": "msk",
+       "dy1": 50,
+       "dy2": -55
+      },
+      {
+       "from": "msk",
+       "to": "cons",
+       "dx1": 170,
+       "dx2": -200
+      },
+      {
+       "from": "msk",
+       "to": "conn",
+       "dx1": 170,
+       "dx2": -200
+      },
+      {
+       "from": "keda",
+       "to": "cons",
+       "dx1": -190,
+       "dx2": 200,
+       "color": "yellow"
+      },
+      {
+       "from": "cons",
+       "to": "s3",
+       "dx1": 200,
+       "dx2": -170,
+       "id": "c>s3"
+      },
+      {
+       "from": "conn",
+       "to": "erp",
+       "dx1": 200,
+       "dx2": -170,
+       "id": "k>erp"
+      },
+      {
+       "from": "etl",
+       "to": "dw",
+       "dx1": 200,
+       "dx2": -170,
+       "id": "e>dw"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's the new design. [p] Orders and events land on Kafka topics in Amazon MSK, AWS's managed Kafka. [p]",
+       "show": [
+        "src",
+        "msk",
+        "src>msk"
+       ]
+      },
+      {
+       "say": "Consumers and Kafka Connect workers now run as pods on one EKS cluster, and read the topics. [p]",
+       "show": [
+        "g",
+        "cons",
+        "conn",
+        "msk>cons",
+        "msk>conn"
+       ]
+      },
+      {
+       "say": "And KEDA watches the consumer lag. [p] When the backlog grows, it adds consumer pods. [p] When it's quiet, it scales back to a minimum. [p]",
+       "show": [
+        "keda",
+        "keda>cons"
+       ],
+       "hot": "keda"
+      },
+      {
+       "say": "When those pods need room, Karpenter adds nodes, and removes them later. [p]",
+       "show": [
+        "kar"
+       ],
+       "hot": "kar"
+      },
+      {
+       "say": "Consumers land data in the S3 data lake. [p] Connect keeps the ERP in sync. [p] And ETL jobs load the warehouse. [p] If a job fails, Kubernetes retries it on its own. [p]",
+       "show": [
+        "s3",
+        "erp",
+        "dw",
+        "etl",
+        "c>s3",
+        "k>erp",
+        "e>dw"
+       ],
+       "hot": "etl"
+      },
+      {
+       "say": "One cluster, one deploy process, and one set of dashboards for every pipeline. [pp]",
+       "show": [
+        "prom"
+       ],
+       "hot": "prom"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Scale on the ==backlog==, not on guesswork",
+     "split": 1000,
+     "illustrative": true,
+     "editor": {
+      "file": "orders-consumer-scaler.yaml",
+      "size": 30,
+      "lines": [
+       {
+        "t": "kind: ScaledObject",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  scaleTargetRef: {name: orders-consumer}",
+        "at": 0
+       },
+       {
+        "t": "  minReplicaCount: 2",
+        "at": 1
+       },
+       {
+        "t": "  maxReplicaCount: 24",
+        "at": 1
+       },
+       {
+        "t": "  triggers:",
+        "at": 2
+       },
+       {
+        "t": "  - type: kafka",
+        "at": 2
+       },
+       {
+        "t": "    metadata:",
+        "at": 2
+       },
+       {
+        "t": "      topic: orders",
+        "at": 2
+       },
+       {
+        "t": "      consumerGroup: orders-consumer",
+        "at": 2
+       },
+       {
+        "t": "      lagThreshold: \"500\"",
+        "at": 3
+       }
+      ]
+     },
+     "terminal": {
+      "title": "sale night",
+      "size": 27,
+      "lines": [
+       {
+        "t": "21:00  lag      800   consumers  2",
+        "kind": "out",
+        "at": 4
+       },
+       {
+        "t": "21:05  lag    9,500   consumers 19",
+        "kind": "err",
+        "at": 4,
+        "d": 25
+       },
+       {
+        "t": "21:20  lag      300   consumers  6",
+        "kind": "ok",
+        "at": 4,
+        "d": 50
+       },
+       {
+        "t": "03:00  lag        0   consumers  2",
+        "kind": "ok",
+        "at": 4,
+        "d": 75
+       },
+       {
+        "t": "",
+        "at": 5
+       },
+       {
+        "t": "# max useful consumers = partitions",
+        "kind": "dim",
+        "at": 5
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's the KEDA rule for the orders consumer. [p] It points at the consumer deployment. [p]",
+       "hl": [
+        0,
+        2
+       ]
+      },
+      {
+       "say": "Never fewer than two pods, never more than twenty-four. [p]",
+       "hl": [
+        3,
+        4
+       ]
+      },
+      {
+       "say": "Watch the orders topic, for this consumer group. [p]",
+       "hl": [
+        5,
+        9
+       ]
+      },
+      {
+       "say": "And aim for about five hundred waiting messages per pod. [p] More waiting, more pods. [p]",
+       "hl": [
+        10,
+        10
+       ]
+      },
+      {
+       "say": "On sale night, the lag jumps, and the consumers follow it up, [p] then back down as the backlog clears, [p] and back to two at three in the morning. [p]",
+       "hl": null
+      },
+      {
+       "say": "One detail that matters. [p] Kafka can only give each partition to one consumer in a group, [p] so by default, KEDA won't scale past the number of partitions. [p] Plan your partitions for your peak. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xtable",
+     "title": "Use case 2: what ==management== gets",
+     "head": [
+      "OBJECTIVE",
+      "How Kubernetes meets it",
+      "What management sees"
+     ],
+     "colors": [
+      "",
+      "teal",
+      "orange"
+     ],
+     "colW": [
+      380,
+      700,
+      640
+     ],
+     "rows": [
+      [
+       "NO BACKLOG AT PEAK",
+       "KEDA adds consumers as the backlog grows",
+       "Data stays current on the busiest days"
+      ],
+      [
+       "NO PAYING FOR IDLE",
+       "Workers scale down to a minimum when quiet",
+       "Compute cost follows data volume"
+      ],
+      [
+       "AUTOMATIC RECOVERY",
+       "Failed pods restart, jobs retry on their own",
+       "Fewer missed loads, less night firefighting"
+      ],
+      [
+       "ONE PLATFORM",
+       "All pipelines on one cluster, one process",
+       "Simpler operations, clearer ownership"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "So what does management get? [p] No backlog at peak. [p] The data stays current on the busiest days. [p]",
+       "row": 1
+      },
+      {
+       "say": "No paying for idle servers. [p] Compute cost follows data volume. [p]",
+       "row": 2
+      },
+      {
+       "say": "Automatic recovery, so fewer missed loads, and less firefighting at night. [p]",
+       "row": 3
+      },
+      {
+       "say": "And one platform for every pipeline, with clear ownership. [pp]",
+       "row": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Use case 3: AI agents that survive real users",
+   "tag": "USE CASE 3",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "AI pilots don't survive ==real users==",
+     "nodes": [
+      {
+       "id": "demo",
+       "x": 960,
+       "y": 380,
+       "w": 560,
+       "icon": "AI",
+       "color": "grey",
+       "label": "One demo server",
+       "sub": "agent, chatbot and RAG together",
+       "size": 36
+      }
+     ],
+     "notes": [
+      {
+       "id": "p1",
+       "kind": "warn",
+       "x": 300,
+       "y": 520,
+       "text": "more users → slower answers, then failures"
+      },
+      {
+       "id": "p2",
+       "kind": "warn",
+       "x": 300,
+       "y": 590,
+       "text": "no view of errors, response times or usage"
+      },
+      {
+       "id": "p3",
+       "kind": "warn",
+       "x": 300,
+       "y": 660,
+       "text": "AI running cost hard to predict, can spike"
+      },
+      {
+       "id": "o",
+       "kind": "big",
+       "x": 300,
+       "y": 780,
+       "text": "Goal: ==reliable== AI that scales, at a ==predictable== cost",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Use case three, the one every company is facing right now. [p] Kartly's AI support agent started as a pilot, on one demo server. [p]",
+       "show": [
+        "demo"
+       ]
+      },
+      {
+       "say": "It worked in the demo. [p] But as real customers arrived, answers slowed down, and then it started failing. [p]",
+       "show": [
+        "p1"
+       ]
+      },
+      {
+       "say": "Nobody could see the errors, the response times, or who was using it. [p]",
+       "show": [
+        "p2"
+       ]
+      },
+      {
+       "say": "And the AI bill was hard to predict. [p]",
+       "show": [
+        "p3"
+       ]
+      },
+      {
+       "say": "So the goal is a production home for AI. [p] Reliable, scaling with users, and with a cost management can plan for. [pp]",
+       "show": [
+        "o"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "A ==production home== for AI services",
+     "groups": [
+      {
+       "id": "g",
+       "x": 500,
+       "y": 270,
+       "w": 870,
+       "h": 650,
+       "label": "AMAZON EKS CLUSTER",
+       "color": "orange"
+      }
+     ],
+     "nodes": [
+      {
+       "id": "usr",
+       "x": 240,
+       "y": 340,
+       "w": 380,
+       "icon": "U",
+       "color": "blue",
+       "label": "Web · mobile",
+       "sub": "WhatsApp, internal tools",
+       "size": 34
+      },
+      {
+       "id": "api",
+       "x": 240,
+       "y": 600,
+       "w": 380,
+       "icon": "API",
+       "color": "orange",
+       "label": "One secure API",
+       "sub": "WAF · API Gateway · Cognito",
+       "size": 34
+      },
+      {
+       "id": "ag",
+       "x": 740,
+       "y": 400,
+       "w": 400,
+       "icon": "AI",
+       "color": "purple",
+       "label": "Agent APIs",
+       "sub": "3+ copies, health checks",
+       "size": 34
+      },
+      {
+       "id": "rag",
+       "x": 740,
+       "y": 610,
+       "w": 400,
+       "icon": "RAG",
+       "color": "teal",
+       "label": "RAG service",
+       "sub": "finds company knowledge",
+       "size": 34
+      },
+      {
+       "id": "ing",
+       "x": 740,
+       "y": 820,
+       "w": 400,
+       "icon": "IN",
+       "color": "grey",
+       "label": "Ingestion",
+       "sub": "chunk + embed",
+       "size": 34
+      },
+      {
+       "id": "sc",
+       "x": 1160,
+       "y": 400,
+       "w": 360,
+       "icon": "HPA",
+       "color": "yellow",
+       "label": "Autoscaling",
+       "sub": "requests + latency",
+       "size": 34
+      },
+      {
+       "id": "lim",
+       "x": 1160,
+       "y": 610,
+       "w": 360,
+       "icon": "$",
+       "color": "green",
+       "label": "Limits",
+       "sub": "off-peak scale-down",
+       "size": 34
+      },
+      {
+       "id": "obs",
+       "x": 1160,
+       "y": 820,
+       "w": 360,
+       "icon": "PR",
+       "color": "orange",
+       "label": "Prometheus",
+       "sub": "Grafana alerts",
+       "size": 34
+      },
+      {
+       "id": "bed",
+       "x": 1650,
+       "y": 340,
+       "w": 380,
+       "icon": "BR",
+       "color": "teal",
+       "label": "Amazon Bedrock",
+       "sub": "Claude and others",
+       "size": 34
+      },
+      {
+       "id": "ext",
+       "x": 1650,
+       "y": 530,
+       "w": 380,
+       "icon": "LLM",
+       "color": "grey",
+       "label": "External LLM",
+       "sub": "if you need one",
+       "size": 34
+      },
+      {
+       "id": "os",
+       "x": 1650,
+       "y": 720,
+       "w": 380,
+       "icon": "OS",
+       "color": "blue",
+       "label": "OpenSearch",
+       "sub": "vector index",
+       "size": 34
+      },
+      {
+       "id": "s3",
+       "x": 1650,
+       "y": 900,
+       "w": 380,
+       "icon": "S3",
+       "color": "green",
+       "label": "Amazon S3",
+       "sub": "company documents",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "usr",
+       "to": "api",
+       "dy1": 55,
+       "dy2": -55
+      },
+      {
+       "from": "api",
+       "to": "ag",
+       "dx1": 190,
+       "dx2": -200,
+       "label": "private ALB",
+       "ly": -18
+      },
+      {
+       "from": "ag",
+       "to": "rag",
+       "dy1": 55,
+       "dy2": -55
+      },
+      {
+       "from": "rag",
+       "to": "os",
+       "dx1": 200,
+       "dx2": -190
+      },
+      {
+       "from": "ag",
+       "to": "bed",
+       "dx1": 200,
+       "dx2": -190
+      },
+      {
+       "from": "ag",
+       "to": "ext",
+       "dx1": 200,
+       "dx2": -190,
+       "dashed": true
+      },
+      {
+       "from": "s3",
+       "to": "ing",
+       "dx1": -190,
+       "dx2": 200
+      },
+      {
+       "from": "ing",
+       "to": "os",
+       "dx1": 200,
+       "dx2": -190,
+       "id": "i>os"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's the production version. [p] Every request comes through one secure API. [p] AWS WAF filters it, Cognito signs the user in, and API Gateway throttles it. [p]",
+       "show": [
+        "usr",
+        "api",
+        "usr>api"
+       ]
+      },
+      {
+       "say": "Then a private load balancer passes it to the agent APIs on EKS. [p] Always three or more copies, with health checks, [p] so one failing pod never takes the service down. [p]",
+       "show": [
+        "g",
+        "ag",
+        "api>ag"
+       ],
+       "hot": "ag"
+      },
+      {
+       "say": "The RAG service finds the right company knowledge in an OpenSearch vector index, [p]",
+       "show": [
+        "rag",
+        "ag>rag",
+        "os",
+        "rag>os"
+       ],
+       "hot": "rag"
+      },
+      {
+       "say": "and the agent sends the grounded prompt to Amazon Bedrock, or to an external model if you need one. [p]",
+       "show": [
+        "bed",
+        "ag>bed",
+        "ext",
+        "ag>ext"
+       ],
+       "hot": "bed"
+      },
+      {
+       "say": "Ingestion workers keep that index current from documents in S3. [p]",
+       "show": [
+        "s3",
+        "ing",
+        "s3>ing",
+        "i>os"
+       ],
+       "hot": "ing"
+      },
+      {
+       "say": "And three things keep it healthy. [p] Autoscaling on requests and response times, not CPU. [p] Resource limits, and scaling down off-peak, so the cost stays predictable. [p] And Prometheus and Grafana, with alerts before users complain. [pp]",
+       "show": [
+        "sc",
+        "lim",
+        "obs"
+       ],
+       "hot": [
+        "sc",
+        "lim",
+        "obs"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Three lines that make it ==production==",
+     "split": 1000,
+     "illustrative": true,
+     "editor": {
+      "file": "support-agent.yaml",
+      "size": 30,
+      "lines": [
+       {
+        "t": "kind: Deployment",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  replicas: 3",
+        "at": 0
+       },
+       {
+        "t": "  containers:",
+        "at": 1
+       },
+       {
+        "t": "  - name: agent",
+        "at": 1
+       },
+       {
+        "t": "    readinessProbe:",
+        "at": 1
+       },
+       {
+        "t": "      httpGet: {path: /healthz, port: 8080}",
+        "at": 1
+       },
+       {
+        "t": "    resources:",
+        "at": 2
+       },
+       {
+        "t": "      requests: {cpu: 500m, memory: 1Gi}",
+        "at": 2
+       },
+       {
+        "t": "      limits:   {cpu: \"1\", memory: 2Gi}",
+        "at": 2
+       }
+      ]
+     },
+     "terminal": {
+      "title": "what each one buys you",
+      "size": 28,
+      "lines": [
+       {
+        "t": "replicas: 3",
+        "kind": "ok",
+        "at": 0
+       },
+       {
+        "t": "  one pod fails → two keep serving",
+        "kind": "out",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "readinessProbe",
+        "kind": "ok",
+        "at": 1
+       },
+       {
+        "t": "  no traffic until the pod is ready",
+        "kind": "out",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "requests + limits",
+        "kind": "ok",
+        "at": 2
+       },
+       {
+        "t": "  one busy agent can't starve the rest",
+        "kind": "out",
+        "at": 2
+       },
+       {
+        "t": "  and the cost per pod is known",
+        "kind": "out",
+        "at": 2
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "And here are the three lines that turn a demo into production. [p] Three replicas. [p] If one pod fails, two keep serving. [p]",
+       "hl": [
+        2,
+        2
+       ]
+      },
+      {
+       "say": "A readiness probe. [p] Kubernetes sends no traffic to a pod until it says it's ready, [p] so a new version never gets users before it can answer them. [p]",
+       "hl": [
+        5,
+        6
+       ]
+      },
+      {
+       "say": "And resource requests and limits. [p] One busy agent can't starve the others, [p] and you know what each copy costs to run. [pp]",
+       "hl": [
+        7,
+        9
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtable",
+     "title": "Use case 3: what ==management== gets",
+     "head": [
+      "OBJECTIVE",
+      "How Kubernetes meets it",
+      "What management sees"
+     ],
+     "colors": [
+      "",
+      "teal",
+      "orange"
+     ],
+     "colW": [
+      380,
+      700,
+      640
+     ],
+     "rows": [
+      [
+       "RELIABLE IN PRODUCTION",
+       "Several copies, health checks, rolling updates",
+       "No single point of failure, no downtime"
+      ],
+      [
+       "SCALE WITH USERS",
+       "Autoscaling on requests and response times",
+       "Steady response times as usage grows"
+      ],
+      [
+       "FULL VISIBILITY",
+       "Prometheus and Grafana, with alerts",
+       "Problems spotted before users complain"
+      ],
+      [
+       "COST CONTROL",
+       "Limits, off-peak scale-down, usage tracking",
+       "A predictable monthly AI running cost"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "So for management. [p] Reliable AI in production, with no single point of failure. [p]",
+       "row": 1
+      },
+      {
+       "say": "Steady response times as usage grows. [p]",
+       "row": 2
+      },
+      {
+       "say": "Problems spotted before customers complain. [p]",
+       "row": 3
+      },
+      {
+       "say": "And an AI running cost you can actually plan for. [pp]",
+       "row": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The foundation under all three",
+   "tag": "FOUNDATION",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Same ==foundation== under all three",
+     "nodes": [
+      {
+       "id": "u1",
+       "x": 400,
+       "y": 330,
+       "w": 440,
+       "icon": "1",
+       "color": "teal",
+       "label": "Safe releases"
+      },
+      {
+       "id": "u2",
+       "x": 960,
+       "y": 330,
+       "w": 440,
+       "icon": "2",
+       "color": "purple",
+       "label": "Kafka pipelines"
+      },
+      {
+       "id": "u3",
+       "x": 1520,
+       "y": 330,
+       "w": 440,
+       "icon": "3",
+       "color": "orange",
+       "label": "AI services"
+      },
+      {
+       "id": "tf",
+       "x": 400,
+       "y": 620,
+       "w": 460,
+       "icon": "TF",
+       "color": "purple",
+       "label": "Terraform",
+       "sub": "the platform as code"
+      },
+      {
+       "id": "iam",
+       "x": 960,
+       "y": 620,
+       "w": 460,
+       "icon": "IAM",
+       "color": "red",
+       "label": "Least privilege",
+       "sub": "a role per service"
+      },
+      {
+       "id": "mon",
+       "x": 1520,
+       "y": 620,
+       "w": 460,
+       "icon": "24",
+       "color": "yellow",
+       "label": "24x7 monitoring",
+       "sub": "alerts, dashboards"
+      }
+     ],
+     "groups": [
+      {
+       "id": "fd",
+       "x": 140,
+       "y": 520,
+       "w": 1640,
+       "h": 210,
+       "label": "FOUNDATION · COMMON TO ALL USE CASES"
+      }
+     ],
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "chip",
+       "x": 230,
+       "y": 770,
+       "text": "rebuild the platform\nfrom Git"
+      },
+      {
+       "id": "n2",
+       "kind": "chip",
+       "x": 790,
+       "y": 770,
+       "text": "EKS Pod Identity\nSecrets Manager"
+      },
+      {
+       "id": "n3",
+       "kind": "hand",
+       "x": 760,
+       "y": 900,
+       "text": "remember the two doors from the IAM video",
+       "size": 46
+      },
+      {
+       "id": "n4",
+       "kind": "chip",
+       "x": 1350,
+       "y": 770,
+       "text": "CloudWatch\nManaged Grafana"
+      }
+     ],
+     "lines": [
+      {
+       "say": "All three use cases stand on the same foundation. [p]",
+       "show": [
+        "u1",
+        "u2",
+        "u3"
+       ]
+      },
+      {
+       "say": "Terraform. [p] The whole platform is written as code, reviewed like code, and can be rebuilt from Git if anything is lost. [p]",
+       "show": [
+        "fd",
+        "tf",
+        "n1"
+       ],
+       "hot": "tf"
+      },
+      {
+       "say": "Least privilege. [p] Every service gets its own IAM role through EKS Pod Identity, and secrets live in Secrets Manager, not in config files. [p] It's the same two doors from our IAM video, applied to every pod. [p]",
+       "show": [
+        "iam",
+        "n2",
+        "n3"
+       ],
+       "hot": "iam"
+      },
+      {
+       "say": "And monitoring around the clock, so problems are caught early. [pp]",
+       "show": [
+        "mon",
+        "n4"
+       ],
+       "hot": "mon"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Is it worth it? And when not to use it",
+   "tag": "DECIDE",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xtable",
+     "title": "So, is Kubernetes ==worth it==?",
+     "head": [
+      "",
+      "Kubernetes on EKS fits when",
+      "Pick something simpler when"
+     ],
+     "colors": [
+      "",
+      "teal",
+      "orange"
+     ],
+     "colW": [
+      340,
+      720,
+      660
+     ],
+     "rows": [
+      [
+       "HOW MANY APPS",
+       "Many services, pipelines, AI workloads",
+       "One or two apps: ECS on Fargate or Lambda"
+      ],
+      [
+       "TRAFFIC",
+       "Spiky, or driven by queues and events",
+       "Steady and small"
+      ],
+      [
+       "TEAM",
+       "Someone can own the platform",
+       "Nobody to own upgrades"
+      ],
+      [
+       "FIXED COST",
+       "$0.10 per cluster per hour, plus nodes",
+       "Every extra cluster adds that fee"
+      ],
+      [
+       "UPGRADES",
+       "Upgrade within standard support",
+       "Old versions: $0.60 per hour"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "Now, the question from the start. [p] Is it worth it for a twenty-person company? [p] Honestly, it depends on what you run. [p]",
+       "row": 0
+      },
+      {
+       "say": "If you run many services, data pipelines and AI workloads, like Kartly, one shared platform pays off. [p] If you run one or two apps, ECS on Fargate, or Lambda, is simpler. [p]",
+       "row": 1
+      },
+      {
+       "say": "It shines when traffic is spiky, or driven by queues. [p] Steady, small traffic doesn't need it. [p]",
+       "row": 2
+      },
+      {
+       "say": "Someone has to own the platform. [p] If nobody can, choose something more managed. [p]",
+       "row": 3
+      },
+      {
+       "say": "Every EKS cluster costs ten cents an hour before a single pod runs. [p] So share clusters, don't create one per app. [p]",
+       "row": 4
+      },
+      {
+       "say": "And upgrade on time. [p] A Kubernetes version gets fourteen months of standard support. [p] After that, extended support costs sixty cents per cluster per hour, six times more. [pp]",
+       "row": 5
+      }
+     ]
+    },
+    {
+     "type": "xcheck",
+     "title": "Start with ==one== use case",
+     "listTitle": "THE FIRST 90 DAYS",
+     "items": [
+      {
+       "t": "Assess",
+       "sub": "pick the use case with the clearest payback",
+       "icon": "1",
+       "color": "teal"
+      },
+      {
+       "t": "Containerise one app",
+       "sub": "packaged once, runs the same everywhere",
+       "icon": "C",
+       "color": "orange"
+      },
+      {
+       "t": "Pilot end to end",
+       "sub": "Terraform, GitOps, autoscaling, dashboards",
+       "icon": "2",
+       "color": "purple"
+      },
+      {
+       "t": "Show the numbers",
+       "sub": "release time, idle cost, lag, response times",
+       "icon": "$",
+       "color": "green"
+      },
+      {
+       "t": "Scale",
+       "sub": "reuse the same platform for the next app",
+       "icon": "3",
+       "color": "yellow"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So don't start with everything. [p] Start with one use case. [p] Step one, assess, and pick the use case with the clearest payback. [p]",
+       "item": 1
+      },
+      {
+       "say": "Containerise one app, properly, not as a copy of the old server. [p]",
+       "item": 2
+      },
+      {
+       "say": "Pilot it end to end, with Terraform, GitOps, autoscaling and dashboards from day one. [p]",
+       "item": 3
+      },
+      {
+       "say": "Show management the numbers. [p] Release time, idle cost, backlog, response times. [p]",
+       "item": 4
+      },
+      {
+       "say": "Then scale, and reuse the same platform for the next app, pipeline or AI service. [pp]",
+       "item": 5
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "So, ==recap==",
+     "notes": [
+      {
+       "id": "a",
+       "kind": "big",
+       "x": 110,
+       "y": 240,
+       "text": "You declare what you want. Kubernetes ==keeps it that way==.",
+       "size": 52
+      },
+      {
+       "id": "b",
+       "kind": "big",
+       "x": 110,
+       "y": 340,
+       "text": "Releases: Git → CI → ArgoCD. Rollback = revert.",
+       "size": 52
+      },
+      {
+       "id": "c",
+       "kind": "big",
+       "x": 110,
+       "y": 440,
+       "text": "Pipelines: scale on ==lag== with KEDA, not on CPU.",
+       "size": 52
+      },
+      {
+       "id": "d",
+       "kind": "big",
+       "x": 110,
+       "y": 540,
+       "text": "AI: replicas, probes, limits, and dashboards.",
+       "size": 52
+      },
+      {
+       "id": "e",
+       "kind": "big",
+       "x": 110,
+       "y": 640,
+       "text": "Worth it for ==many== workloads. Start with one.",
+       "size": 52
+      },
+      {
+       "id": "f",
+       "kind": "chip",
+       "x": 110,
+       "y": 790,
+       "text": "Want help picking your first use case?  cloudfumes.com"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, let's recap. [p] With Kubernetes, you declare what you want, and it keeps it that way. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Releases follow one path, from Git through CI and ArgoCD, and rollback is a revert. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Data pipelines scale on the backlog with KEDA, not on CPU. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "AI services get replicas, health checks, limits and dashboards. [p]",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "And it's worth it when you run many workloads. [p] Start with one use case. [p]",
+       "show": [
+        "e"
+       ]
+      },
+      {
+       "say": "If you want help picking your first one, that's what we do at CloudFumes. [p] And tell us in the comments which use case you'd like us to build next, live. [pp]",
+       "show": [
+        "f"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
