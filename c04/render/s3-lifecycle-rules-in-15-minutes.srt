@@ -55,289 +55,301 @@ And the traps that turn savings into a bigger bill.
 So let's open the bill. Kartly's fifty terabytes are really six different kinds of data.
 
 15
-00:01:14,320 --> 00:01:18,581
+00:01:14,320 --> 00:01:18,580
 Product images. Five terabytes, read all day, every day.
 
 16
-00:01:18,681 --> 00:01:27,798
+00:01:18,680 --> 00:01:27,797
 Invoices. New ones are downloaded often. Ones older than three months, almost never, but they must still open instantly when a customer asks.
 
 17
-00:01:27,898 --> 00:01:33,122
+00:01:27,897 --> 00:01:33,122
 App logs. Twenty terabytes, but only the last thirty days are ever searched.
 
 18
-00:01:33,222 --> 00:01:38,111
+00:01:33,222 --> 00:01:38,110
 Database backups. Taken daily, and read only on a very bad day.
 
 19
-00:01:38,211 --> 00:01:46,102
+00:01:38,210 --> 00:01:46,101
 Old versions of files, kept by versioning, that nobody knew about, and failed uploads that never finished. More on those two later.
 
 20
-00:01:46,202 --> 00:01:50,564
+00:01:46,201 --> 00:01:50,563
 And all of it pays the same price per gigabyte. That's the real problem.
 
 21
-00:01:51,564 --> 00:02:07,778
-S3 has a ladder of storage classes. The cheaper the storage, the more it costs, or the longer it takes, to get data back. These are AWS list prices in North Virginia. S3 Standard, two point three cents a gigabyte. Instant, no retrieval fee.
+00:01:50,663 --> 00:01:59,181
+Quick question. Think of your biggest S3 bucket. How much of it do you think was read in the last thirty days? Put your guess in the comments.
 
 22
-00:02:07,878 --> 00:02:16,420
-Standard Infrequent Access. About half the price, still instant, but you pay per gigabyte when you read it, and you're billed for at least thirty days.
+00:02:00,181 --> 00:02:16,396
+S3 has a ladder of storage classes. The cheaper the storage, the more it costs, or the longer it takes, to get data back. These are AWS list prices in North Virginia. S3 Standard, two point three cents a gigabyte. Instant, no retrieval fee.
 
 23
-00:02:16,520 --> 00:02:23,839
-One Zone IA is a bit cheaper, because it keeps data in only one availability zone. Fine for data you can recreate.
+00:02:16,496 --> 00:02:25,037
+Standard Infrequent Access. About half the price, still instant, but you pay per gigabyte when you read it, and you're billed for at least thirty days.
 
 24
-00:02:23,939 --> 00:02:32,004
-Glacier Instant Retrieval. Under half a cent, and still opens in milliseconds, with a higher read fee, and a ninety-day minimum.
+00:02:25,137 --> 00:02:32,457
+One Zone IA is a bit cheaper, because it keeps data in only one availability zone. Fine for data you can recreate.
 
 25
-00:02:32,104 --> 00:02:39,984
-Glacier Flexible Retrieval. Slightly cheaper, but now you must restore an object before you can read it, which takes minutes to hours.
+00:02:32,557 --> 00:02:40,622
+Glacier Instant Retrieval. Under half a cent, and still opens in milliseconds, with a higher read fee, and a ninety-day minimum.
 
 26
-00:02:40,084 --> 00:02:49,126
-And Glacier Deep Archive. Less than a tenth of a cent per gigabyte. Restores take up to twelve hours, and you're billed for at least a hundred and eighty days.
+00:02:40,722 --> 00:02:48,601
+Glacier Flexible Retrieval. Slightly cheaper, but now you must restore an object before you can read it, which takes minutes to hours.
 
 27
-00:02:49,226 --> 00:02:55,699
-If you don't know how often data is read, there's a class that figures it out for you. S3 Intelligent-Tiering.
+00:02:48,701 --> 00:02:57,744
+And Glacier Deep Archive. Less than a tenth of a cent per gigabyte. Restores take up to twelve hours, and you're billed for at least a hundred and eighty days.
 
 28
-00:02:55,799 --> 00:03:02,845
-New objects start in the frequent tier. Not read for thirty days, they move to infrequent, at about half the price.
+00:02:57,844 --> 00:03:04,317
+If you don't know how often data is read, there's a class that figures it out for you. S3 Intelligent-Tiering.
 
 29
-00:03:02,945 --> 00:03:08,798
-Not read for ninety days, they move to archive instant, still opening in milliseconds.
+00:03:04,417 --> 00:03:11,462
+New objects start in the frequent tier. Not read for thirty days, they move to infrequent, at about half the price.
 
 30
-00:03:08,898 --> 00:03:14,081
-Read one again, and it moves back to frequent on its own, with no retrieval fee.
+00:03:11,562 --> 00:03:17,415
+Not read for ninety days, they move to archive instant, still opening in milliseconds.
 
 31
-00:03:14,181 --> 00:03:18,917
-You can also switch on two optional archive tiers, for data that can wait hours.
+00:03:17,515 --> 00:03:22,698
+Read one again, and it moves back to frequent on its own, with no retrieval fee.
 
 32
-00:03:19,017 --> 00:03:32,291
-The cost is a small monitoring fee per object, and objects under a hundred and twenty-eight kilobytes are never tiered at all. So it's great for big files with unknown patterns, and not free for millions of tiny files.
+00:03:22,798 --> 00:03:27,534
+You can also switch on two optional archive tiers, for data that can wait hours.
 
 33
-00:03:33,291 --> 00:03:44,448
-A lifecycle rule tells S3 to move or delete objects automatically, based on their age. The trick is one rule per kind of data, usually by folder prefix, or by tag.
+00:03:27,634 --> 00:03:40,908
+The cost is a small monitoring fee per object, and objects under a hundred and twenty-eight kilobytes are never tiered at all. So it's great for big files with unknown patterns, and not free for millions of tiny files.
 
 34
-00:03:44,548 --> 00:03:50,255
-Product images stay in Standard. They're hot, and moving hot data costs more than it saves.
+00:03:41,908 --> 00:03:53,065
+A lifecycle rule tells S3 to move or delete objects automatically, based on their age. The trick is one rule per kind of data, usually by folder prefix, or by tag.
 
 35
-00:03:50,355 --> 00:03:57,928
-Invoices move to Glacier Instant Retrieval at ninety days. Cheap to keep, and a customer can still download one instantly.
+00:03:53,165 --> 00:03:58,872
+Product images stay in Standard. They're hot, and moving hot data costs more than it saves.
 
 36
-00:03:58,028 --> 00:04:02,836
-Logs move to Glacier Flexible after thirty days, and are deleted after a year.
+00:03:58,972 --> 00:04:06,545
+Invoices move to Glacier Instant Retrieval at ninety days. Cheap to keep, and a customer can still download one instantly.
 
 37
-00:04:02,936 --> 00:04:12,225
-And backups go to Glacier Flexible after a week, and are deleted after a year. In a disaster, waiting a few hours for a restore is acceptable.
+00:04:06,645 --> 00:04:11,453
+Logs move to Glacier Flexible after thirty days, and are deleted after a year.
 
 38
-00:04:12,325 --> 00:04:17,397
-Here's the logs rule. A name, so the next person knows what it does, and a status.
+00:04:11,553 --> 00:04:20,842
+And backups go to Glacier Flexible after a week, and are deleted after a year. In a disaster, waiting a few hours for a restore is acceptable.
 
 39
-00:04:17,497 --> 00:04:25,546
-A filter. Only objects under the logs prefix. Without a filter, a rule applies to the whole bucket, which is rarely what you want.
+00:04:20,942 --> 00:04:26,014
+Here's the logs rule. A name, so the next person knows what it does, and a status.
 
 40
-00:04:25,646 --> 00:04:34,806
-A transition. Thirty days after an object is created, move it to Glacier Flexible Retrieval. In the API, that class is simply called glacier.
+00:04:26,114 --> 00:04:34,163
+A filter. Only objects under the logs prefix. Without a filter, a rule applies to the whole bucket, which is rarely what you want.
 
 41
-00:04:34,906 --> 00:04:42,906
-And an expiration. After three hundred and sixty-five days, delete it. Deleting data you don't need is the biggest saving of all.
+00:04:34,263 --> 00:04:43,423
+A transition. Thirty days after an object is created, move it to Glacier Flexible Retrieval. In the API, that class is simply called glacier.
 
 42
-00:04:43,006 --> 00:04:44,870
-One command applies it to the bucket.
+00:04:43,523 --> 00:04:51,524
+And an expiration. After three hundred and sixty-five days, delete it. Deleting data you don't need is the biggest saving of all.
 
 43
-00:04:44,970 --> 00:04:52,569
-And another reads it back, so you can check. S3 then runs the rule for you every day. Nobody has to remember anything.
+00:04:51,624 --> 00:04:53,487
+One command applies it to the bucket.
 
 44
-00:04:53,569 --> 00:05:01,686
-Now, the waste you can't see in the console. First, old versions. With versioning on, every overwrite keeps the previous copy.
+00:04:53,587 --> 00:05:01,186
+And another reads it back, so you can check. S3 then runs the rule for you every day. Nobody has to remember anything.
 
 45
-00:05:01,786 --> 00:05:11,966
-A report that's overwritten every night keeps three hundred and sixty-five copies a year. Versioning protects you, but without a cleanup rule, it quietly grows forever.
+00:05:01,286 --> 00:05:09,803
+If this is saving you money already, subscribe. Next, we start a full series on authentication, beginning with Amazon Cognito.
 
 46
-00:05:12,066 --> 00:05:20,271
-Second, incomplete multipart uploads. Big files are uploaded in parts. If an upload fails halfway, the parts stay behind.
+00:05:10,803 --> 00:05:18,920
+Now, the waste you can't see in the console. First, old versions. With versioning on, every overwrite keeps the previous copy.
 
 47
-00:05:20,371 --> 00:05:23,811
-They don't show up as objects, but you pay for them as storage.
+00:05:19,020 --> 00:05:29,200
+A report that's overwritten every night keeps three hundred and sixty-five copies a year. Versioning protects you, but without a cleanup rule, it quietly grows forever.
 
 48
-00:05:23,911 --> 00:05:29,029
-S3 Storage Lens shows both, per bucket, across all your accounts.
+00:05:29,300 --> 00:05:37,505
+Second, incomplete multipart uploads. Big files are uploaded in parts. If an upload fails halfway, the parts stay behind.
 
 49
-00:05:29,129 --> 00:05:33,187
-At Kartly, that was three terabytes nobody knew existed.
+00:05:37,605 --> 00:05:41,046
+They don't show up as objects, but you pay for them as storage.
 
 50
-00:05:33,287 --> 00:05:37,657
-So two rules go on every bucket. Rule one cleans old versions.
+00:05:41,146 --> 00:05:46,264
+S3 Storage Lens shows both, per bucket, across all your accounts.
 
 51
-00:05:37,757 --> 00:05:45,971
-An old version is deleted thirty days after it was replaced, but the three newest old versions are always kept, so you can still undo a mistake.
+00:05:46,364 --> 00:05:50,422
+At Kartly, that was three terabytes nobody knew existed.
 
 52
-00:05:46,071 --> 00:05:48,418
-Rule two removes failed uploads.
+00:05:50,522 --> 00:05:54,891
+So two rules go on every bucket. Rule one cleans old versions.
 
 53
-00:05:48,518 --> 00:05:59,587
-Any parts left behind for seven days are cleaned up. AWS itself suggests seven days as a good starting point. These two rules alone often pay for this whole exercise.
+00:05:54,991 --> 00:06:03,206
+An old version is deleted thirty days after it was replaced, but the three newest old versions are always kept, so you can still undo a mistake.
 
 54
-00:06:00,587 --> 00:06:07,367
-So, the question from the start. Deep Archive is ninety-six percent cheaper than Standard. Why not put everything there?
+00:06:03,306 --> 00:06:05,652
+Rule two removes failed uploads.
 
 55
-00:06:07,467 --> 00:06:20,420
-One. You can't read it directly. You restore first, which can take up to twelve hours, and you pay for the restore, plus a temporary copy at Standard rates. Kartly's customers can't wait twelve hours for an invoice.
+00:06:05,752 --> 00:06:16,822
+Any parts left behind for seven days are cleaned up. AWS itself suggests seven days as a good starting point. These two rules alone often pay for this whole exercise.
 
 56
-00:06:20,520 --> 00:06:25,906
-Two. You're billed for at least a hundred and eighty days, even if you delete the data after ten.
+00:06:17,822 --> 00:06:24,601
+So, the question from the start. Deep Archive is ninety-six percent cheaper than Standard. Why not put everything there?
 
 57
-00:06:26,006 --> 00:06:34,270
-Three. Every object moved is a transition request, and requests cost money. Millions of objects means millions of requests.
+00:06:24,701 --> 00:06:37,654
+One. You can't read it directly. You restore first, which can take up to twelve hours, and you pay for the restore, plus a temporary copy at Standard rates. Kartly's customers can't wait twelve hours for an invoice.
 
 58
-00:06:34,370 --> 00:06:43,361
-Four. Each archived object carries forty kilobytes of extra metadata that you also pay for. For tiny files, that's bigger than the file.
+00:06:37,754 --> 00:06:43,140
+Two. You're billed for at least a hundred and eighty days, even if you delete the data after ten.
 
 59
-00:06:43,461 --> 00:06:51,478
-Five. Which is why, since September twenty twenty-four, objects under a hundred and twenty-eight kilobytes aren't transitioned by default.
+00:06:43,240 --> 00:06:51,505
+Three. Every object moved is a transition request, and requests cost money. Millions of objects means millions of requests.
 
 60
-00:06:51,578 --> 00:07:01,369
-And six. It's one-way. Getting data out of Deep Archive means a restore, then a copy. Cheap to keep, expensive to touch. That's the whole game.
+00:06:51,605 --> 00:07:00,596
+Four. Each archived object carries forty kilobytes of extra metadata that you also pay for. For tiny files, that's bigger than the file.
 
 61
-00:07:01,469 --> 00:07:12,679
-So how do you choose the right days, without guessing? Start with S3 Storage Lens. It shows which buckets cost the most, which have no lifecycle rules, and where the hidden waste is.
+00:07:00,696 --> 00:07:08,712
+Five. Which is why, since September twenty twenty-four, objects under a hundred and twenty-eight kilobytes aren't transitioned by default.
 
 62
-00:07:12,779 --> 00:07:28,751
-Then turn on Storage Class Analysis for your biggest buckets. It watches how often data is actually read, and shows when it goes cold. It only recommends moving to Standard IA, and it ignores small objects, so treat it as evidence, not as the final answer.
+00:07:08,812 --> 00:07:18,604
+And six. It's one-way. Getting data out of Deep Archive means a restore, then a copy. Cheap to keep, expensive to touch. That's the whole game.
 
 63
-00:07:28,851 --> 00:07:33,611
-Then write the rule, based on what you saw. Measure first, then move.
+00:07:18,704 --> 00:07:29,913
+So how do you choose the right days, without guessing? Start with S3 Storage Lens. It shows which buckets cost the most, which have no lifecycle rules, and where the hidden waste is.
 
 64
-00:07:34,611 --> 00:07:46,175
-So, here's Kartly's bill. Storage only, at AWS list prices, before request and retrieval fees. Images stay where they are. A hundred and fifteen dollars, before and after.
+00:07:30,013 --> 00:07:45,985
+Then turn on Storage Class Analysis for your biggest buckets. It watches how often data is actually read, and shows when it goes cold. It only recommends moving to Standard IA, and it ignores small objects, so treat it as evidence, not as the final answer.
 
 65
-00:07:46,275 --> 00:07:50,164
-Invoices drop from two hundred and thirty dollars to about fifty-nine.
+00:07:46,085 --> 00:07:50,845
+Then write the rule, based on what you saw. Measure first, then move.
 
 66
-00:07:50,264 --> 00:07:53,855
-Logs, from four hundred and sixty to about a hundred and three.
+00:07:50,945 --> 00:07:58,490
+Your turn. Have you ever been surprised by a Glacier restore bill, or an early-delete fee? Tell me what happened in the comments.
 
 67
-00:07:53,955 --> 00:07:57,931
-Backups, from two hundred and seventy-six to about forty-seven.
+00:07:59,490 --> 00:08:11,054
+So, here's Kartly's bill. Storage only, at AWS list prices, before request and retrieval fees. Images stay where they are. A hundred and fifteen dollars, before and after.
 
 68
-00:07:58,031 --> 00:08:00,353
-And the hidden waste mostly disappears.
+00:08:11,154 --> 00:08:15,044
+Invoices drop from two hundred and thirty dollars to about fifty-nine.
 
 69
-00:08:00,453 --> 00:08:08,954
-Eleven hundred and fifty dollars a month becomes about three hundred and thirty. Roughly seventy percent less, and nothing the business needs was lost.
+00:08:15,144 --> 00:08:18,734
+Logs, from four hundred and sixty to about a hundred and three.
 
 70
-00:08:09,054 --> 00:08:12,594
-So which class, when? Read all the time? Standard.
+00:08:18,834 --> 00:08:22,810
+Backups, from two hundred and seventy-six to about forty-seven.
 
 71
-00:08:12,694 --> 00:08:19,647
-Read, but you don't know the pattern? Intelligent-Tiering. Just watch the monitoring fee on millions of tiny files.
+00:08:22,910 --> 00:08:25,233
+And the hidden waste mostly disappears.
 
 72
-00:08:19,747 --> 00:08:26,308
-Read rarely, but needed instantly? Standard IA, or Glacier Instant Retrieval, if it's even colder.
+00:08:25,333 --> 00:08:33,833
+Eleven hundred and fifty dollars a month becomes about three hundred and thirty. Roughly seventy percent less, and nothing the business needs was lost.
 
 73
-00:08:26,408 --> 00:08:28,937
-Data you could recreate? One Zone IA.
+00:08:33,933 --> 00:08:37,472
+So which class, when? Read all the time? Standard.
 
 74
-00:08:29,037 --> 00:08:34,977
-Backups and archives? Glacier Flexible, or Deep Archive, if hours of restore time are fine.
+00:08:37,572 --> 00:08:44,525
+Read, but you don't know the pattern? Intelligent-Tiering. Just watch the monitoring fee on millions of tiny files.
 
 75
-00:08:35,077 --> 00:08:42,230
-And data you don't need at all? Delete it with an expiration rule, after checking how long you're legally required to keep it.
+00:08:44,625 --> 00:08:51,186
+Read rarely, but needed instantly? Standard IA, or Glacier Instant Retrieval, if it's even colder.
 
 76
-00:08:42,330 --> 00:08:48,459
-Before you ship, five checks. One. A rule to abort failed uploads, on every bucket.
+00:08:51,286 --> 00:08:53,815
+Data you could recreate? One Zone IA.
 
 77
-00:08:48,559 --> 00:08:53,123
-Two. A rule to expire old versions, keeping a few for safety.
+00:08:53,915 --> 00:08:59,855
+Backups and archives? Glacier Flexible, or Deep Archive, if hours of restore time are fine.
 
 78
-00:08:53,223 --> 00:08:57,876
-Three. One rule per kind of data, filtered by prefix or tag.
+00:08:59,955 --> 00:09:07,109
+And data you don't need at all? Delete it with an expiration rule, after checking how long you're legally required to keep it.
 
 79
-00:08:57,976 --> 00:09:04,072
-Four. Mind small objects. Under a hundred and twenty-eight kilobytes, moving them rarely saves money.
+00:09:07,209 --> 00:09:13,338
+Before you ship, five checks. One. A rule to abort failed uploads, on every bucket.
 
 80
-00:09:04,172 --> 00:09:11,129
-And five. Before any expiration rule, check your legal and audit retention. Deleted is deleted.
+00:09:13,438 --> 00:09:18,002
+Two. A rule to expire old versions, keeping a few for safety.
 
 81
-00:09:11,229 --> 00:09:16,240
-So, let's recap. Paying the same price for hot and cold data is the real problem.
+00:09:18,102 --> 00:09:22,755
+Three. One rule per kind of data, filtered by prefix or tag.
 
 82
-00:09:16,340 --> 00:09:20,603
-Cheaper storage classes are slower, or more expensive, to read back.
+00:09:22,855 --> 00:09:28,951
+Four. Mind small objects. Under a hundred and twenty-eight kilobytes, moving them rarely saves money.
 
 83
-00:09:20,703 --> 00:09:26,124
-Write one lifecycle rule per kind of data. Move it as it cools, and delete what you don't need.
+00:09:29,051 --> 00:09:36,007
+And five. Before any expiration rule, check your legal and audit retention. Deleted is deleted.
 
 84
-00:09:26,224 --> 00:09:31,217
-Every bucket gets two cleanup rules, for failed uploads and old versions.
+00:09:36,107 --> 00:09:41,119
+So, let's recap. Paying the same price for hot and cold data is the real problem.
 
 85
-00:09:31,317 --> 00:09:35,485
-And remember, archives are cheap to keep, and expensive to touch.
+00:09:41,219 --> 00:09:45,482
+Cheaper storage classes are slower, or more expensive, to read back.
 
 86
-00:09:35,585 --> 00:09:49,300
+00:09:45,582 --> 00:09:51,003
+Write one lifecycle rule per kind of data. Move it as it cools, and delete what you don't need.
+
+87
+00:09:51,103 --> 00:09:56,096
+Every bucket gets two cleanup rules, for failed uploads and old versions.
+
+88
+00:09:56,196 --> 00:10:00,364
+And remember, archives are cheap to keep, and expensive to touch.
+
+89
+00:10:00,464 --> 00:10:14,179
 If you'd like an S3 cost review across your AWS accounts, that's what we do at CloudFumes. Next, we'll look at Amazon Cognito, signing in your customers without building auth yourself. Subscribe so you don't miss it.

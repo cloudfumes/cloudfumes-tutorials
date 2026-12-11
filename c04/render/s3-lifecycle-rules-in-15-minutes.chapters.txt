@@ -1,7 +1,7 @@
 0:00 A bill that only goes up
 1:08 What is really in the bill
-1:51 Storage classes in plain words
-3:32 Lifecycle rules, line by line
-4:53 Cleanup: the hidden waste
-6:00 The traps, and the question from the start
-7:34 The result, and which class when
+1:59 Storage classes in plain words
+3:41 Lifecycle rules, line by line
+5:10 Cleanup: the hidden waste
+6:17 The traps, and the question from the start
+7:59 The result, and which class when
