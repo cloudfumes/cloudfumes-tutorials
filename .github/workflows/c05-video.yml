@@ -1,4 +1,4 @@
-name: "C02 - render the IAM in 15 minutes video"
+name: "C05 - render the Cognito in 15 minutes video"
 
 on:
   workflow_dispatch:
@@ -29,7 +29,7 @@ jobs:
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
-        run: cd video && node make.mjs ../aws-c05-iam/video/episode.json
+        run: cd video && node make.mjs ../aws-c05-cognito/video/episode.json
       - name: Preview and contact sheet
         run: |
           cd video/out
@@ -42,7 +42,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd video/out
-          gh release view c05-video >/dev/null 2>&1 || gh release create c05-video --title "AWS IAM in 15 minutes video" --notes "Rendered video and captions."
+          gh release view c05-video >/dev/null 2>&1 || gh release create c05-video --title "Amazon Cognito in 15 minutes video" --notes "Rendered video and captions."
           gh release upload c05-video amazon-cognito-in-15-minutes.mp4 amazon-cognito-in-15-minutes.srt --clobber
       - name: Save the review copy on the previews branch (adds, never wipes)
         run: |
