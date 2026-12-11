@@ -1,0 +1,7 @@
+0:00 Login in a weekend?
+1:31 The basics in plain words
+2:53 User pool and app client
+4:56 Sign-in in Next.js
+6:13 The three tokens
+7:43 Protecting the API
+9:59 Cost, and when to use Cognito
