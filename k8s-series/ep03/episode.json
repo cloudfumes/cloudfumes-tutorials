@@ -1,0 +1,1481 @@
+{
+ "slug": "kubernetes-from-zero-03-inside-a-cluster",
+ "title": "Kubernetes from zero, episode 3: inside a cluster",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 1.0,
+ "music": "pulse",
+ "tracker": [
+  "BIG PICTURE",
+  "CONTROL PLANE",
+  "API + ETCD",
+  "ONE COMMAND",
+  "NODES",
+  "FAILURES"
+ ],
+ "chapters": [
+  {
+   "label": "One command, 4 seconds",
+   "tag": "COLD OPEN",
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "One command. ==4 seconds==.",
+     "split": 760,
+     "editor": {
+      "file": "you type",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl create deployment kartly-web \\",
+        "at": 0
+       },
+       {
+        "t": "  --image=nginx:1.29 --replicas=2",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "kubectl get pods",
+        "at": 1
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output · Kubernetes 1.37",
+      "size": 22,
+      "lines": [
+       {
+        "t": "deployment.apps/kartly-web created",
+        "kind": "ok",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "NAME                         READY  STATUS   AGE",
+        "kind": "dim",
+        "at": 1
+       },
+       {
+        "t": "kartly-web-859c45576-5c8zz   1/1    Running  4s",
+        "kind": "ok",
+        "at": 1,
+        "d": 25
+       },
+       {
+        "t": "kartly-web-859c45576-hz9pj   1/1    Running  4s",
+        "kind": "ok",
+        "at": 1,
+        "d": 25
+       }
+      ]
+     },
+     "notes": [],
+     "lines": [
+      {
+       "say": "In episode one, we typed one command, and Kartly was running. [p] Here it is again, on a real cluster. [p] Two copies, please. [p]",
+       "hl": [
+        0,
+        1
+       ]
+      },
+      {
+       "say": "Four seconds later, two pods, running. [p] But what actually happened in those four seconds? [p] Which part decided where they'd run? [p] Who downloaded the image? [p] Who started the containers? [p] Today we open the box, and watch every part do its job. [pp]",
+       "hl": [
+        3,
+        3
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Quick ==question==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "Before we start: which part of Kubernetes\ndo you think stores everything?",
+       "size": 58
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 600,
+       "text": "💬  guess in the comments, then watch to see if you're right"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick question before we start. [p] Which part of Kubernetes do you think stores everything: every app, every setting, every pod? [p] Write your guess in the comments, then watch to see if you were right. [pp]",
+       "show": [
+        "q",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "Inside a ==cluster==",
+     "size": 132,
+     "sub": "Kubernetes from zero · Episode 3",
+     "chips": [
+      {
+       "t": "Big picture",
+       "icon": "?",
+       "color": "blue"
+      },
+      {
+       "t": "Control plane",
+       "icon": "CP",
+       "color": "purple"
+      },
+      {
+       "t": "API server, etcd",
+       "icon": "API",
+       "color": "orange"
+      },
+      {
+       "t": "One command",
+       "icon": "1",
+       "color": "teal"
+      },
+      {
+       "t": "Nodes",
+       "icon": "N",
+       "color": "yellow"
+      },
+      {
+       "t": "When parts fail",
+       "icon": "!",
+       "color": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "This is episode three of Kubernetes from zero: inside a cluster. [p]"
+      },
+      {
+       "say": "The big picture, [p]",
+       "lit": 0
+      },
+      {
+       "say": "the control plane, [p]",
+       "lit": 1
+      },
+      {
+       "say": "the API server and etcd, [p]",
+       "lit": 2
+      },
+      {
+       "say": "one command, followed step by step, [p]",
+       "lit": 3
+      },
+      {
+       "say": "the nodes, [p]",
+       "lit": 4
+      },
+      {
+       "say": "and what happens when each part fails. [p] Everything you'll see is from a real cluster. [pp]",
+       "lit": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The big picture: a restaurant",
+   "tag": "BIG PICTURE",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "A cluster is a ==restaurant==",
+     "groups": [
+      {
+       "id": "gcp",
+       "x": 120,
+       "y": 250,
+       "w": 760,
+       "h": 520,
+       "label": "CONTROL PLANE · the manager's office",
+       "color": "purple"
+      },
+      {
+       "id": "gn",
+       "x": 1000,
+       "y": 250,
+       "w": 800,
+       "h": 520,
+       "label": "WORKER NODES · the kitchen stations",
+       "color": "teal"
+      }
+     ],
+     "nodes": [
+      {
+       "id": "api",
+       "x": 500,
+       "y": 350,
+       "w": 560,
+       "icon": "API",
+       "color": "orange",
+       "label": "API server",
+       "sub": "the front counter",
+       "size": 34
+      },
+      {
+       "id": "etcd",
+       "x": 500,
+       "y": 470,
+       "w": 560,
+       "icon": "DB",
+       "color": "yellow",
+       "label": "etcd",
+       "sub": "the order book",
+       "size": 34
+      },
+      {
+       "id": "sch",
+       "x": 500,
+       "y": 590,
+       "w": 560,
+       "icon": "S",
+       "color": "blue",
+       "label": "Scheduler",
+       "sub": "decides which station cooks",
+       "size": 34
+      },
+      {
+       "id": "cm",
+       "x": 500,
+       "y": 710,
+       "w": 560,
+       "icon": "CM",
+       "color": "purple",
+       "label": "Controller manager",
+       "sub": "floor managers, always checking",
+       "size": 34
+      },
+      {
+       "id": "n1",
+       "x": 1400,
+       "y": 400,
+       "w": 620,
+       "icon": "N",
+       "color": "teal",
+       "label": "Node · kubelet + runtime",
+       "sub": "the chef and the stove",
+       "size": 34
+      },
+      {
+       "id": "n2",
+       "x": 1400,
+       "y": 600,
+       "w": 620,
+       "icon": "N",
+       "color": "teal",
+       "label": "Node · kubelet + runtime",
+       "sub": "another chef, another stove",
+       "size": 34
+      }
+     ],
+     "notes": [
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 200,
+       "y": 830,
+       "text": "the office decides. the kitchen cooks.",
+       "size": 54
+      }
+     ],
+     "lines": [
+      {
+       "say": "Let's make this simple, with a restaurant. [p] Every Kubernetes cluster has two halves. [p] The control plane is the manager's office. [p] It takes orders, writes them down, and decides who does what. [p]",
+       "show": [
+        "gcp"
+       ]
+      },
+      {
+       "say": "The worker nodes are the kitchen stations. [p] They do the actual cooking: running your containers. [p]",
+       "show": [
+        "gn",
+        "n1",
+        "n2"
+       ]
+      },
+      {
+       "say": "In the office, four parts. [p] The API server, the front counter. [p] etcd, the order book. [p] The scheduler, who decides which station cooks each order. [p] And the controller manager, the floor managers who keep checking that everything matches the orders. [p]",
+       "show": [
+        "api",
+        "etcd",
+        "sch",
+        "cm"
+       ]
+      },
+      {
+       "say": "On every node, a chef called the kubelet, and a stove called the container runtime. [p] Keep this picture in mind. [p] The office decides. [p] The kitchen cooks. [pp]",
+       "show": [
+        "h"
+       ],
+       "hot": "n1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The control plane, for real",
+   "tag": "CONTROL PLANE",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "The control plane runs ==as pods== too",
+     "split": 640,
+     "editor": {
+      "file": "you type",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl get pods -n kube-system",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "-> the office: 4 parts",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "-> on every node",
+        "at": 2
+       },
+       {
+        "t": "",
+        "at": 3
+       },
+       {
+        "t": "-> add-ons: DNS, network",
+        "at": 3
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output · Kubernetes 1.37",
+      "size": 20,
+      "lines": [
+       {
+        "t": "NAME                                          NODE",
+        "kind": "dim",
+        "at": 0
+       },
+       {
+        "t": "kube-apiserver-kartly-control-plane           control-plane",
+        "kind": "ok",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "etcd-kartly-control-plane                     control-plane",
+        "kind": "ok",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "kube-scheduler-kartly-control-plane           control-plane",
+        "kind": "ok",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "kube-controller-manager-kartly-control-plane  control-plane",
+        "kind": "ok",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "kube-proxy-978s2                              worker2",
+        "kind": "out",
+        "at": 2,
+        "d": 20
+       },
+       {
+        "t": "kube-proxy-mnqlj                              worker",
+        "kind": "out",
+        "at": 2,
+        "d": 20
+       },
+       {
+        "t": "kube-proxy-zgzlv                              control-plane",
+        "kind": "out",
+        "at": 2,
+        "d": 20
+       },
+       {
+        "t": "coredns-559f6c778d-cf7mv                      control-plane",
+        "kind": "out",
+        "at": 3,
+        "d": 20
+       },
+       {
+        "t": "kindnet-5w892                                 worker",
+        "kind": "out",
+        "at": 3,
+        "d": 20
+       },
+       {
+        "t": "# 12 pods, all Running · some rows and columns hidden",
+        "kind": "dim",
+        "at": 3
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's something neat. [p] Kubernetes runs its own parts as pods, in a special namespace called kube system. [p] Let's list them. [p]",
+       "hl": [
+        0,
+        0
+       ]
+      },
+      {
+       "say": "There's our office. [p] The API server, etcd, the scheduler, and the controller manager, all on the control plane node. [p]",
+       "hl": [
+        2,
+        2
+       ]
+      },
+      {
+       "say": "kube proxy runs on every node. [p] It handles network traffic to your apps. [p] We'll meet it properly in the services episode. [p]",
+       "hl": [
+        4,
+        4
+       ]
+      },
+      {
+       "say": "And add-ons. [p] Core D N S, the cluster's phone book, so apps can find each other by name. [p] And kindnet, which connects pods on different nodes. [p] Twelve pods, all running, before we've deployed a single app. [pp]",
+       "hl": [
+        6,
+        6
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "API server and etcd",
+   "tag": "API + ETCD",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Everything goes through the ==API server==",
+     "nodes": [
+      {
+       "id": "k",
+       "x": 260,
+       "y": 330,
+       "w": 380,
+       "icon": ">_",
+       "color": "orange",
+       "label": "kubectl",
+       "sub": "you",
+       "size": 34
+      },
+      {
+       "id": "ui",
+       "x": 260,
+       "y": 480,
+       "w": 380,
+       "icon": "CI",
+       "color": "orange",
+       "label": "CI/CD, dashboards",
+       "sub": "other tools",
+       "size": 34
+      },
+      {
+       "id": "api",
+       "x": 900,
+       "y": 480,
+       "w": 460,
+       "icon": "API",
+       "color": "orange",
+       "label": "API server",
+       "sub": "checks who you are, and what you may do",
+       "size": 34
+      },
+      {
+       "id": "etcd",
+       "x": 1580,
+       "y": 480,
+       "w": 420,
+       "icon": "DB",
+       "color": "yellow",
+       "label": "etcd",
+       "sub": "the only place state is stored",
+       "size": 34
+      },
+      {
+       "id": "s",
+       "x": 900,
+       "y": 700,
+       "w": 460,
+       "icon": "S",
+       "color": "blue",
+       "label": "scheduler · controllers · kubelets",
+       "sub": "watch it, and report back",
+       "size": 32
+      }
+     ],
+     "edges": [
+      {
+       "from": "k",
+       "to": "api",
+       "dx1": 190,
+       "dx2": -230,
+       "dy2": -30
+      },
+      {
+       "from": "ui",
+       "to": "api",
+       "dx1": 190,
+       "dx2": -230
+      },
+      {
+       "from": "api",
+       "to": "etcd",
+       "dx1": 230,
+       "dx2": -210,
+       "label": "only path"
+      },
+      {
+       "from": "s",
+       "to": "api",
+       "dy1": -60,
+       "dy2": 60
+      }
+     ],
+     "notes": [
+      {
+       "id": "r",
+       "kind": "chip",
+       "x": 120,
+       "y": 820,
+       "text": "real: GET https://127.0.0.1:34703/api/v1/namespaces/default/pods → 200 OK in 3 ms"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 1300,
+       "y": 250,
+       "text": "nobody skips the front counter.",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "The first rule of Kubernetes: everything goes through the API server. [p] When you type kubectl, [p] or a CI pipeline deploys, [p] they all talk to the API server. [p]",
+       "show": [
+        "k",
+        "ui",
+        "api",
+        "k>api",
+        "ui>api"
+       ],
+       "hot": "api"
+      },
+      {
+       "say": "kubectl is really just a polite web client. [p] When we turned on its detailed logging, we saw it. [p] A plain web request: GET, the pods in the default namespace. [p] Two hundred, OK, in three milliseconds. [p]",
+       "show": [
+        "r"
+       ],
+       "hot": "k"
+      },
+      {
+       "say": "Before doing anything, the API server checks who you are, and what you're allowed to do. [p] Then it's the only part allowed to read and write etcd. [p]",
+       "show": [
+        "etcd",
+        "api>etcd"
+       ],
+       "hot": "etcd"
+      },
+      {
+       "say": "And the other parts? [p] The scheduler, the controllers, the kubelets. [p] They also talk only to the API server. [p] They never talk to each other directly. [p] Nobody skips the front counter. [pp]",
+       "show": [
+        "s",
+        "s>api",
+        "h"
+       ],
+       "hot": "api"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Peek inside ==etcd==: the order book",
+     "split": 760,
+     "editor": {
+      "file": "you type (on the control plane)",
+      "size": 24,
+      "lines": [
+       {
+        "t": "etcdctl get /registry/deployments/default \\",
+        "at": 0
+       },
+       {
+        "t": "  --prefix --keys-only",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "etcdctl get /registry/pods/default \\",
+        "at": 1
+       },
+       {
+        "t": "  --prefix --keys-only",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "# certificates and endpoint flags hidden",
+        "at": 2
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output · etcd on the control plane",
+      "size": 22,
+      "lines": [
+       {
+        "t": "/registry/deployments/default/kartly-web",
+        "kind": "ok",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "/registry/pods/default/kartly-web-859c45576-5c8zz",
+        "kind": "ok",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "/registry/pods/default/kartly-web-859c45576-hz9pj",
+        "kind": "ok",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "lose etcd, with no backup =",
+        "kind": "err",
+        "at": 2
+       },
+       {
+        "t": "the cluster forgets everything",
+        "kind": "err",
+        "at": 2
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "So, the answer to our opening question. [p] Everything is stored in etcd. [p] It's a key value store: like a giant, very reliable dictionary. [p] Let's peek inside. [p] Here's our deployment, stored under registry, deployments, default, kartly web. [p]",
+       "hl": [
+        0,
+        1
+       ]
+      },
+      {
+       "say": "And here are our two pods. [p] Same names we saw in kubectl. [p] When kubectl showed us the pods, the API server was reading these keys. [p]",
+       "hl": [
+        3,
+        4
+       ]
+      },
+      {
+       "say": "This is why etcd matters so much. [p] It's the cluster's memory. [p] If you lose it, with no backup, the cluster forgets every app, every setting, every secret. [p] We'll cover backups in the advanced episodes. [p] On Amazon E K S, AWS runs and backs up the control plane and etcd for you. [pp]",
+       "hl": [
+        6,
+        6
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "One command, step by step",
+   "tag": "ONE COMMAND",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "==One command==, step by step",
+     "nodes": [
+      {
+       "id": "you",
+       "x": 220,
+       "y": 300,
+       "w": 340,
+       "icon": ">_",
+       "color": "orange",
+       "label": "1 · You",
+       "sub": "create deployment, 2 copies",
+       "size": 32
+      },
+      {
+       "id": "api",
+       "x": 700,
+       "y": 300,
+       "w": 400,
+       "icon": "API",
+       "color": "orange",
+       "label": "2 · API server + etcd",
+       "sub": "checks it, stores it",
+       "size": 32
+      },
+      {
+       "id": "dc",
+       "x": 1220,
+       "y": 300,
+       "w": 420,
+       "icon": "CM",
+       "color": "purple",
+       "label": "3 · Deployment controller",
+       "sub": "makes a ReplicaSet: 2",
+       "size": 32
+      },
+      {
+       "id": "rc",
+       "x": 1220,
+       "y": 520,
+       "w": 420,
+       "icon": "CM",
+       "color": "purple",
+       "label": "4 · ReplicaSet controller",
+       "sub": "creates 2 pods, no node yet",
+       "size": 32
+      },
+      {
+       "id": "sc",
+       "x": 700,
+       "y": 520,
+       "w": 400,
+       "icon": "S",
+       "color": "blue",
+       "label": "5 · Scheduler",
+       "sub": "picks a node for each pod",
+       "size": 32
+      },
+      {
+       "id": "kl",
+       "x": 220,
+       "y": 520,
+       "w": 340,
+       "icon": "K",
+       "color": "teal",
+       "label": "6 · kubelet",
+       "sub": "pulls image, starts container",
+       "size": 32
+      }
+     ],
+     "edges": [
+      {
+       "from": "you",
+       "to": "api",
+       "dx1": 170,
+       "dx2": -200
+      },
+      {
+       "from": "api",
+       "to": "dc",
+       "dx1": 200,
+       "dx2": -210
+      },
+      {
+       "from": "dc",
+       "to": "rc",
+       "dy1": 60,
+       "dy2": -60
+      },
+      {
+       "from": "rc",
+       "to": "sc",
+       "dx1": -210,
+       "dx2": 200
+      },
+      {
+       "from": "sc",
+       "to": "kl",
+       "dx1": -200,
+       "dx2": 170
+      }
+     ],
+     "notes": [
+      {
+       "id": "w",
+       "kind": "chip",
+       "x": 120,
+       "y": 700,
+       "text": "nobody hands work to the next part. each one WATCHES the API server for its kind of job."
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 120,
+       "y": 800,
+       "text": "like kitchen staff watching the order screen.",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now let's follow our one command through the cluster. [p] Step one. [p] You ask for a deployment with two copies. [p]",
+       "show": [
+        "you"
+       ],
+       "hot": "you"
+      },
+      {
+       "say": "Step two. [p] The API server checks you're allowed, and stores the deployment in etcd. [p] That's all. [p] It doesn't start anything. [p]",
+       "show": [
+        "api",
+        "you>api"
+       ],
+       "hot": "api"
+      },
+      {
+       "say": "Step three. [p] The deployment controller notices a new deployment, and creates a ReplicaSet: an object whose only job is, keep two pods running. [p]",
+       "show": [
+        "dc",
+        "api>dc"
+       ],
+       "hot": "dc"
+      },
+      {
+       "say": "Step four. [p] The ReplicaSet controller notices zero pods, but two wanted. [p] So it creates two pods. [p] But they're just records. [p] They don't have a node yet. [p]",
+       "show": [
+        "rc",
+        "dc>rc"
+       ],
+       "hot": "rc"
+      },
+      {
+       "say": "Step five. [p] The scheduler notices pods with no node, checks which nodes have room, and assigns each pod to one. [p]",
+       "show": [
+        "sc",
+        "rc>sc"
+       ],
+       "hot": "sc"
+      },
+      {
+       "say": "Step six. [p] The kubelet on that node notices a pod assigned to it. [p] It pulls the image, and starts the container. [p]",
+       "show": [
+        "kl",
+        "sc>kl"
+       ],
+       "hot": "kl"
+      },
+      {
+       "say": "And here's the clever part. [p] Nobody hands work to the next part. [p] Each part watches the API server for its own kind of job, like kitchen staff watching the order screen. [p] That's why Kubernetes heals itself. [p] If anything drifts, someone notices. [pp]",
+       "show": [
+        "w",
+        "h"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The cluster's own ==diary==",
+     "split": 560,
+     "editor": {
+      "file": "you type",
+      "size": 24,
+      "lines": [
+       {
+        "t": "kubectl get events \\",
+        "at": 0
+       },
+       {
+        "t": "  --sort-by=.metadata",
+        "at": 0
+       },
+       {
+        "t": "  .creationTimestamp",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "-> steps 3 and 4",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "-> step 5",
+        "at": 2
+       },
+       {
+        "t": "",
+        "at": 3
+       },
+       {
+        "t": "-> step 6",
+        "at": 3
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output · events for one pod, in the order shown",
+      "size": 19,
+      "lines": [
+       {
+        "t": "REASON             FROM                   MESSAGE",
+        "kind": "dim",
+        "at": 0
+       },
+       {
+        "t": "SuccessfulCreate   replicaset-controller  Created pod: kartly-web-...-hz9pj",
+        "kind": "out",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "ScalingReplicaSet  deployment-controller  Scaled up replica set ... from 0 to 2",
+        "kind": "out",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "Scheduled          default-scheduler      Successfully assigned ...-hz9pj to kartly-work...",
+        "kind": "ok",
+        "at": 2,
+        "d": 20
+       },
+       {
+        "t": "Pulling            kubelet                Pulling image \"nginx:1.29\"",
+        "kind": "out",
+        "at": 3,
+        "d": 20
+       },
+       {
+        "t": "Created            kubelet                Container created",
+        "kind": "out",
+        "at": 3,
+        "d": 20
+       },
+       {
+        "t": "Pulled             kubelet                Successfully pulled image \"nginx:1.29\" in 2.672s",
+        "kind": "out",
+        "at": 3,
+        "d": 20
+       },
+       {
+        "t": "Started            kubelet                Container started",
+        "kind": "ok",
+        "at": 3,
+        "d": 20
+       },
+       {
+        "t": "# events in the same second can be listed in any order",
+        "kind": "dim",
+        "at": 3
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "And you don't have to take my word for it. [p] The cluster keeps a diary, called events. [p] Here are the real events from our command, in order. [p]",
+       "hl": [
+        0,
+        2
+       ]
+      },
+      {
+       "say": "The deployment controller scaled up a replica set, from zero to two, and the replica set controller created the pod. [p] They happened in the same second, so the diary lists them side by side. [p] Steps three and four. [p]",
+       "hl": [
+        4,
+        4
+       ]
+      },
+      {
+       "say": "Then the default scheduler assigned the pod to a worker node. [p] Step five. [p]",
+       "hl": [
+        6,
+        6
+       ]
+      },
+      {
+       "say": "And the kubelet pulled the nginx image, in about two point seven seconds, created the container, and started it. [p] Step six. [p] That's our four seconds, explained. [p] And when something goes wrong, this diary is the first place to look. [pp]",
+       "hl": [
+        8,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Your ==turn==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "Pop quiz: a pod is created but stays \"Pending\".\nWhich part do you check first?",
+       "size": 58
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 600,
+       "text": "💬  answer in the comments · the answer is in the last chapter"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Your turn. [p] Pop quiz. [p] A pod is created, but it stays pending, forever. [p] Which part of the cluster do you check first? [p] Answer in the comments. [p] I'll give the answer in the last chapter. [pp]",
+       "show": [
+        "q",
+        "c"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The nodes",
+   "tag": "NODES",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "What runs on ==every node==",
+     "groups": [
+      {
+       "id": "g",
+       "x": 140,
+       "y": 250,
+       "w": 1100,
+       "h": 560,
+       "label": "WORKER NODE · kartly-worker",
+       "color": "teal"
+      }
+     ],
+     "nodes": [
+      {
+       "id": "kl",
+       "x": 450,
+       "y": 360,
+       "w": 500,
+       "icon": "K",
+       "color": "teal",
+       "label": "kubelet",
+       "sub": "the chef: runs what's assigned here",
+       "size": 34
+      },
+      {
+       "id": "cr",
+       "x": 450,
+       "y": 500,
+       "w": 500,
+       "icon": "CR",
+       "color": "yellow",
+       "label": "containerd",
+       "sub": "the stove: actually runs containers",
+       "size": 34
+      },
+      {
+       "id": "kp",
+       "x": 450,
+       "y": 640,
+       "w": 500,
+       "icon": "KP",
+       "color": "blue",
+       "label": "kube-proxy",
+       "sub": "routes traffic to the right pods",
+       "size": 34
+      },
+      {
+       "id": "p1",
+       "x": 960,
+       "y": 430,
+       "w": 400,
+       "icon": "P",
+       "color": "orange",
+       "label": "kartly-web pod",
+       "sub": "nginx container",
+       "size": 34
+      },
+      {
+       "id": "p2",
+       "x": 960,
+       "y": 600,
+       "w": 400,
+       "icon": "P",
+       "color": "orange",
+       "label": "more pods...",
+       "sub": "as many as fit",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "kl",
+       "to": "cr",
+       "dy1": 50,
+       "dy2": -50
+      },
+      {
+       "from": "cr",
+       "to": "p1",
+       "dx1": 250,
+       "dx2": -200
+      }
+     ],
+     "notes": [
+      {
+       "id": "r1",
+       "kind": "ok",
+       "x": 1300,
+       "y": 330,
+       "text": "real: kubelet active\ncontainerd active"
+      },
+      {
+       "id": "r2",
+       "kind": "chip",
+       "x": 1300,
+       "y": 450,
+       "text": "real: crictl ps on the node\nnginx · Running"
+      },
+      {
+       "id": "r3",
+       "kind": "chip",
+       "x": 1300,
+       "y": 590,
+       "text": "containerd 2.3 here ·\nKubernetes speaks to any\nruntime through CRI"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the kitchen. [p] Every node runs three things. [p] The kubelet: the chef. [p] It watches for pods assigned to this node, and makes sure they're running and healthy. [p] We checked on the real node: active. [p]",
+       "show": [
+        "g",
+        "kl",
+        "r1"
+       ],
+       "hot": "kl"
+      },
+      {
+       "say": "The container runtime: the stove. [p] Here it's containerd. [p] The kubelet tells it what to run, and containerd actually runs the containers. [p] Kubernetes can use any runtime that speaks its standard plug-in language, called C R I. [p]",
+       "show": [
+        "cr",
+        "kl>cr",
+        "r3"
+       ],
+       "hot": "cr"
+      },
+      {
+       "say": "Looking directly on the node, there's our nginx container, running. [p] Kubernetes didn't magic it into existence. [p] containerd started a normal container, just like docker run in episode two. [p]",
+       "show": [
+        "p1",
+        "cr>p1",
+        "r2"
+       ],
+       "hot": "p1"
+      },
+      {
+       "say": "And kube proxy, which makes sure traffic reaches the right pods. [p] Add as many nodes as you need, and the scheduler spreads work across them. [pp]",
+       "show": [
+        "kp",
+        "p2"
+       ],
+       "hot": "kp"
+      }
+     ]
+    },
+    {
+     "type": "xtable",
+     "title": "Who runs what, on ==Amazon EKS==",
+     "head": [
+      "",
+      "AWS runs it",
+      "You run it"
+     ],
+     "colors": [
+      "",
+      "teal",
+      "orange"
+     ],
+     "colW": [
+      320,
+      700,
+      700
+     ],
+     "rows": [
+      [
+       "CONTROL PLANE",
+       "API server, etcd, scheduler, controllers",
+       "Nothing to manage"
+      ],
+      [
+       "NODES",
+       "With EKS Auto Mode or Fargate",
+       "With managed node groups or your own"
+      ],
+      [
+       "PRICE",
+       "$0.10 per cluster per hour, standard support",
+       "Plus the EC2 or Fargate you use"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "On AWS, with Amazon E K S, the split is clear. [p] AWS runs the whole control plane: the API server, etcd, the scheduler and the controllers, across several availability zones. [p] You never touch them. [p]",
+       "row": 1
+      },
+      {
+       "say": "The nodes depend on your choice. [p] With E K S Auto Mode or Fargate, AWS manages them too. [p] With node groups, you choose and look after the servers. [p]",
+       "row": 2
+      },
+      {
+       "say": "The control plane costs ten cents per cluster per hour, during standard support, plus whatever servers you run. [p] We'll build a real E K S cluster in the advanced episodes. [pp]",
+       "row": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "When parts fail",
+   "tag": "FAILURES",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xtable",
+     "title": "What breaks when ==each part fails==",
+     "head": [
+      "IF THIS FAILS",
+      "What you see",
+      "Do running apps stop?"
+     ],
+     "colors": [
+      "",
+      "orange",
+      "teal"
+     ],
+     "colW": [
+      380,
+      760,
+      560
+     ],
+     "rows": [
+      [
+       "API SERVER",
+       "kubectl can't connect, nothing can change",
+       "No, they keep running"
+      ],
+      [
+       "ETCD",
+       "Nothing can be saved or changed",
+       "No, but no backup = the cluster forgets everything"
+      ],
+      [
+       "SCHEDULER",
+       "New pods stay Pending",
+       "No"
+      ],
+      [
+       "KUBELET (one node)",
+       "Node turns NotReady, pods moved after a while",
+       "Pods on that node: yes"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "Last chapter. [p] What breaks, when each part fails? [p] If the API server is down, kubectl can't connect, and nothing can change. [p] But your running apps keep running. [p] The kitchen keeps cooking current orders. [p]",
+       "row": 1
+      },
+      {
+       "say": "If etcd fails, nothing new can be saved. [p] Running apps continue, but if it's lost with no backup, the cluster forgets everything. [p]",
+       "row": 2
+      },
+      {
+       "say": "If the scheduler is down, new pods stay pending. [p] Nobody assigns them a node. [p] And that's the answer to our pop quiz. [p] A pod stuck in pending means: it was never scheduled. [p] Check its events with kubectl describe pod. [p] Usually, no node has enough room. [p]",
+       "row": 3
+      },
+      {
+       "say": "And if a kubelet dies, that node turns not ready. [p] Pods there stop, and after a while, Kubernetes recreates them on healthy nodes. [pp]",
+       "row": 4
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Finding this ==useful==?",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "s",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "==Subscribe== to follow Kubernetes from zero",
+       "size": 64
+      },
+      {
+       "id": "n",
+       "kind": "chip",
+       "x": 110,
+       "y": 520,
+       "text": "next: episode 4 · pods, up close"
+      }
+     ],
+     "lines": [
+      {
+       "say": "If this helped, subscribe for the rest of the series. [p] Next time, episode four: pods, up close. [p] What's really inside one, and why Kubernetes doesn't run containers directly. [pp]",
+       "show": [
+        "s",
+        "n"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "So, ==recap==",
+     "notes": [
+      {
+       "id": "a",
+       "kind": "big",
+       "x": 110,
+       "y": 250,
+       "text": "Control plane decides. Nodes run.",
+       "size": 50
+      },
+      {
+       "id": "b",
+       "kind": "big",
+       "x": 110,
+       "y": 350,
+       "text": "Everything goes through the ==API server==.",
+       "size": 50
+      },
+      {
+       "id": "c",
+       "kind": "big",
+       "x": 110,
+       "y": 450,
+       "text": "==etcd== stores everything. Back it up.",
+       "size": 50
+      },
+      {
+       "id": "d",
+       "kind": "big",
+       "x": 110,
+       "y": 550,
+       "text": "Controllers and the scheduler watch, then act.",
+       "size": 50
+      },
+      {
+       "id": "e",
+       "kind": "big",
+       "x": 110,
+       "y": 650,
+       "text": "kubelet + containerd run the containers.",
+       "size": 50
+      },
+      {
+       "id": "f",
+       "kind": "chip",
+       "x": 110,
+       "y": 790,
+       "text": "💬  Did you guess etcd? Tell me below  ·  cloudfumes.com"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, let's recap. [p] The control plane decides, and the nodes run. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Everything goes through the API server. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "etcd stores everything, so back it up. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "The controllers and the scheduler watch for work, then act. [p]",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "And on each node, the kubelet and containerd run the containers. [p]",
+       "show": [
+        "e"
+       ]
+      },
+      {
+       "say": "So, did you guess etcd at the start? [p] Tell me in the comments. [p] And if your team runs Kubernetes and wants a second pair of eyes on it, that's what we do at CloudFumes. [p] See you in episode four. [pp]",
+       "show": [
+        "f"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
