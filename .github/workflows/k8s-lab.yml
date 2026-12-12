@@ -18,6 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Create a 3-node kind cluster
+        if: inputs.script != 'ep02'
         run: |
           curl -sLo kind https://kind.sigs.k8s.io/dl/latest/kind-linux-amd64 && chmod +x kind && sudo mv kind /usr/local/bin/
           printf 'kind: Cluster\napiVersion: kind.x-k8s.io/v1alpha4\nname: kartly\nnodes:\n- role: control-plane\n- role: worker\n- role: worker\n' > kind.yaml
