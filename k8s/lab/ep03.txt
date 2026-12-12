@@ -1,0 +1,108 @@
+$ kubectl get nodes -o wide
+NAME                   STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION           CONTAINER-RUNTIME
+kartly-control-plane   Ready    control-plane   27s   v1.37.0   172.18.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.0-1018-aws (amd64)   containerd://2.3.4
+kartly-worker          Ready    <none>          13s   v1.37.0   172.18.0.4    <none>        Debian GNU/Linux 13 (trixie)   7.0.0-1018-aws (amd64)   containerd://2.3.4
+kartly-worker2         Ready    <none>          13s   v1.37.0   172.18.0.3    <none>        Debian GNU/Linux 13 (trixie)   7.0.0-1018-aws (amd64)   containerd://2.3.4
+
+$ kubectl get pods -n kube-system -o wide
+NAME                                           READY   STATUS    RESTARTS   AGE   IP           NODE                   NOMINATED NODE   READINESS GATES
+coredns-559f6c778d-cf7mv                       1/1     Running   0          17s   10.244.0.4   kartly-control-plane   <none>           <none>
+coredns-559f6c778d-knmmq                       1/1     Running   0          17s   10.244.0.2   kartly-control-plane   <none>           <none>
+etcd-kartly-control-plane                      1/1     Running   0          24s   172.18.0.2   kartly-control-plane   <none>           <none>
+kindnet-5w892                                  1/1     Running   0          13s   172.18.0.4   kartly-worker          <none>           <none>
+kindnet-lxzc2                                  1/1     Running   0          17s   172.18.0.2   kartly-control-plane   <none>           <none>
+kindnet-svjbm                                  1/1     Running   0          13s   172.18.0.3   kartly-worker2         <none>           <none>
+kube-apiserver-kartly-control-plane            1/1     Running   0          25s   172.18.0.2   kartly-control-plane   <none>           <none>
+kube-controller-manager-kartly-control-plane   1/1     Running   0          24s   172.18.0.2   kartly-control-plane   <none>           <none>
+kube-proxy-978s2                               1/1     Running   0          13s   172.18.0.3   kartly-worker2         <none>           <none>
+kube-proxy-mnqlj                               1/1     Running   0          13s   172.18.0.4   kartly-worker          <none>           <none>
+kube-proxy-zgzlv                               1/1     Running   0          17s   172.18.0.2   kartly-control-plane   <none>           <none>
+kube-scheduler-kartly-control-plane            1/1     Running   0          24s   172.18.0.2   kartly-control-plane   <none>           <none>
+
+$ kubectl get --raw='/readyz?verbose' | tail -4
+[+]poststarthook/apiservice-openapi-controller ok
+[+]poststarthook/apiservice-openapiv3-controller ok
+[+]shutdown ok
+readyz check passed
+
+$ kubectl get pods -v=6 2>&1 | grep -E 'GET|Response' | sed -E 's/^.*\] //' | head -3
+"Response" verb="GET" url="https://127.0.0.1:34703/api/v1/namespaces/default/pods?limit=500" status="200 OK" milliseconds=3
+
+$ kubectl create deployment kartly-web --image=nginx:1.29 --replicas=2
+deployment.apps/kartly-web created
+
+$ kubectl get events --sort-by=.metadata.creationTimestamp -o custom-columns=REASON:.reason,FROM:.source.component,OBJECT:.involvedObject.name,MESSAGE:.message | grep -i kartly | cut -c1-150
+Starting                  kubelet                 kartly-control-plane         Starting kubelet.
+NodeHasSufficientMemory   kubelet                 kartly-control-plane         Node kartly-control-plane status is now: NodeHasSufficientMemory
+NodeHasNoDiskPressure     kubelet                 kartly-control-plane         Node kartly-control-plane status is now: NodeHasNoDiskPressure
+NodeHasSufficientPID      kubelet                 kartly-control-plane         Node kartly-control-plane status is now: NodeHasSufficientPID
+NodeAllocatableEnforced   kubelet                 kartly-control-plane         Updated Node Allocatable limit across pods
+Starting                  kubelet                 kartly-control-plane         Starting kubelet.
+NodeAllocatableEnforced   kubelet                 kartly-control-plane         Updated Node Allocatable limit across pods
+NodeHasSufficientMemory   kubelet                 kartly-control-plane         Node kartly-control-plane status is now: NodeHasSufficientMemory
+NodeHasNoDiskPressure     kubelet                 kartly-control-plane         Node kartly-control-plane status is now: NodeHasNoDiskPressure
+NodeHasSufficientPID      kubelet                 kartly-control-plane         Node kartly-control-plane status is now: NodeHasSufficientPID
+RegisteredNode            node-controller         kartly-control-plane         Node kartly-control-plane event: Registered Node kartly-control-plane i
+Starting                  <none>                  kartly-control-plane         <none>
+NodeAllocatableEnforced   kubelet                 kartly-worker2               Updated Node Allocatable limit across pods
+NodeHasSufficientPID      kubelet                 kartly-worker2               Node kartly-worker2 status is now: NodeHasSufficientPID
+NodeHasNoDiskPressure     kubelet                 kartly-worker2               Node kartly-worker2 status is now: NodeHasNoDiskPressure
+NodeHasSufficientMemory   kubelet                 kartly-worker2               Node kartly-worker2 status is now: NodeHasSufficientMemory
+Starting                  kubelet                 kartly-worker2               Starting kubelet.
+NodeHasSufficientMemory   kubelet                 kartly-worker                Node kartly-worker status is now: NodeHasSufficientMemory
+NodeAllocatableEnforced   kubelet                 kartly-worker                Updated Node Allocatable limit across pods
+NodeHasSufficientPID      kubelet                 kartly-worker                Node kartly-worker status is now: NodeHasSufficientPID
+NodeHasNoDiskPressure     kubelet                 kartly-worker                Node kartly-worker status is now: NodeHasNoDiskPressure
+Starting                  <none>                  kartly-worker2               <none>
+Starting                  <none>                  kartly-worker                <none>
+RegisteredNode            node-controller         kartly-worker2               Node kartly-worker2 event: Registered Node kartly-worker2 in Controller
+RegisteredNode            node-controller         kartly-worker                Node kartly-worker event: Registered Node kartly-worker in Controller
+NodeReady                 kubelet                 kartly-control-plane         Node kartly-control-plane status is now: NodeReady
+NodeReady                 kubelet                 kartly-worker2               Node kartly-worker2 status is now: NodeReady
+SuccessfulCreate          replicaset-controller   kartly-web-859c45576         Created pod: kartly-web-859c45576-hz9pj
+ScalingReplicaSet         deployment-controller   kartly-web                   Scaled up replica set kartly-web-859c45576 from 0 to 2
+SuccessfulCreate          replicaset-controller   kartly-web-859c45576         Created pod: kartly-web-859c45576-5c8zz
+Scheduled                 default-scheduler       kartly-web-859c45576-hz9pj   Successfully assigned default/kartly-web-859c45576-hz9pj to kartly-work
+NodeReady                 kubelet                 kartly-worker                Node kartly-worker status is now: NodeReady
+Scheduled                 default-scheduler       kartly-web-859c45576-5c8zz   Successfully assigned default/kartly-web-859c45576-5c8zz to kartly-work
+Pulling                   kubelet                 kartly-web-859c45576-5c8zz   Pulling image "nginx:1.29"
+Pulling                   kubelet                 kartly-web-859c45576-hz9pj   Pulling image "nginx:1.29"
+Created                   kubelet                 kartly-web-859c45576-hz9pj   Container created
+Pulled                    kubelet                 kartly-web-859c45576-5c8zz   Successfully pulled image "nginx:1.29" in 2.666s (2.666s including wait
+Created                   kubelet                 kartly-web-859c45576-5c8zz   Container created
+Started                   kubelet                 kartly-web-859c45576-5c8zz   Container started
+Pulled                    kubelet                 kartly-web-859c45576-hz9pj   Successfully pulled image "nginx:1.29" in 2.672s (2.672s including wait
+Started                   kubelet                 kartly-web-859c45576-hz9pj   Container started
+
+$ kubectl get deployment,replicaset,pods -l app=kartly-web
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/kartly-web   2/2     2            2           4s
+
+NAME                                   DESIRED   CURRENT   READY   AGE
+replicaset.apps/kartly-web-859c45576   2         2         2       4s
+
+NAME                             READY   STATUS    RESTARTS   AGE
+pod/kartly-web-859c45576-5c8zz   1/1     Running   0          4s
+pod/kartly-web-859c45576-hz9pj   1/1     Running   0          4s
+
+$ kubectl exec -n kube-system etcd-kartly-control-plane -- etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key get /registry/deployments/default --prefix --keys-only
+/registry/deployments/default/kartly-web
+
+
+$ kubectl exec -n kube-system etcd-kartly-control-plane -- etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key get /registry/pods/default --prefix --keys-only
+/registry/pods/default/kartly-web-859c45576-5c8zz
+
+/registry/pods/default/kartly-web-859c45576-hz9pj
+
+
+$ docker exec kartly-worker crictl ps --name nginx -o table | cut -c1-120
+CONTAINER           IMAGE               CREATED                  STATE               NAME                ATTEMPT        
+83f904540dddb       5dfe511714e1f       Less than a second ago   Running             nginx               0              
+
+$ docker exec kartly-worker systemctl is-active kubelet containerd
+active
+active
+
+$ kubectl get componentstatuses
+Warning: v1 ComponentStatus is deprecated in v1.19+
+NAME                 STATUS    MESSAGE   ERROR
