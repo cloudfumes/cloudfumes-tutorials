@@ -1,0 +1,486 @@
+{
+ "slug": "kubernetes-from-zero-05-deployments",
+ "title": "Kubernetes from zero, episode 5: deployments, updates and rollbacks",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 1.0,
+ "music": "pulse",
+ "tracker": ["YAML", "UPDATE", "BAD RELEASE", "ROLLBACK", "SCALE", "NEXT"],
+ "chapters": [
+  {
+   "label": "A broken release nobody noticed",
+   "tag": "COLD OPEN",
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "A broken release. ==Nobody noticed.==",
+     "split": 760,
+     "editor": {
+      "file": "you type",
+      "size": 24,
+      "lines": [
+       {"t": "kubectl set image deployment/kartly-web \\", "at": 0},
+       {"t": "  web=nginx:9.99-doesnotexist", "at": 0},
+       {"t": "", "at": 1},
+       {"t": "kubectl get deployment kartly-web", "at": 1}
+      ]
+     },
+     "terminal": {
+      "title": "real output · Kubernetes 1.37",
+      "size": 22,
+      "lines": [
+       {"t": "deployment.apps/kartly-web image updated", "kind": "ok", "at": 0, "d": 25},
+       {"t": "", "at": 1},
+       {"t": "NAME         READY   UP-TO-DATE   AVAILABLE", "kind": "dim", "at": 1},
+       {"t": "kartly-web   4/4     1            4", "kind": "ok", "at": 1, "d": 30},
+       {"t": "", "at": 1},
+       {"t": "# a typo in the version, and still 4 of 4 serving", "kind": "dim", "at": 1}
+      ]
+     },
+     "lines": [
+      {"say": "Someone at Kartly pushes a new release. [p] With a typo in the version number. [p] An image that doesn't exist. [p]", "hl": [0, 1]},
+      {"say": "And yet: four out of four pods, ready, available, serving customers. [p] Nobody noticed. [p] Then one command later, the release was rolled back. [p] That's what a deployment does for you, if you set it up right. [p] Today, you'll learn how. [pp]", "hl": [3, 3]}
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Quick ==question==",
+     "glow": "orange",
+     "notes": [
+      {"id": "q", "kind": "big", "x": 110, "y": 330, "text": "How does your team release today?\nWith downtime, a maintenance window, or zero downtime?", "size": 58},
+      {"id": "c", "kind": "chip", "x": 110, "y": 600, "text": "💬  tell me in the comments below"}
+     ],
+     "lines": [
+      {"say": "Quick question. [p] How does your team release today? [p] With some downtime, a planned maintenance window, or zero downtime? [p] Tell me in the comments. [pp]", "show": ["q", "c"]}
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "==Deployments==",
+     "size": 140,
+     "sub": "Kubernetes from zero · Episode 5 · update and roll back with zero downtime",
+     "chips": [
+      {"t": "Deployment YAML", "icon": "Y", "color": "teal"},
+      {"t": "Rolling update", "icon": "R", "color": "blue"},
+      {"t": "Bad release", "icon": "!", "color": "red"},
+      {"t": "Rollback", "icon": "<", "color": "purple"},
+      {"t": "Scaling", "icon": "+", "color": "orange"}
+     ],
+     "lines": [
+      {"say": "This is episode five of Kubernetes from zero: deployments. [p]"},
+      {"say": "How a deployment is written, [p]", "lit": 0},
+      {"say": "how a rolling update works, [p]", "lit": 1},
+      {"say": "what happens with a bad release, [p]", "lit": 2},
+      {"say": "how to roll back, [p]", "lit": 3},
+      {"say": "and scaling. [p] All on a real cluster. [pp]", "lit": 4}
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Deployment, ReplicaSet, pods",
+   "tag": "YAML",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Manager, ==roster==, staff",
+     "nodes": [
+      {"id": "d", "x": 300, "y": 430, "w": 440, "icon": "D", "color": "purple", "label": "Deployment", "sub": "the manager: handles changes", "size": 34},
+      {"id": "rs", "x": 900, "y": 430, "w": 460, "icon": "RS", "color": "blue", "label": "ReplicaSet", "sub": "the shift roster: \"4 staff on\"", "size": 34},
+      {"id": "p1", "x": 1530, "y": 280, "w": 380, "icon": "P", "color": "orange", "label": "Pod", "size": 32},
+      {"id": "p2", "x": 1530, "y": 380, "w": 380, "icon": "P", "color": "orange", "label": "Pod", "size": 32},
+      {"id": "p3", "x": 1530, "y": 480, "w": 380, "icon": "P", "color": "orange", "label": "Pod", "size": 32},
+      {"id": "p4", "x": 1530, "y": 580, "w": 380, "icon": "P", "color": "orange", "label": "Pod", "size": 32}
+     ],
+     "edges": [
+      {"from": "d", "to": "rs", "dx1": 220, "dx2": -230, "label": "creates"},
+      {"from": "rs", "to": "p1", "dx1": 230, "dx2": -190, "dy1": -30},
+      {"from": "rs", "to": "p2", "dx1": 230, "dx2": -190, "dy1": -10},
+      {"from": "rs", "to": "p3", "dx1": 230, "dx2": -190, "dy1": 10},
+      {"from": "rs", "to": "p4", "dx1": 230, "dx2": -190, "dy1": 30}
+     ],
+     "notes": [
+      {"id": "a", "kind": "chip", "x": 120, "y": 700, "text": "a new version = a new ReplicaSet. the old one is kept, scaled to 0."},
+      {"id": "h", "kind": "hand", "x": 120, "y": 800, "text": "you only talk to the manager.", "size": 54}
+     ],
+     "lines": [
+      {"say": "In episode three, we saw a deployment create something called a ReplicaSet. [p] Here's how the three fit together. [p] Think of a shop. [p] The deployment is the manager. [p]", "show": ["d"], "hot": "d"},
+      {"say": "The ReplicaSet is the shift roster. [p] It says: four staff on duty, always. [p] If one goes home sick, it calls someone in. [p]", "show": ["rs", "d>rs"], "hot": "rs"},
+      {"say": "And the pods are the staff, doing the actual work. [p]", "show": ["p1", "p2", "p3", "p4", "rs>p1", "rs>p2", "rs>p3", "rs>p4"]},
+      {"say": "Why two layers? [p] Because of changes. [p] Each version of your app gets its own roster. [p] When you update, the manager brings in a new roster, and keeps the old one, scaled to zero, in case you want to go back. [p] And you only ever talk to the manager. [pp]", "show": ["a", "h"], "hot": "d"}
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Kartly's deployment, ==line by line==",
+     "split": 880,
+     "editor": {
+      "file": "deploy.yaml",
+      "size": 23,
+      "lines": [
+       {"t": "apiVersion: apps/v1", "at": 0},
+       {"t": "kind: Deployment", "at": 0},
+       {"t": "metadata:", "at": 0},
+       {"t": "  name: kartly-web", "at": 0},
+       {"t": "spec:", "at": 1},
+       {"t": "  replicas: 4", "at": 1},
+       {"t": "  selector:", "at": 2},
+       {"t": "    matchLabels:", "at": 2},
+       {"t": "      app: kartly-web", "at": 2},
+       {"t": "  strategy:", "at": 3},
+       {"t": "    type: RollingUpdate", "at": 3},
+       {"t": "    rollingUpdate:", "at": 3},
+       {"t": "      maxSurge: 1", "at": 3},
+       {"t": "      maxUnavailable: 0", "at": 3},
+       {"t": "  template:", "at": 4},
+       {"t": "    metadata:", "at": 4},
+       {"t": "      labels:", "at": 4},
+       {"t": "        app: kartly-web", "at": 4},
+       {"t": "    spec:", "at": 4},
+       {"t": "      containers:", "at": 4},
+       {"t": "      - name: web", "at": 4},
+       {"t": "        image: nginx:1.28", "at": 4}
+      ]
+     },
+     "terminal": {
+      "title": "in plain words",
+      "size": 24,
+      "lines": [
+       {"t": "same 4-part shape as ep 4", "kind": "ok", "at": 0},
+       {"t": "", "at": 1},
+       {"t": "replicas: always keep 4", "kind": "ok", "at": 1},
+       {"t": "", "at": 2},
+       {"t": "selector: \"my pods are the", "kind": "ok", "at": 2},
+       {"t": "  ones with this sticky note\"", "kind": "out", "at": 2},
+       {"t": "", "at": 3},
+       {"t": "strategy: how to update", "kind": "ok", "at": 3},
+       {"t": "  +1 new at a time,", "kind": "out", "at": 3},
+       {"t": "  never fewer than 4 ready", "kind": "out", "at": 3},
+       {"t": "", "at": 4},
+       {"t": "template: the pod from ep 4,", "kind": "ok", "at": 4},
+       {"t": "  with the same sticky note", "kind": "out", "at": 4}
+      ]
+     },
+     "lines": [
+      {"say": "Here's Kartly's deployment. [p] Same four-part shape we learned last episode: API version, kind, metadata, spec. [p]", "hl": [0, 3]},
+      {"say": "Replicas: four. [p] Always keep four copies running. [p]", "hl": [5, 5]},
+      {"say": "The selector tells the deployment which pods are its own. [p] Remember labels, the sticky notes? [p] Any pod with app equals kartly web belongs to it. [p]", "hl": [6, 8]},
+      {"say": "The strategy says how to update. [p] Rolling update, with max surge one: add at most one extra pod at a time. [p] And max unavailable zero: never drop below four ready pods. [p] We'll see exactly why that matters in a minute. [p]", "hl": [9, 13]},
+      {"say": "And the template is simply the pod from episode four, with the same sticky note, so the selector finds it. [p] Starting on nginx one point twenty-eight. [pp]", "hl": [14, 21]}
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A rolling update, live",
+   "tag": "UPDATE",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Rolling update: ==swap staff, keep the shop open==",
+     "nodes": [
+      {"id": "s1", "x": 360, "y": 300, "w": 560, "icon": "1", "color": "blue", "label": "4 old · add 1 new", "sub": "5 running for a moment (maxSurge: 1)", "size": 32},
+      {"id": "s2", "x": 360, "y": 430, "w": 560, "icon": "2", "color": "blue", "label": "new one ready → remove 1 old", "sub": "back to 4, never below (maxUnavailable: 0)", "size": 32},
+      {"id": "s3", "x": 360, "y": 560, "w": 560, "icon": "3", "color": "blue", "label": "repeat, one at a time", "sub": "3 old + 1 new → 2 + 2 → 1 + 3", "size": 32},
+      {"id": "s4", "x": 360, "y": 690, "w": 560, "icon": "4", "color": "teal", "label": "0 old · 4 new", "sub": "done, with zero downtime", "size": 32}
+     ],
+     "edges": [
+      {"from": "s1", "to": "s2", "dy1": 50, "dy2": -50},
+      {"from": "s2", "to": "s3", "dy1": 50, "dy2": -50},
+      {"from": "s3", "to": "s4", "dy1": 50, "dy2": -50}
+     ],
+     "notes": [
+      {"id": "d", "kind": "chip", "x": 1000, "y": 360, "text": "defaults if you set nothing:\nmaxSurge 25% · maxUnavailable 25%"},
+      {"id": "r", "kind": "warn", "x": 1000, "y": 500, "text": "other strategy: Recreate\nstop all old, then start new = downtime"},
+      {"id": "h", "kind": "hand", "x": 1000, "y": 660, "text": "like changing staff at a shop\nwithout closing the doors.", "size": 50}
+     ],
+     "lines": [
+      {"say": "So what is a rolling update? [p] Imagine replacing every staff member at Kartly's shop, without closing the doors. [p] First, bring in one new person. [p] For a moment there are five. [p] That's max surge one. [p]", "show": ["s1"], "hot": "s1"},
+      {"say": "Once the new person is ready, one old person goes home. [p] Back to four. [p] Never fewer. [p] That's max unavailable zero. [p]", "show": ["s2", "s1>s2"], "hot": "s2"},
+      {"say": "Repeat, one at a time. [p] Three old and one new, then two and two, then one and three. [p]", "show": ["s3", "s2>s3"], "hot": "s3"},
+      {"say": "Until all four are new. [p] Customers never saw a closed door. [p]", "show": ["s4", "s3>s4", "h"], "hot": "s4"},
+      {"say": "If you don't set these, the defaults are twenty-five percent each. [p] The other strategy, Recreate, stops everything old, then starts everything new. [p] That means downtime. [p] It's only for apps that can't run two versions at once. [pp]", "show": ["d", "r"]}
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "1.28 → 1.29, ==live==",
+     "split": 700,
+     "editor": {
+      "file": "you type",
+      "size": 23,
+      "lines": [
+       {"t": "kubectl set image deployment/kartly-web \\", "at": 0},
+       {"t": "  web=nginx:1.29", "at": 0},
+       {"t": "", "at": 0},
+       {"t": "kubectl rollout status \\", "at": 0},
+       {"t": "  deployment/kartly-web", "at": 0},
+       {"t": "", "at": 1},
+       {"t": "kubectl get replicaset", "at": 1},
+       {"t": "", "at": 2},
+       {"t": "kubectl describe deployment kartly-web", "at": 2}
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 19,
+      "lines": [
+       {"t": "Waiting ... 1 out of 4 new replicas have been updated...", "kind": "out", "at": 0, "d": 20},
+       {"t": "Waiting ... 2 out of 4 new replicas have been updated...", "kind": "out", "at": 0, "d": 20},
+       {"t": "Waiting ... 3 out of 4 new replicas have been updated...", "kind": "out", "at": 0, "d": 20},
+       {"t": "Waiting ... 1 old replicas are pending termination...", "kind": "out", "at": 0, "d": 20},
+       {"t": "deployment \"kartly-web\" successfully rolled out", "kind": "ok", "at": 0, "d": 25},
+       {"t": "", "at": 1},
+       {"t": "NAME                    DESIRED  CURRENT  READY", "kind": "dim", "at": 1},
+       {"t": "kartly-web-55cf78f4ff   4        4        4     <- new", "kind": "ok", "at": 1, "d": 20},
+       {"t": "kartly-web-95dd4b5dd    0        0        0     <- old, kept", "kind": "out", "at": 1, "d": 20},
+       {"t": "", "at": 2},
+       {"t": "Scaled up   ...55cf78f4ff from 0 to 1", "kind": "ok", "at": 2, "d": 15},
+       {"t": "Scaled down ...95dd4b5dd  from 4 to 3", "kind": "err", "at": 2, "d": 15},
+       {"t": "Scaled up   ...55cf78f4ff from 1 to 2", "kind": "ok", "at": 2, "d": 15},
+       {"t": "Scaled down ...95dd4b5dd  from 3 to 2", "kind": "err", "at": 2, "d": 15},
+       {"t": "Scaled up   ...55cf78f4ff from 2 to 3", "kind": "ok", "at": 2, "d": 15},
+       {"t": "Scaled down ...95dd4b5dd  from 2 to 1", "kind": "err", "at": 2, "d": 15},
+       {"t": "Scaled up   ...55cf78f4ff from 3 to 4", "kind": "ok", "at": 2, "d": 15},
+       {"t": "Scaled down ...95dd4b5dd  from 1 to 0", "kind": "err", "at": 2, "d": 15},
+       {"t": "# repeated lines hidden", "kind": "dim", "at": 2}
+      ]
+     },
+     "lines": [
+      {"say": "Now for real. [p] We update Kartly from nginx one point twenty-eight, to one point twenty-nine. [p] One command. [p] And rollout status lets us watch. [p] One out of four updated. [p] Two. [p] Three. [p] The last old one terminating. [p] Successfully rolled out. [p]", "hl": [0, 4]},
+      {"say": "Look at the ReplicaSets. [p] The new roster: four out of four. [p] The old one: scaled to zero, but kept. [p] That's our way back, if we ever need it. [p]", "hl": [6, 6]},
+      {"say": "And the deployment's own events show the dance, exactly like our diagram. [p] New one up, old one down. [p] Up, down. [p] Up, down. [p] Up, down. [p] Never fewer than four ready. [pp]", "hl": [8, 8]}
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A bad release",
+   "tag": "BAD RELEASE",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "A typo in the tag. ==What happens?==",
+     "split": 720,
+     "editor": {
+      "file": "you type",
+      "size": 23,
+      "lines": [
+       {"t": "kubectl set image deployment/kartly-web \\", "at": 0},
+       {"t": "  web=nginx:9.99-doesnotexist", "at": 0},
+       {"t": "", "at": 1},
+       {"t": "kubectl get pods", "at": 1},
+       {"t": "", "at": 2},
+       {"t": "kubectl get deployment kartly-web", "at": 2},
+       {"t": "", "at": 3},
+       {"t": "kubectl rollout status ... --timeout=5s", "at": 3}
+      ]
+     },
+     "terminal": {
+      "title": "real output · 40 seconds later",
+      "size": 20,
+      "lines": [
+       {"t": "deployment.apps/kartly-web image updated", "kind": "ok", "at": 0, "d": 20},
+       {"t": "", "at": 1},
+       {"t": "NAME                          READY  STATUS", "kind": "dim", "at": 1},
+       {"t": "kartly-web-55cf78f4ff-hxt9s   1/1    Running", "kind": "ok", "at": 1, "d": 15},
+       {"t": "kartly-web-55cf78f4ff-mg2tq   1/1    Running", "kind": "ok", "at": 1, "d": 15},
+       {"t": "kartly-web-55cf78f4ff-qcwh9   1/1    Running", "kind": "ok", "at": 1, "d": 15},
+       {"t": "kartly-web-55cf78f4ff-wm2pd   1/1    Running", "kind": "ok", "at": 1, "d": 15},
+       {"t": "kartly-web-67b46989c6-m4tq6   0/1    ErrImagePull", "kind": "err", "at": 1, "d": 20},
+       {"t": "", "at": 2},
+       {"t": "NAME        READY  UP-TO-DATE  AVAILABLE", "kind": "dim", "at": 2},
+       {"t": "kartly-web  4/4    1           4", "kind": "ok", "at": 2, "d": 25},
+       {"t": "", "at": 3},
+       {"t": "Waiting ... 1 out of 4 new replicas have been updated...", "kind": "out", "at": 3, "d": 20},
+       {"t": "error: timed out waiting for the condition", "kind": "err", "at": 3, "d": 25}
+      ]
+     },
+     "lines": [
+      {"say": "Now the scary part. [p] Someone releases nine point nine nine. [p] A version that doesn't exist. [p]", "hl": [0, 1]},
+      {"say": "Forty seconds later. [p] The four old pods, still running. [p] And one new pod: err image pull. [p] It can't download an image that doesn't exist. [p] Remember this from episode four's cheat sheet. [p]", "hl": [3, 3]},
+      {"say": "And the deployment: four out of four ready, four available. [p] Only one is up to date, and it's the broken one, which never became ready. [p] Here's why. [p] With max unavailable zero, Kubernetes won't remove an old pod until a new one is ready. [p] The new one never got ready, so nothing old was touched. [p] Customers saw nothing. [p]", "hl": [5, 5]},
+      {"say": "But the rollout is stuck. [p] Rollout status times out. [p] In a real pipeline, that timeout is your alarm. [p] A stuck rollout should fail the deploy, and wake someone up. [pp]", "hl": [7, 7]}
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Your ==turn==",
+     "glow": "orange",
+     "notes": [
+      {"id": "q", "kind": "big", "x": 110, "y": 330, "text": "What if maxUnavailable had been 25%?\nHow many pods would still serve customers?", "size": 58},
+      {"id": "c", "kind": "chip", "x": 110, "y": 600, "text": "💬  answer in the comments: hint, 25% of 4"}
+     ],
+     "lines": [
+      {"say": "Your turn. [p] What if max unavailable had been the default, twenty-five percent? [p] How many pods would still be serving customers during this bad release? [p] Answer in the comments. [p] Hint: twenty-five percent of four. [pp]", "show": ["q", "c"]}
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Rolling back",
+   "tag": "ROLLBACK",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "One command to ==go back==",
+     "split": 700,
+     "editor": {
+      "file": "you type",
+      "size": 24,
+      "lines": [
+       {"t": "kubectl rollout history \\", "at": 0},
+       {"t": "  deployment/kartly-web", "at": 0},
+       {"t": "", "at": 1},
+       {"t": "kubectl rollout undo \\", "at": 1},
+       {"t": "  deployment/kartly-web", "at": 1},
+       {"t": "", "at": 2},
+       {"t": "kubectl get pods", "at": 2}
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 20,
+      "lines": [
+       {"t": "REVISION  CHANGE-CAUSE", "kind": "dim", "at": 0},
+       {"t": "1         <none>", "kind": "out", "at": 0, "d": 15},
+       {"t": "2         upgrade to nginx 1.29", "kind": "ok", "at": 0, "d": 15},
+       {"t": "3         bad release: typo in tag", "kind": "err", "at": 0, "d": 15},
+       {"t": "", "at": 1},
+       {"t": "Warning: resource ... was previously managed", "kind": "err", "at": 1, "d": 15},
+       {"t": "  with 'kubectl apply'. ...", "kind": "err", "at": 1, "d": 15},
+       {"t": "deployment.apps/kartly-web rolled back", "kind": "ok", "at": 1, "d": 25},
+       {"t": "", "at": 2},
+       {"t": "POD                           IMAGE", "kind": "dim", "at": 2},
+       {"t": "kartly-web-55cf78f4ff-hxt9s   nginx:1.29", "kind": "ok", "at": 2, "d": 15},
+       {"t": "kartly-web-55cf78f4ff-mg2tq   nginx:1.29", "kind": "ok", "at": 2, "d": 15},
+       {"t": "kartly-web-55cf78f4ff-qcwh9   nginx:1.29", "kind": "ok", "at": 2, "d": 15},
+       {"t": "kartly-web-55cf78f4ff-wm2pd   nginx:1.29", "kind": "ok", "at": 2, "d": 15},
+       {"t": "kartly-web-67b46989c6-m4tq6   nginx:9.99-doesnotexist  <- going away", "kind": "err", "at": 2, "d": 15}
+      ]
+     },
+     "lines": [
+      {"say": "Time to roll back. [p] Rollout history lists every version of the deployment. [p] Revision one, the original. [p] Two, the upgrade. [p] Three, the bad release. [p] The notes come from a change cause annotation we added. [p] Always add one. [p] At three in the morning, you'll be glad you did. [p]", "hl": [0, 1]},
+      {"say": "Rollout undo goes back one revision. [p] Rolled back. [p] But notice the warning. [p] We'll come back to it. [p]", "hl": [3, 4]},
+      {"say": "And the pods: four on one point twenty-nine, and the broken pod on its way out. [p] Back to safety, in seconds. [pp]", "hl": [6, 6]}
+     ]
+    },
+    {
+     "type": "xmistakes",
+     "cards": [
+      {"k": "COMMON HABIT", "t": "Fix production with ==kubectl edit / undo== only"},
+      {"k": "BETTER", "t": "Revert in ==git==, then apply the file"}
+     ],
+     "notes": [
+      {"id": "n", "kind": "hand", "x": 160, "y": 790, "text": "undo is the fire extinguisher. git is the fix.", "size": 54}
+     ],
+     "lines": [
+      {"say": "So, that warning. [p] It says this deployment was created from a file, with kubectl apply, but undo changed it without changing the file. [p] Now your file in git and your cluster disagree. [p] Next time someone applies the file, surprise. [p]", "reveal": 1, "stamp": 0},
+      {"say": "So here's how real teams work. [p] Use undo in an emergency, to stop the bleeding. [p] Then revert the change in git, and apply the file, so git and the cluster agree again. [p] Undo is the fire extinguisher. [p] Git is the fix. [p] We'll automate this properly with GitOps, in episode nineteen. [pp]", "reveal": 2, "show": ["n"]}
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Scaling",
+   "tag": "SCALE",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Sale night: ==4 → 8==",
+     "split": 760,
+     "editor": {
+      "file": "you type",
+      "size": 25,
+      "lines": [
+       {"t": "kubectl scale deployment kartly-web \\", "at": 0},
+       {"t": "  --replicas=8", "at": 0},
+       {"t": "", "at": 1},
+       {"t": "kubectl get deployment kartly-web", "at": 1}
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 23,
+      "lines": [
+       {"t": "deployment.apps/kartly-web scaled", "kind": "ok", "at": 0, "d": 25},
+       {"t": "", "at": 1},
+       {"t": "NAME        READY  UP-TO-DATE  AVAILABLE", "kind": "dim", "at": 1},
+       {"t": "kartly-web  8/8    8           8", "kind": "ok", "at": 1, "d": 30},
+       {"t": "", "at": 2},
+       {"t": "# better: change replicas in the file", "kind": "dim", "at": 2},
+       {"t": "# best: let an autoscaler do it (ep 12)", "kind": "dim", "at": 2}
+      ]
+     },
+     "lines": [
+      {"say": "And finally, sale night. [p] Scaling is one line. [p] Eight replicas, please. [p]", "hl": [0, 1]},
+      {"say": "Eight out of eight, ready. [p] Scaling doesn't create a new revision, because the pods themselves didn't change, only how many. [p] Same advice as before: in real life, change the number in your file, in git. [p] And in episode twelve, we'll let an autoscaler do this automatically, when traffic grows. [pp]", "hl": [3, 3]}
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Checklist and what's next",
+   "tag": "NEXT",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xcheck",
+     "title": "5 rules for ==safe deployments==",
+     "listTitle": "DEPLOYMENT CHECKLIST",
+     "items": [
+      {"t": "Never run bare pods", "sub": "always a Deployment (or another controller)", "icon": "1", "color": "teal"},
+      {"t": "maxUnavailable: 0 for web apps", "sub": "a bad release can't take you down", "icon": "2", "color": "orange"},
+      {"t": "Pin versions, never :latest", "sub": "so every revision is clear", "icon": "3", "color": "yellow"},
+      {"t": "Record the change cause", "sub": "your 3 AM self will thank you", "icon": "4", "color": "blue"},
+      {"t": "Fail the pipeline on a stuck rollout", "sub": "rollout status --timeout", "icon": "5", "color": "red"}
+     ],
+     "lines": [
+      {"say": "Five rules for safe deployments. [p] One. [p] Never run bare pods. [p] Always a deployment. [p]", "item": 1},
+      {"say": "Two. [p] For web apps, max unavailable zero. [p] A bad release can't take you down. [p]", "item": 2},
+      {"say": "Three. [p] Pin versions, never latest, so every revision means something. [p]", "item": 3},
+      {"say": "Four. [p] Record the change cause. [p]", "item": 4},
+      {"say": "And five. [p] Make your pipeline fail when a rollout gets stuck. [pp]", "item": 5}
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Finding this ==useful==?",
+     "glow": "orange",
+     "notes": [
+      {"id": "s", "kind": "big", "x": 110, "y": 330, "text": "==Subscribe== to follow Kubernetes from zero", "size": 64},
+      {"id": "n", "kind": "chip", "x": 110, "y": 520, "text": "next: episode 6 · services: how pods find each other"}
+     ],
+     "lines": [
+      {"say": "If this helped, subscribe for the rest of the series. [p] Next time, episode six: services. [p] Pods come and go, and their addresses change every time. [p] So how does Kartly's cart ever find payments? [pp]", "show": ["s", "n"]}
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "So, ==recap==",
+     "notes": [
+      {"id": "a", "kind": "big", "x": 110, "y": 250, "text": "Deployment → ReplicaSet → pods", "size": 50},
+      {"id": "b", "kind": "big", "x": 110, "y": 350, "text": "Rolling update: one new in, one old out", "size": 50},
+      {"id": "c", "kind": "big", "x": 110, "y": 450, "text": "==maxUnavailable: 0== kept Kartly up during a bad release", "size": 50},
+      {"id": "d", "kind": "big", "x": 110, "y": 550, "text": "rollout undo in an emergency, then fix it in git", "size": 50},
+      {"id": "e", "kind": "big", "x": 110, "y": 650, "text": "Scale with one number", "size": 50},
+      {"id": "f", "kind": "chip", "x": 110, "y": 790, "text": "💬  What's your worst release story? Tell me below  ·  cloudfumes.com"}
+     ],
+     "lines": [
+      {"say": "So, let's recap. [p] A deployment manages ReplicaSets, which manage pods. [p]", "show": ["a"]},
+      {"say": "A rolling update brings one new pod in, and takes one old pod out, until all are new. [p]", "show": ["b"]},
+      {"say": "Max unavailable zero kept Kartly up, even during a broken release. [p]", "show": ["c"]},
+      {"say": "Rollout undo is for emergencies. [p] Then fix it in git. [p]", "show": ["d"]},
+      {"say": "And scaling is one number. [p]", "show": ["e"]},
+      {"say": "Before you go. [p] What's your worst release story? [p] Tell me in the comments. [p] And if your releases still need a maintenance window, that's what we fix at CloudFumes. [p] See you in episode six. [pp]", "show": ["f"]}
+     ]
+    }
+   ]
+  }
+ ]
+}
