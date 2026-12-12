@@ -1,0 +1,51 @@
+$ kubectl version
+Client Version: v1.37.3
+Kustomize Version: v5.8.1
+Server Version: v1.37.0
+
+$ kubectl get nodes -o wide
+NAME                   STATUS     ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION             CONTAINER-RUNTIME
+kartly-control-plane   Ready      control-plane   21s   v1.37.0   172.18.0.3    <none>        Debian GNU/Linux 13 (trixie)   7.0.0-1020-azure (amd64)   containerd://2.3.4
+kartly-worker          NotReady   <none>          6s    v1.37.0   172.18.0.4    <none>        Debian GNU/Linux 13 (trixie)   7.0.0-1020-azure (amd64)   containerd://2.3.4
+kartly-worker2         NotReady   <none>          6s    v1.37.0   172.18.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.0-1020-azure (amd64)   containerd://2.3.4
+
+$ kubectl create deployment kartly-web --image=nginx:1.29 --replicas=3
+deployment.apps/kartly-web created
+
+$ kubectl get pods -o wide
+NAME                         READY   STATUS    RESTARTS   AGE   IP           NODE            NOMINATED NODE   READINESS GATES
+kartly-web-859c45576-jn49s   1/1     Running   0          10s   10.244.1.2   kartly-worker   <none>           <none>
+kartly-web-859c45576-qknmc   1/1     Running   0          10s   10.244.1.3   kartly-worker   <none>           <none>
+kartly-web-859c45576-zjm7w   1/1     Running   0          10s   10.244.1.4   kartly-worker   <none>           <none>
+
+$ kubectl delete pod kartly-web-859c45576-jn49s --wait=false
+pod "kartly-web-859c45576-jn49s" deleted from default namespace
+
+$ kubectl get pods
+NAME                         READY   STATUS              RESTARTS   AGE
+kartly-web-859c45576-jn49s   0/1     Completed           0          11s
+kartly-web-859c45576-qknmc   1/1     Running             0          11s
+kartly-web-859c45576-zdg84   0/1     ContainerCreating   0          1s
+kartly-web-859c45576-zjm7w   1/1     Running             0          11s
+
+$ kubectl get pods
+NAME                         READY   STATUS    RESTARTS   AGE
+kartly-web-859c45576-qknmc   1/1     Running   0          16s
+kartly-web-859c45576-zdg84   1/1     Running   0          6s
+kartly-web-859c45576-zjm7w   1/1     Running   0          16s
+
+$ kubectl scale deployment kartly-web --replicas=5
+deployment.apps/kartly-web scaled
+
+$ kubectl get deployment kartly-web
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+kartly-web   5/5     5            5           17s
+
+$ kubectl get pods
+NAME                         READY   STATUS    RESTARTS   AGE
+kartly-web-859c45576-6t7hk   1/1     Running   0          1s
+kartly-web-859c45576-9cvbs   1/1     Running   0          1s
+kartly-web-859c45576-qknmc   1/1     Running   0          17s
+kartly-web-859c45576-zdg84   1/1     Running   0          7s
+kartly-web-859c45576-zjm7w   1/1     Running   0          17s
+
