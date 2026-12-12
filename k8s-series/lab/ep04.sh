@@ -20,7 +20,6 @@ run kubectl exec kartly-shop -c helper -- wget -qO- localhost/banner.txt
 run kubectl exec kartly-shop -c helper -- hostname -i
 run kubectl exec kartly-shop -c web -- hostname -i
 run kubectl apply -f crash.yaml
-sleep 50
-run kubectl get pod kartly-broken
+run "timeout 80 kubectl get pod kartly-broken -w"
 run kubectl logs kartly-broken
-run "kubectl describe pod kartly-broken | grep -E 'State|Reason|Exit Code|Restart Count|Back-off' | head -8"
+run "kubectl describe pod kartly-broken | grep -E 'Restart Count|BackOff' | cut -c1-160"
