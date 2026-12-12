@@ -1,0 +1,80 @@
+$ cat pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kartly-web
+  labels:
+    app: kartly-web
+spec:
+  containers:
+  - name: web
+    image: nginx:1.29
+    ports:
+    - containerPort: 80
+
+$ kubectl apply -f pod.yaml
+pod/kartly-web created
+
+$ kubectl get pod kartly-web -o wide
+NAME         READY   STATUS    RESTARTS   AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+kartly-web   1/1     Running   0          3s    10.244.2.2   kartly-worker2   <none>           <none>
+
+$ kubectl describe pod kartly-web | sed -n '/^Events:/,$p'
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  3s    default-scheduler  Successfully assigned default/kartly-web to kartly-worker2
+  Normal  Pulling    3s    kubelet            spec.containers{web}: Pulling image "nginx:1.29"
+  Normal  Pulled     0s    kubelet            spec.containers{web}: Successfully pulled image "nginx:1.29" in 2.316s (2.316s including waiting). Image size: 62964090 bytes.
+  Normal  Created    0s    kubelet            spec.containers{web}: Container created
+  Normal  Started    0s    kubelet            spec.containers{web}: Container started
+
+$ kubectl exec kartly-web -- nginx -v
+nginx version: nginx/1.29.8
+
+$ kubectl delete pod kartly-web
+pod "kartly-web" deleted from default namespace
+
+$ kubectl get pods
+No resources found in default namespace.
+
+$ kubectl apply -f sidecar.yaml
+pod/kartly-shop created
+
+$ kubectl get pod kartly-shop
+NAME          READY   STATUS    RESTARTS   AGE
+kartly-shop   2/2     Running   0          2s
+
+$ kubectl get pod kartly-shop -o jsonpath='{.status.podIP}{"\n"}'
+10.244.2.3
+
+$ kubectl exec kartly-shop -c helper -- wget -qO- localhost/banner.txt
+Kartly sale: 20% off
+
+$ kubectl exec kartly-shop -c helper -- hostname -i
+10.244.2.3
+
+$ kubectl exec kartly-shop -c web -- hostname -i
+10.244.2.3
+
+$ kubectl apply -f crash.yaml
+pod/kartly-broken created
+
+$ kubectl get pod kartly-broken
+NAME            READY   STATUS   RESTARTS      AGE
+kartly-broken   0/1     Error    3 (33s ago)   50s
+
+$ kubectl logs kartly-broken
+starting...
+ERROR: DATABASE_URL is not set
+
+$ kubectl describe pod kartly-broken | grep -E 'State|Reason|Exit Code|Restart Count|Back-off' | head -8
+    State:          Terminated
+      Reason:       Error
+      Exit Code:    1
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+    Restart Count:  3
+  Type     Reason     Age               From               Message
+
