@@ -2,8 +2,9 @@
 # Episode 1 demo: a real kind cluster. Prints each command, then its real output.
 set -uo pipefail
 run() { echo "\$ $*"; eval "$@" 2>&1; echo; }
+kubectl wait --for=condition=Ready nodes --all --timeout=180s >/dev/null
 run kubectl version
-run kubectl get nodes -o wide
+run kubectl get nodes
 run kubectl create deployment kartly-web --image=nginx:1.29 --replicas=3
 kubectl rollout status deployment/kartly-web --timeout=180s >/dev/null
 run kubectl get pods -o wide
