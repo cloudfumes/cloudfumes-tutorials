@@ -1,0 +1,219 @@
+1
+00:00:00,500 --> 00:00:08,515
+In episode one, we typed one command, and Kartly was running. Here it is again, on a real cluster. Two copies, please.
+
+2
+00:00:08,615 --> 00:00:22,824
+Four seconds later, two pods, running. But what actually happened in those four seconds? Which part decided where they'd run? Who downloaded the image? Who started the containers? Today we open the box, and watch every part do its job.
+
+3
+00:00:22,924 --> 00:00:33,816
+Quick question before we start. Which part of Kubernetes do you think stores everything: every app, every setting, every pod? Write your guess in the comments, then watch to see if you were right.
+
+4
+00:00:33,916 --> 00:00:38,267
+This is episode three of Kubernetes from zero: inside a cluster.
+
+5
+00:00:38,367 --> 00:00:39,363
+The big picture,
+
+6
+00:00:39,463 --> 00:00:40,593
+the control plane,
+
+7
+00:00:40,693 --> 00:00:42,718
+the API server and etcd,
+
+8
+00:00:42,818 --> 00:00:45,128
+one command, followed step by step,
+
+9
+00:00:45,228 --> 00:00:46,102
+the nodes,
+
+10
+00:00:46,202 --> 00:00:51,384
+and what happens when each part fails. Everything you'll see is from a real cluster.
+
+11
+00:00:52,384 --> 00:01:03,820
+Let's make this simple, with a restaurant. Every Kubernetes cluster has two halves. The control plane is the manager's office. It takes orders, writes them down, and decides who does what.
+
+12
+00:01:03,920 --> 00:01:09,109
+The worker nodes are the kitchen stations. They do the actual cooking: running your containers.
+
+13
+00:01:09,209 --> 00:01:24,237
+In the office, four parts. The API server, the front counter. etcd, the order book. The scheduler, who decides which station cooks each order. And the controller manager, the floor managers who keep checking that everything matches the orders.
+
+14
+00:01:24,337 --> 00:01:34,016
+On every node, a chef called the kubelet, and a stove called the container runtime. Keep this picture in mind. The office decides. The kitchen cooks.
+
+15
+00:01:35,016 --> 00:01:42,903
+Here's something neat. Kubernetes runs its own parts as pods, in a special namespace called kube system. Let's list them.
+
+16
+00:01:43,003 --> 00:01:50,372
+There's our office. The API server, etcd, the scheduler, and the controller manager, all on the control plane node.
+
+17
+00:01:50,472 --> 00:01:57,777
+kube proxy runs on every node. It handles network traffic to your apps. We'll meet it properly in the services episode.
+
+18
+00:01:57,877 --> 00:02:11,401
+And add-ons. Core D N S, the cluster's phone book, so apps can find each other by name. And kindnet, which connects pods on different nodes. Twelve pods, all running, before we've deployed a single app.
+
+19
+00:02:12,401 --> 00:02:22,943
+The first rule of Kubernetes: everything goes through the API server. When you type kubectl, or a CI pipeline deploys, they all talk to the API server.
+
+20
+00:02:23,043 --> 00:02:36,768
+kubectl is really just a polite web client. When we turned on its detailed logging, we saw it. A plain web request: GET, the pods in the default namespace. Two hundred, OK, in three milliseconds.
+
+21
+00:02:36,868 --> 00:02:44,809
+Before doing anything, the API server checks who you are, and what you're allowed to do. Then it's the only part allowed to read and write etcd.
+
+22
+00:02:44,909 --> 00:02:56,121
+And the other parts? The scheduler, the controllers, the kubelets. They also talk only to the API server. They never talk to each other directly. Nobody skips the front counter.
+
+23
+00:02:56,221 --> 00:03:11,492
+So, the answer to our opening question. Everything is stored in etcd. It's a key value store: like a giant, very reliable dictionary. Let's peek inside. Here's our deployment, stored under registry, deployments, default, kartly web.
+
+24
+00:03:11,592 --> 00:03:20,498
+And here are our two pods. Same names we saw in kubectl. When kubectl showed us the pods, the API server was reading these keys.
+
+25
+00:03:20,598 --> 00:03:39,532
+This is why etcd matters so much. It's the cluster's memory. If you lose it, with no backup, the cluster forgets every app, every setting, every secret. We'll cover backups in the advanced episodes. On Amazon E K S, AWS runs and backs up the control plane and etcd for you.
+
+26
+00:03:40,532 --> 00:03:46,613
+Now let's follow our one command through the cluster. Step one. You ask for a deployment with two copies.
+
+27
+00:03:46,713 --> 00:03:54,114
+Step two. The API server checks you're allowed, and stores the deployment in etcd. That's all. It doesn't start anything.
+
+28
+00:03:54,214 --> 00:04:03,593
+Step three. The deployment controller notices a new deployment, and creates a ReplicaSet: an object whose only job is, keep two pods running.
+
+29
+00:04:03,693 --> 00:04:12,978
+Step four. The ReplicaSet controller notices zero pods, but two wanted. So it creates two pods. But they're just records. They don't have a node yet.
+
+30
+00:04:13,078 --> 00:04:20,549
+Step five. The scheduler notices pods with no node, checks which nodes have room, and assigns each pod to one.
+
+31
+00:04:20,649 --> 00:04:27,634
+Step six. The kubelet on that node notices a pod assigned to it. It pulls the image, and starts the container.
+
+32
+00:04:27,734 --> 00:04:42,527
+And here's the clever part. Nobody hands work to the next part. Each part watches the API server for its own kind of job, like kitchen staff watching the order screen. That's why Kubernetes heals itself. If anything drifts, someone notices.
+
+33
+00:04:42,627 --> 00:04:50,075
+And you don't have to take my word for it. The cluster keeps a diary, called events. Here are the real events from our command, in order.
+
+34
+00:04:50,175 --> 00:05:03,126
+The deployment controller scaled up a replica set, from zero to two, and the replica set controller created the pod. They happened in the same second, so the diary lists them side by side. Steps three and four.
+
+35
+00:05:03,226 --> 00:05:07,594
+Then the default scheduler assigned the pod to a worker node. Step five.
+
+36
+00:05:07,694 --> 00:05:22,084
+And the kubelet pulled the nginx image, in about two point seven seconds, created the container, and started it. Step six. That's our four seconds, explained. And when something goes wrong, this diary is the first place to look.
+
+37
+00:05:22,184 --> 00:05:33,979
+Your turn. Pop quiz. A pod is created, but it stays pending, forever. Which part of the cluster do you check first? Answer in the comments. I'll give the answer in the last chapter.
+
+38
+00:05:34,979 --> 00:05:46,533
+Now the kitchen. Every node runs three things. The kubelet: the chef. It watches for pods assigned to this node, and makes sure they're running and healthy. We checked on the real node: active.
+
+39
+00:05:46,633 --> 00:06:00,532
+The container runtime: the stove. Here it's containerd. The kubelet tells it what to run, and containerd actually runs the containers. Kubernetes can use any runtime that speaks its standard plug-in language, called C R I.
+
+40
+00:06:00,632 --> 00:06:11,988
+Looking directly on the node, there's our nginx container, running. Kubernetes didn't magic it into existence. containerd started a normal container, just like docker run in episode two.
+
+41
+00:06:12,088 --> 00:06:20,794
+And kube proxy, which makes sure traffic reaches the right pods. Add as many nodes as you need, and the scheduler spreads work across them.
+
+42
+00:06:20,894 --> 00:06:35,598
+On AWS, with Amazon E K S, the split is clear. AWS runs the whole control plane: the API server, etcd, the scheduler and the controllers, across several availability zones. You never touch them.
+
+43
+00:06:35,698 --> 00:06:45,488
+The nodes depend on your choice. With E K S Auto Mode or Fargate, AWS manages them too. With node groups, you choose and look after the servers.
+
+44
+00:06:45,588 --> 00:06:56,403
+The control plane costs ten cents per cluster per hour, during standard support, plus whatever servers you run. We'll build a real E K S cluster in the advanced episodes.
+
+45
+00:06:57,403 --> 00:07:09,975
+Last chapter. What breaks, when each part fails? If the API server is down, kubectl can't connect, and nothing can change. But your running apps keep running. The kitchen keeps cooking current orders.
+
+46
+00:07:10,075 --> 00:07:18,057
+If etcd fails, nothing new can be saved. Running apps continue, but if it's lost with no backup, the cluster forgets everything.
+
+47
+00:07:18,157 --> 00:07:33,718
+If the scheduler is down, new pods stay pending. Nobody assigns them a node. And that's the answer to our pop quiz. A pod stuck in pending means: it was never scheduled. Check its events with kubectl describe pod. Usually, no node has enough room.
+
+48
+00:07:33,818 --> 00:07:42,778
+And if a kubelet dies, that node turns not ready. Pods there stop, and after a while, Kubernetes recreates them on healthy nodes.
+
+49
+00:07:42,878 --> 00:07:54,538
+If this helped, subscribe for the rest of the series. Next time, episode four: pods, up close. What's really inside one, and why Kubernetes doesn't run containers directly.
+
+50
+00:07:54,638 --> 00:07:58,768
+So, let's recap. The control plane decides, and the nodes run.
+
+51
+00:07:58,868 --> 00:08:01,173
+Everything goes through the API server.
+
+52
+00:08:01,273 --> 00:08:03,610
+etcd stores everything, so back it up.
+
+53
+00:08:03,710 --> 00:08:07,232
+The controllers and the scheduler watch for work, then act.
+
+54
+00:08:07,332 --> 00:08:11,485
+And on each node, the kubelet and containerd run the containers.
+
+55
+00:08:11,585 --> 00:08:22,904
+So, did you guess etcd at the start? Tell me in the comments. And if your team runs Kubernetes and wants a second pair of eyes on it, that's what we do at CloudFumes. See you in episode four.
