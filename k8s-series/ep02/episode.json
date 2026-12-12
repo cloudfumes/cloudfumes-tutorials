@@ -1,0 +1,1569 @@
+{
+ "slug": "kubernetes-from-zero-02-containers-hands-on",
+ "title": "Kubernetes from zero, episode 2: containers hands-on",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 1.0,
+ "music": "pulse",
+ "tracker": [
+  "IMAGE",
+  "DOCKERFILE",
+  "BUILD & RUN",
+  "LAYERS",
+  "SMALLER",
+  "REGISTRY"
+ ],
+ "chapters": [
+  {
+   "label": "Same app, 7 times bigger",
+   "tag": "COLD OPEN",
+   "shots": [
+    {
+     "type": "xtable",
+     "title": "Same code. ==Seven times== bigger.",
+     "head": [
+      "IMAGE",
+      "Dockerfile",
+      "Size"
+     ],
+     "colors": [
+      "",
+      "teal",
+      "orange"
+     ],
+     "colW": [
+      360,
+      900,
+      400
+     ],
+     "rows": [
+      [
+       "kartly-web:big",
+       "FROM node:22 · COPY . .",
+       "1.13 GB"
+      ],
+      [
+       "kartly-web:1.0",
+       "FROM node:22-alpine · copy 2 files · USER node",
+       "168 MB"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "Here are two container images of Kartly's web app. [p] Same code. [p] Same result in the browser. [p]",
+       "row": 0
+      },
+      {
+       "say": "One is one point one three gigabytes. [p]",
+       "row": 1
+      },
+      {
+       "say": "The other is one hundred and sixty-eight megabytes. [p] Nearly seven times smaller, and it doesn't run as the all-powerful root user. [p] The only difference is a few lines in one file. [p] By the end of this episode, you'll know exactly which lines, and why. [pp]",
+       "row": 2
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Quick ==question==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "Have you ever built a container image yourself?\nYes, no, or \"copied a Dockerfile and hoped\"?",
+       "size": 58
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 620,
+       "text": "💬  tell me in the comments below"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick question first. [p] Have you ever built a container image yourself? [p] Yes, no, or copied a Dockerfile from the internet and hoped for the best? [p] Be honest, in the comments. [pp]",
+       "show": [
+        "q",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "==Containers==, hands-on",
+     "size": 128,
+     "sub": "Kubernetes from zero · Episode 2",
+     "chips": [
+      {
+       "t": "Image vs container",
+       "icon": "?",
+       "color": "blue"
+      },
+      {
+       "t": "Dockerfile",
+       "icon": "DF",
+       "color": "teal"
+      },
+      {
+       "t": "Build and run",
+       "icon": ">_",
+       "color": "orange"
+      },
+      {
+       "t": "Layers",
+       "icon": "L",
+       "color": "purple"
+      },
+      {
+       "t": "Smaller, safer",
+       "icon": "S",
+       "color": "yellow"
+      },
+      {
+       "t": "Registries",
+       "icon": "R",
+       "color": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Welcome to episode two of Kubernetes from zero. [p] Last time, we said a container is your app plus everything it needs. [p] Today, we build one. [p]"
+      },
+      {
+       "say": "The difference between an image and a container, [p]",
+       "lit": 0
+      },
+      {
+       "say": "the Dockerfile, [p]",
+       "lit": 1
+      },
+      {
+       "say": "building and running it, [p]",
+       "lit": 2
+      },
+      {
+       "say": "layers, [p]",
+       "lit": 3
+      },
+      {
+       "say": "how to make it smaller and safer, [p]",
+       "lit": 4
+      },
+      {
+       "say": "and how to share it through a registry. [p] Every output you see is real. [pp]",
+       "lit": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Image vs container",
+   "tag": "IMAGE",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Image = the ==recipe==. Container = the ==dish==.",
+     "nodes": [
+      {
+       "id": "df",
+       "x": 260,
+       "y": 430,
+       "w": 400,
+       "icon": "DF",
+       "color": "teal",
+       "label": "Dockerfile",
+       "sub": "instructions you write",
+       "size": 36
+      },
+      {
+       "id": "img",
+       "x": 860,
+       "y": 430,
+       "w": 440,
+       "icon": "IMG",
+       "color": "blue",
+       "label": "Image",
+       "sub": "a frozen, read-only package",
+       "size": 36
+      },
+      {
+       "id": "c1",
+       "x": 1560,
+       "y": 270,
+       "w": 420,
+       "icon": "C",
+       "color": "orange",
+       "label": "Container 1",
+       "sub": "a running copy",
+       "size": 34
+      },
+      {
+       "id": "c2",
+       "x": 1560,
+       "y": 430,
+       "w": 420,
+       "icon": "C",
+       "color": "orange",
+       "label": "Container 2",
+       "sub": "a running copy",
+       "size": 34
+      },
+      {
+       "id": "c3",
+       "x": 1560,
+       "y": 590,
+       "w": 420,
+       "icon": "C",
+       "color": "orange",
+       "label": "Container 3",
+       "sub": "a running copy",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "df",
+       "to": "img",
+       "dx1": 200,
+       "dx2": -220,
+       "label": "build"
+      },
+      {
+       "from": "img",
+       "to": "c1",
+       "dx1": 220,
+       "dx2": -210,
+       "dy1": -30,
+       "label": "run"
+      },
+      {
+       "from": "img",
+       "to": "c2",
+       "dx1": 220,
+       "dx2": -210
+      },
+      {
+       "from": "img",
+       "to": "c3",
+       "dx1": 220,
+       "dx2": -210,
+       "dy1": 30
+      }
+     ],
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "chip",
+       "x": 640,
+       "y": 580,
+       "text": "never changes once built"
+      },
+      {
+       "id": "n2",
+       "kind": "chip",
+       "x": 1180,
+       "y": 720,
+       "text": "each one starts from the same image"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 200,
+       "y": 800,
+       "text": "one recipe. as many dishes as you need.",
+       "size": 54
+      }
+     ],
+     "lines": [
+      {
+       "say": "Two words get mixed up all the time: image, and container. [p] Think of a kitchen. [p] The Dockerfile is the set of instructions you write. [p]",
+       "show": [
+        "df"
+       ],
+       "hot": "df"
+      },
+      {
+       "say": "You build it, and you get an image. [p] An image is like a recipe card that's been laminated. [p] Everything needed is written down, and it never changes once it's built. [p]",
+       "show": [
+        "img",
+        "df>img",
+        "n1"
+       ],
+       "hot": "img"
+      },
+      {
+       "say": "A container is the dish you cook from it. [p] A running copy of the image. [p] And from one image, you can run as many containers as you like. [p] Every one starts exactly the same. [p]",
+       "show": [
+        "c1",
+        "c2",
+        "c3",
+        "img>c1",
+        "img>c2",
+        "img>c3",
+        "n2"
+       ],
+       "hot": "c2"
+      },
+      {
+       "say": "Remember episode one, when Kubernetes ran three copies of Kartly? [p] That was one image, and three containers. [pp]",
+       "show": [
+        "h"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The Dockerfile, line by line",
+   "tag": "DOCKERFILE",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Kartly's Dockerfile, ==line by line==",
+     "split": 900,
+     "editor": {
+      "file": "Dockerfile",
+      "size": 30,
+      "lines": [
+       {
+        "t": "FROM node:22-alpine",
+        "at": 0
+       },
+       {
+        "t": "WORKDIR /app",
+        "at": 1
+       },
+       {
+        "t": "COPY package.json .",
+        "at": 2
+       },
+       {
+        "t": "COPY server.js .",
+        "at": 2
+       },
+       {
+        "t": "USER node",
+        "at": 3
+       },
+       {
+        "t": "EXPOSE 3000",
+        "at": 4
+       },
+       {
+        "t": "CMD [\"node\", \"server.js\"]",
+        "at": 5
+       }
+      ]
+     },
+     "terminal": {
+      "title": "in plain words",
+      "size": 25,
+      "lines": [
+       {
+        "t": "FROM     start from a ready base:",
+        "kind": "ok",
+        "at": 0
+       },
+       {
+        "t": "         Node.js 22 on Alpine Linux",
+        "kind": "out",
+        "at": 0
+       },
+       {
+        "t": "WORKDIR  make /app, and work in it",
+        "kind": "ok",
+        "at": 1
+       },
+       {
+        "t": "COPY     put our 2 files inside",
+        "kind": "ok",
+        "at": 2
+       },
+       {
+        "t": "USER     don't run as root",
+        "kind": "ok",
+        "at": 3
+       },
+       {
+        "t": "EXPOSE   the app listens on 3000",
+        "kind": "ok",
+        "at": 4
+       },
+       {
+        "t": "         (a note, it opens nothing)",
+        "kind": "dim",
+        "at": 4
+       },
+       {
+        "t": "CMD      what to run at start",
+        "kind": "ok",
+        "at": 5
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's Kartly's Dockerfile. [p] Seven lines. [p] Let's read it like a recipe. [p] FROM says what to start with. [p] We don't build an operating system ourselves. [p] We start from a ready base: Node.js twenty-two, on Alpine Linux, a very small Linux. [p]",
+       "hl": [
+        0,
+        0
+       ]
+      },
+      {
+       "say": "WORKDIR creates a folder called app, and works inside it. [p]",
+       "hl": [
+        1,
+        1
+       ]
+      },
+      {
+       "say": "COPY puts our files inside the image. [p] Notice we copy just the two files the app needs. [p] Not everything in the folder. [p] We'll see why that matters soon. [p]",
+       "hl": [
+        2,
+        3
+       ]
+      },
+      {
+       "say": "USER node means the app runs as a normal user, not as root, the all-powerful admin. [p] If someone ever breaks into the app, they get far less power. [p]",
+       "hl": [
+        4,
+        4
+       ]
+      },
+      {
+       "say": "EXPOSE says the app listens on port three thousand. [p] It's a note for humans and tools. [p] On its own, it opens nothing. [p]",
+       "hl": [
+        5,
+        5
+       ]
+      },
+      {
+       "say": "And CMD is what runs when a container starts: node, server dot j s. [p] That's it. [p] A complete recipe. [pp]",
+       "hl": [
+        6,
+        6
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Build and run",
+   "tag": "BUILD & RUN",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Build it. ==Run it.==",
+     "split": 780,
+     "editor": {
+      "file": "you type",
+      "size": 25,
+      "lines": [
+       {
+        "t": "docker build -t kartly-web:1.0 .",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "docker run -d --name kartly \\",
+        "at": 1
+       },
+       {
+        "t": "  -p 8080:3000 kartly-web:1.0",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "curl localhost:8080",
+        "at": 2
+       },
+       {
+        "t": "",
+        "at": 3
+       },
+       {
+        "t": "docker ps",
+        "at": 3
+       },
+       {
+        "t": "docker logs kartly",
+        "at": 3
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output · Docker 28",
+      "size": 21,
+      "lines": [
+       {
+        "t": "sha256:e838fd856015550341e5c4f7...",
+        "kind": "ok",
+        "at": 0,
+        "d": 35
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "c92ef3cade6acd8657f333b7a272a3a8...",
+        "kind": "ok",
+        "at": 1,
+        "d": 35
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "{\"shop\":\"Kartly\",\"status\":\"open\",",
+        "kind": "ok",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": " \"host\":\"c92ef3cade6a\"}",
+        "kind": "ok",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "",
+        "at": 3
+       },
+       {
+        "t": "NAMES    IMAGE           STATUS",
+        "kind": "dim",
+        "at": 3
+       },
+       {
+        "t": "kartly   kartly-web:1.0  Up 2 seconds",
+        "kind": "out",
+        "at": 3,
+        "d": 30
+       },
+       {
+        "t": "Kartly listening on 3000",
+        "kind": "out",
+        "at": 3,
+        "d": 30
+       },
+       {
+        "t": "# long IDs shortened to fit",
+        "kind": "dim",
+        "at": 3
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now let's cook. [p] Docker build reads the Dockerfile, and makes the image. [p] Dash t gives it a name and a version: kartly web, version one point oh. [p] The long code that comes back is the image's fingerprint. [p]",
+       "hl": [
+        0,
+        0
+       ]
+      },
+      {
+       "say": "Docker run starts a container from it. [p] Dash d runs it in the background. [p] And dash p, eight thousand eighty, colon, three thousand, connects a door on our machine to the door inside the container. [p] More on that in a second. [p]",
+       "hl": [
+        2,
+        3
+       ]
+      },
+      {
+       "say": "Let's knock on the door. [p] Kartly answers: shop open. [p] And look at host. [p] That's the container's own name. [p] It thinks it's a whole computer by itself. [p]",
+       "hl": [
+        5,
+        5
+       ]
+      },
+      {
+       "say": "Docker p s lists running containers. [p] And docker logs shows what the app printed. [p] Kartly listening on three thousand. [p] Our first container, running. [pp]",
+       "hl": [
+        7,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Ports: the ==hotel extension== trick",
+     "groups": [
+      {
+       "id": "g",
+       "x": 760,
+       "y": 280,
+       "w": 1000,
+       "h": 360,
+       "label": "YOUR MACHINE",
+       "color": "teal"
+      }
+     ],
+     "nodes": [
+      {
+       "id": "you",
+       "x": 300,
+       "y": 460,
+       "w": 360,
+       "icon": "U",
+       "color": "orange",
+       "label": "Browser",
+       "sub": "localhost:8080",
+       "size": 36
+      },
+      {
+       "id": "p",
+       "x": 1000,
+       "y": 460,
+       "w": 360,
+       "icon": "8080",
+       "color": "yellow",
+       "label": "Port 8080",
+       "sub": "the hotel's front desk",
+       "size": 34
+      },
+      {
+       "id": "c",
+       "x": 1500,
+       "y": 460,
+       "w": 400,
+       "icon": "C",
+       "color": "blue",
+       "label": "Container",
+       "sub": "app on port 3000 · room 3000",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "you",
+       "to": "p",
+       "dx1": 180,
+       "dx2": -180
+      },
+      {
+       "from": "p",
+       "to": "c",
+       "dx1": 180,
+       "dx2": -200
+      }
+     ],
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "chip",
+       "x": 760,
+       "y": 700,
+       "text": "outside : inside  →  8080 : 3000"
+      },
+      {
+       "id": "n2",
+       "kind": "ok",
+       "x": 760,
+       "y": 770,
+       "text": "10 containers can all use 3000 inside, on different outside ports"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Ports confuse a lot of people, so here's a picture. [p] A container is like a hotel room, with its own room number. [p] Our app listens in room three thousand. [p]",
+       "show": [
+        "c",
+        "g"
+       ],
+       "hot": "c"
+      },
+      {
+       "say": "But visitors can't walk straight into a room. [p] They call the front desk, on port eight thousand eighty, [p]",
+       "show": [
+        "you",
+        "p",
+        "you>p"
+       ],
+       "hot": "p"
+      },
+      {
+       "say": "and the front desk puts them through to room three thousand. [p] That's what dash p eight thousand eighty colon three thousand means. [p] Outside, colon, inside. [p]",
+       "show": [
+        "p>c",
+        "n1"
+       ],
+       "hot": "c"
+      },
+      {
+       "say": "And because every room is separate, ten containers can all use port three thousand inside, each with a different front desk number outside. [pp]",
+       "show": [
+        "n2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Layers",
+   "tag": "LAYERS",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "An image is a stack of ==layers==",
+     "split": 700,
+     "editor": {
+      "file": "you type",
+      "size": 25,
+      "lines": [
+       {
+        "t": "docker history kartly-web:1.0",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "-> our 2 lines, on top",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "-> Node.js itself",
+        "at": 2
+       },
+       {
+        "t": "",
+        "at": 3
+       },
+       {
+        "t": "-> Alpine Linux, at the bottom",
+        "at": 3
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output · newest layer first",
+      "size": 21,
+      "lines": [
+       {
+        "t": "CREATED BY                        SIZE",
+        "kind": "dim",
+        "at": 0
+       },
+       {
+        "t": "CMD [\"node\" \"server.js\"]          0B",
+        "kind": "out",
+        "at": 0,
+        "d": 20
+       },
+       {
+        "t": "USER node                         0B",
+        "kind": "out",
+        "at": 0,
+        "d": 20
+       },
+       {
+        "t": "COPY server.js .                  318B",
+        "kind": "ok",
+        "at": 1,
+        "d": 25
+       },
+       {
+        "t": "COPY package.json .               108B",
+        "kind": "ok",
+        "at": 1,
+        "d": 25
+       },
+       {
+        "t": "WORKDIR /app                      0B",
+        "kind": "out",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "RUN apk add --no-cache ...        5.37MB",
+        "kind": "out",
+        "at": 2,
+        "d": 25
+       },
+       {
+        "t": "RUN addgroup -g 1000 node && ...  154MB",
+        "kind": "err",
+        "at": 2,
+        "d": 25
+       },
+       {
+        "t": "ADD alpine-minirootfs-3.25.0 ...  8.46MB",
+        "kind": "out",
+        "at": 3,
+        "d": 25
+       },
+       {
+        "t": "# some rows hidden to fit",
+        "kind": "dim",
+        "at": 3
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now, something most tutorials skip. [p] An image isn't one big blob. [p] It's a stack of layers, and docker history shows them, newest on top. [p]",
+       "hl": [
+        0,
+        0
+       ]
+      },
+      {
+       "say": "At the top, our own lines. [p] Our two files: three hundred and eighteen bytes, and one hundred and eight bytes. [p] Tiny. [p]",
+       "hl": [
+        2,
+        2
+       ]
+      },
+      {
+       "say": "Below that, Node.js itself, from the base image. [p] That's the big one: one hundred and fifty-four megabytes. [p]",
+       "hl": [
+        4,
+        4
+       ]
+      },
+      {
+       "say": "And at the very bottom, Alpine Linux: just eight and a half megabytes. [p] Our app is a few hundred bytes. [p] Nearly everything else is what we chose in the FROM line. [pp]",
+       "hl": [
+        6,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Why layers make you ==fast==",
+     "nodes": [
+      {
+       "id": "l1",
+       "x": 560,
+       "y": 300,
+       "w": 620,
+       "icon": "4",
+       "color": "orange",
+       "label": "COPY server.js",
+       "sub": "changes every release",
+       "size": 34
+      },
+      {
+       "id": "l2",
+       "x": 560,
+       "y": 430,
+       "w": 620,
+       "icon": "3",
+       "color": "yellow",
+       "label": "COPY package.json",
+       "sub": "changes sometimes",
+       "size": 34
+      },
+      {
+       "id": "l3",
+       "x": 560,
+       "y": 560,
+       "w": 620,
+       "icon": "2",
+       "color": "teal",
+       "label": "Node.js",
+       "sub": "changes rarely",
+       "size": 34
+      },
+      {
+       "id": "l4",
+       "x": 560,
+       "y": 690,
+       "w": 620,
+       "icon": "1",
+       "color": "blue",
+       "label": "Alpine Linux",
+       "sub": "changes rarely",
+       "size": 34
+      }
+     ],
+     "notes": [
+      {
+       "id": "a",
+       "kind": "ok",
+       "x": 960,
+       "y": 520,
+       "text": "unchanged layers: reused from cache"
+      },
+      {
+       "id": "b",
+       "kind": "ok",
+       "x": 960,
+       "y": 590,
+       "text": "shared across images: stored once"
+      },
+      {
+       "id": "c",
+       "kind": "warn",
+       "x": 960,
+       "y": 300,
+       "text": "a changed layer rebuilds it, and every layer above"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 960,
+       "y": 750,
+       "text": "slow-changing things at the bottom.\nyour code at the top.",
+       "size": 48
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of layers as clear plastic sheets, stacked on top of each other. [p] Each Dockerfile step adds a sheet. [p]",
+       "show": [
+        "l4",
+        "l3",
+        "l2",
+        "l1"
+       ]
+      },
+      {
+       "say": "Here's why it matters. [p] When you build again, Docker reuses every layer that didn't change. [p] And if ten images share the same Node.js layer, it's stored and downloaded only once. [p]",
+       "show": [
+        "a",
+        "b"
+       ],
+       "hot": "l3"
+      },
+      {
+       "say": "But when a layer changes, that layer, and every layer above it, gets rebuilt. [p]",
+       "show": [
+        "c"
+       ],
+       "hot": "l1"
+      },
+      {
+       "say": "So the rule is simple. [p] Put slow-changing things at the bottom, and your code, which changes every day, at the top. [p] Builds go from minutes, to seconds. [pp]",
+       "show": [
+        "h"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Smaller and safer",
+   "tag": "SMALLER",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xmistakes",
+     "cards": [
+      {
+       "k": "MISTAKE #1",
+       "t": "FROM node:22 · a ==full Linux== you don't need"
+      },
+      {
+       "k": "MISTAKE #2",
+       "t": "COPY . . · copies ==everything==, even secrets"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, back to our big image. [p] Here's what that one point one three gigabyte Dockerfile did wrong. [p] Three mistakes you'll see everywhere. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "One. [p] From node twenty-two, the full version. [p] It's built on a complete Debian Linux, with compilers and tools your app never uses at runtime. [p] More to download, more to store, and more software that could have security holes. [p]",
+       "reveal": 1,
+       "stamp": 0
+      },
+      {
+       "say": "Two. [p] Copy dot dot. [p] Copy everything in the folder. [p] Your git history, test files, and the scariest one: a dot env file with passwords. [p] Now they're inside the image, for anyone who pulls it. [p] At minimum, add a dot docker ignore file. [p] Better, copy only what the app needs. [p]",
+       "reveal": 2,
+       "stamp": 1
+      },
+      {
+       "say": "Three. [p] No user line. [p] So the app runs as root. [p] Our good image runs as the user node. [p] We checked: who am I, inside the container, says node. [pp]",
+       "show": [
+        "r"
+       ]
+      }
+     ],
+     "notes": [
+      {
+       "id": "r",
+       "kind": "hand",
+       "x": 160,
+       "y": 790,
+       "text": "and #3: no USER line, so it runs as root.",
+       "size": 54
+      }
+     ]
+    },
+    {
+     "type": "xtable",
+     "title": "Big vs small: ==the real numbers==",
+     "head": [
+      "",
+      "kartly-web:big",
+      "kartly-web:1.0"
+     ],
+     "colors": [
+      "",
+      "orange",
+      "teal"
+     ],
+     "colW": [
+      320,
+      680,
+      680
+     ],
+     "rows": [
+      [
+       "BASE",
+       "node:22 (Debian, full)",
+       "node:22-alpine (Alpine)"
+      ],
+      [
+       "FILES COPIED",
+       "Everything in the folder",
+       "package.json, server.js"
+      ],
+      [
+       "RUNS AS",
+       "root",
+       "node"
+      ],
+      [
+       "IMAGE SIZE",
+       "1.13 GB",
+       "168 MB"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "Side by side. [p] The big one starts from full Debian. [p] The small one, from Alpine. [p]",
+       "row": 1
+      },
+      {
+       "say": "The big one copies everything. [p] The small one, just two files. [p]",
+       "row": 2
+      },
+      {
+       "say": "One runs as root. [p] One doesn't. [p]",
+       "row": 3
+      },
+      {
+       "say": "And the result, measured: one point one three gigabytes, against one hundred and sixty-eight megabytes. [p] Every node in your cluster downloads that image. [p] Smaller means faster starts, faster scaling on sale night, and less to attack. [pp]",
+       "row": 4
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Your ==turn==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "How big is the biggest image in your project?\nCheck with: docker images",
+       "size": 60
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 600,
+       "text": "💬  post the number in the comments: let's see who wins"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Your turn. [p] How big is the biggest image in your project? [p] Run docker images, and post the number in the comments. [p] Let's see who has the biggest one. [pp]",
+       "show": [
+        "q",
+        "c"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Sharing images: registries",
+   "tag": "REGISTRY",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "A registry is a ==library== for images",
+     "nodes": [
+      {
+       "id": "dev",
+       "x": 300,
+       "y": 430,
+       "w": 400,
+       "icon": "U",
+       "color": "orange",
+       "label": "Your laptop or CI",
+       "sub": "builds the image",
+       "size": 34
+      },
+      {
+       "id": "reg",
+       "x": 960,
+       "y": 430,
+       "w": 480,
+       "icon": "R",
+       "color": "purple",
+       "label": "Registry",
+       "sub": "stores images by name:tag",
+       "size": 36
+      },
+      {
+       "id": "k",
+       "x": 1620,
+       "y": 430,
+       "w": 420,
+       "icon": "K8s",
+       "color": "blue",
+       "label": "Kubernetes nodes",
+       "sub": "pull and run them",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "dev",
+       "to": "reg",
+       "dx1": 200,
+       "dx2": -240,
+       "label": "push"
+      },
+      {
+       "from": "reg",
+       "to": "k",
+       "dx1": 240,
+       "dx2": -210,
+       "label": "pull"
+      }
+     ],
+     "notes": [
+      {
+       "id": "r1",
+       "kind": "chip",
+       "x": 720,
+       "y": 580,
+       "text": "Docker Hub · Amazon ECR · GitHub Container Registry"
+      },
+      {
+       "id": "t1",
+       "kind": "chip",
+       "x": 720,
+       "y": 650,
+       "text": "kartly-web:1.0  =  name : tag (version)"
+      },
+      {
+       "id": "t2",
+       "kind": "warn",
+       "x": 720,
+       "y": 720,
+       "text": ":latest is just a label, not \"newest\". pin real versions."
+      }
+     ],
+     "lines": [
+      {
+       "say": "One last piece. [p] You built the image on your machine. [p] How do Kubernetes nodes get it? [p] Through a registry: a library for images. [p]",
+       "show": [
+        "dev",
+        "reg"
+       ],
+       "hot": "reg"
+      },
+      {
+       "say": "You push the image to the registry, [p] and the nodes pull it, whenever they need to start a container. [p]",
+       "show": [
+        "k",
+        "dev>reg",
+        "reg>k"
+       ],
+       "hot": "k"
+      },
+      {
+       "say": "Popular registries are Docker Hub, Amazon E C R on AWS, and GitHub Container Registry. [p]",
+       "show": [
+        "r1"
+       ]
+      },
+      {
+       "say": "Images are named like this: name, colon, tag. [p] The tag is usually the version. [p] One warning. [p] The tag latest is just a label. [p] It doesn't mean newest, and it can point to different things on different days. [p] Pin real version numbers. [pp]",
+       "show": [
+        "t1",
+        "t2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Push, delete, pull, ==run anywhere==",
+     "split": 820,
+     "editor": {
+      "file": "you type",
+      "size": 23,
+      "lines": [
+       {
+        "t": "docker tag kartly-web:1.0 \\",
+        "at": 0
+       },
+       {
+        "t": "  localhost:5000/kartly-web:1.0",
+        "at": 0
+       },
+       {
+        "t": "docker push localhost:5000/kartly-web:1.0",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "docker rmi localhost:5000/kartly-web:1.0 \\",
+        "at": 1
+       },
+       {
+        "t": "  kartly-web:1.0",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "docker pull localhost:5000/kartly-web:1.0",
+        "at": 2
+       },
+       {
+        "t": "docker run -d -p 8081:3000 \\",
+        "at": 2
+       },
+       {
+        "t": "  localhost:5000/kartly-web:1.0",
+        "at": 2
+       },
+       {
+        "t": "curl localhost:8081",
+        "at": 2
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output · a registry on this machine",
+      "size": 20,
+      "lines": [
+       {
+        "t": "f06a042ab2cd: Pushed",
+        "kind": "ok",
+        "at": 0,
+        "d": 25
+       },
+       {
+        "t": "203675d3ec1c: Pushed",
+        "kind": "ok",
+        "at": 0,
+        "d": 25
+       },
+       {
+        "t": "1.0: digest: sha256:5b668fc1f16e...",
+        "kind": "ok",
+        "at": 0,
+        "d": 25
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "Untagged: kartly-web:1.0",
+        "kind": "err",
+        "at": 1,
+        "d": 25
+       },
+       {
+        "t": "Deleted: sha256:e838fd856015...",
+        "kind": "err",
+        "at": 1,
+        "d": 25
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "Status: Downloaded newer image for",
+        "kind": "ok",
+        "at": 2,
+        "d": 25
+       },
+       {
+        "t": "  localhost:5000/kartly-web:1.0",
+        "kind": "ok",
+        "at": 2,
+        "d": 25
+       },
+       {
+        "t": "{\"shop\":\"Kartly\",\"status\":\"open\",",
+        "kind": "ok",
+        "at": 2,
+        "d": 25
+       },
+       {
+        "t": " \"host\":\"4b7ab68d5bc0\"}",
+        "kind": "ok",
+        "at": 2,
+        "d": 25
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Let's prove it works. [p] We run a small registry on this machine, tag the image with the registry's address, and push it. [p] Each layer is uploaded, and the registry gives back a digest: a fingerprint that can never change. [p]",
+       "hl": [
+        0,
+        2
+       ]
+      },
+      {
+       "say": "Now we delete the image from our machine completely. [p] Gone. [p]",
+       "hl": [
+        4,
+        5
+       ]
+      },
+      {
+       "say": "Pull it back from the registry, run it, and knock on the door. [p] Kartly is open again, in a brand-new container, with a new host name. [p] That's exactly what a Kubernetes node does, every time it starts your app. [pp]",
+       "hl": [
+        7,
+        10
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Checklist and what's next",
+   "tag": "NEXT",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xcheck",
+     "title": "5 rules for ==good images==",
+     "listTitle": "IMAGE CHECKLIST",
+     "items": [
+      {
+       "t": "Small base image",
+       "sub": "alpine, slim or distroless, not the full one",
+       "icon": "1",
+       "color": "teal"
+      },
+      {
+       "t": "Copy only what runs",
+       "sub": "plus a .dockerignore: never ship .env",
+       "icon": "2",
+       "color": "orange"
+      },
+      {
+       "t": "Never run as root",
+       "sub": "add a USER line",
+       "icon": "3",
+       "color": "red"
+      },
+      {
+       "t": "Pin versions, not :latest",
+       "sub": "node:22-alpine, kartly-web:1.0",
+       "icon": "4",
+       "color": "yellow"
+      },
+      {
+       "t": "Slow layers first",
+       "sub": "your code last, for fast builds",
+       "icon": "5",
+       "color": "blue"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Five rules to take away. [p] One. [p] Use a small base image: alpine, slim, or distroless. [p]",
+       "item": 1
+      },
+      {
+       "say": "Two. [p] Copy only what the app needs to run, and add a dot docker ignore. [p] Never ship your dot env file. [p]",
+       "item": 2
+      },
+      {
+       "say": "Three. [p] Never run as root. [p] Add a user line. [p]",
+       "item": 3
+      },
+      {
+       "say": "Four. [p] Pin real versions. [p] Not latest. [p]",
+       "item": 4
+      },
+      {
+       "say": "And five. [p] Slow-changing layers first, your code last. [pp]",
+       "item": 5
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Finding this ==useful==?",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "s",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "==Subscribe== to follow Kubernetes from zero",
+       "size": 64
+      },
+      {
+       "id": "n",
+       "kind": "chip",
+       "x": 110,
+       "y": 520,
+       "text": "next: episode 3 · inside a Kubernetes cluster"
+      }
+     ],
+     "lines": [
+      {
+       "say": "If this helped, subscribe for the rest of the series. [p] Next time, episode three. [p] We open up a Kubernetes cluster, and see what each part does, when you type one command. [pp]",
+       "show": [
+        "s",
+        "n"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "So, ==recap==",
+     "notes": [
+      {
+       "id": "a",
+       "kind": "big",
+       "x": 110,
+       "y": 250,
+       "text": "Dockerfile → build → ==image== → run → ==container==",
+       "size": 50
+      },
+      {
+       "id": "b",
+       "kind": "big",
+       "x": 110,
+       "y": 350,
+       "text": "-p outside:inside connects the ports",
+       "size": 50
+      },
+      {
+       "id": "c",
+       "kind": "big",
+       "x": 110,
+       "y": 450,
+       "text": "Images are layers. Slow ones first.",
+       "size": 50
+      },
+      {
+       "id": "d",
+       "kind": "big",
+       "x": 110,
+       "y": 550,
+       "text": "Small base, few files, no root: 1.13 GB → 168 MB",
+       "size": 50
+      },
+      {
+       "id": "e",
+       "kind": "big",
+       "x": 110,
+       "y": 650,
+       "text": "Registries: push once, pull anywhere",
+       "size": 50
+      },
+      {
+       "id": "f",
+       "kind": "chip",
+       "x": 110,
+       "y": 790,
+       "text": "💬  What should episode 3 explain really well? Tell me below  ·  cloudfumes.com"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, let's recap. [p] You write a Dockerfile, build it into an image, and run the image as containers. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Dash p, outside colon inside, connects the ports. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Images are layers, so put slow-changing ones first. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "A small base, only the files you need, and no root, took Kartly from one point one three gigabytes, to one hundred and sixty-eight megabytes. [p]",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "And registries let you push once, and pull anywhere. [p]",
+       "show": [
+        "e"
+       ]
+      },
+      {
+       "say": "Before you go. [p] What should episode three explain really well? [p] Tell me in the comments. [p] And if your team wants its images and pipelines reviewed, that's what we do at CloudFumes. [p] See you in episode three. [pp]",
+       "show": [
+        "f"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
