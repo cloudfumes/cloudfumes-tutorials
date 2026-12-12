@@ -1,0 +1,7 @@
+0:00 Sale night, 2 AM
+1:00 The old way
+1:26 Containers, the shipping box
+2:36 The new problem
+3:15 Kubernetes, the harbour master
+4:42 A real cluster, live
+5:53 When you need it, and what's next
