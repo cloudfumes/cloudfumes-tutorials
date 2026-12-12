@@ -1,0 +1,1396 @@
+{
+ "slug": "kubernetes-from-zero-01-why-it-exists",
+ "title": "Kubernetes from zero, episode 1: why it exists",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 1.0,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "CONTAINERS",
+  "NEW PROBLEM",
+  "KUBERNETES",
+  "LIVE",
+  "NEXT"
+ ],
+ "chapters": [
+  {
+   "label": "Sale night, 2 AM",
+   "tag": "COLD OPEN",
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Sale night, ==2 AM==",
+     "nodes": [
+      {
+       "id": "srv",
+       "x": 520,
+       "y": 420,
+       "w": 520,
+       "icon": "S",
+       "color": "red",
+       "label": "Kartly's one server",
+       "sub": "the website, the shop, everything",
+       "size": 38
+      }
+     ],
+     "notes": [
+      {
+       "id": "a",
+       "kind": "warn",
+       "x": 940,
+       "y": 280,
+       "text": "traffic jumps 10× in an hour"
+      },
+      {
+       "id": "b",
+       "kind": "warn",
+       "x": 940,
+       "y": 350,
+       "text": "the server runs out of memory, and stops"
+      },
+      {
+       "id": "c",
+       "kind": "warn",
+       "x": 940,
+       "y": 420,
+       "text": "the site is down. orders stop."
+      },
+      {
+       "id": "d",
+       "kind": "warn",
+       "x": 940,
+       "y": 490,
+       "text": "someone's phone rings at 2 AM"
+      },
+      {
+       "id": "e",
+       "kind": "warn",
+       "x": 940,
+       "y": 560,
+       "text": "they log in, restart it by hand, and hope"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 200,
+       "y": 760,
+       "text": "what if the system fixed itself, before anyone woke up?",
+       "size": 54
+      }
+     ],
+     "lines": [
+      {
+       "say": "It's sale night at Kartly, our online store. [p] Everything runs on one server. [p]",
+       "show": [
+        "srv"
+       ],
+       "hot": "srv"
+      },
+      {
+       "say": "At midnight, traffic jumps ten times in an hour. [p] The server runs out of memory, [p] and stops. [p]",
+       "show": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "say": "The site is down. [p] Orders stop. [p] And at two in the morning, someone's phone rings. [p]",
+       "show": [
+        "c",
+        "d"
+       ]
+      },
+      {
+       "say": "They log in, restart it by hand, and hope it holds until morning. [p]",
+       "show": [
+        "e"
+       ]
+      },
+      {
+       "say": "Now imagine a system that notices the problem, starts a fresh copy, and adds more copies when traffic grows. [p] Before anyone wakes up. [p] That's what Kubernetes does. [pp]",
+       "show": [
+        "h"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Quick ==question==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "Where are you with Kubernetes today?\nNever touched it, using it at work, or running it in production?",
+       "size": 58
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 620,
+       "text": "💬  tell me in the comments below"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick question before we start. [p] Where are you with Kubernetes today? [p] Never touched it, using it at work, or running it in production? [p] Tell me in the comments. [p] It helps me pitch the next episodes at the right level. [pp]",
+       "show": [
+        "q",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "==Kubernetes== from zero",
+     "size": 132,
+     "sub": "Episode 1 · Why it exists, explained so anyone can follow",
+     "chips": [
+      {
+       "t": "The problem",
+       "icon": "!",
+       "color": "red"
+      },
+      {
+       "t": "Containers",
+       "icon": "C",
+       "color": "teal"
+      },
+      {
+       "t": "The new problem",
+       "icon": "?",
+       "color": "yellow"
+      },
+      {
+       "t": "Kubernetes",
+       "icon": "K8s",
+       "color": "blue"
+      },
+      {
+       "t": "Live demo",
+       "icon": ">_",
+       "color": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "This is Kubernetes from zero. [p] A full series, from the very basics to running it in production. [p] Episode one: why it exists. [p]"
+      },
+      {
+       "say": "We'll start with the problem, [p]",
+       "lit": 0
+      },
+      {
+       "say": "then containers, [p]",
+       "lit": 1
+      },
+      {
+       "say": "the new problem containers created, [p]",
+       "lit": 2
+      },
+      {
+       "say": "how Kubernetes solves it, [p]",
+       "lit": 3
+      },
+      {
+       "say": "and then a real cluster, live. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The old way",
+   "tag": "PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xmistakes",
+     "cards": [
+      {
+       "k": "OLD WAY #1",
+       "t": "\"It works on ==my machine==\""
+      },
+      {
+       "k": "OLD WAY #2",
+       "t": "Many apps, ==one server==, one crash"
+      }
+     ],
+     "notes": [
+      {
+       "id": "n",
+       "kind": "hand",
+       "x": 160,
+       "y": 790,
+       "text": "the code was fine. the environment wasn't.",
+       "size": 54
+      }
+     ],
+     "lines": [
+      {
+       "say": "So how did apps run before all this? [p] Two problems came up again and again. [p]",
+       "reveal": 0
+      },
+      {
+       "say": "One. [p] It works on my machine. [p] The developer's laptop has one version of a library, the server has another, and the app breaks in production. [p]",
+       "reveal": 1,
+       "stamp": 0
+      },
+      {
+       "say": "Two. [p] Many apps share one server. [p] One app uses too much memory, and takes the others down with it. [p]",
+       "reveal": 2,
+       "stamp": 1
+      },
+      {
+       "say": "In both cases, the code was fine. [p] The environment around it wasn't. [pp]",
+       "show": [
+        "n"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Containers, the shipping box",
+   "tag": "CONTAINERS",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "The ==shipping container== idea",
+     "nodes": [
+      {
+       "id": "old",
+       "x": 480,
+       "y": 360,
+       "w": 640,
+       "icon": "?",
+       "color": "red",
+       "label": "Before: loose cargo",
+       "sub": "sacks, barrels, crates, every shape",
+       "size": 36
+      },
+      {
+       "id": "new",
+       "x": 1440,
+       "y": 360,
+       "w": 640,
+       "icon": "C",
+       "color": "teal",
+       "label": "After: one standard box",
+       "sub": "fits any ship, train or truck",
+       "size": 36
+      },
+      {
+       "id": "app",
+       "x": 1440,
+       "y": 660,
+       "w": 640,
+       "icon": "APP",
+       "color": "orange",
+       "label": "Software container",
+       "sub": "your app + everything it needs",
+       "size": 36
+      }
+     ],
+     "edges": [
+      {
+       "from": "old",
+       "to": "new",
+       "dx1": 320,
+       "dx2": -320
+      },
+      {
+       "from": "new",
+       "to": "app",
+       "dy1": 70,
+       "dy2": -70
+      }
+     ],
+     "notes": [
+      {
+       "id": "o1",
+       "kind": "warn",
+       "x": 180,
+       "y": 480,
+       "text": "slow to load, easy to break,\ndifferent at every port"
+      },
+      {
+       "id": "a1",
+       "kind": "chip",
+       "x": 180,
+       "y": 620,
+       "text": "code · runtime · libraries · settings"
+      },
+      {
+       "id": "a2",
+       "kind": "ok",
+       "x": 180,
+       "y": 690,
+       "text": "runs the same on a laptop, a server, or AWS"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's an idea from the real world. [p] Ships used to carry loose cargo. [p] Sacks, barrels, crates, every shape and size. [p] Loading was slow, things broke, and every port did it differently. [p]",
+       "show": [
+        "old",
+        "o1"
+       ],
+       "hot": "old"
+      },
+      {
+       "say": "Then came the shipping container. [p] One standard steel box. [p] The ship doesn't care what's inside. [p] It fits on any ship, any train, any truck. [p]",
+       "show": [
+        "new",
+        "old>new"
+       ],
+       "hot": "new"
+      },
+      {
+       "say": "A software container is the same idea. [p] You pack your app, together with everything it needs: the runtime, the libraries, the settings. [p]",
+       "show": [
+        "app",
+        "new>app",
+        "a1"
+       ],
+       "hot": "app"
+      },
+      {
+       "say": "And that box runs the same way on your laptop, on a server, or on AWS. [p] Goodbye, it works on my machine. [pp]",
+       "show": [
+        "a2"
+       ],
+       "hot": "app"
+      }
+     ]
+    },
+    {
+     "type": "xtable",
+     "title": "Virtual machine or ==container==?",
+     "head": [
+      "",
+      "Virtual machine",
+      "Container"
+     ],
+     "colors": [
+      "",
+      "purple",
+      "teal"
+     ],
+     "colW": [
+      300,
+      700,
+      700
+     ],
+     "rows": [
+      [
+       "CARRIES",
+       "A whole operating system",
+       "Just the app and its libraries"
+      ],
+      [
+       "SIZE",
+       "Usually gigabytes",
+       "Often megabytes"
+      ],
+      [
+       "STARTS IN",
+       "Usually minutes",
+       "Usually seconds"
+      ],
+      [
+       "LIKE",
+       "A separate house for each family",
+       "Flats sharing one building's foundation"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "You may ask, isn't that a virtual machine? [p] Not quite. [p] A virtual machine carries a whole operating system. [p] A container carries just the app and its libraries, and shares the server's operating system core. [p]",
+       "row": 1
+      },
+      {
+       "say": "So virtual machines are usually gigabytes. [p] Containers are often megabytes. [p]",
+       "row": 2
+      },
+      {
+       "say": "Virtual machines usually take minutes to start. [p] Containers usually take seconds. [p]",
+       "row": 3
+      },
+      {
+       "say": "Think of virtual machines as a separate house for each family. [p] Containers are flats, sharing one building's foundation. [p] Lighter, and much quicker to move in. [pp]",
+       "row": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The new problem",
+   "tag": "NEW PROBLEM",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Now Kartly has ==50 containers==",
+     "groups": [
+      {
+       "id": "g1",
+       "x": 140,
+       "y": 250,
+       "w": 500,
+       "h": 300,
+       "label": "SERVER 1",
+       "color": "teal"
+      },
+      {
+       "id": "g2",
+       "x": 710,
+       "y": 250,
+       "w": 500,
+       "h": 300,
+       "label": "SERVER 2",
+       "color": "teal"
+      },
+      {
+       "id": "g3",
+       "x": 1280,
+       "y": 250,
+       "w": 500,
+       "h": 300,
+       "label": "SERVER 3",
+       "color": "teal"
+      }
+     ],
+     "nodes": [
+      {
+       "id": "w1",
+       "x": 390,
+       "y": 340,
+       "w": 380,
+       "icon": "C",
+       "color": "orange",
+       "label": "web × 6",
+       "size": 32
+      },
+      {
+       "id": "c1",
+       "x": 390,
+       "y": 460,
+       "w": 380,
+       "icon": "C",
+       "color": "purple",
+       "label": "cart × 4",
+       "size": 32
+      },
+      {
+       "id": "p2",
+       "x": 960,
+       "y": 340,
+       "w": 380,
+       "icon": "C",
+       "color": "yellow",
+       "label": "payments × 4",
+       "size": 32
+      },
+      {
+       "id": "s2",
+       "x": 960,
+       "y": 460,
+       "w": 380,
+       "icon": "C",
+       "color": "blue",
+       "label": "search × 5",
+       "size": 32
+      },
+      {
+       "id": "x3",
+       "x": 1530,
+       "y": 340,
+       "w": 380,
+       "icon": "C",
+       "color": "red",
+       "label": "web × 3 · crashed",
+       "size": 32
+      },
+      {
+       "id": "a3",
+       "x": 1530,
+       "y": 460,
+       "w": 380,
+       "icon": "C",
+       "color": "teal",
+       "label": "AI support bot × 2",
+       "size": 32
+      }
+     ],
+     "notes": [
+      {
+       "id": "q1",
+       "kind": "warn",
+       "x": 140,
+       "y": 620,
+       "text": "a container crashed: who restarts it?"
+      },
+      {
+       "id": "q2",
+       "kind": "warn",
+       "x": 140,
+       "y": 690,
+       "text": "a new one: which server has room?"
+      },
+      {
+       "id": "q3",
+       "kind": "warn",
+       "x": 140,
+       "y": 760,
+       "text": "traffic doubles: who adds copies?"
+      },
+      {
+       "id": "q4",
+       "kind": "warn",
+       "x": 1000,
+       "y": 620,
+       "text": "new version: how, without downtime?"
+      },
+      {
+       "id": "q5",
+       "kind": "warn",
+       "x": 1000,
+       "y": 690,
+       "text": "how does cart find payments?"
+      },
+      {
+       "id": "q6",
+       "kind": "warn",
+       "x": 1000,
+       "y": 760,
+       "text": "a whole server dies: then what?"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So Kartly moves to containers. [p] The website, the cart, payments, search, and an AI support bot. [p] Soon there are fifty containers, across several servers. [p]",
+       "show": [
+        "g1",
+        "g2",
+        "g3",
+        "w1",
+        "c1",
+        "p2",
+        "s2",
+        "x3",
+        "a3"
+       ]
+      },
+      {
+       "say": "And a new problem appears. [p] A container crashes. [p] Who restarts it? [p]",
+       "show": [
+        "q1"
+       ],
+       "hot": "x3"
+      },
+      {
+       "say": "You need a new one. [p] Which server has room? [p]",
+       "show": [
+        "q2"
+       ]
+      },
+      {
+       "say": "Traffic doubles. [p] Who adds more copies? [p]",
+       "show": [
+        "q3"
+       ],
+       "hot": "w1"
+      },
+      {
+       "say": "A new version is ready. [p] How do you swap it in, without taking the site down? [p]",
+       "show": [
+        "q4"
+       ]
+      },
+      {
+       "say": "How does the cart even find payments, when containers keep moving? [p]",
+       "show": [
+        "q5"
+       ],
+       "hot": "c1"
+      },
+      {
+       "say": "And if a whole server dies? [p] Doing all this by hand, with scripts, at two in the morning, doesn't scale. [p] Containers solved packing. [p] Now we need someone to run the port. [pp]",
+       "show": [
+        "q6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Kubernetes, the harbour master",
+   "tag": "KUBERNETES",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "Kubernetes = the ==helmsman==",
+     "notes": [
+      {
+       "id": "a",
+       "kind": "big",
+       "x": 110,
+       "y": 270,
+       "text": "Greek for ==helmsman==: the one who steers the ship",
+       "size": 54
+      },
+      {
+       "id": "b",
+       "kind": "big",
+       "x": 110,
+       "y": 380,
+       "text": "K8s = K + 8 letters + s",
+       "size": 54
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 510,
+       "text": "open-sourced by Google in 2014 · built on 15+ years of running containers at Google"
+      },
+      {
+       "id": "d",
+       "kind": "chip",
+       "x": 110,
+       "y": 580,
+       "text": "today: run by the Cloud Native Computing Foundation (CNCF)"
+      },
+      {
+       "id": "e",
+       "kind": "ok",
+       "x": 110,
+       "y": 680,
+       "text": "current release: Kubernetes 1.37 · three minor versions supported at a time"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes is Greek for helmsman. [p] The person who steers the ship. [p] Fitting, for a tool that steers containers. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "You'll often see it written K eight s. [p] That's K, then eight letters, then s. [p] Just a shortcut. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Google open-sourced it in twenty fourteen, built on more than fifteen years of running containers inside Google. [p] Today it's looked after by the Cloud Native Computing Foundation. [p]",
+       "show": [
+        "c",
+        "d"
+       ]
+      },
+      {
+       "say": "As I record this, the current release is Kubernetes one point thirty-seven, [p] and three minor versions are supported at any time. [p] We'll come back to why that matters, when we talk about upgrades. [pp]",
+       "show": [
+        "e"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "You say ==what==. Kubernetes does the ==how==.",
+     "nodes": [
+      {
+       "id": "you",
+       "x": 230,
+       "y": 420,
+       "w": 360,
+       "icon": "U",
+       "color": "orange",
+       "label": "You",
+       "sub": "\"3 copies of the web app\"",
+       "size": 36
+      },
+      {
+       "id": "cp",
+       "x": 920,
+       "y": 420,
+       "w": 480,
+       "icon": "K8s",
+       "color": "blue",
+       "label": "Control plane",
+       "sub": "the brain: compares wish vs reality",
+       "size": 34
+      },
+      {
+       "id": "n1",
+       "x": 1500,
+       "y": 300,
+       "w": 420,
+       "icon": "N",
+       "color": "teal",
+       "label": "Node 1",
+       "sub": "a server that runs containers",
+       "size": 34
+      },
+      {
+       "id": "n2",
+       "x": 1500,
+       "y": 560,
+       "w": 420,
+       "icon": "N",
+       "color": "teal",
+       "label": "Node 2",
+       "sub": "a server that runs containers",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "you",
+       "to": "cp",
+       "dx1": 180,
+       "dx2": -240,
+       "label": "desired state"
+      },
+      {
+       "from": "cp",
+       "to": "n1",
+       "dx1": 240,
+       "dx2": -210,
+       "dy1": -30
+      },
+      {
+       "from": "cp",
+       "to": "n2",
+       "dx1": 240,
+       "dx2": -210,
+       "dy1": 30
+      }
+     ],
+     "notes": [
+      {
+       "id": "t1",
+       "kind": "chip",
+       "x": 120,
+       "y": 700,
+       "text": "cluster = the control plane + its nodes"
+      },
+      {
+       "id": "t2",
+       "kind": "chip",
+       "x": 120,
+       "y": 770,
+       "text": "pod = smallest unit: 1+ containers"
+      },
+      {
+       "id": "t3",
+       "kind": "chip",
+       "x": 1000,
+       "y": 700,
+       "text": "deployment = \"keep N copies running\""
+      },
+      {
+       "id": "t4",
+       "kind": "chip",
+       "x": 1000,
+       "y": 770,
+       "text": "kubectl = the command you use to talk to it"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 760,
+       "y": 200,
+       "text": "a thermostat, not a to-do list",
+       "size": 52
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's the one idea to remember from this episode. [p] With Kubernetes, you don't say how to do things. [p] You say what you want. [p] For example, three copies of the web app, always. [p] That's called the desired state. [p]",
+       "show": [
+        "you"
+       ],
+       "hot": "you"
+      },
+      {
+       "say": "The control plane is the brain. [p] It keeps comparing what you asked for, with what's really running. [p]",
+       "show": [
+        "cp",
+        "you>cp"
+       ],
+       "hot": "cp"
+      },
+      {
+       "say": "Nodes are the servers that actually run your containers. [p] If something doesn't match, the control plane fixes it. [p] It's like a thermostat. [p] You set twenty-two degrees, and it keeps the room there. [p] You don't tell it when to switch the heater on. [p]",
+       "show": [
+        "n1",
+        "n2",
+        "cp>n1",
+        "cp>n2",
+        "h"
+       ],
+       "hot": "cp"
+      },
+      {
+       "say": "Four words to learn today. [p] A cluster is the control plane, plus its nodes. [p] A pod is the smallest thing Kubernetes runs: one or more containers, together. [p]",
+       "show": [
+        "t1",
+        "t2"
+       ]
+      },
+      {
+       "say": "A deployment says, keep this many copies running. [p] And kubectl is the command you use to talk to the cluster. [p] We'll go deep into each one in the next episodes. [pp]",
+       "show": [
+        "t3",
+        "t4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A real cluster, live",
+   "tag": "LIVE",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "A real cluster: ==3 copies== of Kartly",
+     "split": 760,
+     "editor": {
+      "file": "you type",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl get nodes",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "kubectl create deployment kartly-web \\",
+        "at": 1
+       },
+       {
+        "t": "  --image=nginx:1.29 --replicas=3",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "kubectl get pods -o wide",
+        "at": 2
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output · Kubernetes 1.37",
+      "size": 21,
+      "lines": [
+       {
+        "t": "NAME                   STATUS   ROLES",
+        "kind": "dim",
+        "at": 0
+       },
+       {
+        "t": "kartly-control-plane   Ready    control-plane",
+        "kind": "ok",
+        "at": 0,
+        "d": 25
+       },
+       {
+        "t": "kartly-worker          Ready    <none>",
+        "kind": "ok",
+        "at": 0,
+        "d": 25
+       },
+       {
+        "t": "kartly-worker2         Ready    <none>",
+        "kind": "ok",
+        "at": 0,
+        "d": 25
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "deployment.apps/kartly-web created",
+        "kind": "ok",
+        "at": 1,
+        "d": 35
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "NAME                         STATUS   NODE",
+        "kind": "dim",
+        "at": 2
+       },
+       {
+        "t": "kartly-web-859c45576-hqn24   Running  kartly-worker2",
+        "kind": "out",
+        "at": 2,
+        "d": 25
+       },
+       {
+        "t": "kartly-web-859c45576-nkmdd   Running  kartly-worker2",
+        "kind": "out",
+        "at": 2,
+        "d": 25
+       },
+       {
+        "t": "kartly-web-859c45576-rd54x   Running  kartly-worker",
+        "kind": "out",
+        "at": 2,
+        "d": 25
+       },
+       {
+        "t": "# some columns hidden to fit",
+        "kind": "dim",
+        "at": 2
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Enough talk. [p] This is a real Kubernetes cluster, version one point thirty-seven, with one control plane and two worker nodes. [p] All three are ready. [p]",
+       "hl": [
+        0,
+        0
+       ]
+      },
+      {
+       "say": "Now one command. [p] Create a deployment called kartly web, using the nginx web server image, with three copies. [p] Notice: we didn't say which servers to use. [p]",
+       "hl": [
+        2,
+        3
+       ]
+      },
+      {
+       "say": "Three pods are running. [p] Kubernetes picked the nodes by itself, and spread them across both workers. [pp]",
+       "hl": [
+        5,
+        5
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Kill a pod. Watch it ==come back==.",
+     "split": 760,
+     "editor": {
+      "file": "you type",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl delete pod \\",
+        "at": 0
+       },
+       {
+        "t": "  kartly-web-859c45576-hqn24",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "kubectl get pods",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "kubectl scale deployment kartly-web \\",
+        "at": 2
+       },
+       {
+        "t": "  --replicas=5",
+        "at": 2
+       },
+       {
+        "t": "kubectl get deployment kartly-web",
+        "at": 2
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output · Kubernetes 1.37",
+      "size": 21,
+      "lines": [
+       {
+        "t": "pod \"kartly-web-859c45576-hqn24\" deleted",
+        "kind": "err",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "NAME                         READY  STATUS",
+        "kind": "dim",
+        "at": 1
+       },
+       {
+        "t": "kartly-web-859c45576-7lw5b   1/1    Running",
+        "kind": "ok",
+        "at": 1,
+        "d": 25
+       },
+       {
+        "t": "kartly-web-859c45576-hqn24   1/1    Terminating",
+        "kind": "err",
+        "at": 1,
+        "d": 25
+       },
+       {
+        "t": "kartly-web-859c45576-nkmdd   1/1    Running",
+        "kind": "out",
+        "at": 1,
+        "d": 25
+       },
+       {
+        "t": "kartly-web-859c45576-rd54x   1/1    Running",
+        "kind": "out",
+        "at": 1,
+        "d": 25
+       },
+       {
+        "t": "# 7lw5b: the replacement, 1 second old",
+        "kind": "dim",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "deployment.apps/kartly-web scaled",
+        "kind": "ok",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "NAME         READY   UP-TO-DATE   AVAILABLE",
+        "kind": "dim",
+        "at": 2
+       },
+       {
+        "t": "kartly-web   5/5     5            5",
+        "kind": "ok",
+        "at": 2,
+        "d": 30
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now let's break it. [p] We delete one of the pods, on purpose. [p] Think of it as a crash. [p]",
+       "hl": [
+        0,
+        1
+       ]
+      },
+      {
+       "say": "Look at the pods straight away. [p] The old one is terminating. [p] And there's already a new one, seven L W five B, one second old. [p] Nobody's phone rang. [p] Kubernetes saw two copies, wanted three, and fixed it. [p] That's desired state, working. [p]",
+       "hl": [
+        3,
+        3
+       ]
+      },
+      {
+       "say": "Now sale night. [p] One command, scale to five copies. [p] Five out of five ready, in seconds. [p] Later in the series, we'll make this happen automatically, when traffic grows. [pp]",
+       "hl": [
+        5,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Your ==turn==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "What's the most painful thing about\nrunning your apps today?",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "💬  tell me in the comments: I'll cover the top answers in this series"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Your turn. [p] What's the most painful thing about running your apps today? [p] Deployments, crashes, scaling, costs? [p] Tell me in the comments. [p] I'll make sure this series covers the top answers. [pp]",
+       "show": [
+        "q",
+        "c"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "When you need it, and what's next",
+   "tag": "NEXT",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xtable",
+     "title": "Do you ==need== Kubernetes?",
+     "head": [
+      "",
+      "Probably yes",
+      "Probably not (yet)"
+     ],
+     "colors": [
+      "",
+      "teal",
+      "orange"
+     ],
+     "colW": [
+      300,
+      700,
+      700
+     ],
+     "rows": [
+      [
+       "APPS",
+       "Many services, many teams",
+       "One small app"
+      ],
+      [
+       "TRAFFIC",
+       "Spikes, needs to scale fast",
+       "Steady and low"
+      ],
+      [
+       "PEOPLE",
+       "Someone can own the platform",
+       "No one has time to learn it"
+      ],
+      [
+       "ON AWS",
+       "Amazon EKS",
+       "App Runner, ECS, Lambda"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "So, does everyone need Kubernetes? [p] Honestly, no. [p] If you run many services, with several teams, it pays off. [p] For one small app, it's too much. [p]",
+       "row": 1
+      },
+      {
+       "say": "If traffic spikes and you need to scale fast, it shines. [p] If traffic is steady and low, simpler tools are fine. [p]",
+       "row": 2
+      },
+      {
+       "say": "And it needs someone who owns the platform. [p] If no one has time to learn it, wait. [p]",
+       "row": 3
+      },
+      {
+       "say": "On AWS, the managed version is Amazon E K S. [p] Simpler options are App Runner, E C S, or Lambda. [p] Also, Kubernetes doesn't build your code, and doesn't come with a database. [p] It runs and looks after your containers. [pp]",
+       "row": 4
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Finding this ==useful==?",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "s",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "==Subscribe== to follow Kubernetes from zero",
+       "size": 64
+      },
+      {
+       "id": "n",
+       "kind": "chip",
+       "x": 110,
+       "y": 520,
+       "text": "24 episodes · basic → intermediate → advanced"
+      }
+     ],
+     "lines": [
+      {
+       "say": "If this helped, subscribe, so you can follow the whole series. [p] Twenty-four episodes, from basic, to intermediate, to advanced. [pp]",
+       "show": [
+        "s",
+        "n"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcheck",
+     "title": "The ==road map==",
+     "listTitle": "KUBERNETES FROM ZERO",
+     "items": [
+      {
+       "t": "Basic · episodes 1-8",
+       "sub": "containers, pods, deployments, services, config",
+       "icon": "1",
+       "color": "teal"
+      },
+      {
+       "t": "Intermediate · 9-16",
+       "sub": "ingress, storage, autoscaling, Helm, RBAC, monitoring",
+       "icon": "2",
+       "color": "blue"
+      },
+      {
+       "t": "Advanced · 17-24",
+       "sub": "EKS, security, GitOps, upgrades, troubleshooting, cost",
+       "icon": "3",
+       "color": "purple"
+      },
+      {
+       "t": "Next: episode 2",
+       "sub": "containers hands-on: images, Dockerfile, registries",
+       "icon": ">",
+       "color": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's the road map. [p] Basic, episodes one to eight: containers, pods, deployments, services, and configuration. [p]",
+       "item": 1
+      },
+      {
+       "say": "Intermediate, nine to sixteen: ingress, storage, autoscaling, Helm, access control, and monitoring. [p]",
+       "item": 2
+      },
+      {
+       "say": "Advanced, seventeen to twenty-four: E K S on AWS, security, GitOps, upgrades, troubleshooting, and cost. [p]",
+       "item": 3
+      },
+      {
+       "say": "And next time, episode two. [p] We build Kartly's own container, from scratch. [pp]",
+       "item": 4
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "So, ==recap==",
+     "notes": [
+      {
+       "id": "a",
+       "kind": "big",
+       "x": 110,
+       "y": 250,
+       "text": "A container = your app + everything it needs. Runs anywhere.",
+       "size": 50
+      },
+      {
+       "id": "b",
+       "kind": "big",
+       "x": 110,
+       "y": 350,
+       "text": "Many containers = a new problem: who runs them all?",
+       "size": 50
+      },
+      {
+       "id": "c",
+       "kind": "big",
+       "x": 110,
+       "y": 450,
+       "text": "Kubernetes: you say ==what==, it keeps it true.",
+       "size": 50
+      },
+      {
+       "id": "d",
+       "kind": "big",
+       "x": 110,
+       "y": 550,
+       "text": "Cluster, node, pod, deployment, kubectl.",
+       "size": 50
+      },
+      {
+       "id": "f",
+       "kind": "chip",
+       "x": 110,
+       "y": 720,
+       "text": "💬  Which Kubernetes word confuses you most? Tell me below  ·  cloudfumes.com"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, let's recap. [p] A container is your app, plus everything it needs, and it runs the same anywhere. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Many containers create a new problem: who runs them all? [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Kubernetes answers that. [p] You say what you want, and it keeps it true, even when things crash. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "And four plus one words: cluster, node, pod, deployment, and kubectl. [p]",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "One last question. [p] Which Kubernetes word confuses you the most? [p] Tell me below, and I'll explain it properly. [p] And if your team is planning a move to Kubernetes, that's what we do at CloudFumes. [p] See you in episode two. [pp]",
+       "show": [
+        "f"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
