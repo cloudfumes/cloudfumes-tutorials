@@ -1,0 +1,1532 @@
+{
+ "slug": "kubernetes-from-zero-04-pods-up-close",
+ "title": "Kubernetes from zero, episode 4: pods, up close",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 1.0,
+ "music": "pulse",
+ "tracker": [
+  "WHAT",
+  "YAML",
+  "BARE PODS",
+  "SIDECARS",
+  "CRASHES",
+  "NEXT"
+ ],
+ "chapters": [
+  {
+   "label": "The error everyone googles",
+   "tag": "COLD OPEN",
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "The error ==everyone meets==",
+     "split": 700,
+     "editor": {
+      "file": "you type",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl apply -f crash.yaml",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 0
+       },
+       {
+        "t": "kubectl get pod kartly-broken -w",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output · watching live",
+      "size": 21,
+      "lines": [
+       {
+        "t": "NAME            READY  STATUS             RESTARTS",
+        "kind": "dim",
+        "at": 0
+       },
+       {
+        "t": "kartly-broken   1/1    Running            0",
+        "kind": "ok",
+        "at": 0,
+        "d": 22
+       },
+       {
+        "t": "kartly-broken   0/1    Error              0",
+        "kind": "err",
+        "at": 0,
+        "d": 22
+       },
+       {
+        "t": "kartly-broken   1/1    Running            1 (1s ago)",
+        "kind": "ok",
+        "at": 0,
+        "d": 22
+       },
+       {
+        "t": "kartly-broken   0/1    Error              1 (2s ago)",
+        "kind": "err",
+        "at": 0,
+        "d": 22
+       },
+       {
+        "t": "kartly-broken   0/1    CrashLoopBackOff   1 (2s ago)",
+        "kind": "err",
+        "at": 0,
+        "d": 22
+       },
+       {
+        "t": "kartly-broken   1/1    Running            2 (14s ago)",
+        "kind": "ok",
+        "at": 0,
+        "d": 22
+       },
+       {
+        "t": "kartly-broken   0/1    Error              2 (15s ago)",
+        "kind": "err",
+        "at": 0,
+        "d": 22
+       },
+       {
+        "t": "kartly-broken   0/1    CrashLoopBackOff   2 (22s ago)",
+        "kind": "err",
+        "at": 0,
+        "d": 22
+       },
+       {
+        "t": "# some rows and columns hidden to fit",
+        "kind": "dim",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Running. [p] Error. [p] Running. [p] Error. [p] Crash loop back off. [p] If you work with Kubernetes, you will meet this. [p] Almost everyone does. [p]",
+       "hl": [
+        2,
+        2
+       ]
+      },
+      {
+       "say": "This is a real pod, crashing on a real cluster. [p] By the end of this episode, you'll know what a pod really is, why this happens, and the three commands that tell you exactly what's wrong. [pp]",
+       "hl": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Quick ==question==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "Have you ever seen CrashLoopBackOff?\nWhat was the cause, in the end?",
+       "size": 60
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 600,
+       "text": "💬  share your story in the comments: someone will thank you"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick question. [p] Have you ever seen crash loop back off? [p] What turned out to be the cause? [p] Share it in the comments. [p] Someone stuck on the same problem will thank you. [pp]",
+       "show": [
+        "q",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "Pods, ==up close==",
+     "size": 132,
+     "sub": "Kubernetes from zero · Episode 4",
+     "chips": [
+      {
+       "t": "What a pod is",
+       "icon": "P",
+       "color": "blue"
+      },
+      {
+       "t": "Pod YAML",
+       "icon": "Y",
+       "color": "teal"
+      },
+      {
+       "t": "Bare pods",
+       "icon": "!",
+       "color": "red"
+      },
+      {
+       "t": "Sidecars",
+       "icon": "2",
+       "color": "purple"
+      },
+      {
+       "t": "Crashes",
+       "icon": "X",
+       "color": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "This is episode four of Kubernetes from zero: pods, up close. [p]"
+      },
+      {
+       "say": "What a pod really is, [p]",
+       "lit": 0
+      },
+      {
+       "say": "how to write one in YAML, [p]",
+       "lit": 1
+      },
+      {
+       "say": "why you shouldn't run bare pods, [p]",
+       "lit": 2
+      },
+      {
+       "say": "pods with more than one container, [p]",
+       "lit": 3
+      },
+      {
+       "say": "and how to read a crash. [p] All on a real cluster. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "What a pod really is",
+   "tag": "WHAT",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "A pod is a ==flat== for containers",
+     "groups": [
+      {
+       "id": "g",
+       "x": 620,
+       "y": 250,
+       "w": 880,
+       "h": 480,
+       "label": "POD · one IP address: 10.244.2.3",
+       "color": "blue"
+      }
+     ],
+     "nodes": [
+      {
+       "id": "c1",
+       "x": 860,
+       "y": 400,
+       "w": 380,
+       "icon": "C",
+       "color": "orange",
+       "label": "Container: web",
+       "sub": "nginx",
+       "size": 34
+      },
+      {
+       "id": "c2",
+       "x": 1260,
+       "y": 400,
+       "w": 380,
+       "icon": "C",
+       "color": "purple",
+       "label": "Container: helper",
+       "sub": "optional",
+       "size": 34
+      },
+      {
+       "id": "v",
+       "x": 1060,
+       "y": 600,
+       "w": 520,
+       "icon": "V",
+       "color": "yellow",
+       "label": "Shared storage",
+       "sub": "a volume both can use",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "c1",
+       "to": "v",
+       "dy1": 60,
+       "dx2": -120,
+       "dy2": -50
+      },
+      {
+       "from": "c2",
+       "to": "v",
+       "dy1": 60,
+       "dx2": 120,
+       "dy2": -50
+      }
+     ],
+     "notes": [
+      {
+       "id": "a",
+       "kind": "chip",
+       "x": 120,
+       "y": 300,
+       "text": "named after a pod\nof whales, or a pea pod"
+      },
+      {
+       "id": "b",
+       "kind": "ok",
+       "x": 120,
+       "y": 430,
+       "text": "same IP · talk via\nlocalhost"
+      },
+      {
+       "id": "c",
+       "kind": "ok",
+       "x": 120,
+       "y": 540,
+       "text": "same node · start\nand stop together"
+      },
+      {
+       "id": "h",
+       "kind": "hand",
+       "x": 620,
+       "y": 800,
+       "text": "most pods: just one container. that's normal.",
+       "size": 52
+      }
+     ],
+     "lines": [
+      {
+       "say": "In episode one, we said a pod is the smallest thing Kubernetes runs. [p] Let's open one up. [p] The name comes from a pod of whales, or a pea pod: a group that belongs together. [p]",
+       "show": [
+        "g",
+        "a"
+       ]
+      },
+      {
+       "say": "A pod holds one or more containers. [p] Think of it as a flat, and the containers as flatmates. [p]",
+       "show": [
+        "c1",
+        "c2"
+       ],
+       "hot": "c1"
+      },
+      {
+       "say": "Flatmates share an address. [p] Every pod gets one IP address, and containers inside it reach each other on localhost. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "They can share storage, like a shared cupboard. [p] And they always live on the same node, and start and stop together. [p]",
+       "show": [
+        "v",
+        "c1>v",
+        "c2>v",
+        "c"
+       ],
+       "hot": "v"
+      },
+      {
+       "say": "Most pods have just one container. [p] That's completely normal. [p] Kubernetes adds the pod around it, to give it an address, storage and a lifecycle. [pp]",
+       "show": [
+        "h"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A pod in YAML",
+   "tag": "YAML",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Every object has ==4 parts==",
+     "split": 900,
+     "editor": {
+      "file": "pod.yaml",
+      "size": 29,
+      "lines": [
+       {
+        "t": "apiVersion: v1",
+        "at": 0
+       },
+       {
+        "t": "kind: Pod",
+        "at": 0
+       },
+       {
+        "t": "metadata:",
+        "at": 1
+       },
+       {
+        "t": "  name: kartly-web",
+        "at": 1
+       },
+       {
+        "t": "  labels:",
+        "at": 1
+       },
+       {
+        "t": "    app: kartly-web",
+        "at": 1
+       },
+       {
+        "t": "spec:",
+        "at": 2
+       },
+       {
+        "t": "  containers:",
+        "at": 2
+       },
+       {
+        "t": "  - name: web",
+        "at": 2
+       },
+       {
+        "t": "    image: nginx:1.29",
+        "at": 2
+       },
+       {
+        "t": "    ports:",
+        "at": 2
+       },
+       {
+        "t": "    - containerPort: 80",
+        "at": 2
+       }
+      ]
+     },
+     "terminal": {
+      "title": "in plain words",
+      "size": 25,
+      "lines": [
+       {
+        "t": "apiVersion + kind",
+        "kind": "ok",
+        "at": 0
+       },
+       {
+        "t": "  what kind of thing this is",
+        "kind": "out",
+        "at": 0
+       },
+       {
+        "t": "metadata",
+        "kind": "ok",
+        "at": 1
+       },
+       {
+        "t": "  its name, and labels:",
+        "kind": "out",
+        "at": 1
+       },
+       {
+        "t": "  sticky notes to find it later",
+        "kind": "out",
+        "at": 1
+       },
+       {
+        "t": "spec",
+        "kind": "ok",
+        "at": 2
+       },
+       {
+        "t": "  what you want: the",
+        "kind": "out",
+        "at": 2
+       },
+       {
+        "t": "  desired state",
+        "kind": "out",
+        "at": 2
+       },
+       {
+        "t": "",
+        "at": 3
+       },
+       {
+        "t": "Kubernetes adds a 4th: status",
+        "kind": "dim",
+        "at": 3
+       },
+       {
+        "t": "  what's really running",
+        "kind": "dim",
+        "at": 3
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "So far we used quick commands. [p] In real projects, you write YAML files, and keep them in git. [p] Here's a pod. [p] Learn this shape once, because every Kubernetes object follows it. [p] API version and kind say what kind of thing this is: a pod. [p]",
+       "hl": [
+        0,
+        1
+       ]
+      },
+      {
+       "say": "Metadata: its name, kartly web, and labels. [p] Labels are like sticky notes. [p] app equals kartly web. [p] Later, other objects will find this pod by its sticky note, not its name. [p]",
+       "hl": [
+        2,
+        5
+       ]
+      },
+      {
+       "say": "And spec: what you want. [p] One container called web, from the nginx image, listening on port eighty. [p] Remember desired state from episode one? [p] This is it, written down. [p]",
+       "hl": [
+        6,
+        11
+       ]
+      },
+      {
+       "say": "Kubernetes adds a fourth part by itself: status. [p] What's really running. [p] Spec is your wish. [p] Status is reality. [p] And controllers spend their lives making them match. [pp]",
+       "hl": null
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Apply it, and ==read its story==",
+     "split": 640,
+     "editor": {
+      "file": "you type",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl apply -f pod.yaml",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "kubectl get pod kartly-web -o wide",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "kubectl describe pod kartly-web",
+        "at": 2
+       },
+       {
+        "t": "",
+        "at": 3
+       },
+       {
+        "t": "kubectl exec kartly-web -- nginx -v",
+        "at": 3
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output · Kubernetes 1.37",
+      "size": 20,
+      "lines": [
+       {
+        "t": "pod/kartly-web created",
+        "kind": "ok",
+        "at": 0,
+        "d": 25
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "NAME        STATUS   IP           NODE",
+        "kind": "dim",
+        "at": 1
+       },
+       {
+        "t": "kartly-web  Running  10.244.2.2   kartly-worker2",
+        "kind": "ok",
+        "at": 1,
+        "d": 25
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "Events:",
+        "kind": "dim",
+        "at": 2
+       },
+       {
+        "t": "Scheduled  default-scheduler  assigned to kartly-worker2",
+        "kind": "out",
+        "at": 2,
+        "d": 20
+       },
+       {
+        "t": "Pulling    kubelet  Pulling image \"nginx:1.29\"",
+        "kind": "out",
+        "at": 2,
+        "d": 20
+       },
+       {
+        "t": "Pulled     kubelet  ... in 2.316s. Image size: 62964090 bytes.",
+        "kind": "out",
+        "at": 2,
+        "d": 20
+       },
+       {
+        "t": "Created    kubelet  Container created",
+        "kind": "out",
+        "at": 2,
+        "d": 20
+       },
+       {
+        "t": "Started    kubelet  Container started",
+        "kind": "ok",
+        "at": 2,
+        "d": 20
+       },
+       {
+        "t": "",
+        "at": 3
+       },
+       {
+        "t": "nginx version: nginx/1.29.8",
+        "kind": "ok",
+        "at": 3,
+        "d": 25
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "kubectl apply sends the file to the API server. [p] Pod created. [p]",
+       "hl": [
+        0,
+        0
+       ]
+      },
+      {
+       "say": "Get pod, with dash o wide, shows extra columns. [p] Running, with its own IP address, on worker two. [p]",
+       "hl": [
+        2,
+        2
+       ]
+      },
+      {
+       "say": "And describe pod tells the pod's story. [p] Scheduled to worker two, pulled the nginx image in about two point three seconds, created, started. [p] Remember this command. [p] It's the first thing you run when something's wrong. [p]",
+       "hl": [
+        4,
+        4
+       ]
+      },
+      {
+       "say": "And exec runs a command inside the container. [p] nginx version one point twenty-nine point eight. [p] Like a remote control for the inside of your pod. [pp]",
+       "hl": [
+        6,
+        6
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Why not bare pods",
+   "tag": "BARE PODS",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Delete a bare pod. It's ==gone==.",
+     "split": 640,
+     "editor": {
+      "file": "you type",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl delete pod kartly-web",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "kubectl get pods",
+        "at": 1
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 23,
+      "lines": [
+       {
+        "t": "pod \"kartly-web\" deleted",
+        "kind": "err",
+        "at": 0,
+        "d": 25
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "No resources found in default namespace.",
+        "kind": "err",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "# episode 1: a deployment's pod came back in 1s",
+        "kind": "dim",
+        "at": 2
+       },
+       {
+        "t": "# this pod has no one looking after it",
+        "kind": "dim",
+        "at": 2
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now here's a trap. [p] In episode one, we deleted a pod, and it came back in a second. [p] Let's delete this one. [p]",
+       "hl": [
+        0,
+        0
+       ]
+      },
+      {
+       "say": "And list the pods. [p] No resources found. [p] It's gone, and it's not coming back. [p] Why? [p] Because in episode one, the pod belonged to a deployment, which kept asking for three copies. [p] This pod was created on its own. [p] A bare pod. [p] Nobody is looking after it. [pp]",
+       "hl": [
+        2,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmistakes",
+     "cards": [
+      {
+       "k": "PRODUCTION MISTAKE",
+       "t": "Running ==bare pods== for real apps"
+      },
+      {
+       "k": "INSTEAD",
+       "t": "Use a ==Deployment==, which creates the pods for you"
+      }
+     ],
+     "notes": [
+      {
+       "id": "n",
+       "kind": "hand",
+       "x": 160,
+       "y": 790,
+       "text": "if a node dies, a bare pod dies with it. for good.",
+       "size": 52
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, the rule. [p] Don't run bare pods for real apps. [p]",
+       "reveal": 1,
+       "stamp": 0
+      },
+      {
+       "say": "If its node dies, a bare pod dies with it, for good. [p] Instead, use a deployment, which creates and looks after the pods for you. [p] That's episode five. [p] So why learn pods at all? [p] Because a deployment is just a pod template, plus a promise to keep copies running. [p] Every setting you learn today goes straight into deployments. [pp]",
+       "reveal": 2,
+       "show": [
+        "n"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "More than one container",
+   "tag": "SIDECARS",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Init container + ==2 flatmates==",
+     "split": 980,
+     "editor": {
+      "file": "sidecar.yaml (shortened)",
+      "size": 24,
+      "lines": [
+       {
+        "t": "initContainers:",
+        "at": 0
+       },
+       {
+        "t": "- name: fetch-config",
+        "at": 0
+       },
+       {
+        "t": "  command: echo 'Kartly sale: 20% off'",
+        "at": 0
+       },
+       {
+        "t": "           > /shared/banner.txt",
+        "at": 0
+       },
+       {
+        "t": "containers:",
+        "at": 1
+       },
+       {
+        "t": "- name: web",
+        "at": 1
+       },
+       {
+        "t": "  image: nginx:1.29",
+        "at": 1
+       },
+       {
+        "t": "  volumeMounts: shared -> nginx/html",
+        "at": 1
+       },
+       {
+        "t": "- name: helper",
+        "at": 1
+       },
+       {
+        "t": "  image: busybox:1.37",
+        "at": 1
+       },
+       {
+        "t": "  volumeMounts: shared -> /shared",
+        "at": 1
+       },
+       {
+        "t": "volumes:",
+        "at": 2
+       },
+       {
+        "t": "- name: shared",
+        "at": 2
+       },
+       {
+        "t": "  emptyDir: {}",
+        "at": 2
+       }
+      ]
+     },
+     "terminal": {
+      "title": "in plain words",
+      "size": 23,
+      "lines": [
+       {
+        "t": "init container:",
+        "kind": "ok",
+        "at": 0
+       },
+       {
+        "t": "  runs FIRST, must finish,",
+        "kind": "out",
+        "at": 0
+       },
+       {
+        "t": "  then the others start",
+        "kind": "out",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "2 containers, same pod:",
+        "kind": "ok",
+        "at": 1
+       },
+       {
+        "t": "  web serves the files",
+        "kind": "out",
+        "at": 1
+       },
+       {
+        "t": "  helper can read them too",
+        "kind": "out",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "emptyDir:",
+        "kind": "ok",
+        "at": 2
+       },
+       {
+        "t": "  a shared folder that lives",
+        "kind": "out",
+        "at": 2
+       },
+       {
+        "t": "  as long as the pod",
+        "kind": "out",
+        "at": 2
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now, a pod with more than one container. [p] First, an init container. [p] It runs first, and must finish successfully, before the main containers start. [p] Here it writes Kartly's sale banner into a shared folder. [p] Think of it as the cleaner who preps the flat before the flatmates move in. [p]",
+       "hl": [
+        0,
+        3
+       ]
+      },
+      {
+       "say": "Then two main containers. [p] Web, which serves files with nginx. [p] And a helper, a tiny busybox container. [p] Helpers like this are called sidecars: log shippers, proxies, security agents. [p]",
+       "hl": [
+        4,
+        10
+       ]
+      },
+      {
+       "say": "And the shared folder itself: an empty dir volume. [p] It's created with the pod, and deleted with the pod. [pp]",
+       "hl": [
+        11,
+        13
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Proof: ==same address==, same files",
+     "split": 820,
+     "editor": {
+      "file": "you type",
+      "size": 24,
+      "lines": [
+       {
+        "t": "kubectl get pod kartly-shop",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "kubectl exec kartly-shop -c helper -- \\",
+        "at": 1
+       },
+       {
+        "t": "  wget -qO- localhost/banner.txt",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "kubectl exec kartly-shop -c helper -- hostname -i",
+        "at": 2
+       },
+       {
+        "t": "kubectl exec kartly-shop -c web -- hostname -i",
+        "at": 2
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 23,
+      "lines": [
+       {
+        "t": "NAME          READY   STATUS",
+        "kind": "dim",
+        "at": 0
+       },
+       {
+        "t": "kartly-shop   2/2     Running",
+        "kind": "ok",
+        "at": 0,
+        "d": 25
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "Kartly sale: 20% off",
+        "kind": "ok",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "10.244.2.3",
+        "kind": "ok",
+        "at": 2,
+        "d": 25
+       },
+       {
+        "t": "10.244.2.3",
+        "kind": "ok",
+        "at": 2,
+        "d": 25
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Let's prove it. [p] Ready, two out of two. [p] Both containers running. [p]",
+       "hl": [
+        0,
+        0
+       ]
+      },
+      {
+       "say": "From inside the helper, we ask localhost for the banner. [p] But the helper doesn't run a web server. [p] nginx does, in the other container. [p] And the answer comes back: Kartly sale, twenty percent off. [p] The text the init container wrote, served by nginx, fetched by the helper, over localhost. [p]",
+       "hl": [
+        2,
+        3
+       ]
+      },
+      {
+       "say": "And both containers report the same IP address: ten, two four four, two, three. [p] Flatmates, one address. [pp]",
+       "hl": [
+        5,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Your ==turn==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "What would YOU run as a sidecar?\nLogs, a proxy, a security agent, something else?",
+       "size": 58
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 600,
+       "text": "💬  tell me in the comments below"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Your turn. [p] What would you run as a sidecar, next to your app? [p] A log shipper, a proxy, a security agent, something else? [p] Tell me in the comments. [pp]",
+       "show": [
+        "q",
+        "c"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Reading a crash",
+   "tag": "CRASHES",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xstage",
+     "title": "A pod's life, and ==CrashLoopBackOff==",
+     "nodes": [
+      {
+       "id": "p",
+       "x": 260,
+       "y": 360,
+       "w": 340,
+       "icon": "1",
+       "color": "blue",
+       "label": "Pending",
+       "sub": "accepted, not running yet",
+       "size": 34
+      },
+      {
+       "id": "r",
+       "x": 760,
+       "y": 360,
+       "w": 340,
+       "icon": "2",
+       "color": "teal",
+       "label": "Running",
+       "sub": "a container started",
+       "size": 34
+      },
+      {
+       "id": "s",
+       "x": 1300,
+       "y": 260,
+       "w": 400,
+       "icon": "OK",
+       "color": "teal",
+       "label": "Succeeded",
+       "sub": "all finished, no errors",
+       "size": 34
+      },
+      {
+       "id": "f",
+       "x": 1300,
+       "y": 460,
+       "w": 400,
+       "icon": "X",
+       "color": "red",
+       "label": "Failed",
+       "sub": "a container failed",
+       "size": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "p",
+       "to": "r",
+       "dx1": 170,
+       "dx2": -170
+      },
+      {
+       "from": "r",
+       "to": "s",
+       "dx1": 170,
+       "dx2": -200,
+       "dy1": -30
+      },
+      {
+       "from": "r",
+       "to": "f",
+       "dx1": 170,
+       "dx2": -200,
+       "dy1": 30
+      }
+     ],
+     "notes": [
+      {
+       "id": "a",
+       "kind": "chip",
+       "x": 120,
+       "y": 600,
+       "text": "restartPolicy: Always (the default for app pods) → the kubelet restarts a crashed container"
+      },
+      {
+       "id": "b",
+       "kind": "warn",
+       "x": 120,
+       "y": 680,
+       "text": "keeps crashing → it waits longer each time: 10s, 20s, 40s ... up to 5 minutes"
+      },
+      {
+       "id": "c",
+       "kind": "warn",
+       "x": 120,
+       "y": 760,
+       "text": "that waiting = CrashLoopBackOff. a symptom, not the cause."
+      },
+      {
+       "id": "d",
+       "kind": "ok",
+       "x": 1100,
+       "y": 860,
+       "text": "runs fine for 10 minutes → timer resets"
+      }
+     ],
+     "lines": [
+      {
+       "say": "First, a pod's life. [p] Pending: accepted, but not running yet. [p] Running: at least one container started. [p]",
+       "show": [
+        "p",
+        "r",
+        "p>r"
+       ],
+       "hot": "r"
+      },
+      {
+       "say": "Then either succeeded, everything finished without errors, [p] or failed. [p]",
+       "show": [
+        "s",
+        "f",
+        "r>s",
+        "r>f"
+       ],
+       "hot": "f"
+      },
+      {
+       "say": "But for apps that should run forever, the default restart policy is always. [p] When a container crashes, the kubelet restarts it. [p]",
+       "show": [
+        "a"
+       ],
+       "hot": "r"
+      },
+      {
+       "say": "If it keeps crashing, the kubelet waits a bit longer before each restart. [p] Ten seconds, twenty, forty, doubling, up to a maximum of five minutes. [p] In our real watch earlier, you can see those gaps growing. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "That waiting state is what kubectl calls crash loop back off. [p] Here's the key idea. [p] It's a symptom, not the cause. [p] It just means: this keeps crashing, and I'm waiting before I try again. [p] And if the container then runs fine for ten minutes, the timer resets. [pp]",
+       "show": [
+        "c",
+        "d"
+       ],
+       "hot": "f"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Find the cause in ==3 commands==",
+     "split": 700,
+     "editor": {
+      "file": "you type",
+      "size": 25,
+      "lines": [
+       {
+        "t": "1  kubectl get pod kartly-broken",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "2  kubectl describe pod kartly-broken",
+        "at": 1
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "3  kubectl logs kartly-broken",
+        "at": 2
+       },
+       {
+        "t": "   (add --previous for the last crash)",
+        "at": 2
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 21,
+      "lines": [
+       {
+        "t": "STATUS   RESTARTS      AGE",
+        "kind": "dim",
+        "at": 0
+       },
+       {
+        "t": "Error    3 (33s ago)   50s",
+        "kind": "err",
+        "at": 0,
+        "d": 25
+       },
+       {
+        "t": "",
+        "at": 1
+       },
+       {
+        "t": "State:          Terminated",
+        "kind": "out",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "  Exit Code:    1",
+        "kind": "err",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "Restart Count:  3",
+        "kind": "out",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "Warning BackOff  kubelet  Back-off restarting",
+        "kind": "err",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "  failed container web in pod kartly-broken",
+        "kind": "err",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "",
+        "at": 2
+       },
+       {
+        "t": "starting...",
+        "kind": "out",
+        "at": 2,
+        "d": 25
+       },
+       {
+        "t": "ERROR: DATABASE_URL is not set",
+        "kind": "err",
+        "at": 2,
+        "d": 30
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "So how do you find the real cause? [p] Three commands, always in this order. [p] One: get pod. [p] It tells you something's wrong. [p] Error, three restarts. [p]",
+       "hl": [
+        0,
+        0
+       ]
+      },
+      {
+       "say": "Two: describe pod. [p] The container exited with code one, meaning the app itself quit with an error. [p] Restart count three, and the kubelet's back off warning. [p] Describe also catches problems before the app even starts, like a wrong image name. [p]",
+       "hl": [
+        2,
+        2
+       ]
+      },
+      {
+       "say": "Three: logs. [p] What the app printed before it died. [p] And there it is. [p] Error: database U R L is not set. [p] The app needs a setting we never gave it. [p] Add dash dash previous, to see the logs from the crash before this one. [p] Get, describe, logs. [p] That order solves most pod problems. [pp]",
+       "hl": [
+        4,
+        5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Checklist and what's next",
+   "tag": "NEXT",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xtable",
+     "title": "Common crash causes, ==decoded==",
+     "head": [
+      "YOU SEE",
+      "It usually means",
+      "Look in"
+     ],
+     "colors": [
+      "",
+      "orange",
+      "teal"
+     ],
+     "colW": [
+      520,
+      760,
+      420
+     ],
+     "rows": [
+      [
+       "CrashLoopBackOff",
+       "The app starts, then exits: bad config, missing setting",
+       "logs, logs --previous"
+      ],
+      [
+       "ImagePullBackOff",
+       "Wrong image name or tag, or no access to the registry",
+       "describe → Events"
+      ],
+      [
+       "Pending",
+       "Not scheduled yet: usually no node has room",
+       "describe → Events"
+      ],
+      [
+       "OOMKilled",
+       "The container used more memory than allowed",
+       "describe → Last State"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "Here's a cheat sheet you can screenshot. [p] Crash loop back off: the app starts, then exits. [p] Usually bad config, or a missing setting. [p] Look in the logs. [p]",
+       "row": 1
+      },
+      {
+       "say": "Image pull back off: a wrong image name or tag, or no access to the registry. [p] Look at the events in describe. [p]",
+       "row": 2
+      },
+      {
+       "say": "Pending: not scheduled. [p] Usually no node has room. [p] Events again. [p]",
+       "row": 3
+      },
+      {
+       "say": "And O O M killed: out of memory. [p] The container used more memory than it was allowed. [p] We'll fix that with limits, in the intermediate episodes. [pp]",
+       "row": 4
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Finding this ==useful==?",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "s",
+       "kind": "big",
+       "x": 110,
+       "y": 330,
+       "text": "==Subscribe== to follow Kubernetes from zero",
+       "size": 64
+      },
+      {
+       "id": "n",
+       "kind": "chip",
+       "x": 110,
+       "y": 520,
+       "text": "next: episode 5 · deployments, scaling and zero-downtime updates"
+      }
+     ],
+     "lines": [
+      {
+       "say": "If this helped, subscribe for the rest of the series. [p] Next time, episode five: deployments. [p] Scaling, and updating Kartly with zero downtime, and rolling back when it goes wrong. [pp]",
+       "show": [
+        "s",
+        "n"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "So, ==recap==",
+     "notes": [
+      {
+       "id": "a",
+       "kind": "big",
+       "x": 110,
+       "y": 250,
+       "text": "A pod = containers sharing an IP and storage",
+       "size": 50
+      },
+      {
+       "id": "b",
+       "kind": "big",
+       "x": 110,
+       "y": 350,
+       "text": "Every object: apiVersion, kind, metadata, ==spec==",
+       "size": 50
+      },
+      {
+       "id": "c",
+       "kind": "big",
+       "x": 110,
+       "y": 450,
+       "text": "Bare pods don't come back. Use deployments.",
+       "size": 50
+      },
+      {
+       "id": "d",
+       "kind": "big",
+       "x": 110,
+       "y": 550,
+       "text": "Init containers first. Sidecars alongside.",
+       "size": 50
+      },
+      {
+       "id": "e",
+       "kind": "big",
+       "x": 110,
+       "y": 650,
+       "text": "Crash? ==get → describe → logs==",
+       "size": 50
+      },
+      {
+       "id": "f",
+       "kind": "chip",
+       "x": 110,
+       "y": 790,
+       "text": "💬  Which error should I break on purpose next time? Tell me below  ·  cloudfumes.com"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, let's recap. [p] A pod is one or more containers, sharing an IP address and storage. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Every Kubernetes object has the same shape: API version, kind, metadata, and spec. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Bare pods don't come back, so use deployments. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "Init containers run first, sidecars run alongside. [p]",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "And when something crashes: get, describe, logs. [p]",
+       "show": [
+        "e"
+       ]
+      },
+      {
+       "say": "Before you go. [p] Which error should I break on purpose in a future episode? [p] Tell me in the comments. [p] And if your team keeps fighting crashing pods, that's what we help with at CloudFumes. [p] See you in episode five. [pp]",
+       "show": [
+        "f"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

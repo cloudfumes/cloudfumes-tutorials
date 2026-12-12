@@ -1,0 +1,53 @@
+name: "K04 - render Kubernetes from zero episode 4"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: k04-video
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          cd video && npm ci --no-audit --no-fund
+      - name: Voice and render
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: nproc && cd video && RENDER_CONCURRENCY=$(nproc) node make.mjs ../k8s-series/ep04/episode.json
+      - name: Preview and contact sheet
+        run: |
+          cd video/out
+          S=kubernetes-from-zero-04-pods-up-close
+          ffmpeg -y -loglevel error -i $S.mp4 -vf scale=1280:-2 -c:v libx264 -crf 26 -preset veryfast -c:a aac -b:a 96k preview.mp4
+          ffmpeg -y -loglevel error -i $S.mp4 -vf "fps=1/10,scale=480:-2,tile=6x15" -frames:v 1 sheet.jpg
+          ls -la
+      - name: Publish full video as a release download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd video/out
+          gh release view k04-video >/dev/null 2>&1 || gh release create k04-video --title "Kubernetes from zero, episode 4" --notes "Rendered video and captions."
+          gh release upload k04-video kubernetes-from-zero-04-pods-up-close.mp4 kubernetes-from-zero-04-pods-up-close.srt --clobber
+      - name: Save the review copy on the previews branch (adds, never wipes)
+        run: |
+          mkdir -p /tmp/r && cp video/out/preview.mp4 video/out/sheet.jpg video/out/*.srt video/out/*.chapters.txt /tmp/r/
+          git config user.name "cloudfumes-bot"; git config user.email "support@cloudfumes.com"
+          git fetch origin previews && git checkout -B previews origin/previews
+          mkdir -p k04/render && cp /tmp/r/* k04/render/
+          git add k04 && git commit -qm "K04 review render" && git push -q origin previews
