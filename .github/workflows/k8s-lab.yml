@@ -1,0 +1,32 @@
+name: "K8s series - run a lab script on a kind cluster"
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Lab script under k8s-series/lab, without .sh"
+        required: true
+        default: "ep01"
+
+permissions:
+  contents: write
+
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create a 3-node kind cluster
+        run: |
+          curl -sLo kind https://kind.sigs.k8s.io/dl/latest/kind-linux-amd64 && chmod +x kind && sudo mv kind /usr/local/bin/
+          printf 'kind: Cluster\napiVersion: kind.x-k8s.io/v1alpha4\nname: kartly\nnodes:\n- role: control-plane\n- role: worker\n- role: worker\n' > kind.yaml
+          kind create cluster --config kind.yaml --wait 180s
+      - name: Run the lab
+        run: bash k8s-series/lab/${{ inputs.script }}.sh | tee /tmp/${{ inputs.script }}.txt
+      - name: Save output on the previews branch
+        run: |
+          git config user.name "cloudfumes-bot"; git config user.email "support@cloudfumes.com"
+          git fetch origin previews && git checkout -B previews origin/previews
+          mkdir -p k8s/lab && cp /tmp/${{ inputs.script }}.txt k8s/lab/
+          git add k8s && git commit -qm "K8s lab ${{ inputs.script }}" && git push -q origin previews
