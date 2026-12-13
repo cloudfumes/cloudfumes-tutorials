@@ -22,8 +22,8 @@ echo "##### PART 3: CrashLoopBackOff"
 run kubectl apply -f crash.yaml
 run "timeout 60 kubectl get pod kartly-api -w"
 run kubectl get pod kartly-api
-for i in 1 2 3 4 5 6 7 8 9 10; do kubectl logs kartly-api --previous >/tmp/prev.txt 2>&1 && grep -q ERROR /tmp/prev.txt && break; sleep 2; done
-echo "\$ kubectl logs kartly-api --previous"; cat /tmp/prev.txt; echo
+for i in 1 2 3 4 5 6 7 8 9 10; do kubectl logs kartly-api >/tmp/prev.txt 2>&1 && grep -q ERROR /tmp/prev.txt && break; sleep 2; done
+echo "\$ kubectl logs kartly-api"; cat /tmp/prev.txt; echo
 run "kubectl describe pod kartly-api | grep -E -A4 'Last State' | cut -c1-120"
 run "kubectl describe pod kartly-api | grep -E 'Restart Count|Back-off' | cut -c1-160"
 kubectl delete pod kartly-api --wait=true >/dev/null
