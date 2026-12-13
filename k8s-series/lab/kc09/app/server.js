@@ -5,6 +5,7 @@ const shop = process.env.SHOP_NAME || "unknown";
 const banner = process.env.SALE_BANNER || "";
 const version = process.env.APP_VERSION || "dev";
 if (!process.env.DATABASE_URL) { console.error("ERROR: DATABASE_URL is not set"); process.exit(1); }
+process.on("SIGTERM", () => { console.log("shutting down"); process.exit(0); });
 const db = new URL(process.env.DATABASE_URL);
 console.log(`Kartly web ${version} listening on ${port}, database host ${db.hostname}`);
 http.createServer((req, res) => {
