@@ -155,6 +155,16 @@ const Server = ({ e, f }) => {
 
 const Phone = ({ e }) => {
   const err = e.state === "error";
+  if (e.state === "brb") return (
+    <g>
+      <rect x={-75} y={-140} width={150} height={280} rx={24} fill="#111827" stroke={INK} strokeWidth="5" />
+      <rect x={-64} y={-122} width={128} height={244} rx={12} fill="#fef3c7" />
+      <text x={0} y={-30} textAnchor="middle" fontFamily={HAND} fontWeight="700" fontSize="30" fill="#92400e">We'll be</text>
+      <text x={0} y={8} textAnchor="middle" fontFamily={HAND} fontWeight="700" fontSize="30" fill="#92400e">right back</text>
+      <path d="M-30 50 q30 -24 60 0" stroke="#92400e" strokeWidth="5" fill="none" strokeLinecap="round" />
+      <Label t={e.label} y={190} size={28} />
+    </g>
+  );
   return (
     <g>
       <rect x={-75} y={-140} width={150} height={280} rx={24} fill="#111827" stroke={INK} strokeWidth="5" />
