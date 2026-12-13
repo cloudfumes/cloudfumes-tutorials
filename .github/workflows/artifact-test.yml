@@ -1,0 +1,16 @@
+name: "Test - temporary artifact handoff"
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: mkdir out && ffmpeg -version >/dev/null 2>&1; head -c 3000000 /dev/urandom > out/test.mp4 && echo hi > out/test.srt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-video
+          path: out/
+          retention-days: 1
+          compression-level: 0
