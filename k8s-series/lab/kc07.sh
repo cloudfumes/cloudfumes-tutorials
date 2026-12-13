@@ -37,7 +37,8 @@ echo "##### PART 5: NodePort and LoadBalancer"
 run kubectl expose deployment payments --name=payments-np --type=NodePort --port=80 --target-port=3000
 NP=$(kubectl get svc payments-np -o jsonpath='{.spec.ports[0].nodePort}')
 run kubectl get service payments-np
-run "docker exec kartly-control-plane curl -s http://kartly-worker:$NP"
+sleep 5
+run "docker exec kartly-control-plane curl -s --retry 5 --retry-delay 2 --retry-all-errors http://kartly-worker:$NP"
 run kubectl expose deployment payments --name=payments-lb --type=LoadBalancer --port=80 --target-port=3000
 sleep 5
 run kubectl get service payments-lb
