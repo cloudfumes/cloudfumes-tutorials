@@ -1,0 +1,1683 @@
+{
+ "slug": "kubernetes-from-zero-10-ingress-gateway-api",
+ "title": "Kubernetes from zero, episode 10: Ingress and the Gateway API",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "INGRESS",
+  "WHY GATEWAY",
+  "INSTALL",
+  "ROUTES",
+  "ON AWS"
+ ],
+ "chapters": [
+  {
+   "label": "Too many doors",
+   "tag": "THE PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "c1",
+       "k": "chip",
+       "x": 1000,
+       "y": 280,
+       "t": "shop      :30080",
+       "c": "red",
+       "size": 34
+      },
+      {
+       "id": "c2",
+       "k": "chip",
+       "x": 1000,
+       "y": 360,
+       "t": "payments  :31559",
+       "c": "red",
+       "size": 34
+      },
+      {
+       "id": "c3",
+       "k": "chip",
+       "x": 1000,
+       "y": 440,
+       "t": "admin     :32670",
+       "c": "red",
+       "size": 34
+      },
+      {
+       "id": "nt",
+       "k": "note",
+       "x": 1560,
+       "y": 330,
+       "t": "customers type kartly.com, not port numbers",
+       "w": 460,
+       "h": 150,
+       "size": 34,
+       "rot": -3
+      },
+      {
+       "id": "lb",
+       "k": "hand",
+       "x": 1000,
+       "y": 560,
+       "t": "one load balancer per app = $$$",
+       "size": 44,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kartly is online. But look at the addresses.",
+       "show": [
+        "mee",
+        "arj"
+       ]
+      },
+      {
+       "say": "The shop is on port thirty thousand and eighty. Payments, on another number. The admin site, on another.",
+       "show": [
+        "c1",
+        "c2",
+        "c3"
+       ]
+      },
+      {
+       "say": "Customers type kartly dot com, not port numbers.",
+       "show": [
+        "nt"
+       ]
+      },
+      {
+       "say": "And on a cloud, one load balancer per app gets expensive, fast.",
+       "show": [
+        "lb"
+       ]
+      },
+      {
+       "say": "Kartly needs one front door, that sends each visitor to the right place. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "==Ingress== and the Gateway API",
+     "size": 110,
+     "sub": "Kubernetes from zero · Intermediate · Episode 10",
+     "chips": [
+      {
+       "t": "Ingress",
+       "icon": "I",
+       "color": "grey"
+      },
+      {
+       "t": "Why it's frozen",
+       "icon": "!",
+       "color": "red"
+      },
+      {
+       "t": "Gateway API",
+       "icon": "G",
+       "color": "teal"
+      },
+      {
+       "t": "Host and path",
+       "icon": "/",
+       "color": "blue"
+      },
+      {
+       "t": "Canary",
+       "icon": "%",
+       "color": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] The intermediate level begins. Episode ten.",
+       "lit": -1
+      },
+      {
+       "say": "Ingress, and the Gateway API. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "One front door, and the Ingress trap",
+   "tag": "INGRESS",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "rec",
+       "k": "block",
+       "x": 960,
+       "y": 520,
+       "w": 320,
+       "h": 170,
+       "t": "controller",
+       "sub": "the receptionist",
+       "c": "orange",
+       "fill": "solid",
+       "size": 46
+      },
+      {
+       "id": "v1",
+       "k": "chip",
+       "x": 330,
+       "y": 330,
+       "t": "kartly.local  /",
+       "c": "blue",
+       "size": 34
+      },
+      {
+       "id": "v2",
+       "k": "chip",
+       "x": 330,
+       "y": 520,
+       "t": "kartly.local  /payments",
+       "c": "blue",
+       "size": 34
+      },
+      {
+       "id": "v3",
+       "k": "chip",
+       "x": 330,
+       "y": 710,
+       "t": "admin.kartly.local",
+       "c": "purple",
+       "size": 34
+      },
+      {
+       "id": "t1",
+       "k": "block",
+       "x": 1580,
+       "y": 330,
+       "w": 260,
+       "h": 110,
+       "t": "web",
+       "c": "blue",
+       "size": 40
+      },
+      {
+       "id": "t2",
+       "k": "block",
+       "x": 1580,
+       "y": 520,
+       "w": 260,
+       "h": 110,
+       "t": "payments",
+       "c": "orange",
+       "size": 40
+      },
+      {
+       "id": "t3",
+       "k": "block",
+       "x": 1580,
+       "y": 710,
+       "w": 260,
+       "h": 110,
+       "t": "admin",
+       "c": "purple",
+       "size": 40
+      },
+      {
+       "id": "a1",
+       "k": "arrow",
+       "x": 1130,
+       "y": 470,
+       "x2": 1440,
+       "y2": 340,
+       "c": "blue"
+      },
+      {
+       "id": "a2",
+       "k": "arrow",
+       "x": 1130,
+       "y": 520,
+       "x2": 1440,
+       "y2": 520,
+       "c": "orange"
+      },
+      {
+       "id": "a3",
+       "k": "arrow",
+       "x": 1130,
+       "y": 570,
+       "x2": 1440,
+       "y2": 700,
+       "c": "purple"
+      },
+      {
+       "id": "bk",
+       "k": "note",
+       "x": 960,
+       "y": 800,
+       "t": "rule book",
+       "w": 300,
+       "h": 100,
+       "size": 40,
+       "rot": -2
+      }
+     ],
+     "lines": [
+      {
+       "say": "Last episode's Service was a reception desk for one team. [p] Now we need a receptionist for the whole building."
+      },
+      {
+       "say": "Visitors arrive at one address. And the receptionist reads two things: the website name, and the path.",
+       "show": [
+        "rec",
+        "v1",
+        "v2",
+        "v3"
+       ]
+      },
+      {
+       "say": "kartly dot local goes to the shop.",
+       "show": [
+        "t1",
+        "a1"
+       ]
+      },
+      {
+       "say": "Slash payments goes to payments.",
+       "show": [
+        "t2",
+        "a2"
+       ]
+      },
+      {
+       "say": "admin dot kartly dot local goes to the admin team.",
+       "show": [
+        "t3",
+        "a3"
+       ]
+      },
+      {
+       "say": "The rules live in a rule book. And the receptionist is a program, called a controller. [pp]",
+       "show": [
+        "bk"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The original rule book: ==Ingress==",
+     "editor": {
+      "file": "ingress.yaml",
+      "size": 26,
+      "lines": [
+       {
+        "t": "apiVersion: networking.k8s.io/v1",
+        "at": 0
+       },
+       {
+        "t": "kind: Ingress",
+        "at": 0
+       },
+       {
+        "t": "metadata:",
+        "at": 0
+       },
+       {
+        "t": "  name: kartly",
+        "at": 0
+       },
+       {
+        "t": "  namespace: shop",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  rules:",
+        "at": 0
+       },
+       {
+        "t": "  - host: kartly.local",
+        "at": 0
+       },
+       {
+        "t": "    http:",
+        "at": 0
+       },
+       {
+        "t": "      paths:",
+        "at": 0
+       },
+       {
+        "t": "      - path: /",
+        "at": 0
+       },
+       {
+        "t": "        pathType: Prefix",
+        "at": 0
+       },
+       {
+        "t": "        backend:",
+        "at": 0
+       },
+       {
+        "t": "          service:",
+        "at": 0
+       },
+       {
+        "t": "            name: web",
+        "at": 0
+       },
+       {
+        "t": "            port:",
+        "at": 0
+       },
+       {
+        "t": "              number: 80",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "The original rule book is called Ingress.",
+       "hl": [
+        1,
+        1
+       ]
+      },
+      {
+       "say": "Here's one. kartly dot local,",
+       "hl": [
+        7,
+        7
+       ]
+      },
+      {
+       "say": "slash, goes to the web Service. [p]",
+       "hl": [
+        10,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The trap: ==nobody is reading it==",
+     "terminal": {
+      "title": "real output",
+      "size": 28,
+      "lines": [
+       {
+        "t": "kubectl apply -f ingress.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "ingress.networking.k8s.io/kartly created",
+        "kind": "ok",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl get ingress -n shop",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME     CLASS    HOSTS          ADDRESS   PORTS   AGE",
+        "kind": "dim",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "kartly   <none>   kartly.local             80      10s",
+        "kind": "err",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "kubectl get ingressclass",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "No resources found",
+        "kind": "err",
+        "at": 2,
+        "d": 40
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1100,
+       "y": 720,
+       "text": "a rule book with no receptionist",
+       "size": 58
+      }
+     ],
+     "lines": [
+      {
+       "say": "Apply it. [p] Created!"
+      },
+      {
+       "say": "But ten seconds later, the address column is empty."
+      },
+      {
+       "say": "And there are no ingress classes at all. [p] Kubernetes stored our rule book, but nobody is reading it.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "A rule book with no receptionist. This catches almost everyone the first time. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Why Ingress is frozen, and the Gateway API",
+   "tag": "WHY GATEWAY",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "i",
+       "k": "block",
+       "x": 400,
+       "y": 440,
+       "w": 380,
+       "h": 170,
+       "t": "Ingress",
+       "sub": "one object · vendor annotations",
+       "c": "grey",
+       "size": 50,
+       "subSize": 24
+      },
+      {
+       "id": "fz",
+       "k": "chip",
+       "x": 400,
+       "y": 600,
+       "t": "frozen: no new features",
+       "c": "grey",
+       "size": 30
+      },
+      {
+       "id": "n",
+       "k": "block",
+       "x": 400,
+       "y": 780,
+       "w": 380,
+       "h": 130,
+       "t": "ingress-nginx",
+       "sub": "retired March 2026",
+       "c": "red",
+       "fill": "solid",
+       "size": 40,
+       "subSize": 26
+      },
+      {
+       "id": "ar",
+       "k": "arrow",
+       "x": 620,
+       "y": 520,
+       "x2": 1150,
+       "y2": 520,
+       "c": "teal"
+      },
+      {
+       "id": "g",
+       "k": "block",
+       "x": 1450,
+       "y": 520,
+       "w": 480,
+       "h": 200,
+       "t": "Gateway API",
+       "sub": "Ingress 2.0, split by role",
+       "c": "teal",
+       "fill": "solid",
+       "size": 56,
+       "subSize": 28
+      },
+      {
+       "id": "ok",
+       "k": "hand",
+       "x": 1450,
+       "y": 740,
+       "t": "Ingress API still works. It's just not growing.",
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, which receptionist? [p] For years, most people installed ingress N G I N X.",
+       "show": [
+        "n"
+       ]
+      },
+      {
+       "say": "But Ingress itself is frozen. No new features. Anything advanced needed vendor specific annotations.",
+       "show": [
+        "i",
+        "fz"
+       ]
+      },
+      {
+       "say": "And in March twenty twenty six, the community retired ingress N G I N X, after years of warnings that it had too few maintainers. No more security fixes.",
+       "hl": "n"
+      },
+      {
+       "say": "The Ingress API still works.",
+       "show": [
+        "ok"
+       ]
+      },
+      {
+       "say": "But the community's answer is the Gateway API. Think of it as Ingress two point oh, split by role. [pp]",
+       "show": [
+        "ar",
+        "g"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "l1",
+       "k": "block",
+       "x": 1000,
+       "y": 300,
+       "w": 900,
+       "h": 130,
+       "t": "GatewayClass",
+       "sub": "which controller does the work",
+       "c": "purple",
+       "fill": "solid",
+       "size": 44,
+       "subSize": 26
+      },
+      {
+       "id": "l2",
+       "k": "block",
+       "x": 1000,
+       "y": 500,
+       "w": 900,
+       "h": 130,
+       "t": "Gateway",
+       "sub": "the front door: listeners and ports",
+       "c": "orange",
+       "fill": "solid",
+       "size": 44,
+       "subSize": 26
+      },
+      {
+       "id": "l3",
+       "k": "block",
+       "x": 770,
+       "y": 710,
+       "w": 440,
+       "h": 130,
+       "t": "HTTPRoute",
+       "sub": "shop team's rules",
+       "c": "blue",
+       "fill": "solid",
+       "size": 40,
+       "subSize": 24
+      },
+      {
+       "id": "l4",
+       "k": "block",
+       "x": 1230,
+       "y": 710,
+       "w": 440,
+       "h": 130,
+       "t": "HTTPRoute",
+       "sub": "admin team's rules",
+       "c": "teal",
+       "fill": "solid",
+       "size": 40,
+       "subSize": 24
+      },
+      {
+       "id": "p1",
+       "k": "person",
+       "x": 280,
+       "y": 300,
+       "s": 0.5,
+       "color": "purple"
+      },
+      {
+       "id": "h1",
+       "k": "txt",
+       "x": 280,
+       "y": 410,
+       "t": "platform team",
+       "size": 28
+      },
+      {
+       "id": "p2",
+       "k": "person",
+       "x": 280,
+       "y": 500,
+       "s": 0.5,
+       "color": "orange"
+      },
+      {
+       "id": "h2",
+       "k": "txt",
+       "x": 280,
+       "y": 610,
+       "t": "cluster operator",
+       "size": 28
+      },
+      {
+       "id": "p3",
+       "k": "person",
+       "x": 280,
+       "y": 710,
+       "s": 0.5,
+       "color": "blue",
+       "hairStyle": "long"
+      },
+      {
+       "id": "h3",
+       "k": "txt",
+       "x": 280,
+       "y": 820,
+       "t": "app teams",
+       "size": 28
+      }
+     ],
+     "lines": [
+      {
+       "say": "Three objects, three jobs."
+      },
+      {
+       "say": "A GatewayClass says which controller does the work. Like choosing the receptionist company. That's the platform team.",
+       "show": [
+        "l1",
+        "p1",
+        "h1"
+       ]
+      },
+      {
+       "say": "A Gateway is the actual front door, with its ports.",
+       "show": [
+        "l2",
+        "p2",
+        "h2"
+       ]
+      },
+      {
+       "say": "And HTTPRoutes are the rules, owned by each app team.",
+       "show": [
+        "l3",
+        "p3",
+        "h3"
+       ]
+      },
+      {
+       "say": "The shop team writes theirs. The admin team writes theirs. And nobody edits one giant shared file. [pp]",
+       "show": [
+        "l4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Install, and open the front door",
+   "tag": "INSTALL",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Install: ==the API, then a controller==",
+     "terminal": {
+      "title": "real output",
+      "size": 21,
+      "lines": [
+       {
+        "t": "kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "customresourcedefinition…/gatewayclasses.gateway.networking.k8s.io serverside-applied",
+        "kind": "out",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "customresourcedefinition…/gateways.gateway.networking.k8s.io serverside-applied",
+        "kind": "out",
+        "at": 0,
+        "d": 42
+       },
+       {
+        "t": "customresourcedefinition…/httproutes.gateway.networking.k8s.io serverside-applied",
+        "kind": "out",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "kubectl api-resources --api-group=gateway.networking.k8s.io",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME             SHORTNAMES   APIVERSION                     KIND",
+        "kind": "dim",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "gatewayclasses   gc           gateway.networking.k8s.io/v1   GatewayClass",
+        "kind": "ok",
+        "at": 1,
+        "d": 32
+       },
+       {
+        "t": "gateways         gtw          gateway.networking.k8s.io/v1   Gateway",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "httproutes                    gateway.networking.k8s.io/v1   HTTPRoute",
+        "kind": "ok",
+        "at": 1,
+        "d": 36
+       },
+       {
+        "t": "grpcroutes                    gateway.networking.k8s.io/v1   GRPCRoute",
+        "kind": "out",
+        "at": 1,
+        "d": 38
+       },
+       {
+        "t": "tlsroutes                     gateway.networking.k8s.io/v1   TLSRoute",
+        "kind": "out",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.10.1 -n envoy-gateway-system --create-namespace --skip-crds",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "STATUS: deployed",
+        "kind": "ok",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pods -n envoy-gateway-system",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "envoy-gateway-689f65f696-vwvdh   1/1     Running   0   4s",
+        "kind": "ok",
+        "at": 3,
+        "d": 40
+       },
+       {
+        "t": "# lists shortened to fit",
+        "kind": "dim",
+        "at": 3,
+        "d": 46
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Like Ingress, the Gateway API is just a set of new object types, until a controller reads them."
+      },
+      {
+       "say": "Step one. Install the API itself, version one point seven. [p] Now kubectl knows about Gateways and HTTPRoutes."
+      },
+      {
+       "say": "Step two, a controller. There are many: Envoy Gateway, Cilium, Istio, NGINX Gateway Fabric, and on Amazon E K S, the AWS Load Balancer Controller. [p] We install Envoy Gateway."
+      },
+      {
+       "say": "One pod, running. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The ==front door==",
+     "editor": {
+      "file": "gateway.yaml",
+      "size": 34,
+      "lines": [
+       {
+        "t": "apiVersion: gateway.networking.k8s.io/v1",
+        "at": 0
+       },
+       {
+        "t": "kind: Gateway",
+        "at": 0
+       },
+       {
+        "t": "metadata:",
+        "at": 0
+       },
+       {
+        "t": "  name: kartly",
+        "at": 0
+       },
+       {
+        "t": "  namespace: shop",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  gatewayClassName: envoy",
+        "at": 0
+       },
+       {
+        "t": "  listeners:",
+        "at": 0
+       },
+       {
+        "t": "  - name: http",
+        "at": 0
+       },
+       {
+        "t": "    protocol: HTTP",
+        "at": 0
+       },
+       {
+        "t": "    port: 80",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "We create a GatewayClass called envoy, pointing at Envoy Gateway. Then the Gateway itself.",
+       "hl": [
+        6,
+        6
+       ]
+      },
+      {
+       "say": "The front door. One listener. Plain H T T P, on port eighty. [p]",
+       "hl": [
+        7,
+        10
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Accepted, ==programmed==",
+     "terminal": {
+      "title": "real output",
+      "size": 24,
+      "lines": [
+       {
+        "t": "kubectl get gatewayclass",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME    CONTROLLER                                      ACCEPTED",
+        "kind": "dim",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "envoy   gateway.envoyproxy.io/gatewayclass-controller   True",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubectl get gateway -n shop",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME     CLASS   ADDRESS      PROGRAMMED   AGE",
+        "kind": "dim",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "kartly   envoy   172.18.0.2   True         11s",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "kubectl get pods,svc -n envoy-gateway-system -l gateway.envoyproxy.io/owning-gateway-name=kartly",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "pod/envoy-shop-kartly-cd142c97-c9f887d56-fpx87   2/2     Running",
+        "kind": "ok",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "service/envoy-shop-kartly-cd142c97   NodePort   10.96.83.247   80:31998/TCP",
+        "kind": "out",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "# some columns hidden to fit",
+        "kind": "dim",
+        "at": 2,
+        "d": 50
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "The class: accepted."
+      },
+      {
+       "say": "The Gateway: programmed, true, with an address."
+      },
+      {
+       "say": "And notice what the controller did for us. It started a real Envoy proxy pod, just for this Gateway, with a Service in front. [p] On a laptop, that's a NodePort. On E K S, the AWS controller would create a real load balancer instead. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Routes, teams and canary releases",
+   "tag": "ROUTES",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "The shop team's ==rules==",
+     "editor": {
+      "file": "routes.yaml (compacted to fit)",
+      "size": 25,
+      "lines": [
+       {
+        "t": "apiVersion: gateway.networking.k8s.io/v1",
+        "at": 0
+       },
+       {
+        "t": "kind: HTTPRoute",
+        "at": 0
+       },
+       {
+        "t": "metadata: { name: shop, namespace: shop }",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  parentRefs:",
+        "at": 0
+       },
+       {
+        "t": "  - name: kartly",
+        "at": 0
+       },
+       {
+        "t": "  hostnames:",
+        "at": 0
+       },
+       {
+        "t": "  - kartly.local",
+        "at": 0
+       },
+       {
+        "t": "  rules:",
+        "at": 0
+       },
+       {
+        "t": "  - matches:",
+        "at": 0
+       },
+       {
+        "t": "    - path: { type: PathPrefix, value: /payments }",
+        "at": 0
+       },
+       {
+        "t": "    backendRefs:",
+        "at": 0
+       },
+       {
+        "t": "    - { name: payments, port: 80 }",
+        "at": 0
+       },
+       {
+        "t": "  - backendRefs:",
+        "at": 0
+       },
+       {
+        "t": "    - { name: web, port: 80 }",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now the shop team's rules. Attach to the kartly Gateway.",
+       "hl": [
+        4,
+        5
+       ]
+      },
+      {
+       "say": "Only for kartly dot local.",
+       "hl": [
+        6,
+        7
+       ]
+      },
+      {
+       "say": "Anything starting with slash payments, goes to payments.",
+       "hl": [
+        9,
+        12
+       ]
+      },
+      {
+       "say": "Everything else, goes to web. [p]",
+       "hl": [
+        13,
+        14
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Routes by ==host and path==",
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "curl -H 'Host: kartly.local' http://kartly-worker:31998/",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "{\"shop\":\"Kartly\",\"status\":\"open\",\"host\":\"web-6557ff75f6-zgtz4\"}",
+        "kind": "ok",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "curl -H 'Host: kartly.local' http://kartly-worker:31998/payments/checkout",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "{\"shop\":\"Kartly\",\"status\":\"open\",\"host\":\"payments-58464645bc-f52hm\"}",
+        "kind": "ok",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "curl -o /dev/null -w '%{http_code}' -H 'Host: other.example' http://kartly-worker:31998/",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "404",
+        "kind": "err",
+        "at": 2,
+        "d": 40
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Try it. The home page is answered by a web pod."
+      },
+      {
+       "say": "Slash payments slash checkout, by a payments pod."
+      },
+      {
+       "say": "And a name we never configured gets a four oh four. [p] Nothing leaks through by accident. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Another team, ==and a locked door==",
+     "terminal": {
+      "title": "real output",
+      "size": 22,
+      "lines": [
+       {
+        "t": "kubectl apply -f admin-route.yaml        # namespace: admin, parentRef: kartly in shop",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "httproute.gateway.networking.k8s.io/admin created",
+        "kind": "out",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl get httproute admin -n admin -o jsonpath='{…conditions…}'",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "Accepted=False (NotAllowedByListeners)",
+        "kind": "err",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "ResolvedRefs=True (ResolvedRefs)",
+        "kind": "out",
+        "at": 1,
+        "d": 42
+       },
+       {
+        "t": "curl -o /dev/null -w '%{http_code}' -H 'Host: admin.kartly.local' http://kartly-worker:31998/",
+        "kind": "cmd",
+        "at": 1,
+        "d": 70
+       },
+       {
+        "t": "404",
+        "kind": "err",
+        "at": 1,
+        "d": 100
+       },
+       {
+        "t": "kubectl patch gateway kartly -n shop --type=json -p '[…\"allowedRoutes\":{\"namespaces\":{\"from\":\"All\"}}…]'",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "gateway.gateway.networking.k8s.io/kartly patched",
+        "kind": "out",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "kubectl get httproute admin -n admin -o jsonpath='{…conditions…}'",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "Accepted=True (Accepted)",
+        "kind": "ok",
+        "at": 3,
+        "d": 40
+       },
+       {
+        "t": "curl -H 'Host: admin.kartly.local' http://kartly-worker:31998/",
+        "kind": "cmd",
+        "at": 3,
+        "d": 70
+       },
+       {
+        "t": "{\"shop\":\"Kartly\",\"status\":\"open\",\"host\":\"admin-7d99ccd79f-ksttf\"}",
+        "kind": "ok",
+        "at": 3,
+        "d": 100
+       },
+       {
+        "t": "# long arguments shortened to fit",
+        "kind": "dim",
+        "at": 3,
+        "d": 110
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1250,
+       "y": 860,
+       "text": "the door owner decides who can attach",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "The admin team works in their own namespace, and attaches their route to the same Gateway."
+      },
+      {
+       "say": "But it's refused. Not allowed by listeners. [p] By default, a Gateway only accepts routes from its own namespace.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "This is the security idea. The owner of the front door decides which teams can use it. [p] The platform team allows it."
+      },
+      {
+       "say": "Now the route is accepted, and admin dot kartly dot local reaches the admin pod. [p] In real life, allow specific namespaces by label, not all of them. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Canary: ==10% to the new version==",
+     "terminal": {
+      "title": "real output",
+      "size": 27,
+      "lines": [
+       {
+        "t": "diff routes.yaml canary.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": ">       weight: 90",
+        "kind": "ok",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": ">     - name: web-v2",
+        "kind": "ok",
+        "at": 0,
+        "d": 32
+       },
+       {
+        "t": ">       port: 80",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": ">       weight: 10",
+        "kind": "ok",
+        "at": 0,
+        "d": 36
+       },
+       {
+        "t": "kubectl apply -f canary.yaml",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "httproute.gateway.networking.k8s.io/shop configured",
+        "kind": "out",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "# 50 visits to kartly.local, counted by deployment",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "     47 web",
+        "kind": "ok",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "      3 web-v2",
+        "kind": "err",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "# counting command shortened to fit",
+        "kind": "dim",
+        "at": 2,
+        "d": 50
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1150,
+       "y": 640,
+       "text": "built into the standard, no annotations",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "One more thing Ingress couldn't do without vendor tricks. Version two of the shop is ready, but we want to test it on real customers, carefully."
+      },
+      {
+       "say": "Four extra lines. Web gets weight ninety. Web v2 gets weight ten."
+      },
+      {
+       "say": "Fifty visits. Forty seven to the old version, three to the new. Roughly ten percent, as random splits go.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "If v2 misbehaves, set it to zero. If it's good, move the numbers. [p] That's a canary release. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "On AWS, cheat sheet, and what's next",
+   "tag": "ON AWS",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "gc",
+       "k": "block",
+       "x": 420,
+       "y": 520,
+       "w": 420,
+       "h": 170,
+       "t": "GatewayClass",
+       "sub": "AWS Load Balancer Controller",
+       "c": "orange",
+       "fill": "solid",
+       "size": 40,
+       "subSize": 24
+      },
+      {
+       "id": "a1",
+       "k": "arrow",
+       "x": 640,
+       "y": 480,
+       "x2": 1080,
+       "y2": 360,
+       "c": "blue"
+      },
+      {
+       "id": "a2",
+       "k": "arrow",
+       "x": 640,
+       "y": 560,
+       "x2": 1080,
+       "y2": 680,
+       "c": "purple"
+      },
+      {
+       "id": "alb",
+       "k": "block",
+       "x": 1340,
+       "y": 360,
+       "w": 440,
+       "h": 140,
+       "t": "ALB",
+       "sub": "HTTPRoute, GRPCRoute",
+       "c": "blue",
+       "fill": "solid",
+       "size": 50,
+       "subSize": 26
+      },
+      {
+       "id": "nlb",
+       "k": "block",
+       "x": 1340,
+       "y": 680,
+       "w": 440,
+       "h": 140,
+       "t": "NLB",
+       "sub": "TCP, UDP, TLS routes",
+       "c": "purple",
+       "fill": "solid",
+       "size": 50,
+       "subSize": 26
+      },
+      {
+       "id": "am",
+       "k": "chip",
+       "x": 420,
+       "y": 740,
+       "t": "EKS Auto Mode: built in",
+       "c": "teal",
+       "size": 30
+      },
+      {
+       "id": "i2",
+       "k": "chip",
+       "x": 960,
+       "y": 900,
+       "t": "old Ingress files? ingress2gateway converts them",
+       "c": "grey",
+       "size": 30
+      }
+     ],
+     "lines": [
+      {
+       "say": "On Amazon E K S, the same files work, with a different GatewayClass.",
+       "show": [
+        "gc"
+       ]
+      },
+      {
+       "say": "The AWS Load Balancer Controller, generally available for the Gateway API since early twenty twenty six, turns a Gateway into an Application Load Balancer for web routes,",
+       "show": [
+        "a1",
+        "alb"
+       ]
+      },
+      {
+       "say": "or a Network Load Balancer for T C P and U D P.",
+       "show": [
+        "a2",
+        "nlb"
+       ]
+      },
+      {
+       "say": "E K S Auto Mode has it built in.",
+       "show": [
+        "am"
+       ]
+      },
+      {
+       "say": "And if you have old Ingress files, a tool called ingress two gateway converts them for you. [pp]",
+       "show": [
+        "i2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmistakes",
+     "title": "Which one, ==and when==",
+     "cards": [
+      {
+       "k": "CHOOSE",
+       "t": "==Service==: one app. ==Ingress==: frozen, keep only with a maintained controller. ==Gateway API==: anything new."
+      },
+      {
+       "k": "NO TRAFFIC?",
+       "t": "Check in order: is a ==controller installed==? Is the Gateway ==programmed==? Is your route ==accepted==?"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick cheat sheet. A Service gets traffic to one app. Ingress still works, but it's frozen. If you keep it, make sure your controller is still maintained. For anything new, use the Gateway API."
+      },
+      {
+       "say": "And when traffic doesn't arrive, check three things, in order. Is a controller installed? Is the Gateway programmed? And is your route accepted? [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1400,
+       "y": 560
+      },
+      {
+       "id": "ok",
+       "k": "hand",
+       "x": 1400,
+       "y": 860,
+       "t": "one front door: kartly.local",
+       "size": 52,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "One front door. Rules per team. And a safe way to try new versions.",
+       "show": [
+        "mee",
+        "arj",
+        "ph",
+        "ok"
+       ]
+      },
+      {
+       "say": "Next episode, we finally give Kartly a real database, and learn how Kubernetes keeps data alive when pods come and go. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "Are you still running ingress-nginx?\nWhich Gateway API controller do you use?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe for episode 11: storage and a real database"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] Are you still running ingress N G I N X? [p] And which Gateway API controller do you use? [p] Tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, for episode eleven. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
