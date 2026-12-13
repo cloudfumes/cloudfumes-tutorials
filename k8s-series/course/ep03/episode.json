@@ -1,0 +1,1785 @@
+{
+ "slug": "kubernetes-from-zero-03-your-own-cluster",
+ "title": "Kubernetes from zero, episode 3: your own cluster in 10 minutes",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "KIND",
+  "KUBECTL",
+  "YAML",
+  "KARTLY",
+  "HABITS",
+  "NEXT"
+ ],
+ "chapters": [
+  {
+   "label": "Won't a cluster cost money?",
+   "tag": "THE PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 620,
+       "y": 560,
+       "color": "blue",
+       "label": "Arjun"
+      },
+      {
+       "id": "lap",
+       "k": "laptop",
+       "x": 1040,
+       "y": 560,
+       "screen": "code"
+      },
+      {
+       "id": "bill",
+       "k": "chip",
+       "x": 1040,
+       "y": 330,
+       "t": "cloud bill?",
+       "c": "red",
+       "size": 40
+      },
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 1500,
+       "y": 560,
+       "color": "teal",
+       "hairStyle": "bun",
+       "label": "Meera"
+      },
+      {
+       "id": "bub",
+       "k": "bubble",
+       "x": 1500,
+       "y": 250,
+       "t": "Your laptop is enough.",
+       "w": 480,
+       "h": 100
+      }
+     ],
+     "lines": [
+      {
+       "say": "Arjun has his container working. [p] Now he wants to try Kubernetes.",
+       "show": [
+        "arj",
+        "lap"
+       ]
+      },
+      {
+       "say": "But he's nervous. [p] A real cluster in the cloud means a bill. [p] And one mistake could leave something running all weekend.",
+       "show": [
+        "bill"
+       ],
+       "set": {
+        "arj": {
+         "mood": "worried"
+        }
+       }
+      },
+      {
+       "say": "Meera taps his laptop.",
+       "show": [
+        "mee"
+       ]
+      },
+      {
+       "say": "You don't need the cloud to learn this. [p] Your laptop is enough.",
+       "show": [
+        "bub"
+       ],
+       "set": {
+        "bill": {
+         "gone": true
+        },
+        "mee": {
+         "mood": "happy"
+        }
+       }
+      },
+      {
+       "say": "Let's build a real cluster on it. [p] Right now. [p]",
+       "set": {
+        "arj": {
+         "mood": "happy"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "Your own ==cluster==",
+     "size": 130,
+     "sub": "Kubernetes from zero · Episode 3",
+     "chips": [
+      {
+       "t": "kind",
+       "icon": "K",
+       "color": "orange"
+      },
+      {
+       "t": "kubectl",
+       "icon": "$",
+       "color": "blue"
+      },
+      {
+       "t": "YAML",
+       "icon": "Y",
+       "color": "purple"
+      },
+      {
+       "t": "Run Kartly",
+       "icon": "R",
+       "color": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode three.",
+       "lit": -1
+      },
+      {
+       "say": "Your own cluster, in about ten minutes. [p] kind, kubectl, YAML, and Kartly running on it. [pp]",
+       "lit": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "kind: a cluster on your laptop",
+   "tag": "KIND",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "ttl",
+       "k": "txt",
+       "x": 760,
+       "y": 170,
+       "t": "kind = Kubernetes IN Docker",
+       "size": 52
+      },
+      {
+       "id": "lapg",
+       "k": "group",
+       "x": 760,
+       "y": 580,
+       "w": 1160,
+       "h": 620,
+       "t": "YOUR LAPTOP",
+       "c": "grey"
+      },
+      {
+       "id": "dock",
+       "k": "group",
+       "x": 760,
+       "y": 610,
+       "w": 1020,
+       "h": 440,
+       "t": "DOCKER",
+       "c": "blue"
+      },
+      {
+       "id": "n1",
+       "k": "block",
+       "x": 450,
+       "y": 610,
+       "w": 270,
+       "h": 190,
+       "t": "control plane",
+       "sub": "a container",
+       "c": "purple",
+       "fill": "solid",
+       "size": 36
+      },
+      {
+       "id": "n2",
+       "k": "block",
+       "x": 760,
+       "y": 610,
+       "w": 270,
+       "h": 190,
+       "t": "worker",
+       "sub": "a container",
+       "c": "teal",
+       "fill": "solid",
+       "size": 40
+      },
+      {
+       "id": "n3",
+       "k": "block",
+       "x": 1070,
+       "y": 610,
+       "w": 270,
+       "h": 190,
+       "t": "worker",
+       "sub": "a container",
+       "c": "teal",
+       "fill": "solid",
+       "size": 40
+      },
+      {
+       "id": "hc",
+       "k": "hand",
+       "x": 760,
+       "y": 790,
+       "t": "= your cluster",
+       "size": 60
+      },
+      {
+       "id": "k0",
+       "k": "txt",
+       "x": 1620,
+       "y": 330,
+       "t": "you need:",
+       "size": 40
+      },
+      {
+       "id": "k1",
+       "k": "chip",
+       "x": 1620,
+       "y": 420,
+       "t": "Docker (episode 2)",
+       "c": "blue",
+       "size": 34
+      },
+      {
+       "id": "k2",
+       "k": "chip",
+       "x": 1620,
+       "y": 520,
+       "t": "kind",
+       "c": "orange",
+       "size": 34
+      },
+      {
+       "id": "k3",
+       "k": "chip",
+       "x": 1620,
+       "y": 620,
+       "t": "kubectl",
+       "c": "purple",
+       "size": 34
+      }
+     ],
+     "lines": [
+      {
+       "say": "The tool we'll use is called kind."
+      },
+      {
+       "say": "It stands for Kubernetes in Docker. [p] And that's exactly what it does.",
+       "show": [
+        "ttl"
+       ]
+      },
+      {
+       "say": "Remember containers from last episode?",
+       "show": [
+        "lapg",
+        "dock"
+       ]
+      },
+      {
+       "say": "kind starts a few containers, and each one pretends to be a whole machine in a cluster.",
+       "show": [
+        "n1",
+        "n2",
+        "n3"
+       ]
+      },
+      {
+       "say": "One is the control plane, the brain. [p] Two are workers."
+      },
+      {
+       "say": "It's real, standard Kubernetes, just squeezed onto your laptop.",
+       "show": [
+        "hc"
+       ]
+      },
+      {
+       "say": "You need three things installed. [p] Docker, which you have from episode two. [p] kind. [p] And kubectl. [p] The install links are in the description. [pp]",
+       "show": [
+        "k0",
+        "k1",
+        "k2",
+        "k3"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Describe the cluster ==you want==",
+     "editor": {
+      "file": "kind.yaml",
+      "size": 40,
+      "lines": [
+       {
+        "t": "kind: Cluster",
+        "at": 0
+       },
+       {
+        "t": "apiVersion: kind.x-k8s.io/v1alpha4",
+        "at": 0
+       },
+       {
+        "t": "name: kartly",
+        "at": 0
+       },
+       {
+        "t": "nodes:",
+        "at": 0
+       },
+       {
+        "t": "- role: control-plane",
+        "at": 0
+       },
+       {
+        "t": "- role: worker",
+        "at": 0
+       },
+       {
+        "t": "- role: worker",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "First, we describe the cluster we want, in a small file.",
+       "hl": [
+        0,
+        1
+       ]
+      },
+      {
+       "say": "Its name is kartly.",
+       "hl": [
+        2,
+        2
+       ]
+      },
+      {
+       "say": "And it has three nodes. [p] One control plane, and two workers.",
+       "hl": [
+        3,
+        6
+       ]
+      },
+      {
+       "say": "Notice something. [p] We're not giving step by step instructions. [p] We're describing what we want, and letting the tool make it true. [p] Sound familiar? [p] That's the big idea from episode one. [p]",
+       "hl": [
+        0,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "One command, ==47 seconds==",
+     "terminal": {
+      "title": "real output · kind v0.34 · Kubernetes v1.37",
+      "size": 28,
+      "lines": [
+       {
+        "t": "kind create cluster --config kind.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "Creating cluster \"kartly\" ...",
+        "kind": "out",
+        "at": 0,
+        "d": 50
+       },
+       {
+        "t": " ✓ Ensuring node image (kindest/node:v1.37.0)",
+        "kind": "ok",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": " ✓ Preparing nodes",
+        "kind": "ok",
+        "at": 1,
+        "d": 22
+       },
+       {
+        "t": " ✓ Writing configuration",
+        "kind": "ok",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": " ✓ Starting control-plane",
+        "kind": "ok",
+        "at": 1,
+        "d": 66
+       },
+       {
+        "t": " ✓ Installing CNI",
+        "kind": "ok",
+        "at": 1,
+        "d": 88
+       },
+       {
+        "t": " ✓ Installing StorageClass",
+        "kind": "ok",
+        "at": 1,
+        "d": 110
+       },
+       {
+        "t": " ✓ Joining worker nodes",
+        "kind": "ok",
+        "at": 1,
+        "d": 132
+       },
+       {
+        "t": " • Ready after 6s",
+        "kind": "ok",
+        "at": 1,
+        "d": 154
+       },
+       {
+        "t": "Set kubectl context to \"kind-kartly\"",
+        "kind": "out",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "# cluster ready in 47 seconds · emoji in the output hidden",
+        "kind": "dim",
+        "at": 2,
+        "d": 20
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1180,
+       "y": 420,
+       "text": "47 seconds, start to finish",
+       "size": 60
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, one command. [p] kind create cluster, using our file."
+      },
+      {
+       "say": "Watch it work. [p] It gets the Kubernetes one point three seven image, prepares three nodes, starts the control plane, sets up networking, and joins the two workers."
+      },
+      {
+       "say": "In our run, the whole thing took forty seven seconds. [p] And at the end, it tells kubectl how to reach the new cluster.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "That's a real Kubernetes cluster. [p] On one laptop. [p] In under a minute. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "kubectl, your remote control",
+   "tag": "KUBECTL",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "you",
+       "k": "person",
+       "x": 260,
+       "y": 600,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy",
+       "label": "you"
+      },
+      {
+       "id": "rem",
+       "k": "block",
+       "x": 530,
+       "y": 560,
+       "w": 230,
+       "h": 110,
+       "t": "kubectl",
+       "c": "orange",
+       "fill": "solid",
+       "size": 42
+      },
+      {
+       "id": "beam",
+       "k": "arrow",
+       "x": 660,
+       "y": 530,
+       "x2": 1060,
+       "y2": 420,
+       "c": "orange",
+       "flow": true
+      },
+      {
+       "id": "clu",
+       "k": "block",
+       "x": 1310,
+       "y": 400,
+       "w": 440,
+       "h": 170,
+       "t": "kind-kartly",
+       "sub": "control plane: the front desk",
+       "c": "purple",
+       "fill": "solid",
+       "size": 46
+      },
+      {
+       "id": "t1",
+       "k": "block",
+       "x": 1180,
+       "y": 760,
+       "w": 260,
+       "h": 120,
+       "t": "test",
+       "c": "grey",
+       "fill": "dash",
+       "size": 40
+      },
+      {
+       "id": "t2",
+       "k": "block",
+       "x": 1480,
+       "y": 760,
+       "w": 300,
+       "h": 120,
+       "t": "production",
+       "c": "grey",
+       "fill": "dash",
+       "size": 40
+      },
+      {
+       "id": "dial",
+       "k": "chip",
+       "x": 530,
+       "y": 720,
+       "t": "context: kind-kartly",
+       "c": "yellow",
+       "size": 32
+      }
+     ],
+     "lines": [
+      {
+       "say": "How do we talk to it? [p] With kubectl.",
+       "show": [
+        "you",
+        "rem"
+       ]
+      },
+      {
+       "say": "Think of kubectl as a remote control. [p] Every command you type is sent to the cluster's control plane, its front desk, which does the work.",
+       "show": [
+        "beam",
+        "clu"
+       ]
+      },
+      {
+       "say": "One remote can control many clusters.",
+       "show": [
+        "t1",
+        "t2"
+       ]
+      },
+      {
+       "say": "So it has a dial, called a context, which says which cluster you're pointing at right now.",
+       "show": [
+        "dial"
+       ]
+      },
+      {
+       "say": "kind already set it to kind kartly.",
+       "set": {
+        "dial": {
+         "hot": true,
+         "hotR": 0
+        }
+       }
+      },
+      {
+       "say": "Later at work, you'll have test and production clusters. [p] And checking that dial before you press a button will save you one day. [pp]",
+       "set": {
+        "dial": {
+         "hot": false
+        },
+        "t2": {
+         "c": "red",
+         "hot": true,
+         "hotR": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Is it ==alive==?",
+     "terminal": {
+      "title": "real output",
+      "size": 24,
+      "lines": [
+       {
+        "t": "kubectl cluster-info",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "Kubernetes control plane is running at https://127.0.0.1:45045",
+        "kind": "ok",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "CoreDNS is running at https://127.0.0.1:45045/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubectl get nodes",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME                   STATUS     ROLES           AGE   VERSION",
+        "kind": "dim",
+        "at": 1,
+        "d": 16
+       },
+       {
+        "t": "kartly-control-plane   Ready      control-plane   22s   v1.37.0",
+        "kind": "ok",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "kartly-worker          NotReady   <none>          7s    v1.37.0",
+        "kind": "err",
+        "at": 1,
+        "d": 22
+       },
+       {
+        "t": "kartly-worker2         NotReady   <none>          7s    v1.37.0",
+        "kind": "err",
+        "at": 1,
+        "d": 24
+       },
+       {
+        "t": "kubectl config current-context",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "kind-kartly",
+        "kind": "ok",
+        "at": 3,
+        "d": 30
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1150,
+       "y": 440,
+       "text": "7 seconds old: still waking up",
+       "size": 54
+      }
+     ],
+     "lines": [
+      {
+       "say": "Let's check it's alive. [p] cluster info says the control plane is running, on our own laptop."
+      },
+      {
+       "say": "get nodes lists the three machines."
+      },
+      {
+       "say": "And look, an honest moment. [p] The two workers say, not ready. [p] They're seven seconds old, and still waking up. [p] Give them a few seconds, and they turn ready, like we saw in episode one.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "And current context confirms the remote is pointing at kind kartly. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "First pod, ==the quick way==",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "kubectl run hello --image=nginx:1.29",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "pod/hello created",
+        "kind": "out",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pods",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME    READY   STATUS    RESTARTS   AGE",
+        "kind": "dim",
+        "at": 1,
+        "d": 16
+       },
+       {
+        "t": "hello   1/1     Running   0          10s",
+        "kind": "ok",
+        "at": 1,
+        "d": 20
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now, let's run something. [p] The quickest way is kubectl run. [p] Give it a name, and an image. [p] Pod hello, created."
+      },
+      {
+       "say": "And ten seconds later, it's running."
+      },
+      {
+       "say": "That was easy. [p] But there's a problem with doing it this way. [p] And to see it, we need to talk about YAML. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "YAML without fear",
+   "tag": "YAML",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "form",
+       "k": "block",
+       "x": 760,
+       "y": 560,
+       "w": 1000,
+       "h": 760,
+       "c": "yellow"
+      },
+      {
+       "id": "ft",
+       "k": "hand",
+       "x": 760,
+       "y": 240,
+       "t": "Kubernetes order form",
+       "size": 64
+      },
+      {
+       "id": "b1",
+       "k": "block",
+       "x": 760,
+       "y": 350,
+       "w": 860,
+       "h": 100,
+       "t": "apiVersion: v1",
+       "c": "orange",
+       "size": 40
+      },
+      {
+       "id": "b2",
+       "k": "block",
+       "x": 760,
+       "y": 475,
+       "w": 860,
+       "h": 100,
+       "t": "kind: Pod",
+       "c": "blue",
+       "size": 40
+      },
+      {
+       "id": "b3",
+       "k": "block",
+       "x": 760,
+       "y": 600,
+       "w": 860,
+       "h": 100,
+       "t": "metadata: name, labels",
+       "c": "purple",
+       "size": 40
+      },
+      {
+       "id": "b4",
+       "k": "block",
+       "x": 760,
+       "y": 745,
+       "w": 860,
+       "h": 140,
+       "t": "spec: container, image, port",
+       "c": "teal",
+       "size": 40
+      },
+      {
+       "id": "e1",
+       "k": "hand",
+       "x": 1290,
+       "y": 360,
+       "t": "which version of the form",
+       "size": 48,
+       "anchor": "start",
+       "rot": 0,
+       "c": "orange"
+      },
+      {
+       "id": "e2",
+       "k": "hand",
+       "x": 1290,
+       "y": 485,
+       "t": "what you're asking for",
+       "size": 48,
+       "anchor": "start",
+       "rot": 0,
+       "c": "blue"
+      },
+      {
+       "id": "e3",
+       "k": "hand",
+       "x": 1290,
+       "y": 610,
+       "t": "its name tag",
+       "size": 48,
+       "anchor": "start",
+       "rot": 0,
+       "c": "purple"
+      },
+      {
+       "id": "e4",
+       "k": "hand",
+       "x": 1290,
+       "y": 755,
+       "t": "what it should look like",
+       "size": 48,
+       "anchor": "start",
+       "rot": 0,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Almost everything in Kubernetes is described in YAML files. [p] And they scare beginners. [p] They shouldn't.",
+       "show": [
+        "form",
+        "ft"
+       ]
+      },
+      {
+       "say": "Every Kubernetes YAML is just a form, with four boxes."
+      },
+      {
+       "say": "Box one, apiVersion. [p] Which version of the form you're filling in.",
+       "show": [
+        "b1",
+        "e1"
+       ],
+       "cam": {
+        "x": 1000,
+        "y": 440,
+        "z": 1.1
+       }
+      },
+      {
+       "say": "Box two, kind. [p] What you're asking for. [p] Here, a Pod.",
+       "show": [
+        "b2",
+        "e2"
+       ]
+      },
+      {
+       "say": "Box three, metadata. [p] Its name tag. [p] Its name, and labels.",
+       "show": [
+        "b3",
+        "e3"
+       ],
+       "cam": {
+        "x": 1000,
+        "y": 620,
+        "z": 1.1
+       }
+      },
+      {
+       "say": "And box four, spec. [p] What it should actually look like. [p] Which container, which image, which port.",
+       "show": [
+        "b4",
+        "e4"
+       ]
+      },
+      {
+       "say": "Four boxes. [p] Once you see them, every file you meet makes sense. [pp]",
+       "cam": {
+        "x": 960,
+        "y": 540,
+        "z": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Let kubectl ==write it for you==",
+     "terminal": {
+      "title": "real output",
+      "size": 24,
+      "lines": [
+       {
+        "t": "kubectl run hello --image=nginx:1.29 --dry-run=client -o yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "apiVersion: v1",
+        "kind": "ok",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "kind: Pod",
+        "kind": "ok",
+        "at": 1,
+        "d": 3
+       },
+       {
+        "t": "metadata:",
+        "kind": "ok",
+        "at": 1,
+        "d": 6
+       },
+       {
+        "t": "  labels:",
+        "kind": "out",
+        "at": 1,
+        "d": 9
+       },
+       {
+        "t": "    run: hello",
+        "kind": "out",
+        "at": 1,
+        "d": 12
+       },
+       {
+        "t": "  name: hello",
+        "kind": "out",
+        "at": 1,
+        "d": 15
+       },
+       {
+        "t": "spec:",
+        "kind": "ok",
+        "at": 1,
+        "d": 18
+       },
+       {
+        "t": "  containers:",
+        "kind": "out",
+        "at": 1,
+        "d": 21
+       },
+       {
+        "t": "  - image: nginx:1.29",
+        "kind": "out",
+        "at": 1,
+        "d": 24
+       },
+       {
+        "t": "    name: hello",
+        "kind": "out",
+        "at": 1,
+        "d": 27
+       },
+       {
+        "t": "    resources: {}",
+        "kind": "dim",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "  dnsPolicy: ClusterFirst",
+        "kind": "out",
+        "at": 1,
+        "d": 33
+       },
+       {
+        "t": "  restartPolicy: Always",
+        "kind": "out",
+        "at": 1,
+        "d": 36
+       },
+       {
+        "t": "status: {}",
+        "kind": "dim",
+        "at": 1,
+        "d": 39
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 820,
+       "y": 300,
+       "text": "← the four boxes: green",
+       "size": 56
+      },
+      {
+       "id": "n2",
+       "kind": "hand",
+       "x": 820,
+       "y": 620,
+       "text": "← extras, safe to delete",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's a trick most people learn too late. [p] Add, dash dash dry run equals client, dash o yaml,"
+      },
+      {
+       "say": "and kubectl doesn't create anything. [p] It prints the YAML it would have sent."
+      },
+      {
+       "say": "There are our four boxes. [p] apiVersion, kind, metadata, spec.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "A few extras too, like an empty status, that you can just delete. [p] You never have to write YAML from a blank page. [p]",
+       "show": [
+        "n2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmistakes",
+     "title": "Two YAML rules ==that bite==",
+     "cards": [
+      {
+       "k": "RULE 1",
+       "t": "==Spaces==, never tabs. Indentation means ==belongs to==."
+      },
+      {
+       "k": "RULE 2",
+       "t": "A ==dash== starts a list item."
+      }
+     ],
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "chip",
+       "x": 980,
+       "y": 740,
+       "text": "containers:\n- name: web\n  image: kartly-web:1.0"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Two rules will save you hours.",
+       "reveal": 0
+      },
+      {
+       "say": "One. [p] YAML uses spaces, never tabs. [p] And indentation means, belongs to.",
+       "reveal": 1
+      },
+      {
+       "say": "Move a line two spaces, and it belongs to something else. [p] And Kubernetes either rejects it, or does something you didn't mean."
+      },
+      {
+       "say": "Two. [p] A dash starts an item in a list.",
+       "reveal": 2
+      },
+      {
+       "say": "A pod can have several containers. [p] So containers is a list, and each one starts with a dash. [pp]",
+       "show": [
+        "n1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Run Kartly on it",
+   "tag": "RUN KARTLY",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Run Kartly's ==own image==",
+     "split": 860,
+     "editor": {
+      "file": "pod.yaml",
+      "size": 28,
+      "lines": [
+       {
+        "t": "apiVersion: v1",
+        "at": 0
+       },
+       {
+        "t": "kind: Pod",
+        "at": 0
+       },
+       {
+        "t": "metadata:",
+        "at": 0
+       },
+       {
+        "t": "  name: kartly-web",
+        "at": 0
+       },
+       {
+        "t": "  labels:",
+        "at": 0
+       },
+       {
+        "t": "    app: kartly-web",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  containers:",
+        "at": 0
+       },
+       {
+        "t": "  - name: web",
+        "at": 0
+       },
+       {
+        "t": "    image: kartly-web:1.0",
+        "at": 0
+       },
+       {
+        "t": "    imagePullPolicy: IfNotPresent",
+        "at": 0
+       },
+       {
+        "t": "    ports:",
+        "at": 0
+       },
+       {
+        "t": "    - containerPort: 3000",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 21,
+      "lines": [
+       {
+        "t": "kind load docker-image kartly-web:1.0 --name kartly",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "Image \"kartly-web:1.0\" … loading onto \"kartly-worker\"",
+        "kind": "out",
+        "at": 3,
+        "d": 50
+       },
+       {
+        "t": "Image \"kartly-web:1.0\" … loading onto \"kartly-control-plane\"",
+        "kind": "out",
+        "at": 3,
+        "d": 54
+       },
+       {
+        "t": "Image \"kartly-web:1.0\" … loading onto \"kartly-worker2\"",
+        "kind": "out",
+        "at": 3,
+        "d": 58
+       },
+       {
+        "t": "kubectl apply -f pod.yaml",
+        "kind": "cmd",
+        "at": 4,
+        "d": 0
+       },
+       {
+        "t": "pod/kartly-web created",
+        "kind": "ok",
+        "at": 4,
+        "d": 30
+       },
+       {
+        "t": "# long lines shortened to fit",
+        "kind": "dim",
+        "at": 4,
+        "d": 34
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now let's run our own app. [p] The exact image we built in episode two. [p] Here's its form.",
+       "hl": [
+        0,
+        1
+       ]
+      },
+      {
+       "say": "Kind, Pod. [p] Name, kartly web, with a label.",
+       "hl": [
+        2,
+        5
+       ]
+      },
+      {
+       "say": "And in the spec, our image, kartly web one point oh, on port three thousand.",
+       "hl": [
+        8,
+        12
+       ]
+      },
+      {
+       "say": "Our image isn't in a registry yet, so we hand it straight to the cluster's nodes, with kind load. [p] That's what imagePullPolicy, if not present, is for. [p] Use the copy that's already there.",
+       "hl": [
+        10,
+        10
+       ]
+      },
+      {
+       "say": "Then kubectl apply dash f, the file. [p] Pod created. [p]",
+       "hl": [
+        0,
+        12
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Did it ==work==?",
+     "terminal": {
+      "title": "real output",
+      "size": 22,
+      "lines": [
+       {
+        "t": "kubectl get pods -o wide",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME         READY   STATUS    AGE   IP           NODE",
+        "kind": "dim",
+        "at": 0,
+        "d": 16
+       },
+       {
+        "t": "kartly-web   1/1     Running   1s    10.244.2.3   kartly-worker",
+        "kind": "ok",
+        "at": 0,
+        "d": 20
+       },
+       {
+        "t": "kubectl describe pod kartly-web",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "Events:",
+        "kind": "dim",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "  Normal  Scheduled  Successfully assigned default/kartly-web to kartly-worker",
+        "kind": "out",
+        "at": 1,
+        "d": 26
+       },
+       {
+        "t": "  Normal  Pulled     Container image \"kartly-web:1.0\" already present on machine",
+        "kind": "out",
+        "at": 1,
+        "d": 60
+       },
+       {
+        "t": "  Normal  Created    Container created",
+        "kind": "out",
+        "at": 1,
+        "d": 90
+       },
+       {
+        "t": "  Normal  Started    Container started",
+        "kind": "out",
+        "at": 1,
+        "d": 110
+       },
+       {
+        "t": "kubectl port-forward pod/kartly-web 8080:3000 &",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "curl -s localhost:8080",
+        "kind": "cmd",
+        "at": 2,
+        "d": 60
+       },
+       {
+        "t": "{\"shop\":\"Kartly\",\"status\":\"open\",\"host\":\"kartly-web\"}",
+        "kind": "ok",
+        "at": 2,
+        "d": 90
+       },
+       {
+        "t": "kubectl logs kartly-web",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "Kartly listening on 3000",
+        "kind": "out",
+        "at": 3,
+        "d": 26
+       },
+       {
+        "t": "# some columns and words trimmed to fit",
+        "kind": "dim",
+        "at": 3,
+        "d": 30
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Did it work? [p] get pods dash o wide. [p] Running, on the first worker, with its own address inside the cluster."
+      },
+      {
+       "say": "describe tells the story, in the events at the bottom. [p] The scheduler picked a worker. [p] The image was already on the machine. [p] The container was created, and started."
+      },
+      {
+       "say": "To reach it from the laptop, we open a temporary tunnel with port forward, and ask for a page. [p] Kartly. [p] Open. [p] And this time, the host name is the pod's name."
+      },
+      {
+       "say": "Our container, from episode two, now running on Kubernetes. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Habits that last",
+   "tag": "HABITS",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "kitchen",
+     "els": [
+      {
+       "id": "cust",
+       "k": "person",
+       "x": 280,
+       "y": 560,
+       "s": 0.85,
+       "color": "blue",
+       "label": "you"
+      },
+      {
+       "id": "wait",
+       "k": "person",
+       "x": 660,
+       "y": 560,
+       "s": 0.85,
+       "color": "grey",
+       "label": "busy waiter",
+       "seed": 2
+      },
+      {
+       "id": "bub",
+       "k": "bubble",
+       "x": 420,
+       "y": 250,
+       "t": "kubectl run hello!",
+       "w": 440,
+       "h": 100
+      },
+      {
+       "id": "chef",
+       "k": "person",
+       "x": 1500,
+       "y": 560,
+       "s": 0.8,
+       "prop": "chef",
+       "color": "white",
+       "seed": 3
+      },
+      {
+       "id": "cnt",
+       "k": "counter",
+       "x": 1450,
+       "y": 700,
+       "w": 640
+      },
+      {
+       "id": "slip",
+       "k": "note",
+       "x": 1150,
+       "y": 320,
+       "t": "pod.yaml",
+       "w": 260,
+       "h": 150,
+       "size": 60
+      },
+      {
+       "id": "git",
+       "k": "chip",
+       "x": 1150,
+       "y": 520,
+       "t": "saved in git",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "hd",
+       "k": "hand",
+       "x": 960,
+       "y": 110,
+       "t": "real work uses files",
+       "size": 76,
+       "c": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So what was the problem with kubectl run?"
+      },
+      {
+       "say": "It's like shouting an order to a busy waiter. [p] It works. [p] But nobody wrote it down.",
+       "show": [
+        "cust",
+        "wait",
+        "bub"
+       ]
+      },
+      {
+       "say": "Next week, can you remember exactly what you asked for? [p] Could a teammate check it?",
+       "set": {
+        "wait": {
+         "mood": "worried"
+        }
+       }
+      },
+      {
+       "say": "A YAML file is a written order.",
+       "show": [
+        "chef",
+        "cnt",
+        "slip"
+       ]
+      },
+      {
+       "say": "You can keep it, review it, store it in git, and apply the exact same thing again and again.",
+       "show": [
+        "git"
+       ]
+      },
+      {
+       "say": "So the rule is simple. [p] kubectl run for quick experiments. [p] Files for real work. [pp]",
+       "show": [
+        "hd"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcheck",
+     "title": "Your first ==six commands==",
+     "listTitle": "FIRST SIX",
+     "items": [
+      {
+       "t": "get",
+       "sub": "list things",
+       "icon": "1",
+       "color": "blue",
+       "code": "kubectl get pods"
+      },
+      {
+       "t": "describe",
+       "sub": "the full story and events",
+       "icon": "2",
+       "color": "purple",
+       "code": "kubectl describe pod kartly-web"
+      },
+      {
+       "t": "logs",
+       "sub": "what the app printed",
+       "icon": "3",
+       "color": "teal",
+       "code": "kubectl logs kartly-web"
+      },
+      {
+       "t": "apply -f",
+       "sub": "create or update from a file",
+       "icon": "4",
+       "color": "orange",
+       "code": "kubectl apply -f pod.yaml"
+      },
+      {
+       "t": "delete -f",
+       "sub": "remove what a file created",
+       "icon": "5",
+       "color": "red",
+       "code": "kubectl delete -f pod.yaml"
+      },
+      {
+       "t": "explain",
+       "sub": "the built-in dictionary",
+       "icon": "6",
+       "color": "yellow",
+       "code": "kubectl explain pod.spec.containers.image"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Six commands will carry you a long way. [p] get, to list things.",
+       "item": 1
+      },
+      {
+       "say": "describe, for the full story and events.",
+       "item": 2
+      },
+      {
+       "say": "logs, for what the app printed.",
+       "item": 3
+      },
+      {
+       "say": "apply dash f, to create or update from a file.",
+       "item": 4
+      },
+      {
+       "say": "delete dash f, to remove what a file created.",
+       "item": 5
+      },
+      {
+       "say": "And explain, the built in dictionary. [p] kubectl explain, pod dot spec dot containers dot image, tells you what that field means, right in the terminal. [pp]",
+       "item": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Delete it all, and what's next",
+   "tag": "NEXT",
+   "track": 6,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Delete it all, ==for free==",
+     "terminal": {
+      "title": "real output",
+      "size": 28,
+      "lines": [
+       {
+        "t": "kubectl delete -f pod.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "pod \"kartly-web\" deleted from default namespace",
+        "kind": "out",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "kind get clusters",
+        "kind": "cmd",
+        "at": 0,
+        "d": 60
+       },
+       {
+        "t": "kartly",
+        "kind": "out",
+        "at": 0,
+        "d": 80
+       },
+       {
+        "t": "kind delete cluster --name kartly",
+        "kind": "cmd",
+        "at": 0,
+        "d": 110
+       },
+       {
+        "t": "Deleting cluster \"kartly\" ...",
+        "kind": "out",
+        "at": 0,
+        "d": 150
+       },
+       {
+        "t": "Deleted nodes: [\"kartly-worker\" \"kartly-control-plane\" \"kartly-worker2\"]",
+        "kind": "ok",
+        "at": 0,
+        "d": 170
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "And when you're done, one command deletes the whole cluster. [p] No bill. [p] Nothing left running all weekend. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 620,
+       "y": 560,
+       "color": "blue",
+       "mood": "happy",
+       "label": "Arjun"
+      },
+      {
+       "id": "lap",
+       "k": "laptop",
+       "x": 1040,
+       "y": 560,
+       "screen": "ok"
+      },
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 1500,
+       "y": 560,
+       "color": "teal",
+       "hairStyle": "bun",
+       "mood": "happy",
+       "label": "Meera"
+      },
+      {
+       "id": "hd",
+       "k": "hand",
+       "x": 960,
+       "y": 110,
+       "t": "break it, rebuild it, for free",
+       "size": 72,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Arjun can break it, and rebuild it, as often as he likes.",
+       "show": [
+        "arj",
+        "lap",
+        "mee",
+        "hd"
+       ]
+      },
+      {
+       "say": "Next episode, we open up the control plane, and follow one command through every part of the cluster. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "Did your cluster start? How many seconds did it take?\nWhat tripped you up while installing?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe so you don't miss episode 4"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] Did your cluster start, and how many seconds did it take on your machine? [p] And what tripped you up while installing? [p] Tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, so you don't miss the next one. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
