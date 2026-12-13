@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kartly-config
+  namespace: shop
+data:
+  SHOP_NAME: Kartly
+  SALE_BANNER: "20% off"
