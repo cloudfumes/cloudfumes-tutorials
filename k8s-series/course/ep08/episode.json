@@ -1,0 +1,1483 @@
+{
+ "slug": "kubernetes-from-zero-08-config-secrets-namespaces",
+ "title": "Kubernetes from zero, episode 8: ConfigMaps, Secrets and namespaces",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "CONFIGMAP",
+  "SECRET",
+  "USE IT",
+  "THE TRUTH",
+  "NAMESPACES"
+ ],
+ "chapters": [
+  {
+   "label": "Monday: one number, one rebuild",
+   "tag": "THE PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "ban",
+       "k": "block",
+       "x": 1380,
+       "y": 420,
+       "w": 520,
+       "h": 200,
+       "t": "SALE: 20% off",
+       "sub": "baked into the image",
+       "c": "orange",
+       "fill": "solid",
+       "size": 60,
+       "subSize": 26
+      },
+      {
+       "id": "want",
+       "k": "hand",
+       "x": 1380,
+       "y": 620,
+       "t": "marketing wants 30%",
+       "size": 56,
+       "c": "red"
+      },
+      {
+       "id": "reb",
+       "k": "bubble",
+       "x": 820,
+       "y": 300,
+       "t": "rebuild for one number?",
+       "w": 480,
+       "h": 100
+      },
+      {
+       "id": "nt",
+       "k": "note",
+       "x": 1380,
+       "y": 820,
+       "t": "DATABASE_URL = ???",
+       "w": 420,
+       "h": 110,
+       "size": 40,
+       "rot": -3
+      }
+     ],
+     "lines": [
+      {
+       "say": "Monday at Kartly. The sale banner says twenty percent off.",
+       "show": [
+        "mee",
+        "ban"
+       ]
+      },
+      {
+       "say": "Marketing wants thirty.",
+       "show": [
+        "want"
+       ]
+      },
+      {
+       "say": "Arjun sighs. The banner text is baked into the container image. So it means a rebuild, and a redeploy, for one number.",
+       "show": [
+        "arj",
+        "reb"
+       ]
+      },
+      {
+       "say": "And remember episode five? The app crashed because DATABASE_URL was not set. [p] Today, we fix both, properly. [p]",
+       "show": [
+        "nt"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "==Config, Secrets== and namespaces",
+     "size": 110,
+     "sub": "Kubernetes from zero · Episode 8",
+     "chips": [
+      {
+       "t": "ConfigMap",
+       "icon": "C",
+       "color": "blue"
+      },
+      {
+       "t": "Secret",
+       "icon": "S",
+       "color": "purple"
+      },
+      {
+       "t": "Env vs files",
+       "icon": "!",
+       "color": "orange"
+      },
+      {
+       "t": "The truth about Secrets",
+       "icon": "?",
+       "color": "red"
+      },
+      {
+       "t": "Namespaces",
+       "icon": "N",
+       "color": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode eight.",
+       "lit": -1
+      },
+      {
+       "say": "ConfigMaps, Secrets, and namespaces. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Settings outside the image, and a room for them",
+   "tag": "CONFIGMAP",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "img",
+       "k": "block",
+       "x": 960,
+       "y": 520,
+       "w": 320,
+       "h": 200,
+       "t": "kartly image",
+       "sub": "built once",
+       "c": "grey",
+       "fill": "solid",
+       "size": 48
+      },
+      {
+       "id": "cm",
+       "k": "block",
+       "x": 360,
+       "y": 360,
+       "w": 380,
+       "h": 170,
+       "t": "ConfigMap",
+       "sub": "SHOP_NAME · SALE_BANNER",
+       "c": "blue",
+       "fill": "solid",
+       "size": 46,
+       "subSize": 24
+      },
+      {
+       "id": "sc",
+       "k": "block",
+       "x": 360,
+       "y": 700,
+       "w": 380,
+       "h": 170,
+       "t": "Secret",
+       "sub": "DATABASE_URL · DB_PASSWORD",
+       "c": "purple",
+       "fill": "solid",
+       "size": 46,
+       "subSize": 24
+      },
+      {
+       "id": "a1",
+       "k": "arrow",
+       "x": 560,
+       "y": 380,
+       "x2": 790,
+       "y2": 480,
+       "c": "blue"
+      },
+      {
+       "id": "a2",
+       "k": "arrow",
+       "x": 560,
+       "y": 680,
+       "x2": 790,
+       "y2": 570,
+       "c": "purple"
+      },
+      {
+       "id": "d1",
+       "k": "chip",
+       "x": 1500,
+       "y": 400,
+       "t": "dev: its own settings",
+       "c": "teal",
+       "size": 32
+      },
+      {
+       "id": "d2",
+       "k": "chip",
+       "x": 1500,
+       "y": 640,
+       "t": "shop: its own settings",
+       "c": "orange",
+       "size": 32
+      },
+      {
+       "id": "a3",
+       "k": "arrow",
+       "x": 1130,
+       "y": 480,
+       "x2": 1300,
+       "y2": 410,
+       "c": "grey"
+      },
+      {
+       "id": "a4",
+       "k": "arrow",
+       "x": 1130,
+       "y": 570,
+       "x2": 1300,
+       "y2": 630,
+       "c": "grey"
+      }
+     ],
+     "lines": [
+      {
+       "say": "The idea is simple. Build the image once,",
+       "show": [
+        "img"
+       ]
+      },
+      {
+       "say": "and plug the settings in from outside."
+      },
+      {
+       "say": "Everyday settings, like the shop name or the sale banner, go in a ConfigMap.",
+       "show": [
+        "cm",
+        "a1"
+       ]
+      },
+      {
+       "say": "Sensitive ones, like the database address and its password, go in a Secret.",
+       "show": [
+        "sc",
+        "a2"
+       ]
+      },
+      {
+       "say": "Same image everywhere. Only the settings change. [pp]",
+       "show": [
+        "d1",
+        "d2",
+        "a3",
+        "a4"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "grp",
+       "k": "group",
+       "x": 960,
+       "y": 560,
+       "w": 1500,
+       "h": 640,
+       "t": "THE CLUSTER",
+       "c": "blue"
+      },
+      {
+       "id": "n0",
+       "k": "block",
+       "x": 380,
+       "y": 420,
+       "w": 380,
+       "h": 130,
+       "t": "default",
+       "c": "grey",
+       "size": 32
+      },
+      {
+       "id": "n1",
+       "k": "block",
+       "x": 780,
+       "y": 420,
+       "w": 380,
+       "h": 130,
+       "t": "kube-system",
+       "c": "grey",
+       "size": 32
+      },
+      {
+       "id": "n2",
+       "k": "block",
+       "x": 1180,
+       "y": 420,
+       "w": 380,
+       "h": 130,
+       "t": "kube-public",
+       "c": "grey",
+       "size": 32
+      },
+      {
+       "id": "n3",
+       "k": "block",
+       "x": 580,
+       "y": 640,
+       "w": 380,
+       "h": 130,
+       "t": "kube-node-lease",
+       "c": "grey",
+       "size": 32
+      },
+      {
+       "id": "n4",
+       "k": "block",
+       "x": 980,
+       "y": 640,
+       "w": 380,
+       "h": 130,
+       "t": "local-path-storage",
+       "c": "grey",
+       "size": 32
+      },
+      {
+       "id": "shop",
+       "k": "block",
+       "x": 1480,
+       "y": 640,
+       "w": 300,
+       "h": 130,
+       "t": "shop",
+       "c": "orange",
+       "fill": "solid",
+       "size": 44
+      },
+      {
+       "id": "hd",
+       "k": "hand",
+       "x": 960,
+       "y": 940,
+       "t": "a namespace = a room in the cluster",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "First, somewhere to put it all. A namespace is a room inside the cluster.",
+       "show": [
+        "grp",
+        "hd"
+       ]
+      },
+      {
+       "say": "Every cluster starts with a few. [p] Default is where things land when you don't say which room.",
+       "show": [
+        "n0",
+        "n1",
+        "n2",
+        "n3",
+        "n4"
+       ]
+      },
+      {
+       "say": "Kube system is where Kubernetes runs its own parts.",
+       "hl": "n1"
+      },
+      {
+       "say": "We'll make a room just for Kartly, called shop. [pp]",
+       "show": [
+        "shop"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "A room, and ==a ConfigMap==",
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl get namespaces",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME                 STATUS   AGE",
+        "kind": "dim",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "default              Active   24s",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kube-node-lease      Active   24s",
+        "kind": "out",
+        "at": 0,
+        "d": 36
+       },
+       {
+        "t": "kube-public          Active   24s",
+        "kind": "out",
+        "at": 0,
+        "d": 38
+       },
+       {
+        "t": "kube-system          Active   24s",
+        "kind": "out",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "local-path-storage   Active   20s",
+        "kind": "out",
+        "at": 0,
+        "d": 42
+       },
+       {
+        "t": "kubectl create namespace shop",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "namespace/shop created",
+        "kind": "ok",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "kubectl create configmap kartly-config -n shop --from-literal=SHOP_NAME=Kartly --from-literal=SALE_BANNER=\"20% off\"",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "configmap/kartly-config created",
+        "kind": "ok",
+        "at": 2,
+        "d": 50
+       },
+       {
+        "t": "kubectl get configmap kartly-config -n shop -o yaml",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "data:",
+        "kind": "out",
+        "at": 3,
+        "d": 30
+       },
+       {
+        "t": "  SALE_BANNER: 20% off",
+        "kind": "ok",
+        "at": 3,
+        "d": 32
+       },
+       {
+        "t": "  SHOP_NAME: Kartly",
+        "kind": "ok",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "# metadata hidden to fit",
+        "kind": "dim",
+        "at": 3,
+        "d": 38
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here are the five rooms a new cluster has."
+      },
+      {
+       "say": "We create shop."
+      },
+      {
+       "say": "Then a ConfigMap called kartly config, with two settings. The shop name, Kartly. And the banner, twenty percent off."
+      },
+      {
+       "say": "Ask for it back, and there they are, in plain text. [p] Which is fine. Nothing here is secret. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A Secret, and the surprise",
+   "tag": "SECRET",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "A Secret, and ==the surprise==",
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl create secret generic db-secret -n shop --from-literal=DATABASE_URL=postgres://kartly-db:5432/shop --from-literal=DB_PASSWORD=sup3r-s3cret",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "secret/db-secret created",
+        "kind": "ok",
+        "at": 0,
+        "d": 60
+       },
+       {
+        "t": "kubectl get secret db-secret -n shop -o yaml",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "data:",
+        "kind": "out",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "  DATABASE_URL: cG9zdGdyZXM6Ly9rYXJ0bHktZGI6NTQzMi9zaG9w",
+        "kind": "out",
+        "at": 1,
+        "d": 32
+       },
+       {
+        "t": "  DB_PASSWORD: c3VwM3ItczNjcmV0",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "kubectl get secret db-secret -n shop -o jsonpath='{.data.DB_PASSWORD}' | base64 -d",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "sup3r-s3cret",
+        "kind": "err",
+        "at": 3,
+        "d": 40
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1100,
+       "y": 760,
+       "text": "one command, no key",
+       "size": 60
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the database details go in a Secret."
+      },
+      {
+       "say": "Ask for it back, and the values look scrambled."
+      },
+      {
+       "say": "Looks safe, right? [p] Watch."
+      },
+      {
+       "say": "One command. Base64 decode. [p] And there's the password. [p] Super secret. [p] No key needed. [p] Base64 is just a different alphabet. It's not a lock. [p]",
+       "show": [
+        "n1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Plug them in, and change a setting",
+   "tag": "USE IT",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Plug them ==into the pod==",
+     "editor": {
+      "file": "api.yaml (top and command trimmed)",
+      "size": 21,
+      "lines": [
+       {
+        "t": "    spec:",
+        "at": 0
+       },
+       {
+        "t": "      containers:",
+        "at": 0
+       },
+       {
+        "t": "      - name: api",
+        "at": 0
+       },
+       {
+        "t": "        image: busybox:1.37",
+        "at": 0
+       },
+       {
+        "t": "        command: [...]   # prints the settings, stops if DATABASE_URL is missing",
+        "at": 0
+       },
+       {
+        "t": "        envFrom:",
+        "at": 0
+       },
+       {
+        "t": "        - configMapRef:",
+        "at": 0
+       },
+       {
+        "t": "            name: kartly-config",
+        "at": 0
+       },
+       {
+        "t": "        - secretRef:",
+        "at": 0
+       },
+       {
+        "t": "            name: db-secret",
+        "at": 0
+       },
+       {
+        "t": "        volumeMounts:",
+        "at": 0
+       },
+       {
+        "t": "        - name: config",
+        "at": 0
+       },
+       {
+        "t": "          mountPath: /etc/kartly",
+        "at": 0
+       },
+       {
+        "t": "          readOnly: true",
+        "at": 0
+       },
+       {
+        "t": "      volumes:",
+        "at": 0
+       },
+       {
+        "t": "      - name: config",
+        "at": 0
+       },
+       {
+        "t": "        configMap:",
+        "at": 0
+       },
+       {
+        "t": "          name: kartly-config",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's Kartly's API. It prints its settings, and stops if the database address is missing. Just like episode five.",
+       "hl": [
+        4,
+        4
+       ]
+      },
+      {
+       "say": "Two ways to plug settings in. [p] envFrom turns every key into an environment variable. From the ConfigMap,",
+       "hl": [
+        5,
+        7
+       ]
+      },
+      {
+       "say": "and from the Secret.",
+       "hl": [
+        8,
+        9
+       ]
+      },
+      {
+       "say": "And a volume mounts the ConfigMap as files. One file per setting, in slash etc slash kartly. [p]",
+       "hl": [
+        10,
+        17
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The crash ==is gone==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl apply -f api.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/kartly-api created",
+        "kind": "out",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pods -n shop",
+        "kind": "cmd",
+        "at": 0,
+        "d": 70
+       },
+       {
+        "t": "NAME                          READY   STATUS    RESTARTS",
+        "kind": "dim",
+        "at": 0,
+        "d": 100
+       },
+       {
+        "t": "kartly-api-5b96649b5c-vtntb   1/1     Running   0",
+        "kind": "ok",
+        "at": 0,
+        "d": 104
+       },
+       {
+        "t": "kubectl logs -n shop deployment/kartly-api",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "shop=Kartly banner=20% off",
+        "kind": "ok",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "connected to postgres://kartly-db:5432/shop",
+        "kind": "ok",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "kubectl exec -n shop deployment/kartly-api -- ls /etc/kartly",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "SALE_BANNER",
+        "kind": "out",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "SHOP_NAME",
+        "kind": "out",
+        "at": 2,
+        "d": 42
+       },
+       {
+        "t": "kubectl exec -n shop deployment/kartly-api -- cat /etc/kartly/SALE_BANNER",
+        "kind": "cmd",
+        "at": 2,
+        "d": 80
+       },
+       {
+        "t": "20% off",
+        "kind": "out",
+        "at": 2,
+        "d": 110
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Apply it. [p] Running, with zero restarts."
+      },
+      {
+       "say": "And the log says: shop Kartly, banner twenty percent off, connected to the database. [p] The episode five crash is gone. And the image never changed."
+      },
+      {
+       "say": "Inside the pod, the settings are also there, as two little files. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "cm",
+       "k": "block",
+       "x": 340,
+       "y": 540,
+       "w": 340,
+       "h": 170,
+       "t": "ConfigMap",
+       "sub": "SALE_BANNER: 30% off",
+       "c": "blue",
+       "fill": "solid",
+       "size": 44,
+       "subSize": 26
+      },
+      {
+       "id": "pod",
+       "k": "group",
+       "x": 1250,
+       "y": 540,
+       "w": 760,
+       "h": 520,
+       "t": "POD",
+       "c": "teal"
+      },
+      {
+       "id": "env",
+       "k": "block",
+       "x": 1250,
+       "y": 420,
+       "w": 520,
+       "h": 130,
+       "t": "env: 20% off",
+       "sub": "read once, at start",
+       "c": "red",
+       "size": 40,
+       "subSize": 24
+      },
+      {
+       "id": "fil",
+       "k": "block",
+       "x": 1250,
+       "y": 660,
+       "w": 520,
+       "h": 130,
+       "t": "file: 30% off",
+       "sub": "updated by Kubernetes",
+       "c": "teal",
+       "size": 40,
+       "subSize": 24
+      },
+      {
+       "id": "a1",
+       "k": "arrow",
+       "x": 520,
+       "y": 500,
+       "x2": 980,
+       "y2": 430,
+       "c": "grey"
+      },
+      {
+       "id": "a2",
+       "k": "arrow",
+       "x": 520,
+       "y": 580,
+       "x2": 980,
+       "y2": 660,
+       "c": "teal",
+       "flow": true
+      },
+      {
+       "id": "h1",
+       "k": "hand",
+       "x": 1250,
+       "y": 890,
+       "t": "printed label vs live screen",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now marketing's change. We edit the ConfigMap to thirty percent. No rebuild.",
+       "show": [
+        "cm"
+       ]
+      },
+      {
+       "say": "But here's the catch most tutorials skip.",
+       "show": [
+        "pod"
+       ]
+      },
+      {
+       "say": "Environment variables are read once, when the container starts. Like a printed label.",
+       "show": [
+        "env",
+        "a1"
+       ]
+      },
+      {
+       "say": "Files from a volume are updated by Kubernetes, after a short wait. Like a live screen.",
+       "show": [
+        "fil",
+        "a2",
+        "h1"
+       ]
+      },
+      {
+       "say": "So the file changes. The variable does not, until the pod restarts. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Proof: ==env vs file==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl patch configmap kartly-config -n shop --type merge -p '{\"data\":{\"SALE_BANNER\":\"30% off\"}}'",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "configmap/kartly-config patched",
+        "kind": "out",
+        "at": 0,
+        "d": 50
+       },
+       {
+        "t": "kubectl exec -n shop deployment/kartly-api -- sh -c 'echo env says: $SALE_BANNER'",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "env says: 20% off",
+        "kind": "err",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "kubectl exec -n shop deployment/kartly-api -- sh -c 'echo file says: $(cat /etc/kartly/SALE_BANNER)'",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "file says: 30% off",
+        "kind": "ok",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "kubectl rollout restart deployment/kartly-api -n shop",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/kartly-api restarted",
+        "kind": "out",
+        "at": 3,
+        "d": 40
+       },
+       {
+        "t": "kubectl exec -n shop deployment/kartly-api -- sh -c 'echo env says: $SALE_BANNER'",
+        "kind": "cmd",
+        "at": 3,
+        "d": 80
+       },
+       {
+        "t": "env says: 30% off",
+        "kind": "ok",
+        "at": 3,
+        "d": 110
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Patch it."
+      },
+      {
+       "say": "The variable still says twenty percent."
+      },
+      {
+       "say": "The file already says thirty."
+      },
+      {
+       "say": "One rollout restart, and the variable says thirty too. [p] So if your app reads settings at start up, plan a restart after every config change. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The truth about Secrets",
+   "tag": "THE TRUTH",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "vault",
+       "k": "block",
+       "x": 1300,
+       "y": 520,
+       "w": 520,
+       "h": 300,
+       "t": "etcd",
+       "sub": "DB_PASSWORD: sup3r-s3cret",
+       "c": "red",
+       "size": 56,
+       "subSize": 30
+      },
+      {
+       "id": "p1",
+       "k": "pod",
+       "x": 380,
+       "y": 380,
+       "size": 100,
+       "label": "pod's account"
+      },
+      {
+       "id": "x1",
+       "k": "chip",
+       "x": 620,
+       "y": 380,
+       "t": "no",
+       "c": "red",
+       "size": 40
+      },
+      {
+       "id": "p2",
+       "k": "person",
+       "x": 400,
+       "y": 700,
+       "s": 0.6,
+       "color": "orange"
+      },
+      {
+       "id": "y1",
+       "k": "chip",
+       "x": 620,
+       "y": 700,
+       "t": "yes",
+       "c": "teal",
+       "size": 40
+      },
+      {
+       "id": "guard",
+       "k": "block",
+       "x": 820,
+       "y": 540,
+       "w": 180,
+       "h": 420,
+       "t": "RBAC",
+       "c": "purple",
+       "fill": "solid",
+       "size": 40
+      },
+      {
+       "id": "k1",
+       "k": "chip",
+       "x": 1300,
+       "y": 800,
+       "t": "EKS: encrypt Secrets with KMS",
+       "c": "orange",
+       "size": 30
+      },
+      {
+       "id": "k2",
+       "k": "chip",
+       "x": 1300,
+       "y": 880,
+       "t": "real passwords: AWS Secrets Manager",
+       "c": "orange",
+       "size": 30
+      },
+      {
+       "id": "h1",
+       "k": "hand",
+       "x": 1300,
+       "y": 300,
+       "t": "plain text, unless you encrypt it",
+       "size": 48,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So what does a Secret actually give you? [p] Access control.",
+       "show": [
+        "guard"
+       ]
+      },
+      {
+       "say": "By default, a pod's own account cannot read Secrets.",
+       "show": [
+        "p1",
+        "x1"
+       ]
+      },
+      {
+       "say": "The admin can.",
+       "show": [
+        "p2",
+        "y1"
+       ]
+      },
+      {
+       "say": "But behind that door, the cluster's database, etcd, stores it in plain text, unless you turn on encryption at rest.",
+       "show": [
+        "vault",
+        "h1"
+       ]
+      },
+      {
+       "say": "On Amazon E K S, you encrypt Secrets with a KMS key. And many teams keep the real passwords in AWS Secrets Manager. [pp]",
+       "show": [
+        "k1",
+        "k2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Proof: ==straight from etcd==",
+     "terminal": {
+      "title": "real output",
+      "size": 24,
+      "lines": [
+       {
+        "t": "kubectl auth can-i get secrets -n shop --as=system:serviceaccount:shop:default",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "no",
+        "kind": "ok",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl auth can-i get secrets -n shop",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "yes",
+        "kind": "out",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "kubectl exec -n kube-system etcd-kartly-control-plane -- etcdctl get /registry/secrets/shop/db-secret | strings | grep -E 'sup3r|postgres'",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "postgres://kartly-db:5432/shop",
+        "kind": "err",
+        "at": 2,
+        "d": 60
+       },
+       {
+        "t": "sup3r-s3cret",
+        "kind": "err",
+        "at": 2,
+        "d": 64
+       },
+       {
+        "t": "# etcdctl certificate flags trimmed to fit",
+        "kind": "dim",
+        "at": 2,
+        "d": 70
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's the proof. [p] The pod's account: no."
+      },
+      {
+       "say": "Us, the admin: yes."
+      },
+      {
+       "say": "And reading straight from etcd on the control plane: the database address, and the password, in plain text. [p] That's why encryption at rest, and tight access to etcd and its backups, really matter. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Namespaces keep things apart, and what's next",
+   "tag": "NAMESPACES",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Namespaces ==keep things apart==",
+     "terminal": {
+      "title": "real output",
+      "size": 24,
+      "lines": [
+       {
+        "t": "kubectl create namespace dev",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "namespace/dev created",
+        "kind": "out",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "kubectl create configmap kartly-config -n dev --from-literal=SHOP_NAME=Kartly-dev",
+        "kind": "cmd",
+        "at": 0,
+        "d": 60
+       },
+       {
+        "t": "configmap/kartly-config created",
+        "kind": "out",
+        "at": 0,
+        "d": 90
+       },
+       {
+        "t": "kubectl get configmaps -A --field-selector metadata.name=kartly-config",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAMESPACE   NAME            DATA   AGE",
+        "kind": "dim",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "dev         kartly-config   1      0s",
+        "kind": "ok",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "shop        kartly-config   2      88s",
+        "kind": "ok",
+        "at": 1,
+        "d": 46
+       },
+       {
+        "t": "kubectl get pods",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "No resources found in default namespace.",
+        "kind": "err",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pods -n shop --show-labels",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "NAME                          READY   STATUS        LABELS",
+        "kind": "dim",
+        "at": 3,
+        "d": 40
+       },
+       {
+        "t": "kartly-api-5b96649b5c-vtntb   1/1     Terminating   app=kartly-api,pod-template-hash=5b96649b5c",
+        "kind": "out",
+        "at": 3,
+        "d": 44
+       },
+       {
+        "t": "kartly-api-7bd6cdb85d-d88g4   1/1     Running       app=kartly-api,pod-template-hash=7bd6cdb85d",
+        "kind": "ok",
+        "at": 3,
+        "d": 46
+       },
+       {
+        "t": "# some columns hidden to fit",
+        "kind": "dim",
+        "at": 3,
+        "d": 50
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Last, namespaces let two teams use the same names without clashing. [p] Here's a kartly config in dev, with one setting,"
+      },
+      {
+       "say": "right next to the one in shop, with two."
+      },
+      {
+       "say": "Forget the namespace, and kubectl looks in default, and finds nothing. [p] A classic first-week moment."
+      },
+      {
+       "say": "Add dash n shop, and there's our pod. [p] The old one shutting down after the restart, the new one running, each with its labels. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "ban",
+       "k": "block",
+       "x": 1380,
+       "y": 420,
+       "w": 520,
+       "h": 200,
+       "t": "SALE: 30% off",
+       "sub": "no rebuild",
+       "c": "teal",
+       "fill": "solid",
+       "size": 60,
+       "subSize": 26
+      },
+      {
+       "id": "ok",
+       "k": "hand",
+       "x": 1380,
+       "y": 660,
+       "t": "settings outside, image unchanged",
+       "size": 50,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Thirty percent off is live. And nobody rebuilt anything.",
+       "show": [
+        "mee",
+        "arj",
+        "ban",
+        "ok"
+       ]
+      },
+      {
+       "say": "Next episode is the project. We put all of Kartly online, using everything from episodes one to eight. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "Where do your real passwords live today?\nDo you restart pods after a config change?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe for episode 9: put all of Kartly online"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] Where do your real passwords live today? [p] And do you restart pods after a config change? [p] Tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, for episode nine. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
