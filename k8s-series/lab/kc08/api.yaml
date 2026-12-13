@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kartly-api
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kartly-api
+  template:
+    metadata:
+      labels:
+        app: kartly-api
+    spec:
+      containers:
+      - name: api
+        image: busybox:1.37
+        command: ["sh", "-c", "echo shop=$SHOP_NAME banner=\"$SALE_BANNER\"; if [ -z \"$DATABASE_URL\" ]; then echo 'ERROR: DATABASE_URL is not set'; exit 1; fi; echo connected to $DATABASE_URL; sleep 3600"]
+        envFrom:
+        - configMapRef:
+            name: kartly-config
+        - secretRef:
+            name: db-secret
+        volumeMounts:
+        - name: config
+          mountPath: /etc/kartly
+          readOnly: true
+      volumes:
+      - name: config
+        configMap:
+          name: kartly-config
