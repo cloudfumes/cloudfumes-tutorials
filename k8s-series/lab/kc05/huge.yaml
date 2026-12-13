@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kartly-reports
+spec:
+  containers:
+  - name: reports
+    image: nginx:1.29
+    resources:
+      requests:
+        cpu: "64"
