@@ -200,12 +200,12 @@ const Meter = ({ e }) => {
   );
 };
 
-const Clock = ({ e }) => (
+const Clock = ({ e }) => { const w = Math.max(220, String(e.t).length * 40 + 50); return (
   <g>
-    <rect x={-110} y={-50} width={220} height={100} rx={18} fill="#0b1020" stroke={INK} strokeWidth="5" />
+    <rect x={-w / 2} y={-50} width={w} height={100} rx={18} fill="#0b1020" stroke={INK} strokeWidth="5" />
     <text x={0} y={22} textAnchor="middle" fontFamily={MONO} fontWeight="700" fontSize="62" fill={c(e.color || "red")}>{e.t}</text>
   </g>
-);
+); };
 
 const Block = ({ e }) => {
   const th = React.useContext(Theme);
