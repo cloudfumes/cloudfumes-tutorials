@@ -460,6 +460,16 @@ const SetBg = ({ bg, f }) => {
       <AbsoluteFill style={{ backgroundImage: "radial-gradient(rgba(17,24,39,.10) 1.6px, transparent 1.6px)", backgroundSize: "40px 40px" }} />
     </AbsoluteFill>
   );
+  if (bg === "clinic") return (
+    <AbsoluteFill style={{ background: "#ccfbf1" }}>
+      <svg width="1920" height="1080" style={{ position: "absolute", inset: 0 }}>
+        <rect x={0} y={780} width={1920} height={300} fill="#99f6e4" />
+        <rect x={1560} y={160} width={200} height={280} rx={8} fill="#fff" stroke="#5eead4" strokeWidth="8" />
+        {["E", "F P", "T O Z", "L P E D"].map((t, i) => <text key={i} x={1660} y={230 + i * 55} textAnchor="middle" fontFamily={FONT} fontWeight="900" fontSize={48 - i * 9} fill="#0f172a">{t}</text>)}
+        <path d="M200 160 h120 v40 h40 v120 h-40 v40 h-120 v-40 h-40 v-120 h40 z" fill="#22c55e" opacity=".9" />
+      </svg>
+    </AbsoluteFill>
+  );
   if (bg === "office") return (
     <AbsoluteFill style={{ background: "#e8eef7" }}>
       <svg width="1920" height="1080" style={{ position: "absolute", inset: 0 }}>

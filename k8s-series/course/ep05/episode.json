@@ -1,0 +1,1889 @@
+{
+ "slug": "kubernetes-from-zero-05-pods-and-debugging",
+ "title": "Kubernetes from zero, episode 5: pods up close, and debugging a crash",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "PODS",
+  "LIFE",
+  "CRASHLOOP",
+  "2 MORE",
+  "NEXT"
+ ],
+ "chapters": [
+  {
+   "label": "Friday, 6 PM",
+   "tag": "THE PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 960,
+       "y": 150,
+       "t": "6:00 PM",
+       "color": "yellow"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 620,
+       "y": 560,
+       "color": "blue",
+       "label": "Arjun"
+      },
+      {
+       "id": "lap",
+       "k": "laptop",
+       "x": 1040,
+       "y": 560,
+       "screen": "code"
+      },
+      {
+       "id": "st",
+       "k": "chip",
+       "x": 1040,
+       "y": 330,
+       "t": "CrashLoopBackOff",
+       "c": "red",
+       "size": 40
+      },
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 1500,
+       "y": 560,
+       "color": "teal",
+       "hairStyle": "bun",
+       "label": "Meera"
+      },
+      {
+       "id": "bub",
+       "k": "bubble",
+       "x": 1500,
+       "y": 250,
+       "t": "Relax. Three commands.",
+       "w": 460,
+       "h": 100
+      }
+     ],
+     "lines": [
+      {
+       "say": "Friday, six PM.",
+       "show": [
+        "clk",
+        "arj",
+        "lap"
+       ]
+      },
+      {
+       "say": "Arjun deploys Kartly's new API. [p] His first one."
+      },
+      {
+       "say": "He checks the status, and there it is, in red. [p] Crash loop back off.",
+       "show": [
+        "st"
+       ],
+       "set": {
+        "lap": {
+         "screen": "err"
+        },
+        "arj": {
+         "mood": "shock"
+        }
+       }
+      },
+      {
+       "say": "His weekend flashes before his eyes.",
+       "set": {
+        "arj": {
+         "mood": "worried"
+        }
+       }
+      },
+      {
+       "say": "Meera walks over, calm, and holds up three fingers.",
+       "show": [
+        "mee"
+       ]
+      },
+      {
+       "say": "Relax. [p] Three commands, and we'll know exactly what's wrong.",
+       "show": [
+        "bub"
+       ],
+       "set": {
+        "mee": {
+         "mood": "happy"
+        }
+       }
+      },
+      {
+       "say": "But first, let's understand what a pod really is. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "Pods ==up close==",
+     "size": 130,
+     "sub": "Kubernetes from zero · Episode 5",
+     "chips": [
+      {
+       "t": "What a pod is",
+       "icon": "P",
+       "color": "orange"
+      },
+      {
+       "t": "Two containers",
+       "icon": "2",
+       "color": "blue"
+      },
+      {
+       "t": "Life story",
+       "icon": "L",
+       "color": "purple"
+      },
+      {
+       "t": "3 failures",
+       "icon": "!",
+       "color": "red"
+      },
+      {
+       "t": "Debug flow",
+       "icon": "D",
+       "color": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode five.",
+       "lit": -1
+      },
+      {
+       "say": "Pods up close. [p] And then, debugging the three failures everyone meets. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "What a pod really is",
+   "tag": "PODS",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "apt",
+       "k": "group",
+       "x": 760,
+       "y": 580,
+       "w": 1000,
+       "h": 560,
+       "t": "POD = A SMALL APARTMENT",
+       "c": "orange"
+      },
+      {
+       "id": "door",
+       "k": "chip",
+       "x": 760,
+       "y": 360,
+       "t": "one address: 10.244.2.3",
+       "c": "orange",
+       "size": 32
+      },
+      {
+       "id": "lh",
+       "k": "hand",
+       "x": 760,
+       "y": 445,
+       "t": "they talk on localhost",
+       "size": 44
+      },
+      {
+       "id": "app",
+       "k": "person",
+       "x": 540,
+       "y": 590,
+       "s": 0.85,
+       "color": "blue",
+       "label": "main container"
+      },
+      {
+       "id": "hlp",
+       "k": "person",
+       "x": 980,
+       "y": 590,
+       "s": 0.85,
+       "color": "purple",
+       "hairStyle": "long",
+       "label": "helper (sometimes)"
+      },
+      {
+       "id": "kit",
+       "k": "block",
+       "x": 760,
+       "y": 815,
+       "w": 400,
+       "h": 76,
+       "t": "shared storage",
+       "c": "brown",
+       "fill": "solid",
+       "size": 34
+      },
+      {
+       "id": "n1",
+       "k": "hand",
+       "x": 1600,
+       "y": 380,
+       "t": "never a bare container",
+       "size": 50,
+       "c": "red"
+      },
+      {
+       "id": "n2",
+       "k": "hand",
+       "x": 1600,
+       "y": 520,
+       "t": "most pods: one tenant",
+       "size": 50,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes never runs a container on its own. [p] It always puts it inside a pod.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "Think of a pod as a small apartment.",
+       "show": [
+        "apt"
+       ]
+      },
+      {
+       "say": "It has one front door, with one address. [p] The pod's I P.",
+       "show": [
+        "door"
+       ]
+      },
+      {
+       "say": "Inside live one or more containers, like roommates.",
+       "show": [
+        "app",
+        "hlp"
+       ]
+      },
+      {
+       "say": "They share that address, so they can talk to each other on localhost.",
+       "show": [
+        "lh"
+       ]
+      },
+      {
+       "say": "And they can share storage, like a shared kitchen.",
+       "show": [
+        "kit"
+       ]
+      },
+      {
+       "say": "Most apartments have a single tenant. [p] One main container. [p] Sometimes there's a helper roommate. [p] We'll see one in a minute. [p]",
+       "show": [
+        "n2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "A pod alone ==doesn't come back==",
+     "terminal": {
+      "title": "real output",
+      "size": 27,
+      "lines": [
+       {
+        "t": "kubectl apply -f pod.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "pod/kartly-web created",
+        "kind": "out",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "kubectl get pod kartly-web -o wide",
+        "kind": "cmd",
+        "at": 0,
+        "d": 60
+       },
+       {
+        "t": "NAME         READY   STATUS    AGE   IP           NODE",
+        "kind": "dim",
+        "at": 0,
+        "d": 100
+       },
+       {
+        "t": "kartly-web   1/1     Running   3s    10.244.2.2   kartly-worker2",
+        "kind": "ok",
+        "at": 0,
+        "d": 104
+       },
+       {
+        "t": "kubectl delete pod kartly-web",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "pod \"kartly-web\" deleted from default namespace",
+        "kind": "out",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pods",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "No resources found in default namespace.",
+        "kind": "err",
+        "at": 2,
+        "d": 24
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1000,
+       "y": 520,
+       "text": "gone for good",
+       "size": 64
+      }
+     ],
+     "lines": [
+      {
+       "say": "Let's make a pod straight from a file. [p] Running, on a worker, with its own address."
+      },
+      {
+       "say": "Now watch. [p] I delete it."
+      },
+      {
+       "say": "And... nothing comes back. [p] No resources found.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "In episode one, a deleted pod came back by itself. [p] So what's different? [p] There, the pod belonged to a deployment, which kept asking for three. [p] Here, nobody is watching."
+      },
+      {
+       "say": "A pod on its own is a one time thing. [p] That's why, in real life, you almost never create bare pods. [p] Next episode is all about that. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "apt",
+       "k": "group",
+       "x": 760,
+       "y": 560,
+       "w": 1100,
+       "h": 580,
+       "t": "POD: kartly-shop",
+       "c": "orange"
+      },
+      {
+       "id": "init",
+       "k": "person",
+       "x": 340,
+       "y": 560,
+       "s": 0.7,
+       "color": "grey",
+       "label": "init container"
+      },
+      {
+       "id": "ba",
+       "k": "arrow",
+       "x": 400,
+       "y": 620,
+       "x2": 500,
+       "y2": 715,
+       "c": "grey"
+      },
+      {
+       "id": "bx",
+       "k": "block",
+       "x": 620,
+       "y": 750,
+       "w": 300,
+       "h": 90,
+       "t": "banner.txt",
+       "c": "brown",
+       "fill": "solid",
+       "size": 34
+      },
+      {
+       "id": "tb",
+       "k": "hand",
+       "x": 620,
+       "y": 660,
+       "t": "\"Kartly sale: 20% off\"",
+       "size": 40
+      },
+      {
+       "id": "web",
+       "k": "block",
+       "x": 1030,
+       "y": 430,
+       "w": 320,
+       "h": 140,
+       "t": "web",
+       "sub": "nginx",
+       "c": "blue",
+       "fill": "solid",
+       "size": 44
+      },
+      {
+       "id": "wa",
+       "k": "arrow",
+       "x": 790,
+       "y": 720,
+       "x2": 880,
+       "y2": 480,
+       "c": "brown"
+      },
+      {
+       "id": "hlp",
+       "k": "block",
+       "x": 1030,
+       "y": 690,
+       "w": 320,
+       "h": 140,
+       "t": "helper",
+       "sub": "busybox",
+       "c": "purple",
+       "fill": "solid",
+       "size": 44
+      },
+      {
+       "id": "ip",
+       "k": "chip",
+       "x": 1030,
+       "y": 300,
+       "t": "both: 10.244.2.3",
+       "c": "orange",
+       "size": 30
+      },
+      {
+       "id": "r1",
+       "k": "hand",
+       "x": 1600,
+       "y": 500,
+       "t": "real helpers:",
+       "size": 48,
+       "c": "purple"
+      },
+      {
+       "id": "r2",
+       "k": "hand",
+       "x": 1600,
+       "y": 570,
+       "t": "ship logs, security",
+       "size": 48,
+       "c": "purple"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's a pod with more than one container.",
+       "show": [
+        "apt"
+       ]
+      },
+      {
+       "say": "First, an init container runs.",
+       "show": [
+        "init"
+       ]
+      },
+      {
+       "say": "Think of it as the morning delivery. [p] It drops off today's banner, Kartly sale, twenty percent off, into a shared folder,",
+       "show": [
+        "ba",
+        "bx",
+        "tb"
+       ]
+      },
+      {
+       "say": "and leaves.",
+       "set": {
+        "init": {
+         "gone": true
+        },
+        "ba": {
+         "gone": true
+        }
+       }
+      },
+      {
+       "say": "Only then do the main containers start. [p] The web container serves that shared folder as a website.",
+       "show": [
+        "web",
+        "wa"
+       ]
+      },
+      {
+       "say": "And a helper container lives alongside it.",
+       "show": [
+        "hlp"
+       ]
+      },
+      {
+       "say": "Real world helpers do things like shipping logs, or handling security.",
+       "show": [
+        "r1",
+        "r2"
+       ]
+      },
+      {
+       "say": "Same apartment. [p] Same address. [pp]",
+       "show": [
+        "ip"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Proof: ==same address==",
+     "terminal": {
+      "title": "real output",
+      "size": 27,
+      "lines": [
+       {
+        "t": "kubectl get pod kartly-shop",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME          READY   STATUS    RESTARTS   AGE",
+        "kind": "dim",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "kartly-shop   2/2     Running   0          3s",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubectl exec kartly-shop -c helper -- wget -qO- localhost/banner.txt",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "Kartly sale: 20% off",
+        "kind": "ok",
+        "at": 1,
+        "d": 60
+       },
+       {
+        "t": "kubectl exec kartly-shop -c helper -- hostname -i",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "10.244.2.3",
+        "kind": "ok",
+        "at": 2,
+        "d": 50
+       },
+       {
+        "t": "kubectl exec kartly-shop -c web -- hostname -i",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "10.244.2.3",
+        "kind": "ok",
+        "at": 3,
+        "d": 50
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 500,
+       "y": 600,
+       "text": "same apartment, same address",
+       "size": 60
+      }
+     ],
+     "lines": [
+      {
+       "say": "Two out of two containers running."
+      },
+      {
+       "say": "From inside the helper, I ask localhost for the banner. [p] And the web container answers. [p] Kartly sale, twenty percent off. [p] Localhost works, because they share one network."
+      },
+      {
+       "say": "And ask each container for its address. [p] The helper says, ten dot two four four dot two dot three."
+      },
+      {
+       "say": "The web container says... [p] exactly the same. [p] One apartment, one address. [p]",
+       "show": [
+        "n1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A pod's life story, and the doctor",
+   "tag": "LIFE STORY",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "pend",
+       "k": "block",
+       "x": 260,
+       "y": 420,
+       "w": 260,
+       "h": 120,
+       "t": "Pending",
+       "sub": "waiting for a machine",
+       "c": "yellow",
+       "size": 40,
+       "subSize": 22
+      },
+      {
+       "id": "a1",
+       "k": "arrow",
+       "x": 395,
+       "y": 420,
+       "x2": 465,
+       "y2": 420,
+       "c": "grey"
+      },
+      {
+       "id": "cre",
+       "k": "block",
+       "x": 640,
+       "y": 420,
+       "w": 340,
+       "h": 120,
+       "t": "Creating",
+       "sub": "pulling the image",
+       "c": "blue",
+       "size": 40,
+       "subSize": 22
+      },
+      {
+       "id": "a2",
+       "k": "arrow",
+       "x": 815,
+       "y": 420,
+       "x2": 885,
+       "y2": 420,
+       "c": "grey"
+      },
+      {
+       "id": "run",
+       "k": "block",
+       "x": 1020,
+       "y": 420,
+       "w": 260,
+       "h": 120,
+       "t": "Running",
+       "c": "teal",
+       "size": 40
+      },
+      {
+       "id": "a3",
+       "k": "arrow",
+       "x": 1155,
+       "y": 420,
+       "x2": 1265,
+       "y2": 420,
+       "c": "grey"
+      },
+      {
+       "id": "err",
+       "k": "block",
+       "x": 1400,
+       "y": 420,
+       "w": 260,
+       "h": 120,
+       "t": "Error",
+       "sub": "the app exited",
+       "c": "red",
+       "size": 40,
+       "subSize": 22
+      },
+      {
+       "id": "rs",
+       "k": "arrow",
+       "x": 1390,
+       "y": 490,
+       "x2": 1060,
+       "y2": 495,
+       "c": "red",
+       "bend": -0.6
+      },
+      {
+       "id": "rsl",
+       "k": "hand",
+       "x": 1225,
+       "y": 590,
+       "t": "restart",
+       "size": 44,
+       "c": "red",
+       "rot": 0
+      },
+      {
+       "id": "clb",
+       "k": "block",
+       "x": 1220,
+       "y": 720,
+       "w": 560,
+       "h": 130,
+       "t": "CrashLoopBackOff",
+       "sub": "waiting longer before each retry",
+       "c": "red",
+       "size": 40,
+       "subSize": 24
+      },
+      {
+       "id": "w1",
+       "k": "chip",
+       "x": 1020,
+       "y": 860,
+       "t": "wait 10 s",
+       "c": "grey",
+       "size": 26
+      },
+      {
+       "id": "w2",
+       "k": "chip",
+       "x": 1220,
+       "y": 860,
+       "t": "20 s",
+       "c": "grey",
+       "size": 26
+      },
+      {
+       "id": "w3",
+       "k": "chip",
+       "x": 1400,
+       "y": 860,
+       "t": "40 s …",
+       "c": "grey",
+       "size": 26
+      },
+      {
+       "id": "hd",
+       "k": "hand",
+       "x": 480,
+       "y": 720,
+       "t": "every failure gets stuck at one of these doors",
+       "size": 44,
+       "rot": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "Every pod lives the same life story."
+      },
+      {
+       "say": "First, Pending. [p] Waiting for the scheduler to find it a machine.",
+       "show": [
+        "pend"
+       ]
+      },
+      {
+       "say": "Then, container creating. [p] The image is being pulled, and started.",
+       "show": [
+        "a1",
+        "cre"
+       ]
+      },
+      {
+       "say": "Then, hopefully, running.",
+       "show": [
+        "a2",
+        "run"
+       ]
+      },
+      {
+       "say": "But if the app inside exits with an error, Kubernetes restarts it.",
+       "show": [
+        "a3",
+        "err",
+        "rs",
+        "rsl"
+       ]
+      },
+      {
+       "say": "And if it keeps failing, Kubernetes waits a little longer before each retry, so it doesn't hammer your system.",
+       "show": [
+        "w1",
+        "w2",
+        "w3"
+       ]
+      },
+      {
+       "say": "That waiting state is called, crash loop back off.",
+       "show": [
+        "clb"
+       ]
+      },
+      {
+       "say": "Keep this map in mind. [p] Every failure gets stuck at one of these doors. [pp]",
+       "show": [
+        "hd"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "clinic",
+     "els": [
+      {
+       "id": "doc",
+       "k": "person",
+       "x": 480,
+       "y": 580,
+       "color": "white",
+       "hairStyle": "bun",
+       "label": "the doctor: you"
+      },
+      {
+       "id": "tab",
+       "k": "block",
+       "x": 1050,
+       "y": 720,
+       "w": 440,
+       "h": 60,
+       "c": "grey",
+       "fill": "solid"
+      },
+      {
+       "id": "pt",
+       "k": "pod",
+       "x": 1050,
+       "y": 630,
+       "size": 120,
+       "c": "red"
+      },
+      {
+       "id": "c1",
+       "k": "chip",
+       "x": 640,
+       "y": 240,
+       "t": "1  get: temperature",
+       "c": "yellow",
+       "size": 32
+      },
+      {
+       "id": "c2",
+       "k": "chip",
+       "x": 960,
+       "y": 330,
+       "t": "2  describe: the chart",
+       "c": "blue",
+       "size": 32
+      },
+      {
+       "id": "c3",
+       "k": "chip",
+       "x": 1290,
+       "y": 240,
+       "t": "3  logs: ask the patient",
+       "c": "purple",
+       "size": 32
+      },
+      {
+       "id": "chart",
+       "k": "note",
+       "x": 1440,
+       "y": 560,
+       "t": "events",
+       "w": 220,
+       "h": 160,
+       "size": 50,
+       "rot": 4
+      },
+      {
+       "id": "bub",
+       "k": "bubble",
+       "x": 1150,
+       "y": 440,
+       "t": "here's what I said",
+       "w": 360,
+       "h": 90,
+       "size": 32
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here are Meera's three commands. [p] And they work like a doctor.",
+       "show": [
+        "doc",
+        "tab",
+        "pt"
+       ]
+      },
+      {
+       "say": "First, get. [p] Take the temperature. [p] What state is the pod in?",
+       "show": [
+        "c1"
+       ]
+      },
+      {
+       "say": "Second, describe. [p] Read the chart. [p] It shows the recent events, what Kubernetes tried, and what went wrong.",
+       "show": [
+        "c2",
+        "chart"
+       ]
+      },
+      {
+       "say": "Third, logs. [p] Ask the patient. [p] What did the app itself say, before it fell over?",
+       "show": [
+        "c3",
+        "bub"
+       ]
+      },
+      {
+       "say": "Temperature. [p] Chart. [p] Ask. [p] In that order, almost every time. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Failure 1: CrashLoopBackOff",
+   "tag": "CRASHLOOP",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Failure 1: ==CrashLoopBackOff==, live",
+     "terminal": {
+      "title": "real output · watching live",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl apply -f crash.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "pod/kartly-api created",
+        "kind": "out",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "kubectl get pod kartly-api -w",
+        "kind": "cmd",
+        "at": 0,
+        "d": 60
+       },
+       {
+        "t": "NAME         READY   STATUS              RESTARTS",
+        "kind": "dim",
+        "at": 0,
+        "d": 96
+       },
+       {
+        "t": "kartly-api   0/1     ContainerCreating   0",
+        "kind": "out",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "kartly-api   1/1     Running             0",
+        "kind": "ok",
+        "at": 1,
+        "d": 28
+       },
+       {
+        "t": "kartly-api   0/1     Error               0",
+        "kind": "err",
+        "at": 1,
+        "d": 56
+       },
+       {
+        "t": "kartly-api   1/1     Running             1 (1s ago)",
+        "kind": "ok",
+        "at": 1,
+        "d": 84
+       },
+       {
+        "t": "kartly-api   0/1     Error               1 (2s ago)",
+        "kind": "err",
+        "at": 1,
+        "d": 112
+       },
+       {
+        "t": "kartly-api   0/1     CrashLoopBackOff    1 (15s ago)",
+        "kind": "err",
+        "at": 1,
+        "d": 140
+       },
+       {
+        "t": "kartly-api   1/1     Running             2 (15s ago)",
+        "kind": "ok",
+        "at": 1,
+        "d": 168
+       },
+       {
+        "t": "kartly-api   0/1     Error               2 (16s ago)",
+        "kind": "err",
+        "at": 1,
+        "d": 196
+       },
+       {
+        "t": "kartly-api   0/1     CrashLoopBackOff    2 (30s ago)",
+        "kind": "err",
+        "at": 1,
+        "d": 224
+       },
+       {
+        "t": "kartly-api   1/1     Running             3 (30s ago)",
+        "kind": "ok",
+        "at": 1,
+        "d": 252
+       },
+       {
+        "t": "kartly-api   0/1     Error               3 (30s ago)",
+        "kind": "err",
+        "at": 1,
+        "d": 280
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Let's recreate Arjun's Friday. [p] I apply the API pod, and watch it."
+      },
+      {
+       "say": "Container creating. [p] Running! [p] Then, error. [p] Kubernetes restarts it. [p] Running. [p] Error again. [p] Crash loop back off. [p] It waits, tries again. [p] Running. [p] Error."
+      },
+      {
+       "say": "And notice, the waits are getting longer each time."
+      },
+      {
+       "say": "Step one, the temperature, is done. [p] The pod keeps crashing. [p] But crash loop back off is not the cause. [p] It's just Kubernetes saying, I keep restarting this, and it keeps dying. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Read the chart, ==ask the patient==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl describe pod kartly-api",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "    Last State:     Terminated",
+        "kind": "out",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "      Reason:       Error",
+        "kind": "out",
+        "at": 1,
+        "d": 4
+       },
+       {
+        "t": "      Exit Code:    1",
+        "kind": "err",
+        "at": 1,
+        "d": 8
+       },
+       {
+        "t": "    Restart Count:  3",
+        "kind": "out",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "  Warning  BackOff  kubelet  Back-off restarting failed container api",
+        "kind": "err",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "# just the useful lines",
+        "kind": "dim",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "kubectl logs kartly-api",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "Kartly API starting...",
+        "kind": "out",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "ERROR: DATABASE_URL is not set",
+        "kind": "err",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n2",
+       "kind": "hand",
+       "x": 900,
+       "y": 540,
+       "text": "← the real cause",
+       "size": 60
+      },
+      {
+       "id": "n1",
+       "kind": "chip",
+       "x": 120,
+       "y": 760,
+       "text": "tip: already restarted?  kubectl logs kartly-api --previous"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Step two, read the chart."
+      },
+      {
+       "say": "describe tells us the last run was terminated with an error. [p] Exit code one, meaning the app itself quit with a failure. [p] It's restarted three times, and Kubernetes is backing off. [p] So the problem is inside the app."
+      },
+      {
+       "say": "Step three, ask the patient. [p] kubectl logs."
+      },
+      {
+       "say": "And there's the answer, in plain English. [p] Error. [p] Database URL is not set. [p] The app needs a database address, and nobody gave it one.",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "One tip. [p] If the container has already restarted, add dash dash previous, to see the logs from the run that crashed. [p]",
+       "show": [
+        "n1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The ==fix==",
+     "split": 980,
+     "editor": {
+      "file": "crash-fixed.yaml",
+      "size": 27,
+      "lines": [
+       {
+        "t": "apiVersion: v1",
+        "at": 0
+       },
+       {
+        "t": "kind: Pod",
+        "at": 0
+       },
+       {
+        "t": "metadata:",
+        "at": 0
+       },
+       {
+        "t": "  name: kartly-api",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  containers:",
+        "at": 0
+       },
+       {
+        "t": "  - name: api",
+        "at": 0
+       },
+       {
+        "t": "    image: busybox:1.37",
+        "at": 0
+       },
+       {
+        "t": "    command: [\"sh\", \"-c\", \"…\"]",
+        "at": 0
+       },
+       {
+        "t": "    env:",
+        "at": 0
+       },
+       {
+        "t": "    - name: DATABASE_URL",
+        "at": 0
+       },
+       {
+        "t": "      value: \"postgres://kartly-db:5432/shop\"",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 21,
+      "lines": [
+       {
+        "t": "kubectl apply -f crash-fixed.yaml",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "pod/kartly-api created",
+        "kind": "out",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pod kartly-api",
+        "kind": "cmd",
+        "at": 1,
+        "d": 70
+       },
+       {
+        "t": "NAME         READY   STATUS",
+        "kind": "dim",
+        "at": 1,
+        "d": 100
+       },
+       {
+        "t": "kartly-api   1/1     Running",
+        "kind": "ok",
+        "at": 1,
+        "d": 104
+       },
+       {
+        "t": "kubectl logs kartly-api",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "Kartly API starting...",
+        "kind": "out",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "connected to postgres://kartly-db:5432/shop",
+        "kind": "ok",
+        "at": 2,
+        "d": 34
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "The fix is three lines. [p] We give the container an environment variable called database URL, with the database's address.",
+       "hl": [
+        9,
+        11
+       ]
+      },
+      {
+       "say": "Apply it. [p] Running, with zero restarts.",
+       "hl": [
+        9,
+        11
+       ]
+      },
+      {
+       "say": "And the logs now say, connected.",
+       "hl": [
+        9,
+        11
+       ]
+      },
+      {
+       "say": "Three commands found it. [p] Three lines fixed it. [p] Five minutes, not a lost weekend.",
+       "hl": [
+        0,
+        11
+       ]
+      },
+      {
+       "say": "In episode eight, we'll do this properly, with ConfigMaps and Secrets, instead of typing values into the pod. [pp]",
+       "hl": [
+        9,
+        11
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Failures 2 and 3: ImagePullBackOff and Pending",
+   "tag": "2 MORE",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Failure 2: ==ImagePullBackOff==",
+     "terminal": {
+      "title": "real output",
+      "size": 21,
+      "lines": [
+       {
+        "t": "kubectl apply -f badimage.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "pod/kartly-promo created",
+        "kind": "out",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "kubectl get pod kartly-promo",
+        "kind": "cmd",
+        "at": 0,
+        "d": 60
+       },
+       {
+        "t": "NAME           READY   STATUS             RESTARTS   AGE",
+        "kind": "dim",
+        "at": 0,
+        "d": 90
+       },
+       {
+        "t": "kartly-promo   0/1     ImagePullBackOff   0          30s",
+        "kind": "err",
+        "at": 0,
+        "d": 94
+       },
+       {
+        "t": "kubectl describe pod kartly-promo",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "Events:",
+        "kind": "dim",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "  Normal   Scheduled  default-scheduler  Successfully assigned default/kartly-promo to kartly-worker",
+        "kind": "out",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "  Normal   BackOff    kubelet            Back-off pulling image \"nginx:1.29-typo\"",
+        "kind": "out",
+        "at": 1,
+        "d": 48
+       },
+       {
+        "t": "  Warning  Failed     kubelet            Error: ImagePullBackOff",
+        "kind": "err",
+        "at": 1,
+        "d": 52
+       },
+       {
+        "t": "  Normal   Pulling    kubelet            Pulling image \"nginx:1.29-typo\"",
+        "kind": "out",
+        "at": 1,
+        "d": 56
+       },
+       {
+        "t": "  Warning  Failed     kubelet            Failed to pull image \"nginx:1.29-typo\": … code = NotFound",
+        "kind": "err",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "  Warning  Failed     kubelet            Error: ErrImagePull",
+        "kind": "err",
+        "at": 2,
+        "d": 4
+       },
+       {
+        "t": "kubectl set image pod/kartly-promo web=nginx:1.29",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "pod/kartly-promo image updated",
+        "kind": "out",
+        "at": 3,
+        "d": 50
+       },
+       {
+        "t": "kubectl get pod kartly-promo",
+        "kind": "cmd",
+        "at": 3,
+        "d": 80
+       },
+       {
+        "t": "kartly-promo   1/1     Running   0          33s",
+        "kind": "ok",
+        "at": 3,
+        "d": 110
+       },
+       {
+        "t": "# some columns and words trimmed to fit",
+        "kind": "dim",
+        "at": 3,
+        "d": 114
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "warn",
+       "x": 120,
+       "y": 860,
+       "text": "usual causes: a typo · a private registry without credentials · an image never pushed"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Failure two. [p] A new promo page, and its status says, image pull back off."
+      },
+      {
+       "say": "Same three steps. [p] Temperature: it never even started. [p] Chart: describe shows the kubelet tried to pull, nginx one point two nine typo,"
+      },
+      {
+       "say": "and the registry said, not found. [p] Someone typed the tag wrong."
+      },
+      {
+       "say": "Fix the image name, and it's running."
+      },
+      {
+       "say": "In real life, the usual causes are a typo, a private registry that needs a password the cluster doesn't have, or an image that was never pushed. [p] The events will tell you which. [p]",
+       "show": [
+        "n1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Failure 3: stuck in ==Pending==",
+     "split": 700,
+     "editor": {
+      "file": "huge.yaml",
+      "size": 28,
+      "lines": [
+       {
+        "t": "apiVersion: v1",
+        "at": 0
+       },
+       {
+        "t": "kind: Pod",
+        "at": 0
+       },
+       {
+        "t": "metadata:",
+        "at": 0
+       },
+       {
+        "t": "  name: kartly-reports",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  containers:",
+        "at": 0
+       },
+       {
+        "t": "  - name: reports",
+        "at": 0
+       },
+       {
+        "t": "    image: nginx:1.29",
+        "at": 0
+       },
+       {
+        "t": "    resources:",
+        "at": 0
+       },
+       {
+        "t": "      requests:",
+        "at": 0
+       },
+       {
+        "t": "        cpu: \"64\"",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 20,
+      "lines": [
+       {
+        "t": "kubectl apply -f huge.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "pod/kartly-reports created",
+        "kind": "out",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "kubectl get pod kartly-reports",
+        "kind": "cmd",
+        "at": 0,
+        "d": 60
+       },
+       {
+        "t": "NAME             READY   STATUS",
+        "kind": "dim",
+        "at": 0,
+        "d": 90
+       },
+       {
+        "t": "kartly-reports   0/1     Pending",
+        "kind": "err",
+        "at": 0,
+        "d": 94
+       },
+       {
+        "t": "kubectl describe pod kartly-reports",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "Events:",
+        "kind": "dim",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "  Warning  FailedScheduling  default-scheduler",
+        "kind": "err",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "  0/3 nodes are available:",
+        "kind": "err",
+        "at": 1,
+        "d": 48
+       },
+       {
+        "t": "  1 node(s) had untolerated taint(s),",
+        "kind": "err",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "  2 Insufficient cpu.",
+        "kind": "err",
+        "at": 2,
+        "d": 6
+       },
+       {
+        "t": "kubectl describe node kartly-worker",
+        "kind": "cmd",
+        "at": 4,
+        "d": 0
+       },
+       {
+        "t": "Allocatable:",
+        "kind": "out",
+        "at": 4,
+        "d": 40
+       },
+       {
+        "t": "  cpu:                4",
+        "kind": "ok",
+        "at": 4,
+        "d": 44
+       },
+       {
+        "t": "# lines wrapped to fit",
+        "kind": "dim",
+        "at": 4,
+        "d": 48
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 130,
+       "y": 800,
+       "text": "asked for 64 CPUs, each worker has 4",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Failure three. [p] A reports pod that just sits in Pending."
+      },
+      {
+       "say": "Pending means the scheduler can't find a machine for it. [p] describe tells us why. [p] Zero of three nodes are available."
+      },
+      {
+       "say": "One is the control plane, which doesn't take normal work. [p] And two have insufficient CPU."
+      },
+      {
+       "say": "Look at the file. [p] It asks for sixty four CPUs.",
+       "hl": [
+        10,
+        10
+       ]
+      },
+      {
+       "say": "Each of our workers has four.",
+       "hl": [
+        10,
+        10
+       ],
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "The fix is to ask for what the app really needs. [p] We'll do requests and limits properly, in the intermediate level. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Cheat sheet, and 6:05 PM",
+   "tag": "NEXT",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xtable",
+     "title": "Your ==cheat sheet==",
+     "head": [
+      "Status",
+      "What it means",
+      "Look at",
+      "Usual fix"
+     ],
+     "colW": [
+      400,
+      480,
+      360,
+      470
+     ],
+     "colors": [
+      null,
+      "red",
+      "blue",
+      "teal"
+     ],
+     "rows": [
+      [
+       "CrashLoopBackOff",
+       "the app starts, then dies",
+       "logs (--previous)",
+       "fix the app or its settings"
+      ],
+      [
+       "ImagePullBackOff",
+       "can't download the image",
+       "describe events",
+       "fix name, tag or registry access"
+      ],
+      [
+       "Pending",
+       "no machine can take it",
+       "describe events",
+       "ask for less, or add machines"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "Here's the cheat sheet.",
+       "row": 0
+      },
+      {
+       "say": "Crash loop back off. [p] The app starts and then dies. [p] So look at the logs, and fix the app, or its settings.",
+       "row": 1
+      },
+      {
+       "say": "Image pull back off. [p] The image can't be downloaded. [p] So read the events in describe, and fix the name, the tag, or the registry access.",
+       "row": 2
+      },
+      {
+       "say": "Pending. [p] No machine can take the pod. [p] So read the events, and either ask for less, or add machines. [p] Screenshot this one. [pp]",
+       "row": 3
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 960,
+       "y": 150,
+       "t": "6:05 PM",
+       "color": "green"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 620,
+       "y": 560,
+       "color": "blue",
+       "mood": "happy",
+       "label": "Arjun"
+      },
+      {
+       "id": "lap",
+       "k": "laptop",
+       "x": 1040,
+       "y": 560,
+       "screen": "ok"
+      },
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 1500,
+       "y": 560,
+       "color": "teal",
+       "hairStyle": "bun",
+       "mood": "happy",
+       "label": "Meera"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Six oh five PM. [p] Arjun's API is running, and his weekend is saved.",
+       "show": [
+        "clk",
+        "arj",
+        "lap",
+        "mee"
+       ]
+      },
+      {
+       "say": "Next episode, we stop using bare pods. [p] We'll use deployments to update Kartly with zero downtime, ship a broken release on purpose, and roll it back. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "Which of the three failures have you hit most?\nStrangest cause of a crash loop you've ever found?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe for episode 6: a failed rollout and a rollback"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] Which of the three failures have you hit most? [p] And what's the strangest cause of a crash loop you've ever found? [p] Tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, for episode six. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
