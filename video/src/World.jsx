@@ -425,7 +425,25 @@ const Stack = ({ e }) => {
   );
 };
 
-const KINDS = { person: Person, crowd: Crowd, server: Server, phone: Phone, laptop: Laptop, meter: Meter, clock: Clock, block: Block, chip: Chip, container: Container, cargo: Cargo, ship: Ship, crane: Crane, cutter: Cutter, cookie: Cookie, note: Note, loop: Loop, pod: Pod, group: Group, arrow: Arrow, hand: Hand, txt: Txt, mark: Mark, bubble: Bubble, counter: Counter, stack: Stack };
+
+const Truck = ({ e }) => {
+  const w = e.w || 360, h = e.h || 170, col = c(e.c || "orange");
+  const dx = e.go ? Math.min(e.max ?? 99999, (e._since || 0) * (e.speed || 0)) : 0;
+  return (
+    <g transform={`translate(${dx} 0)`}>
+      <rect x={-w / 2} y={-h - 30} width={w} height={h} rx={8} fill={col} stroke={INK} strokeWidth="5" />
+      {Array.from({ length: Math.floor(w / 30) }, (_, i) => <line key={i} x1={-w / 2 + 16 + i * 30} y1={-h - 20} x2={-w / 2 + 16 + i * 30} y2={-40} stroke="rgba(0,0,0,.18)" strokeWidth="5" />)}
+      {e.t ? <text x={0} y={-h / 2 - 18} textAnchor="middle" fontFamily={FONT} fontWeight="900" fontSize={e.size || 48} fill="#fff" stroke={INK} strokeWidth="1.5">{e.t}</text> : null}
+      <rect x={-w / 2 - 10} y={-32} width={w + 20} height={22} fill="#334155" stroke={INK} strokeWidth="4" />
+      <path d={`M${w / 2 + 10} -10 v-90 h70 l40 50 v40 z`} fill="#e2e8f0" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+      <rect x={w / 2 + 30} y={-88} width={36} height={30} rx={4} fill="#7dd3fc" stroke={INK} strokeWidth="3" />
+      {[-w / 2 + 40, w / 2 - 40, w / 2 + 70].map((x, i) => <circle key={i} cx={x} cy={-4} r={22} fill="#111827" stroke="#475569" strokeWidth="6" />)}
+      <Label t={e.label} y={50} size={28} />
+    </g>
+  );
+};
+
+const KINDS = { truck: Truck, person: Person, crowd: Crowd, server: Server, phone: Phone, laptop: Laptop, meter: Meter, clock: Clock, block: Block, chip: Chip, container: Container, cargo: Cargo, ship: Ship, crane: Crane, cutter: Cutter, cookie: Cookie, note: Note, loop: Loop, pod: Pod, group: Group, arrow: Arrow, hand: Hand, txt: Txt, mark: Mark, bubble: Bubble, counter: Counter, stack: Stack };
 
 /* ---------- sets ---------- */
 const Stars = () => Array.from({ length: 60 }, (_, i) => { const x = (i * 337) % 1920, y = (i * 191) % 560; return <circle key={i} cx={x} cy={y} r={(i % 3) + 1} fill="#fff" opacity={0.35 + (i % 4) * 0.12} />; });
@@ -440,6 +458,30 @@ const SetBg = ({ bg, f }) => {
   if (bg === "paper") return (
     <AbsoluteFill style={{ background: "#f6f1e7" }}>
       <AbsoluteFill style={{ backgroundImage: "radial-gradient(rgba(17,24,39,.10) 1.6px, transparent 1.6px)", backgroundSize: "40px 40px" }} />
+    </AbsoluteFill>
+  );
+  if (bg === "office") return (
+    <AbsoluteFill style={{ background: "#e8eef7" }}>
+      <svg width="1920" height="1080" style={{ position: "absolute", inset: 0 }}>
+        <rect x={120} y={120} width={520} height={340} rx={10} fill="#bae6fd" stroke="#94a3b8" strokeWidth="14" />
+        <line x1={380} y1={120} x2={380} y2={460} stroke="#94a3b8" strokeWidth="10" />
+        <rect x={1300} y={150} width={180} height={240} rx={8} fill="#fff" stroke="#cbd5e1" strokeWidth="6" />
+        <rect x={1330} y={190} width={120} height={14} rx={7} fill="#f97316" /><rect x={1330} y={230} width={90} height={10} rx={5} fill="#cbd5e1" /><rect x={1330} y={260} width={110} height={10} rx={5} fill="#cbd5e1" />
+        <rect x={0} y={760} width={1920} height={320} fill="#cbd5e1" />
+        <rect x={760} y={650} width={560} height={30} rx={8} fill="#a16207" stroke={INK} strokeWidth="5" />
+        <rect x={790} y={680} width={24} height={110} fill="#78350f" /><rect x={1266} y={680} width={24} height={110} fill="#78350f" />
+        <circle cx={1700} cy={600} r={60} fill="#22c55e" stroke={INK} strokeWidth="5" /><rect x={1660} y={640} width={80} height={110} rx={10} fill="#c2410c" stroke={INK} strokeWidth="5" />
+      </svg>
+    </AbsoluteFill>
+  );
+  if (bg === "road") return (
+    <AbsoluteFill style={{ background: "linear-gradient(#93c5fd, #e0f2fe 60%)" }}>
+      <svg width="1920" height="1080" style={{ position: "absolute", inset: 0 }}>
+        {[0, 1, 2, 3].map((i) => <ellipse key={i} cx={(i * 560 + f * 0.6) % 2300 - 200} cy={140 + (i % 2) * 70} rx={110} ry={34} fill="#fff" opacity=".85" />)}
+        <rect x={0} y={560} width={1920} height={520} fill="#86efac" />
+        <rect x={0} y={600} width={1920} height={380} fill="#475569" />
+        {Array.from({ length: 12 }, (_, i) => <rect key={i} x={i * 180 + 20} y={786} width={100} height={12} rx={6} fill="#fef08a" />)}
+      </svg>
     </AbsoluteFill>
   );
   if (bg === "night") return (

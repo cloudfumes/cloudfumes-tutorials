@@ -1,0 +1,1705 @@
+{
+ "slug": "kubernetes-from-zero-02-build-your-first-container",
+ "title": "Kubernetes from zero, episode 2: build Kartly's container",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "DOCKERFILE",
+  "LAYERS",
+  "SAFE",
+  "SHARE",
+  "NEXT"
+ ],
+ "chapters": [
+  {
+   "label": "Day one, same old problem",
+   "tag": "THE PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "initial": [
+      "ttl"
+     ],
+     "els": [
+      {
+       "id": "ttl",
+       "k": "hand",
+       "x": 960,
+       "y": 110,
+       "t": "MONDAY · DAY ONE",
+       "size": 80,
+       "c": "orange"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 620,
+       "y": 560,
+       "color": "blue",
+       "label": "Arjun, new at Kartly"
+      },
+      {
+       "id": "lap",
+       "k": "laptop",
+       "x": 1040,
+       "y": 560,
+       "screen": "code"
+      },
+      {
+       "id": "c1",
+       "k": "chip",
+       "x": 850,
+       "y": 840,
+       "t": "Node 18 ✗",
+       "c": "red"
+      },
+      {
+       "id": "c2",
+       "k": "chip",
+       "x": 1250,
+       "y": 840,
+       "t": "library missing ✗",
+       "c": "red"
+      },
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 1500,
+       "y": 560,
+       "color": "teal",
+       "hairStyle": "bun",
+       "label": "Meera"
+      },
+      {
+       "id": "bub",
+       "k": "bubble",
+       "x": 1500,
+       "y": 250,
+       "t": "This time, we fix it properly.",
+       "w": 520,
+       "h": 110
+      }
+     ],
+     "lines": [
+      {
+       "say": "Monday morning.",
+       "show": [
+        "arj",
+        "lap"
+       ]
+      },
+      {
+       "say": "Arjun joins Kartly, grabs the code, and runs it on his laptop..."
+      },
+      {
+       "say": "and it crashes.",
+       "set": {
+        "lap": {
+         "screen": "err"
+        },
+        "arj": {
+         "mood": "shock"
+        }
+       }
+      },
+      {
+       "say": "Wrong Node version. [p] A missing library. [p] It's, it works on my machine, all over again.",
+       "show": [
+        "c1",
+        "c2"
+       ]
+      },
+      {
+       "say": "Last episode, we said containers fix this. [p] Today, we stop talking about it, and actually build one."
+      },
+      {
+       "say": "Meera turns to Arjun and says:",
+       "show": [
+        "mee"
+       ]
+      },
+      {
+       "say": "this time, we fix it properly. [p]",
+       "show": [
+        "bub"
+       ],
+       "set": {
+        "mee": {
+         "mood": "happy"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "Build ==Kartly's== container",
+     "size": 120,
+     "sub": "Kubernetes from zero · Episode 2",
+     "chips": [
+      {
+       "t": "Dockerfile",
+       "icon": "D",
+       "color": "orange"
+      },
+      {
+       "t": "Build & run",
+       "icon": "R",
+       "color": "blue"
+      },
+      {
+       "t": "Layers",
+       "icon": "L",
+       "color": "purple"
+      },
+      {
+       "t": "Small & safe",
+       "icon": "S",
+       "color": "teal"
+      },
+      {
+       "t": "Share it",
+       "icon": "P",
+       "color": "yellow"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode two.",
+       "lit": -1
+      },
+      {
+       "say": "We'll write a Dockerfile, build and run it, look at its layers, make it small and safe, and share it. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The Dockerfile, build and run",
+   "tag": "DOCKERFILE",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "The whole app: ==6 lines==",
+     "editor": {
+      "file": "server.js · the real Kartly web app",
+      "size": 26,
+      "lines": [
+       {
+        "t": "const http = require(\"http\");",
+        "at": 0
+       },
+       {
+        "t": "const port = process.env.PORT || 3000;",
+        "at": 0
+       },
+       {
+        "t": "http.createServer((req, res) => {",
+        "at": 0
+       },
+       {
+        "t": "  res.setHeader(\"content-type\", \"application/json\");",
+        "at": 0
+       },
+       {
+        "t": "  res.end(JSON.stringify({ shop: \"Kartly\", status: \"open\", host: require(\"os\").hostname() }));",
+        "at": 0
+       },
+       {
+        "t": "}).listen(port, () => console.log(`Kartly listening on ${port}`));",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's the app we're packing. [p] It's tiny on purpose. [p] Six lines of Node.",
+       "hl": [
+        0,
+        5
+       ]
+      },
+      {
+       "say": "It starts a web server, on port three thousand,",
+       "hl": [
+        1,
+        2
+       ]
+      },
+      {
+       "say": "and answers every request with a little bit of JSON. [p] The shop name, that it's open, and the name of the machine it's running on.",
+       "hl": [
+        4,
+        4
+       ]
+      },
+      {
+       "say": "That last part will matter later, when we run lots of copies. [p]",
+       "hl": [
+        4,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "card",
+       "k": "block",
+       "x": 640,
+       "y": 560,
+       "w": 880,
+       "h": 740,
+       "c": "yellow"
+      },
+      {
+       "id": "ttl",
+       "k": "hand",
+       "x": 640,
+       "y": 250,
+       "t": "Recipe: kartly-web",
+       "size": 64
+      },
+      {
+       "id": "r1",
+       "k": "txt",
+       "x": 250,
+       "y": 344,
+       "t": "FROM node:22-alpine",
+       "size": 40,
+       "mono": true,
+       "anchor": "start",
+       "c": "orange"
+      },
+      {
+       "id": "e1",
+       "k": "hand",
+       "x": 1140,
+       "y": 344,
+       "t": "starting ingredients: Node 22, ready-made",
+       "size": 50,
+       "anchor": "start",
+       "rot": 0,
+       "c": "orange"
+      },
+      {
+       "id": "r2",
+       "k": "txt",
+       "x": 250,
+       "y": 414,
+       "t": "WORKDIR /app",
+       "size": 40,
+       "mono": true,
+       "anchor": "start",
+       "c": "blue"
+      },
+      {
+       "id": "e2",
+       "k": "hand",
+       "x": 1140,
+       "y": 414,
+       "t": "clear a counter",
+       "size": 50,
+       "anchor": "start",
+       "rot": 0,
+       "c": "blue"
+      },
+      {
+       "id": "r3",
+       "k": "txt",
+       "x": 250,
+       "y": 484,
+       "t": "COPY package.json .",
+       "size": 40,
+       "mono": true,
+       "anchor": "start",
+       "c": "purple"
+      },
+      {
+       "id": "e3",
+       "k": "hand",
+       "x": 1140,
+       "y": 484,
+       "t": "add our two ingredients",
+       "size": 50,
+       "anchor": "start",
+       "rot": 0,
+       "c": "purple"
+      },
+      {
+       "id": "r4",
+       "k": "txt",
+       "x": 250,
+       "y": 554,
+       "t": "COPY server.js .",
+       "size": 40,
+       "mono": true,
+       "anchor": "start",
+       "c": "purple"
+      },
+      {
+       "id": "r5",
+       "k": "txt",
+       "x": 250,
+       "y": 624,
+       "t": "USER node",
+       "size": 40,
+       "mono": true,
+       "anchor": "start",
+       "c": "teal"
+      },
+      {
+       "id": "e5",
+       "k": "hand",
+       "x": 1140,
+       "y": 624,
+       "t": "an ordinary cook, not the owner",
+       "size": 50,
+       "anchor": "start",
+       "rot": 0,
+       "c": "teal"
+      },
+      {
+       "id": "r6",
+       "k": "txt",
+       "x": 250,
+       "y": 694,
+       "t": "EXPOSE 3000",
+       "size": 40,
+       "mono": true,
+       "anchor": "start",
+       "c": "blue"
+      },
+      {
+       "id": "e6",
+       "k": "hand",
+       "x": 1140,
+       "y": 694,
+       "t": "the serving window",
+       "size": 50,
+       "anchor": "start",
+       "rot": 0,
+       "c": "blue"
+      },
+      {
+       "id": "r7",
+       "k": "txt",
+       "x": 250,
+       "y": 764,
+       "t": "CMD [\"node\", \"server.js\"]",
+       "size": 40,
+       "mono": true,
+       "anchor": "start",
+       "c": "orange"
+      },
+      {
+       "id": "e7",
+       "k": "hand",
+       "x": 1140,
+       "y": 764,
+       "t": "serve it",
+       "size": 50,
+       "anchor": "start",
+       "rot": 0,
+       "c": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "To build a container, you write a Dockerfile. [p] Think of it as a recipe card.",
+       "show": [
+        "card",
+        "ttl"
+       ]
+      },
+      {
+       "say": "FROM is your starting ingredients. [p] We start from a ready made box, that already has Node twenty two inside.",
+       "show": [
+        "r1",
+        "e1"
+       ],
+       "cam": {
+        "x": 960,
+        "y": 420,
+        "z": 1.15
+       }
+      },
+      {
+       "say": "WORKDIR clears a counter to work on.",
+       "show": [
+        "r2",
+        "e2"
+       ]
+      },
+      {
+       "say": "COPY adds our own two ingredients. [p] The package file, and the server.",
+       "show": [
+        "r3",
+        "r4",
+        "e3"
+       ],
+       "cam": {
+        "x": 960,
+        "y": 540,
+        "z": 1.15
+       }
+      },
+      {
+       "say": "USER says who does the cooking. [p] An ordinary cook, not the owner with the master keys.",
+       "show": [
+        "r5",
+        "e5"
+       ]
+      },
+      {
+       "say": "EXPOSE notes the serving window. [p] Port three thousand.",
+       "show": [
+        "r6",
+        "e6"
+       ],
+       "cam": {
+        "x": 960,
+        "y": 640,
+        "z": 1.15
+       }
+      },
+      {
+       "say": "And CMD is the last line. [p] When someone starts this container, serve it, by running node server dot j s. [pp]",
+       "show": [
+        "r7",
+        "e7"
+       ],
+       "cam": {
+        "x": 960,
+        "y": 540,
+        "z": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Build it, ==run it==",
+     "terminal": {
+      "title": "real output · Docker 28",
+      "size": 26,
+      "lines": [
+       {
+        "t": "docker build -q -t kartly-web:1.0 .",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "sha256:e838fd856015550341e5c4f7a77910f85ef50b7f599e2a414665d044151234ad",
+        "kind": "dim",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "docker run -d --name kartly -p 8080:3000 kartly-web:1.0",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "c92ef3cade6a8657f333b7a272a3a8a27e42f64b65d6a838d4a07ce1a32ab8",
+        "kind": "dim",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "curl -s localhost:8080",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "{\"shop\":\"Kartly\",\"status\":\"open\",\"host\":\"c92ef3cade6a\"}",
+        "kind": "ok",
+        "at": 2,
+        "d": 30
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 820,
+       "y": 470,
+       "text": "the container's own ID, not my laptop",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now we follow the recipe. [p] docker build reads the Dockerfile, and bakes an image. [p] And we give it a name and a version. [p] Kartly web, one point oh."
+      },
+      {
+       "say": "Then docker run starts a container from that image, in the background."
+      },
+      {
+       "say": "And when we ask it for a page... [p] there's Kartly. [p] Open."
+      },
+      {
+       "say": "And look at the host. [p] That's not my laptop's name. [p] That's the container's own I D. [p] It's running in its own little world. [p]",
+       "show": [
+        "n1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "cmd",
+       "k": "hand",
+       "x": 760,
+       "y": 170,
+       "t": "docker run -p 8080:3000",
+       "size": 70
+      },
+      {
+       "id": "house",
+       "k": "group",
+       "x": 820,
+       "y": 560,
+       "w": 1100,
+       "h": 600,
+       "t": "YOUR LAPTOP",
+       "c": "blue"
+      },
+      {
+       "id": "room",
+       "k": "block",
+       "x": 1110,
+       "y": 560,
+       "w": 440,
+       "h": 300,
+       "t": "container",
+       "sub": "app listens on 3000",
+       "c": "orange",
+       "fill": "solid",
+       "size": 48
+      },
+      {
+       "id": "d2",
+       "k": "chip",
+       "x": 890,
+       "y": 560,
+       "t": ":3000",
+       "c": "orange"
+      },
+      {
+       "id": "d1",
+       "k": "chip",
+       "x": 270,
+       "y": 560,
+       "t": ":8080",
+       "c": "blue"
+      },
+      {
+       "id": "vis",
+       "k": "person",
+       "x": 120,
+       "y": 560,
+       "s": 0.7,
+       "color": "purple",
+       "mood": "happy",
+       "label": "visitor"
+      },
+      {
+       "id": "hall",
+       "k": "arrow",
+       "x": 340,
+       "y": 560,
+       "x2": 800,
+       "y2": 560,
+       "c": "teal",
+       "flow": true
+      },
+      {
+       "id": "mk",
+       "k": "mark",
+       "x": 570,
+       "y": 560
+      }
+     ],
+     "lines": [
+      {
+       "say": "That dash p, eight oh eight oh, colon, three thousand, confuses a lot of people.",
+       "show": [
+        "cmd"
+       ]
+      },
+      {
+       "say": "Picture your laptop as a house,",
+       "show": [
+        "house"
+       ]
+      },
+      {
+       "say": "and the container as a sealed room inside it.",
+       "show": [
+        "room"
+       ]
+      },
+      {
+       "say": "The app listens on the room's door. [p] Three thousand.",
+       "show": [
+        "d2"
+       ]
+      },
+      {
+       "say": "Dash p builds a hallway. [p] Anything that knocks on the house's door, eight oh eight oh, gets walked through to the room.",
+       "show": [
+        "d1",
+        "vis",
+        "hall"
+       ]
+      },
+      {
+       "say": "Leave it out, and the app is running, but nobody outside can reach it. [pp]",
+       "set": {
+        "hall": {
+         "gone": true
+        }
+       },
+       "show": [
+        "mk"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Inside the container, and layers",
+   "tag": "LAYERS",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Peek ==inside==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "docker ps",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAMES     IMAGE            STATUS         PORTS",
+        "kind": "dim",
+        "at": 0,
+        "d": 14
+       },
+       {
+        "t": "kartly    kartly-web:1.0   Up 2 seconds   0.0.0.0:8080->3000/tcp",
+        "kind": "out",
+        "at": 0,
+        "d": 18
+       },
+       {
+        "t": "docker logs kartly",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "Kartly listening on 3000",
+        "kind": "out",
+        "at": 1,
+        "d": 24
+       },
+       {
+        "t": "docker exec kartly ls /app",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "package.json",
+        "kind": "out",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "server.js",
+        "kind": "out",
+        "at": 2,
+        "d": 32
+       },
+       {
+        "t": "docker exec kartly whoami",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "node",
+        "kind": "ok",
+        "at": 3,
+        "d": 30
+       },
+       {
+        "t": "# docker ps columns picked to fit",
+        "kind": "dim",
+        "at": 3,
+        "d": 34
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Four commands you'll use every day. [p] docker ps shows what's running, and the hallway, from eight oh eight oh, to three thousand."
+      },
+      {
+       "say": "docker logs shows what the app printed."
+      },
+      {
+       "say": "docker exec runs a command inside the container. [p] List the app folder, and there's only our two files. [p] Nothing else."
+      },
+      {
+       "say": "And who is running it? [p] whoami says, node. [p] Not root. [p] Hold on to that. It matters in a minute. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "ttl",
+       "k": "txt",
+       "x": 700,
+       "y": 170,
+       "t": "docker history kartly-web:1.0",
+       "size": 44,
+       "mono": true
+      },
+      {
+       "id": "alp",
+       "k": "block",
+       "x": 700,
+       "y": 800,
+       "w": 760,
+       "h": 80,
+       "t": "Alpine Linux · 8.46 MB",
+       "c": "blue",
+       "fill": "solid",
+       "size": 36
+      },
+      {
+       "id": "nod",
+       "k": "block",
+       "x": 700,
+       "y": 700,
+       "w": 760,
+       "h": 90,
+       "t": "Node 22 · 154 MB",
+       "c": "teal",
+       "fill": "solid",
+       "size": 36
+      },
+      {
+       "id": "too",
+       "k": "block",
+       "x": 700,
+       "y": 605,
+       "w": 760,
+       "h": 70,
+       "t": "small tools · 5.37 MB",
+       "c": "purple",
+       "fill": "solid",
+       "size": 32
+      },
+      {
+       "id": "pkg",
+       "k": "block",
+       "x": 700,
+       "y": 520,
+       "w": 760,
+       "h": 70,
+       "t": "package.json · 108 B",
+       "c": "pink",
+       "fill": "solid",
+       "size": 32
+      },
+      {
+       "id": "srv",
+       "k": "block",
+       "x": 700,
+       "y": 435,
+       "w": 760,
+       "h": 70,
+       "t": "server.js · 318 B",
+       "c": "orange",
+       "fill": "solid",
+       "size": 32
+      },
+      {
+       "id": "hr",
+       "k": "hand",
+       "x": 1130,
+       "y": 445,
+       "t": "← rebuilt",
+       "size": 64,
+       "anchor": "start",
+       "rot": 0
+      },
+      {
+       "id": "hc",
+       "k": "hand",
+       "x": 1130,
+       "y": 710,
+       "t": "← reused from cache",
+       "size": 64,
+       "anchor": "start",
+       "rot": 0,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "An image isn't one big blob. [p] It's a stack of layers, like see through sheets. [p] docker history shows them.",
+       "show": [
+        "ttl"
+       ]
+      },
+      {
+       "say": "At the bottom, a tiny Linux called Alpine. [p] About eight megabytes.",
+       "show": [
+        "alp"
+       ]
+      },
+      {
+       "say": "On top, Node itself. [p] A hundred and fifty four megabytes.",
+       "show": [
+        "nod"
+       ]
+      },
+      {
+       "say": "Then a few small tools.",
+       "show": [
+        "too"
+       ]
+      },
+      {
+       "say": "And then our code. [p] A hundred and eight bytes. [p] And three hundred and eighteen bytes. [p] That's it.",
+       "show": [
+        "pkg",
+        "srv"
+       ]
+      },
+      {
+       "say": "Here's why layers are clever. [p] When Meera changes server dot j s, only that top sheet is rebuilt.",
+       "show": [
+        "hr"
+       ],
+       "set": {
+        "srv": {
+         "hot": true,
+         "hotR": 0
+        }
+       }
+      },
+      {
+       "say": "Everything underneath is reused from cache. [p] That's why the second build is so fast. [pp]",
+       "show": [
+        "hc"
+       ],
+       "set": {
+        "srv": {
+         "hot": false
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Small and safe",
+   "tag": "SMALL & SAFE",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "road",
+     "els": [
+      {
+       "id": "c1",
+       "k": "chip",
+       "x": 520,
+       "y": 240,
+       "t": "FROM node:22 → 1.13 GB",
+       "c": "red",
+       "size": 36
+      },
+      {
+       "id": "c2",
+       "k": "chip",
+       "x": 1360,
+       "y": 240,
+       "t": "FROM node:22-alpine → 168 MB",
+       "c": "teal",
+       "size": 36
+      },
+      {
+       "id": "tb",
+       "k": "truck",
+       "x": 360,
+       "y": 700,
+       "w": 440,
+       "h": 200,
+       "t": "1.13 GB",
+       "c": "red",
+       "speed": 1.2,
+       "max": 380
+      },
+      {
+       "id": "ts",
+       "k": "truck",
+       "x": 260,
+       "y": 880,
+       "w": 200,
+       "h": 110,
+       "t": "168 MB",
+       "c": "teal",
+       "size": 40,
+       "speed": 5,
+       "max": 1300
+      },
+      {
+       "id": "clu",
+       "k": "group",
+       "x": 1720,
+       "y": 720,
+       "w": 300,
+       "h": 330,
+       "t": "CLUSTER",
+       "c": "teal"
+      },
+      {
+       "id": "h1",
+       "k": "hand",
+       "x": 1480,
+       "y": 540,
+       "t": "already there!",
+       "size": 60,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the bit almost nobody teaches. [p] I built the same app twice. [p] Same code."
+      },
+      {
+       "say": "The only real difference is the first line. [p] One starts from the full Node image. [p] The other, from the Alpine version.",
+       "show": [
+        "c1",
+        "c2"
+       ]
+      },
+      {
+       "say": "The big one is one point one three gigabytes. [p] Ours is a hundred and sixty eight megabytes.",
+       "show": [
+        "tb",
+        "ts"
+       ]
+      },
+      {
+       "say": "Why care? [p] On sale night, every new server has to download your image, before it can help.",
+       "show": [
+        "clu"
+       ],
+       "set": {
+        "tb": {
+         "go": true
+        },
+        "ts": {
+         "go": true
+        }
+       }
+      },
+      {
+       "say": "A small image arrives and starts, while the big one is still on the road.",
+       "show": [
+        "h1"
+       ]
+      },
+      {
+       "say": "And everything you ship is something an attacker can poke at. [p] Less inside, means less to break into. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xmistakes",
+     "title": "Two ==traps==",
+     "cards": [
+      {
+       "k": "TRAP 1",
+       "t": "==COPY . .== copies everything. Even your .env with passwords."
+      },
+      {
+       "k": "TRAP 2",
+       "t": "Containers run as ==root== unless you say otherwise."
+      }
+     ],
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "ok",
+       "x": 120,
+       "y": 760,
+       "text": "fix: copy only what you need + .dockerignore"
+      },
+      {
+       "id": "n2",
+       "kind": "ok",
+       "x": 980,
+       "y": 760,
+       "text": "fix: USER node   (whoami → node)"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Two traps catch almost everyone.",
+       "reveal": 0
+      },
+      {
+       "say": "Trap one. [p] COPY dot dot. [p] It copies everything in your folder into the image. [p] Everything.",
+       "reveal": 1
+      },
+      {
+       "say": "Including that dot env file with your database password. [p] And now it's baked into an image you're about to share."
+      },
+      {
+       "say": "Copy only the files you need. [p] And add a dot dockerignore file, as a safety net.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "Trap two. [p] Unless you say otherwise, the app inside runs as root. [p] The all powerful user.",
+       "reveal": 2
+      },
+      {
+       "say": "One line, USER node, fixes it. [p] And we checked. [p] whoami said, node. [pp]",
+       "show": [
+        "n2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "kitchen",
+     "els": [
+      {
+       "id": "a",
+       "k": "person",
+       "x": 600,
+       "y": 560,
+       "s": 0.85,
+       "prop": "chef",
+       "color": "white",
+       "label": "runs as root",
+       "seed": 1
+      },
+      {
+       "id": "ka",
+       "k": "chip",
+       "x": 600,
+       "y": 820,
+       "t": "every key in the building",
+       "c": "red",
+       "size": 30
+      },
+      {
+       "id": "b",
+       "k": "person",
+       "x": 1320,
+       "y": 560,
+       "s": 0.85,
+       "prop": "chef",
+       "color": "white",
+       "skin": "#8d5524",
+       "label": "runs as node",
+       "seed": 2
+      },
+      {
+       "id": "kb",
+       "k": "chip",
+       "x": 1320,
+       "y": 820,
+       "t": "kitchen key only",
+       "c": "teal",
+       "size": 30
+      },
+      {
+       "id": "v",
+       "k": "person",
+       "x": 960,
+       "y": 600,
+       "s": 0.75,
+       "color": "grey",
+       "mood": "happy",
+       "label": "a bug in your app",
+       "seed": 3
+      },
+      {
+       "id": "da1",
+       "k": "chip",
+       "x": 420,
+       "y": 250,
+       "t": "office",
+       "c": "red"
+      },
+      {
+       "id": "da2",
+       "k": "chip",
+       "x": 600,
+       "y": 180,
+       "t": "the safe",
+       "c": "red"
+      },
+      {
+       "id": "da3",
+       "k": "chip",
+       "x": 790,
+       "y": 250,
+       "t": "storeroom",
+       "c": "red"
+      },
+      {
+       "id": "db1",
+       "k": "chip",
+       "x": 1320,
+       "y": 220,
+       "t": "kitchen",
+       "c": "teal"
+      },
+      {
+       "id": "hd",
+       "k": "hand",
+       "x": 960,
+       "y": 110,
+       "t": "less damage",
+       "size": 72,
+       "c": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Why does root matter? [p] Back to our kitchen.",
+       "show": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "say": "One cook carries every key in the building.",
+       "show": [
+        "ka"
+       ]
+      },
+      {
+       "say": "Another carries only the kitchen key.",
+       "show": [
+        "kb"
+       ]
+      },
+      {
+       "say": "Now someone tricks each cook. [p] Say, through a bug in your app.",
+       "show": [
+        "v"
+       ]
+      },
+      {
+       "say": "With the first, they can open every door.",
+       "show": [
+        "da1",
+        "da2",
+        "da3"
+       ]
+      },
+      {
+       "say": "With the second, they're stuck in the kitchen.",
+       "show": [
+        "db1"
+       ]
+      },
+      {
+       "say": "Running as a normal user doesn't stop every attack. [p] But it makes the damage much smaller. [pp]",
+       "show": [
+        "hd"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Share it through a registry",
+   "tag": "SHARE",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "lap",
+       "k": "laptop",
+       "x": 250,
+       "y": 540,
+       "s": 0.8,
+       "label": "Meera's laptop"
+      },
+      {
+       "id": "push",
+       "k": "arrow",
+       "x": 400,
+       "y": 540,
+       "x2": 690,
+       "y2": 540,
+       "c": "orange",
+       "t": "push"
+      },
+      {
+       "id": "reg",
+       "k": "block",
+       "x": 880,
+       "y": 540,
+       "w": 340,
+       "h": 300,
+       "t": "REGISTRY",
+       "sub": "Hub · ECR · your own",
+       "c": "purple",
+       "fill": "solid",
+       "size": 48,
+       "subSize": 24
+      },
+      {
+       "id": "crate",
+       "k": "chip",
+       "x": 880,
+       "y": 640,
+       "t": "kartly-web:1.0",
+       "c": "yellow",
+       "size": 28
+      },
+      {
+       "id": "p1",
+       "k": "arrow",
+       "x": 1060,
+       "y": 470,
+       "x2": 1340,
+       "y2": 300,
+       "c": "blue",
+       "t": "pull"
+      },
+      {
+       "id": "p2",
+       "k": "arrow",
+       "x": 1060,
+       "y": 600,
+       "x2": 1340,
+       "y2": 680,
+       "c": "blue"
+      },
+      {
+       "id": "alap",
+       "k": "laptop",
+       "x": 1560,
+       "y": 280,
+       "s": 0.6,
+       "label": "Arjun's laptop"
+      },
+      {
+       "id": "clu",
+       "k": "group",
+       "x": 1620,
+       "y": 720,
+       "w": 500,
+       "h": 280,
+       "t": "CLUSTER",
+       "c": "blue"
+      },
+      {
+       "id": "s1",
+       "k": "server",
+       "x": 1480,
+       "y": 730,
+       "s": 0.55
+      },
+      {
+       "id": "s2",
+       "k": "server",
+       "x": 1620,
+       "y": 730,
+       "s": 0.55
+      },
+      {
+       "id": "s3",
+       "k": "server",
+       "x": 1760,
+       "y": 730,
+       "s": 0.55
+      }
+     ],
+     "lines": [
+      {
+       "say": "So how does Arjun get this image? [p] Through a registry. [p] A warehouse for images.",
+       "show": [
+        "lap",
+        "reg"
+       ]
+      },
+      {
+       "say": "Docker Hub is a public one. [p] On A W S, there's Amazon E C R. [p] And you can run your own."
+      },
+      {
+       "say": "You tag the image with where it's going, and a version,",
+       "show": [
+        "crate"
+       ]
+      },
+      {
+       "say": "push it once,",
+       "show": [
+        "push"
+       ]
+      },
+      {
+       "say": "and then anyone allowed in, Arjun's laptop, or every server in a cluster, can pull exactly the same thing.",
+       "show": [
+        "p1",
+        "p2",
+        "alap",
+        "clu",
+        "s1",
+        "s2",
+        "s3"
+       ]
+      },
+      {
+       "say": "This is how Kubernetes gets your app. [p] It pulls it from a registry. [pp]",
+       "set": {
+        "clu": {
+         "hot": true,
+         "hotR": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Push, delete, ==pull==, run",
+     "terminal": {
+      "title": "real output · local registry",
+      "size": 24,
+      "lines": [
+       {
+        "t": "docker tag kartly-web:1.0 localhost:5000/kartly-web:1.0",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "docker push localhost:5000/kartly-web:1.0",
+        "kind": "cmd",
+        "at": 0,
+        "d": 50
+       },
+       {
+        "t": "f06a042ab2cd: Pushed",
+        "kind": "out",
+        "at": 0,
+        "d": 80
+       },
+       {
+        "t": "203675d3ec1c: Pushed",
+        "kind": "out",
+        "at": 0,
+        "d": 82
+       },
+       {
+        "t": "1.0: digest: sha256:5b668fc1f16e9d009a4d9181c7fa838d91bdcd386af67dee8c8d665e0f91f6f6",
+        "kind": "ok",
+        "at": 0,
+        "d": 86
+       },
+       {
+        "t": "docker rmi localhost:5000/kartly-web:1.0 kartly-web:1.0",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "Untagged: kartly-web:1.0",
+        "kind": "out",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "Deleted: sha256:e838fd856015550341e5c4f7a77910f85ef50b7f599e2a414665d044151234ad",
+        "kind": "err",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "docker pull localhost:5000/kartly-web:1.0",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "Status: Downloaded newer image for localhost:5000/kartly-web:1.0",
+        "kind": "ok",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "docker run -d --name kartly2 -p 8081:3000 localhost:5000/kartly-web:1.0",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "curl -s localhost:8081",
+        "kind": "cmd",
+        "at": 3,
+        "d": 60
+       },
+       {
+        "t": "{\"shop\":\"Kartly\",\"status\":\"open\",\"host\":\"4b7ab68d5bc0\"}",
+        "kind": "ok",
+        "at": 3,
+        "d": 80
+       },
+       {
+        "t": "# some output lines hidden to fit",
+        "kind": "dim",
+        "at": 3,
+        "d": 84
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Let's prove it. [p] I tag the image for a registry, and push it."
+      },
+      {
+       "say": "Then I delete it from my machine, completely. [p] Gone."
+      },
+      {
+       "say": "Now I pull it back from the registry,"
+      },
+      {
+       "say": "run it, and ask for a page. [p] Kartly. [p] Open. [p] On a brand new container. [p] Same image, from the warehouse. [p] That's exactly what Arjun does on his laptop. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcheck",
+     "title": "Every image: ==the checklist==",
+     "listTitle": "EVERY IMAGE",
+     "items": [
+      {
+       "t": "Small base image",
+       "sub": "start from a slim image",
+       "icon": "1",
+       "color": "orange",
+       "code": "FROM node:22-alpine"
+      },
+      {
+       "t": "Copy only what you need",
+       "sub": "plus a .dockerignore",
+       "icon": "2",
+       "color": "purple",
+       "code": "COPY server.js ."
+      },
+      {
+       "t": "Don't run as root",
+       "sub": "an ordinary user",
+       "icon": "3",
+       "color": "teal",
+       "code": "USER node"
+      },
+      {
+       "t": "Tag a real version",
+       "sub": "not just latest",
+       "icon": "4",
+       "color": "blue",
+       "code": "kartly-web:1.0"
+      },
+      {
+       "t": "Push to a registry",
+       "sub": "the same image everywhere",
+       "icon": "5",
+       "color": "yellow",
+       "code": "docker push <registry>/kartly-web:1.0"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's the checklist for every image you build. [p] Start from a small base.",
+       "item": 1
+      },
+      {
+       "say": "Copy only what you need, with a dockerignore as a safety net.",
+       "item": 2
+      },
+      {
+       "say": "Don't run as root.",
+       "item": 3
+      },
+      {
+       "say": "Tag a real version, not just latest.",
+       "item": 4
+      },
+      {
+       "say": "And push it to a registry, so every machine gets the same thing. [pp]",
+       "item": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "It works on Arjun's machine",
+   "tag": "NEXT",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 620,
+       "y": 560,
+       "color": "blue",
+       "label": "Arjun"
+      },
+      {
+       "id": "lap",
+       "k": "laptop",
+       "x": 1040,
+       "y": 560,
+       "screen": "code"
+      },
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 1500,
+       "y": 560,
+       "color": "teal",
+       "hairStyle": "bun",
+       "mood": "happy",
+       "label": "Meera"
+      },
+      {
+       "id": "hd",
+       "k": "hand",
+       "x": 960,
+       "y": 110,
+       "t": "it works on Arjun's machine",
+       "size": 76,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Back to Monday. [p] Arjun pulls the image, and runs it.",
+       "show": [
+        "arj",
+        "lap"
+       ]
+      },
+      {
+       "say": "It works. [p] First time. [p] On his machine.",
+       "set": {
+        "lap": {
+         "screen": "ok"
+        },
+        "arj": {
+         "mood": "happy"
+        }
+       },
+       "show": [
+        "mee",
+        "hd"
+       ]
+      },
+      {
+       "say": "Next episode, you'll get your own Kubernetes cluster running on your laptop, in about ten minutes. [p] And run this exact image on it. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 290,
+       "text": "What's the biggest container image you've seen at work?\nChallenge: run whoami inside one of your containers.\nDoes it say root?",
+       "size": 54
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 600,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 690,
+       "text": "subscribe so you don't miss the cluster episode"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] What's the biggest container image you've seen at work? [p] And here's a challenge. [p] Run whoami inside one of your containers. [p] Does it say root? [p] Tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, so you don't miss the cluster. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
