@@ -1,0 +1,1993 @@
+{
+ "slug": "kubernetes-from-zero-04-inside-a-cluster",
+ "title": "Kubernetes from zero, episode 4: inside a cluster",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "QUESTION",
+  "CREW",
+  "API & ETCD",
+  "7 STEPS",
+  "IF IT BREAKS",
+  "NEXT"
+ ],
+ "chapters": [
+  {
+   "label": "One command, four seconds",
+   "tag": "THE QUESTION",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 560,
+       "color": "teal",
+       "hairStyle": "bun",
+       "label": "Meera"
+      },
+      {
+       "id": "lap",
+       "k": "laptop",
+       "x": 960,
+       "y": 560,
+       "s": 1.3,
+       "screen": "code"
+      },
+      {
+       "id": "cmd",
+       "k": "chip",
+       "x": 960,
+       "y": 190,
+       "t": "kubectl create deployment kartly-web --replicas=2",
+       "c": "navy",
+       "size": 28
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 1560,
+       "y": 200,
+       "t": "4 s",
+       "color": "yellow"
+      },
+      {
+       "id": "p1",
+       "k": "pod",
+       "x": 920,
+       "y": 470,
+       "size": 56
+      },
+      {
+       "id": "p2",
+       "k": "pod",
+       "x": 1000,
+       "y": 470,
+       "size": 56
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 1500,
+       "y": 560,
+       "color": "blue",
+       "label": "Arjun"
+      },
+      {
+       "id": "q",
+       "k": "hand",
+       "x": 1660,
+       "y": 420,
+       "t": "?",
+       "size": 130,
+       "c": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Meera types one command. [p] Make a deployment of Kartly's web app. [p] Two copies.",
+       "show": [
+        "mee",
+        "lap",
+        "cmd"
+       ]
+      },
+      {
+       "say": "Four seconds later, two pods are running.",
+       "show": [
+        "clk",
+        "p1",
+        "p2"
+       ]
+      },
+      {
+       "say": "Arjun stares at the screen.",
+       "show": [
+        "arj"
+       ]
+      },
+      {
+       "say": "Okay. [p] But what actually happened in those four seconds? [p] Who decided where they'd run? [p] Who started them?",
+       "show": [
+        "q"
+       ],
+       "set": {
+        "arj": {
+         "mood": "shock"
+        }
+       }
+      },
+      {
+       "say": "Today, we open the box, and follow that one command through every part of the cluster. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "Inside a ==cluster==",
+     "size": 130,
+     "sub": "Kubernetes from zero · Episode 4",
+     "chips": [
+      {
+       "t": "The crew",
+       "icon": "C",
+       "color": "orange"
+      },
+      {
+       "t": "Front desk",
+       "icon": "A",
+       "color": "blue"
+      },
+      {
+       "t": "Order book",
+       "icon": "E",
+       "color": "purple"
+      },
+      {
+       "t": "7 steps",
+       "icon": "7",
+       "color": "teal"
+      },
+      {
+       "t": "If it breaks",
+       "icon": "!",
+       "color": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode four.",
+       "lit": -1
+      },
+      {
+       "say": "Inside a cluster. [p] Meet the crew, then follow one command all the way through. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Meet the crew",
+   "tag": "THE CREW",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "cp",
+       "k": "block",
+       "x": 960,
+       "y": 270,
+       "w": 600,
+       "h": 160,
+       "t": "control plane",
+       "sub": "the brain: decides",
+       "c": "purple",
+       "fill": "solid",
+       "size": 50
+      },
+      {
+       "id": "ar1",
+       "k": "arrow",
+       "x": 800,
+       "y": 360,
+       "x2": 620,
+       "y2": 505,
+       "c": "grey"
+      },
+      {
+       "id": "ar2",
+       "k": "arrow",
+       "x": 1120,
+       "y": 360,
+       "x2": 1300,
+       "y2": 505,
+       "c": "grey"
+      },
+      {
+       "id": "w1",
+       "k": "group",
+       "x": 560,
+       "y": 680,
+       "w": 620,
+       "h": 320,
+       "t": "WORKER 1",
+       "c": "teal"
+      },
+      {
+       "id": "w2",
+       "k": "group",
+       "x": 1360,
+       "y": 680,
+       "w": 620,
+       "h": 320,
+       "t": "WORKER 2",
+       "c": "teal"
+      },
+      {
+       "id": "pa",
+       "k": "pod",
+       "x": 490,
+       "y": 670
+      },
+      {
+       "id": "pb",
+       "k": "pod",
+       "x": 620,
+       "y": 670
+      },
+      {
+       "id": "pc",
+       "k": "pod",
+       "x": 1360,
+       "y": 670
+      },
+      {
+       "id": "r1",
+       "k": "chip",
+       "x": 560,
+       "y": 790,
+       "t": "containerd",
+       "c": "red",
+       "size": 28
+      },
+      {
+       "id": "r2",
+       "k": "chip",
+       "x": 1360,
+       "y": 790,
+       "t": "containerd",
+       "c": "red",
+       "size": 28
+      },
+      {
+       "id": "hh",
+       "k": "hand",
+       "x": 960,
+       "y": 900,
+       "t": "the hands: run your apps",
+       "size": 54,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Every cluster has two halves."
+      },
+      {
+       "say": "The control plane is the brain. [p] It takes requests, remembers what you want, and decides what should happen.",
+       "show": [
+        "cp"
+       ]
+      },
+      {
+       "say": "The workers are the hands. [p] They actually run your containers.",
+       "show": [
+        "ar1",
+        "ar2",
+        "w1",
+        "w2",
+        "pa",
+        "pb",
+        "pc",
+        "hh"
+       ]
+      },
+      {
+       "say": "Our kind cluster from last episode has one brain, and two pairs of hands."
+      },
+      {
+       "say": "And each machine runs a container engine called containerd. [p] The thing that really starts containers. [p]",
+       "show": [
+        "r1",
+        "r2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The brain is ==made of pods==",
+     "terminal": {
+      "title": "real output",
+      "size": 22,
+      "lines": [
+       {
+        "t": "kubectl get pods -n kube-system -o wide",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME                                          STATUS    NODE",
+        "kind": "dim",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "coredns-559f6c778d-cf7mv                      Running   kartly-control-plane",
+        "kind": "out",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "coredns-559f6c778d-knmmq                      Running   kartly-control-plane",
+        "kind": "out",
+        "at": 0,
+        "d": 47
+       },
+       {
+        "t": "etcd-kartly-control-plane                     Running   kartly-control-plane",
+        "kind": "ok",
+        "at": 0,
+        "d": 50
+       },
+       {
+        "t": "kindnet-5w892                                 Running   kartly-worker",
+        "kind": "out",
+        "at": 0,
+        "d": 53
+       },
+       {
+        "t": "kindnet-lxzc2                                 Running   kartly-control-plane",
+        "kind": "out",
+        "at": 0,
+        "d": 56
+       },
+       {
+        "t": "kindnet-svjbm                                 Running   kartly-worker2",
+        "kind": "out",
+        "at": 0,
+        "d": 59
+       },
+       {
+        "t": "kube-apiserver-kartly-control-plane           Running   kartly-control-plane",
+        "kind": "ok",
+        "at": 0,
+        "d": 62
+       },
+       {
+        "t": "kube-controller-manager-kartly-control-plane  Running   kartly-control-plane",
+        "kind": "ok",
+        "at": 0,
+        "d": 65
+       },
+       {
+        "t": "kube-proxy-978s2                              Running   kartly-worker2",
+        "kind": "out",
+        "at": 0,
+        "d": 68
+       },
+       {
+        "t": "kube-proxy-mnqlj                              Running   kartly-worker",
+        "kind": "out",
+        "at": 0,
+        "d": 71
+       },
+       {
+        "t": "kube-proxy-zgzlv                              Running   kartly-control-plane",
+        "kind": "out",
+        "at": 0,
+        "d": 74
+       },
+       {
+        "t": "kube-scheduler-kartly-control-plane           Running   kartly-control-plane",
+        "kind": "ok",
+        "at": 0,
+        "d": 77
+       },
+       {
+        "t": "# some columns hidden to fit",
+        "kind": "dim",
+        "at": 0,
+        "d": 84
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1240,
+       "y": 250,
+       "text": "green: the brain, running as pods",
+       "size": 50
+      },
+      {
+       "id": "n2",
+       "kind": "hand",
+       "x": 1240,
+       "y": 480,
+       "text": "helpers on every node",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's something that surprises people. [p] Ask for the pods in a special namespace called kube system,"
+      },
+      {
+       "say": "and there's the brain itself, running as pods. [p] The API server. [p] etcd. [p] The scheduler. [p] The controller manager. [p] All on the control plane machine.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "Then a couple of helpers that run on every node, for networking.",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "Kubernetes runs its own parts, on Kubernetes. [p] Let's meet them properly. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "kitchen",
+     "els": [
+      {
+       "id": "fd",
+       "k": "person",
+       "x": 230,
+       "y": 560,
+       "color": "orange",
+       "label": "front desk",
+       "s": 0.75
+      },
+      {
+       "id": "k1",
+       "k": "chip",
+       "x": 230,
+       "y": 800,
+       "t": "API server",
+       "c": "orange",
+       "size": 30
+      },
+      {
+       "id": "bk",
+       "k": "note",
+       "x": 520,
+       "y": 520,
+       "t": "order book",
+       "w": 200,
+       "h": 150,
+       "size": 44
+      },
+      {
+       "id": "k2",
+       "k": "chip",
+       "x": 520,
+       "y": 800,
+       "t": "etcd",
+       "c": "brown",
+       "size": 30
+      },
+      {
+       "id": "ho",
+       "k": "person",
+       "x": 800,
+       "y": 560,
+       "color": "purple",
+       "hairStyle": "long",
+       "label": "host",
+       "s": 0.75
+      },
+      {
+       "id": "k3",
+       "k": "chip",
+       "x": 800,
+       "y": 800,
+       "t": "scheduler",
+       "c": "purple",
+       "size": 30
+      },
+      {
+       "id": "mg",
+       "k": "person",
+       "x": 1080,
+       "y": 560,
+       "color": "blue",
+       "prop": "note",
+       "label": "floor managers",
+       "s": 0.75
+      },
+      {
+       "id": "k4",
+       "k": "chip",
+       "x": 1080,
+       "y": 800,
+       "t": "controllers",
+       "c": "blue",
+       "size": 30
+      },
+      {
+       "id": "ld",
+       "k": "person",
+       "x": 1360,
+       "y": 560,
+       "color": "white",
+       "prop": "chef",
+       "label": "station lead",
+       "s": 0.75
+      },
+      {
+       "id": "k5",
+       "k": "chip",
+       "x": 1360,
+       "y": 800,
+       "t": "kubelet",
+       "c": "teal",
+       "size": 30
+      },
+      {
+       "id": "st",
+       "k": "block",
+       "x": 1650,
+       "y": 560,
+       "w": 200,
+       "h": 140,
+       "t": "stove",
+       "c": "red",
+       "fill": "solid",
+       "size": 40
+      },
+      {
+       "id": "k6",
+       "k": "chip",
+       "x": 1650,
+       "y": 800,
+       "t": "containerd",
+       "c": "red",
+       "size": 30
+      }
+     ],
+     "lines": [
+      {
+       "say": "Back to Kartly's restaurant from episode one. [p] Meet the crew."
+      },
+      {
+       "say": "The front desk clerk takes every order. [p] That's the API server.",
+       "show": [
+        "fd",
+        "k1"
+       ]
+      },
+      {
+       "say": "The order book, where every order is written down. [p] That's etcd.",
+       "show": [
+        "bk",
+        "k2"
+       ]
+      },
+      {
+       "say": "The host, who decides which table each guest sits at. [p] That's the scheduler.",
+       "show": [
+        "ho",
+        "k3"
+       ]
+      },
+      {
+       "say": "The floor managers with clipboards, who keep counts like, three cooks on the grill. [p] Those are the controllers.",
+       "show": [
+        "mg",
+        "k4"
+       ]
+      },
+      {
+       "say": "And at every kitchen station, a station lead who actually gets the cooking done. [p] That's the kubelet.",
+       "show": [
+        "ld",
+        "k5"
+       ]
+      },
+      {
+       "say": "Using the stove, which is containerd. [pp]",
+       "show": [
+        "st",
+        "k6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The front desk and the order book",
+   "tag": "API & ETCD",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "api",
+       "k": "block",
+       "x": 960,
+       "y": 470,
+       "w": 380,
+       "h": 150,
+       "t": "API server",
+       "sub": "the front desk",
+       "c": "orange",
+       "fill": "solid",
+       "size": 50
+      },
+      {
+       "id": "kc",
+       "k": "block",
+       "x": 380,
+       "y": 220,
+       "w": 300,
+       "h": 90,
+       "t": "you: kubectl",
+       "c": "grey",
+       "fill": "solid",
+       "size": 34
+      },
+      {
+       "id": "sc",
+       "k": "block",
+       "x": 1540,
+       "y": 220,
+       "w": 300,
+       "h": 90,
+       "t": "scheduler",
+       "c": "purple",
+       "fill": "solid",
+       "size": 34
+      },
+      {
+       "id": "ct",
+       "k": "block",
+       "x": 380,
+       "y": 740,
+       "w": 300,
+       "h": 90,
+       "t": "controllers",
+       "c": "blue",
+       "fill": "solid",
+       "size": 34
+      },
+      {
+       "id": "kl",
+       "k": "block",
+       "x": 1540,
+       "y": 740,
+       "w": 300,
+       "h": 90,
+       "t": "kubelets",
+       "c": "teal",
+       "fill": "solid",
+       "size": 34
+      },
+      {
+       "id": "nd",
+       "k": "arrow",
+       "x": 1540,
+       "y": 280,
+       "x2": 1540,
+       "y2": 680,
+       "c": "grey",
+       "dashed": true
+      },
+      {
+       "id": "nx",
+       "k": "mark",
+       "x": 1540,
+       "y": 480
+      },
+      {
+       "id": "a1",
+       "k": "arrow",
+       "x": 540,
+       "y": 260,
+       "x2": 760,
+       "y2": 420,
+       "c": "grey"
+      },
+      {
+       "id": "a2",
+       "k": "arrow",
+       "x": 1380,
+       "y": 260,
+       "x2": 1160,
+       "y2": 420,
+       "c": "grey"
+      },
+      {
+       "id": "a3",
+       "k": "arrow",
+       "x": 540,
+       "y": 720,
+       "x2": 760,
+       "y2": 530,
+       "c": "grey"
+      },
+      {
+       "id": "a4",
+       "k": "arrow",
+       "x": 1380,
+       "y": 720,
+       "x2": 1160,
+       "y2": 530,
+       "c": "grey"
+      },
+      {
+       "id": "etcd",
+       "k": "block",
+       "x": 960,
+       "y": 800,
+       "w": 420,
+       "h": 100,
+       "t": "etcd · order book",
+       "c": "brown",
+       "fill": "solid",
+       "size": 34
+      },
+      {
+       "id": "ae",
+       "k": "arrow",
+       "x": 960,
+       "y": 555,
+       "x2": 960,
+       "y2": 735,
+       "c": "brown"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's the rule that makes the whole thing work. [p] Nobody talks to each other directly.",
+       "show": [
+        "api"
+       ]
+      },
+      {
+       "say": "Not the scheduler. [p] Not the controllers. [p] Not the kubelets. [p] Not you.",
+       "show": [
+        "kc",
+        "sc",
+        "ct",
+        "kl",
+        "nd",
+        "nx"
+       ]
+      },
+      {
+       "say": "Everyone talks to the front desk. [p] The API server.",
+       "show": [
+        "a1",
+        "a2",
+        "a3",
+        "a4"
+       ],
+       "set": {
+        "nd": {
+         "gone": true
+        },
+        "nx": {
+         "gone": true
+        }
+       }
+      },
+      {
+       "say": "And only the API server is allowed to read and write the order book.",
+       "show": [
+        "etcd",
+        "ae"
+       ]
+      },
+      {
+       "say": "That's why, when people say they talk to Kubernetes, what they really mean is, they talk to the API server. [pp]",
+       "set": {
+        "api": {
+         "hot": true,
+         "hotR": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "kubectl is just ==a web request==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl get pods -v=6",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "GET https://127.0.0.1:34703/api/v1/namespaces/default/pods?limit=500",
+        "kind": "out",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "status=\"200 OK\" milliseconds=3",
+        "kind": "ok",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "# log line shortened to fit",
+        "kind": "dim",
+        "at": 1,
+        "d": 24
+       },
+       {
+        "t": "kubectl get --raw='/readyz?verbose' | tail -4",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "[+]poststarthook/apiservice-openapi-controller ok",
+        "kind": "out",
+        "at": 2,
+        "d": 50
+       },
+       {
+        "t": "[+]poststarthook/apiservice-openapiv3-controller ok",
+        "kind": "out",
+        "at": 2,
+        "d": 53
+       },
+       {
+        "t": "[+]shutdown ok",
+        "kind": "out",
+        "at": 2,
+        "d": 56
+       },
+       {
+        "t": "readyz check passed",
+        "kind": "ok",
+        "at": 2,
+        "d": 60
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Want proof? [p] Add dash v equals six to any kubectl command, and it shows what it's really doing."
+      },
+      {
+       "say": "kubectl get pods is just a web request. [p] A GET, to the API server's address, asking for the pods in the default namespace. [p] Two hundred, OK, in three milliseconds."
+      },
+      {
+       "say": "And the API server can tell you about its own health too. [p] Ready z. [p] Check passed."
+      },
+      {
+       "say": "So kubectl isn't magic. [p] It's a friendly web client. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "book",
+       "k": "block",
+       "x": 760,
+       "y": 540,
+       "w": 1040,
+       "h": 560,
+       "c": "yellow"
+      },
+      {
+       "id": "bt",
+       "k": "hand",
+       "x": 760,
+       "y": 330,
+       "t": "etcd: the order book",
+       "size": 64
+      },
+      {
+       "id": "k1",
+       "k": "txt",
+       "x": 290,
+       "y": 450,
+       "t": "/registry/deployments/default/kartly-web",
+       "size": 30,
+       "mono": true,
+       "anchor": "start",
+       "c": "blue"
+      },
+      {
+       "id": "k2",
+       "k": "txt",
+       "x": 290,
+       "y": 530,
+       "t": "/registry/pods/default/kartly-web-859c45576-5c8zz",
+       "size": 30,
+       "mono": true,
+       "anchor": "start",
+       "c": "teal"
+      },
+      {
+       "id": "k3",
+       "k": "txt",
+       "x": 290,
+       "y": 610,
+       "t": "/registry/pods/default/kartly-web-859c45576-hz9pj",
+       "size": 30,
+       "mono": true,
+       "anchor": "start",
+       "c": "teal"
+      },
+      {
+       "id": "hm",
+       "k": "hand",
+       "x": 1580,
+       "y": 420,
+       "t": "the cluster's only memory",
+       "size": 54
+      },
+      {
+       "id": "warn",
+       "k": "chip",
+       "x": 760,
+       "y": 730,
+       "t": "lose it and the cluster forgets: back it up",
+       "c": "red",
+       "size": 30
+      }
+     ],
+     "lines": [
+      {
+       "say": "The order book is called etcd. [p] And it's the cluster's only memory.",
+       "show": [
+        "book",
+        "bt",
+        "hm"
+       ]
+      },
+      {
+       "say": "Everything you've asked for lives here."
+      },
+      {
+       "say": "We looked inside ours. [p] There's our deployment, under registry, deployments, default, kartly web.",
+       "show": [
+        "k1"
+       ]
+      },
+      {
+       "say": "And there are our two pods.",
+       "show": [
+        "k2",
+        "k3"
+       ]
+      },
+      {
+       "say": "If the whole control plane restarted, this is how it would remember everything."
+      },
+      {
+       "say": "Which is why, if you run your own control plane, backing up etcd is not optional. [p] Lose it, and the cluster forgets what it's supposed to be running. [pp]",
+       "show": [
+        "warn"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "One command, seven steps",
+   "tag": "7 STEPS",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "kc",
+       "k": "block",
+       "x": 190,
+       "y": 300,
+       "w": 240,
+       "h": 90,
+       "t": "kubectl",
+       "c": "grey",
+       "fill": "solid",
+       "size": 36
+      },
+      {
+       "id": "api",
+       "k": "block",
+       "x": 620,
+       "y": 300,
+       "w": 260,
+       "h": 110,
+       "t": "API server",
+       "c": "orange",
+       "fill": "solid",
+       "size": 40
+      },
+      {
+       "id": "etcd",
+       "k": "block",
+       "x": 620,
+       "y": 580,
+       "w": 240,
+       "h": 90,
+       "t": "etcd",
+       "c": "brown",
+       "fill": "solid",
+       "size": 38
+      },
+      {
+       "id": "dc",
+       "k": "block",
+       "x": 1140,
+       "y": 170,
+       "w": 340,
+       "h": 90,
+       "t": "deployment controller",
+       "c": "blue",
+       "fill": "solid",
+       "size": 28
+      },
+      {
+       "id": "rc",
+       "k": "block",
+       "x": 1140,
+       "y": 320,
+       "w": 340,
+       "h": 90,
+       "t": "ReplicaSet controller",
+       "c": "blue",
+       "fill": "solid",
+       "size": 28
+      },
+      {
+       "id": "sc",
+       "k": "block",
+       "x": 1140,
+       "y": 470,
+       "w": 340,
+       "h": 90,
+       "t": "scheduler",
+       "c": "purple",
+       "fill": "solid",
+       "size": 34
+      },
+      {
+       "id": "kl",
+       "k": "block",
+       "x": 1140,
+       "y": 700,
+       "w": 340,
+       "h": 90,
+       "t": "kubelet on a worker",
+       "c": "teal",
+       "fill": "solid",
+       "size": 30
+      },
+      {
+       "id": "cr",
+       "k": "block",
+       "x": 1640,
+       "y": 700,
+       "w": 240,
+       "h": 90,
+       "t": "containerd",
+       "c": "red",
+       "fill": "solid",
+       "size": 32
+      },
+      {
+       "id": "dep",
+       "k": "chip",
+       "x": 1650,
+       "y": 170,
+       "t": "Deployment",
+       "c": "navy",
+       "size": 28
+      },
+      {
+       "id": "rs",
+       "k": "chip",
+       "x": 1650,
+       "y": 320,
+       "t": "ReplicaSet",
+       "c": "navy",
+       "size": 28
+      },
+      {
+       "id": "pod1",
+       "k": "pod",
+       "x": 1600,
+       "y": 470,
+       "ghost": true
+      },
+      {
+       "id": "pod2",
+       "k": "pod",
+       "x": 1700,
+       "y": 470,
+       "ghost": true
+      },
+      {
+       "id": "run",
+       "k": "chip",
+       "x": 1640,
+       "y": 830,
+       "t": "running ✓",
+       "c": "green",
+       "size": 28
+      },
+      {
+       "id": "s1",
+       "k": "arrow",
+       "x": 320,
+       "y": 300,
+       "x2": 480,
+       "y2": 300,
+       "c": "orange"
+      },
+      {
+       "id": "n1",
+       "k": "hand",
+       "x": 400,
+       "y": 250,
+       "t": "1",
+       "size": 60
+      },
+      {
+       "id": "s2",
+       "k": "arrow",
+       "x": 620,
+       "y": 365,
+       "x2": 620,
+       "y2": 520,
+       "c": "brown"
+      },
+      {
+       "id": "n2",
+       "k": "hand",
+       "x": 670,
+       "y": 450,
+       "t": "2",
+       "size": 60
+      },
+      {
+       "id": "s3",
+       "k": "arrow",
+       "x": 760,
+       "y": 275,
+       "x2": 960,
+       "y2": 185,
+       "c": "blue"
+      },
+      {
+       "id": "n3",
+       "k": "hand",
+       "x": 860,
+       "y": 200,
+       "t": "3",
+       "size": 60
+      },
+      {
+       "id": "s4",
+       "k": "arrow",
+       "x": 760,
+       "y": 300,
+       "x2": 960,
+       "y2": 320,
+       "c": "blue"
+      },
+      {
+       "id": "n4",
+       "k": "hand",
+       "x": 870,
+       "y": 290,
+       "t": "4",
+       "size": 60
+      },
+      {
+       "id": "s5",
+       "k": "arrow",
+       "x": 760,
+       "y": 325,
+       "x2": 960,
+       "y2": 460,
+       "c": "purple"
+      },
+      {
+       "id": "n5",
+       "k": "hand",
+       "x": 870,
+       "y": 420,
+       "t": "5",
+       "size": 60
+      },
+      {
+       "id": "s6",
+       "k": "arrow",
+       "x": 720,
+       "y": 355,
+       "x2": 960,
+       "y2": 690,
+       "c": "teal"
+      },
+      {
+       "id": "n6",
+       "k": "hand",
+       "x": 800,
+       "y": 560,
+       "t": "6",
+       "size": 60
+      },
+      {
+       "id": "s7",
+       "k": "arrow",
+       "x": 1315,
+       "y": 700,
+       "x2": 1510,
+       "y2": 700,
+       "c": "red"
+      },
+      {
+       "id": "n7",
+       "k": "hand",
+       "x": 1410,
+       "y": 660,
+       "t": "7",
+       "size": 60
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, the four seconds.",
+       "show": [
+        "kc",
+        "api",
+        "etcd",
+        "dc",
+        "rc",
+        "sc"
+       ]
+      },
+      {
+       "say": "Step one. [p] kubectl sends the request, a deployment with two copies, to the API server.",
+       "show": [
+        "s1",
+        "n1"
+       ],
+       "cam": {
+        "x": 420,
+        "y": 330,
+        "z": 1.3
+       }
+      },
+      {
+       "say": "Step two. [p] The API server checks it, and writes it in the order book.",
+       "show": [
+        "s2",
+        "n2"
+       ],
+       "cam": {
+        "x": 620,
+        "y": 440,
+        "z": 1.3
+       }
+      },
+      {
+       "say": "Step three. [p] The deployment controller is watching. [p] It notices a new deployment, and asks for a ReplicaSet.",
+       "show": [
+        "s3",
+        "n3",
+        "dep"
+       ],
+       "cam": {
+        "x": 1200,
+        "y": 260,
+        "z": 1.2
+       }
+      },
+      {
+       "say": "Step four. [p] The ReplicaSet controller notices that, and asks for two pods.",
+       "show": [
+        "s4",
+        "n4",
+        "rs",
+        "pod1",
+        "pod2"
+       ]
+      },
+      {
+       "say": "But these pods don't have a machine yet.",
+       "cam": {
+        "x": 1300,
+        "y": 420,
+        "z": 1.2
+       }
+      },
+      {
+       "say": "Step five. [p] The scheduler notices two homeless pods, and gives each one a worker.",
+       "show": [
+        "s5",
+        "n5"
+       ],
+       "set": {
+        "pod1": {
+         "ghost": false
+        },
+        "pod2": {
+         "ghost": false
+        }
+       }
+      },
+      {
+       "say": "Step six. [p] The kubelet on each worker notices a pod with its machine's name on it.",
+       "show": [
+        "s6",
+        "n6",
+        "kl",
+        "cr"
+       ],
+       "cam": {
+        "x": 1100,
+        "y": 620,
+        "z": 1.2
+       }
+      },
+      {
+       "say": "And step seven. [p] It tells containerd to pull the image and start the container. [p] Then it reports back. [p] Running.",
+       "show": [
+        "s7",
+        "n7",
+        "run"
+       ],
+       "cam": {
+        "x": 1350,
+        "y": 700,
+        "z": 1.25
+       }
+      },
+      {
+       "say": "Seven steps. [p] Nobody told anyone what to do. [p] Everyone was just watching the front desk. [pp]",
+       "cam": {
+        "x": 960,
+        "y": 540,
+        "z": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The cluster's ==own diary==",
+     "terminal": {
+      "title": "real output · kubectl get events",
+      "size": 20,
+      "lines": [
+       {
+        "t": "kubectl get events --sort-by=.metadata.creationTimestamp",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "REASON              FROM                    MESSAGE",
+        "kind": "dim",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "SuccessfulCreate    replicaset-controller   Created pod: kartly-web-859c45576-hz9pj",
+        "kind": "out",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "ScalingReplicaSet   deployment-controller   Scaled up replica set kartly-web-859c45576 from 0 to 2",
+        "kind": "out",
+        "at": 1,
+        "d": 4
+       },
+       {
+        "t": "SuccessfulCreate    replicaset-controller   Created pod: kartly-web-859c45576-5c8zz",
+        "kind": "out",
+        "at": 1,
+        "d": 8
+       },
+       {
+        "t": "Scheduled           default-scheduler       Successfully assigned default/kartly-web-859c45576-hz9pj to kartly-work…",
+        "kind": "out",
+        "at": 2,
+        "d": 12
+       },
+       {
+        "t": "Scheduled           default-scheduler       Successfully assigned default/kartly-web-859c45576-5c8zz to kartly-work…",
+        "kind": "out",
+        "at": 2,
+        "d": 16
+       },
+       {
+        "t": "Pulling             kubelet                 Pulling image \"nginx:1.29\"",
+        "kind": "out",
+        "at": 3,
+        "d": 20
+       },
+       {
+        "t": "Pulling             kubelet                 Pulling image \"nginx:1.29\"",
+        "kind": "out",
+        "at": 3,
+        "d": 24
+       },
+       {
+        "t": "Created             kubelet                 Container created",
+        "kind": "out",
+        "at": 3,
+        "d": 28
+       },
+       {
+        "t": "Pulled              kubelet                 Successfully pulled image \"nginx:1.29\" in 2.666s",
+        "kind": "ok",
+        "at": 3,
+        "d": 32
+       },
+       {
+        "t": "Created             kubelet                 Container created",
+        "kind": "out",
+        "at": 3,
+        "d": 36
+       },
+       {
+        "t": "Started             kubelet                 Container started",
+        "kind": "ok",
+        "at": 3,
+        "d": 40
+       },
+       {
+        "t": "Pulled              kubelet                 Successfully pulled image \"nginx:1.29\" in 2.672s",
+        "kind": "ok",
+        "at": 3,
+        "d": 44
+       },
+       {
+        "t": "Started             kubelet                 Container started",
+        "kind": "ok",
+        "at": 3,
+        "d": 48
+       },
+       {
+        "t": "# node events hidden · events in the same second can be listed in any order",
+        "kind": "dim",
+        "at": 3,
+        "d": 70
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "And we don't have to imagine it. [p] The cluster keeps a diary, called events. [p] Here's ours."
+      },
+      {
+       "say": "The deployment controller scaled up a ReplicaSet. [p] The ReplicaSet controller created two pods."
+      },
+      {
+       "say": "The default scheduler assigned each one to a worker."
+      },
+      {
+       "say": "And the kubelet pulled nginx in about two and a half seconds, created the container, and started it."
+      },
+      {
+       "say": "Exactly the steps we just drew, signed by the part that did each one. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Read the names: ==a family tree==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl get deployment,replicaset,pods -l app=kartly-web",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME                         READY   UP-TO-DATE   AVAILABLE",
+        "kind": "dim",
+        "at": 0,
+        "d": 50
+       },
+       {
+        "t": "deployment.apps/kartly-web   2/2     2            2",
+        "kind": "ok",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "",
+        "kind": "out",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME                                   DESIRED   CURRENT   READY",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "replicaset.apps/kartly-web-859c45576   2         2         2",
+        "kind": "ok",
+        "at": 2,
+        "d": 6
+       },
+       {
+        "t": "",
+        "kind": "out",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "NAME                             READY   STATUS",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "pod/kartly-web-859c45576-5c8zz   1/1     Running",
+        "kind": "ok",
+        "at": 3,
+        "d": 6
+       },
+       {
+        "t": "pod/kartly-web-859c45576-hz9pj   1/1     Running",
+        "kind": "ok",
+        "at": 3,
+        "d": 8
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1200,
+       "y": 250,
+       "text": "← parent",
+       "size": 56
+      },
+      {
+       "id": "n2",
+       "kind": "hand",
+       "x": 1200,
+       "y": 365,
+       "text": "← child",
+       "size": 56
+      },
+      {
+       "id": "n3",
+       "kind": "hand",
+       "x": 1200,
+       "y": 495,
+       "text": "← grandchildren",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "You can even see the family tree in the names."
+      },
+      {
+       "say": "The deployment is called kartly web.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "Its ReplicaSet is kartly web, plus a code.",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "And each pod is the ReplicaSet's name, plus another code. [p] Parent. [p] Child. [p] Grandchild.",
+       "show": [
+        "n3"
+       ]
+      },
+      {
+       "say": "Once you notice this, you can look at any pod name, and tell which deployment it belongs to. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Down ==on the worker==",
+     "terminal": {
+      "title": "real output · on kartly-worker",
+      "size": 26,
+      "lines": [
+       {
+        "t": "docker exec kartly-worker crictl ps --name nginx",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "CONTAINER       IMAGE           CREATED                  STATE     NAME",
+        "kind": "dim",
+        "at": 0,
+        "d": 50
+       },
+       {
+        "t": "83f904540dddb   5dfe511714e1f   Less than a second ago   Running   nginx",
+        "kind": "ok",
+        "at": 0,
+        "d": 54
+       },
+       {
+        "t": "docker exec kartly-worker systemctl is-active kubelet containerd",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "active",
+        "kind": "ok",
+        "at": 1,
+        "d": 50
+       },
+       {
+        "t": "active",
+        "kind": "ok",
+        "at": 1,
+        "d": 52
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 200,
+       "y": 520,
+       "text": "the kubelet is not a pod: it's a normal program on every machine",
+       "size": 52
+      }
+     ],
+     "lines": [
+      {
+       "say": "Let's go all the way down, onto the worker machine itself. [p] Ask containerd what it's running, and there's our nginx container. [p] Running."
+      },
+      {
+       "say": "And two programs are active on this machine. [p] The kubelet, and containerd."
+      },
+      {
+       "say": "Notice the kubelet isn't a pod. [p] It's an ordinary program installed on every machine. [p] Because something has to be there first, to start the pods. [p]",
+       "show": [
+        "n1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "When parts break, and managed clusters",
+   "tag": "IF IT BREAKS",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xtable",
+     "title": "If one part ==stops==",
+     "head": [
+      "Part",
+      "If it stops"
+     ],
+     "colW": [
+      440,
+      1290
+     ],
+     "colors": [
+      null,
+      "orange"
+     ],
+     "rows": [
+      [
+       "API server",
+       "No new changes. Apps already running ==keep running=="
+      ],
+      [
+       "etcd",
+       "The cluster can't read or change anything: ==back it up=="
+      ],
+      [
+       "scheduler",
+       "New pods wait in ==Pending=="
+      ],
+      [
+       "controller manager",
+       "==Nothing heals itself==; deployments stop moving"
+      ],
+      [
+       "kubelet (one node)",
+       "That node goes ==NotReady==; its pods are replaced elsewhere"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "Knowing the crew helps when things go wrong. [p] If the API server stops, you can't make changes. [p] But apps that are already running, keep running.",
+       "row": 1
+      },
+      {
+       "say": "If etcd stops, the cluster can't read or change anything. [p] Which is why you back it up.",
+       "row": 2
+      },
+      {
+       "say": "If the scheduler stops, new pods just wait in Pending, with no machine.",
+       "row": 3
+      },
+      {
+       "say": "If the controller manager stops, nothing heals itself anymore.",
+       "row": 4
+      },
+      {
+       "say": "And if the kubelet on one machine stops, that machine goes not ready, and its pods are eventually replaced somewhere else. [pp]",
+       "row": 5
+      }
+     ]
+    },
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "cloud",
+       "k": "group",
+       "x": 960,
+       "y": 290,
+       "w": 980,
+       "h": 300,
+       "t": "MANAGED: EKS · AKS · GKE",
+       "c": "purple"
+      },
+      {
+       "id": "cp",
+       "k": "block",
+       "x": 960,
+       "y": 310,
+       "w": 640,
+       "h": 150,
+       "t": "control plane",
+       "sub": "API server · etcd · scheduler · controllers",
+       "c": "purple",
+       "fill": "solid",
+       "size": 46,
+       "subSize": 24
+      },
+      {
+       "id": "ar",
+       "k": "arrow",
+       "x": 960,
+       "y": 450,
+       "x2": 960,
+       "y2": 610,
+       "c": "grey",
+       "dashed": true
+      },
+      {
+       "id": "wk",
+       "k": "group",
+       "x": 960,
+       "y": 760,
+       "w": 1100,
+       "h": 240,
+       "t": "YOURS TO RUN",
+       "c": "teal"
+      },
+      {
+       "id": "v1",
+       "k": "server",
+       "x": 620,
+       "y": 770,
+       "s": 0.6
+      },
+      {
+       "id": "v2",
+       "k": "server",
+       "x": 850,
+       "y": 770,
+       "s": 0.6
+      },
+      {
+       "id": "v3",
+       "k": "server",
+       "x": 1080,
+       "y": 770,
+       "s": 0.6
+      },
+      {
+       "id": "v4",
+       "k": "server",
+       "x": 1310,
+       "y": 770,
+       "s": 0.6
+      }
+     ],
+     "lines": [
+      {
+       "say": "One thing for when you go to work."
+      },
+      {
+       "say": "On a managed service like Amazon E K S, the cloud provider runs the brain for you. [p] The API server, etcd, the scheduler, the backups. [p] You won't even see those pods.",
+       "show": [
+        "cloud",
+        "cp"
+       ]
+      },
+      {
+       "say": "You still own the workers, and everything you run on them.",
+       "show": [
+        "ar",
+        "wk",
+        "v1",
+        "v2",
+        "v3",
+        "v4"
+       ]
+      },
+      {
+       "say": "Same crew. [p] Same seven steps. [p] You've just hired someone to run the front office. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Arjun explains it back",
+   "tag": "NEXT",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "nt",
+       "k": "note",
+       "x": 960,
+       "y": 370,
+       "t": "front desk · order book · host · floor managers · station leads",
+       "w": 760,
+       "h": 330,
+       "size": 50,
+       "rot": -2
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 480,
+       "y": 600,
+       "color": "blue",
+       "label": "Arjun"
+      },
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 1460,
+       "y": 600,
+       "color": "teal",
+       "hairStyle": "bun",
+       "label": "Meera"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Arjun walks to the whiteboard, and explains it back.",
+       "show": [
+        "arj",
+        "nt"
+       ]
+      },
+      {
+       "say": "Front desk. [p] Order book. [p] Host. [p] Floor managers. [p] Station leads."
+      },
+      {
+       "say": "Meera nods. [p] You've got it.",
+       "show": [
+        "mee"
+       ],
+       "set": {
+        "arj": {
+         "mood": "happy"
+        },
+        "mee": {
+         "mood": "happy"
+        }
+       }
+      },
+      {
+       "say": "Next episode, we zoom right into one pod. [p] And then we break it on purpose, and fix it, step by step. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "Which part of the crew surprised you most?\nRun your own control plane? Do you back up etcd?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe for episode 5: debugging a crashing pod"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] Which part of the crew surprised you most? [p] And if you run your own control plane, do you back up etcd? [p] Tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, for episode five. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
