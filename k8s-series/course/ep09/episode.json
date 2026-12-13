@@ -1,0 +1,1632 @@
+{
+ "slug": "kubernetes-from-zero-09-project-kartly-online",
+ "title": "Kubernetes from zero, episode 9: Project, put all of Kartly online",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "LAUNCH",
+  "BUILD",
+  "DEPLOY",
+  "BREAK IT",
+  "RECAP",
+  "ONLINE"
+ ],
+ "chapters": [
+  {
+   "label": "Launch day",
+   "tag": "LAUNCH DAY",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 1560,
+       "y": 200,
+       "t": "6:00 PM"
+      },
+      {
+       "id": "nt",
+       "k": "note",
+       "x": 1560,
+       "y": 430,
+       "t": "Launch: 9 PM",
+       "w": 380,
+       "h": 120,
+       "size": 50,
+       "rot": -3
+      },
+      {
+       "id": "c1",
+       "k": "chip",
+       "x": 1000,
+       "y": 300,
+       "t": "images · cluster · deployments",
+       "c": "blue",
+       "size": 30
+      },
+      {
+       "id": "c2",
+       "k": "chip",
+       "x": 1000,
+       "y": 380,
+       "t": "Services · config · Secrets",
+       "c": "purple",
+       "size": 30
+      },
+      {
+       "id": "c3",
+       "k": "chip",
+       "x": 1000,
+       "y": 460,
+       "t": "namespaces",
+       "c": "teal",
+       "size": 30
+      }
+     ],
+     "lines": [
+      {
+       "say": "Launch day. Tonight, the new Kartly goes online, on Kubernetes.",
+       "show": [
+        "mee",
+        "arj",
+        "nt"
+       ]
+      },
+      {
+       "say": "Meera and Arjun have one evening,",
+       "show": [
+        "clk"
+       ]
+      },
+      {
+       "say": "and everything they learned in episodes one to eight. [p] Images, a cluster, deployments,",
+       "show": [
+        "c1"
+       ]
+      },
+      {
+       "say": "Services, settings, Secrets,",
+       "show": [
+        "c2"
+       ]
+      },
+      {
+       "say": "and a namespace. [p] Let's put it all together. [p]",
+       "show": [
+        "c3"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "==Project:== put all of Kartly online",
+     "size": 110,
+     "sub": "Kubernetes from zero · Episode 9",
+     "chips": [
+      {
+       "t": "Plan",
+       "icon": "1",
+       "color": "blue"
+      },
+      {
+       "t": "Build",
+       "icon": "2",
+       "color": "purple"
+      },
+      {
+       "t": "Deploy",
+       "icon": "3",
+       "color": "orange"
+      },
+      {
+       "t": "Break it",
+       "icon": "4",
+       "color": "red"
+      },
+      {
+       "t": "Ship changes",
+       "icon": "5",
+       "color": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode nine. The project.",
+       "lit": -1
+      },
+      {
+       "say": "Put all of Kartly online. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The plan, and building it",
+   "tag": "PLAN AND BUILD",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "ns",
+       "k": "group",
+       "x": 1000,
+       "y": 520,
+       "w": 1640,
+       "h": 640,
+       "t": "NAMESPACE: shop",
+       "c": "blue"
+      },
+      {
+       "id": "vis",
+       "k": "person",
+       "x": 120,
+       "y": 520,
+       "s": 0.55,
+       "color": "green"
+      },
+      {
+       "id": "np",
+       "k": "block",
+       "x": 420,
+       "y": 520,
+       "w": 230,
+       "h": 120,
+       "t": "NodePort",
+       "sub": "30080",
+       "c": "purple",
+       "fill": "solid",
+       "size": 36
+      },
+      {
+       "id": "a0",
+       "k": "arrow",
+       "x": 190,
+       "y": 520,
+       "x2": 300,
+       "y2": 520,
+       "c": "grey"
+      },
+      {
+       "id": "w1",
+       "k": "pod",
+       "x": 680,
+       "y": 350,
+       "size": 90,
+       "c": "blue",
+       "label": "web"
+      },
+      {
+       "id": "w2",
+       "k": "pod",
+       "x": 680,
+       "y": 520,
+       "size": 90,
+       "c": "blue",
+       "label": "web"
+      },
+      {
+       "id": "w3",
+       "k": "pod",
+       "x": 680,
+       "y": 690,
+       "size": 90,
+       "c": "blue",
+       "label": "web"
+      },
+      {
+       "id": "a1",
+       "k": "arrow",
+       "x": 540,
+       "y": 520,
+       "x2": 620,
+       "y2": 520,
+       "c": "purple",
+       "flow": true
+      },
+      {
+       "id": "ps",
+       "k": "block",
+       "x": 1040,
+       "y": 520,
+       "w": 260,
+       "h": 120,
+       "t": "payments",
+       "sub": "Service · ClusterIP",
+       "c": "orange",
+       "fill": "solid",
+       "size": 36
+      },
+      {
+       "id": "a2",
+       "k": "arrow",
+       "x": 740,
+       "y": 520,
+       "x2": 905,
+       "y2": 520,
+       "c": "orange",
+       "flow": true
+      },
+      {
+       "id": "p1",
+       "k": "pod",
+       "x": 1340,
+       "y": 450,
+       "size": 90,
+       "label": "payments"
+      },
+      {
+       "id": "p2",
+       "k": "pod",
+       "x": 1340,
+       "y": 590,
+       "size": 90,
+       "label": "payments"
+      },
+      {
+       "id": "a3",
+       "k": "arrow",
+       "x": 1175,
+       "y": 520,
+       "x2": 1280,
+       "y2": 520,
+       "c": "grey",
+       "flow": true
+      },
+      {
+       "id": "cm",
+       "k": "chip",
+       "x": 560,
+       "y": 800,
+       "t": "ConfigMap: name, banner",
+       "c": "blue",
+       "size": 28
+      },
+      {
+       "id": "sc",
+       "k": "chip",
+       "x": 1120,
+       "y": 800,
+       "t": "Secret: database details",
+       "c": "purple",
+       "size": 28
+      },
+      {
+       "id": "db",
+       "k": "block",
+       "x": 1640,
+       "y": 520,
+       "w": 240,
+       "h": 200,
+       "t": "database",
+       "sub": "intermediate level",
+       "c": "grey",
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's the whole plan, on one page. [p] Everything lives in the shop namespace.",
+       "show": [
+        "ns"
+       ]
+      },
+      {
+       "say": "Visitors come in through a NodePort,",
+       "show": [
+        "vis",
+        "a0",
+        "np"
+       ]
+      },
+      {
+       "say": "to the web app. Three copies.",
+       "show": [
+        "a1",
+        "w1",
+        "w2",
+        "w3"
+       ]
+      },
+      {
+       "say": "The web app calls payments by its Service name,",
+       "show": [
+        "a2",
+        "ps"
+       ]
+      },
+      {
+       "say": "with two copies behind it.",
+       "show": [
+        "a3",
+        "p1",
+        "p2"
+       ]
+      },
+      {
+       "say": "Settings come from a ConfigMap. The database details, from a Secret.",
+       "show": [
+        "cm",
+        "sc"
+       ]
+      },
+      {
+       "say": "The real database needs storage that survives restarts. That's the first thing we tackle in the intermediate level. [pp]",
+       "show": [
+        "db"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The new ==web app==",
+     "editor": {
+      "file": "server.js (shortened)",
+      "size": 27,
+      "lines": [
+       {
+        "t": "const shop = process.env.SHOP_NAME",
+        "at": 0
+       },
+       {
+        "t": "const banner = process.env.SALE_BANNER",
+        "at": 0
+       },
+       {
+        "t": "if (!process.env.DATABASE_URL) {",
+        "at": 0
+       },
+       {
+        "t": "  console.error(\"ERROR: DATABASE_URL is not set\"); process.exit(1)",
+        "at": 0
+       },
+       {
+        "t": "}",
+        "at": 0
+       },
+       {
+        "t": "process.on(\"SIGTERM\", () => process.exit(0))   // stop cleanly",
+        "at": 0
+       },
+       {
+        "t": "// every request: ask payments, by its Service name",
+        "at": 0
+       },
+       {
+        "t": "http.get(\"http://payments\", ...)",
+        "at": 0
+       },
+       {
+        "t": "res.end(JSON.stringify({ shop, banner, web: os.hostname(), paymentsPod }))",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Two apps. Payments is the little app from episode two. [p] The new web app reads its settings from the environment.",
+       "hl": [
+        0,
+        1
+       ]
+      },
+      {
+       "say": "It refuses to start without a database address. The lesson from episode five.",
+       "hl": [
+        2,
+        4
+       ]
+      },
+      {
+       "say": "It shuts down cleanly when Kubernetes asks it to. On our first test run it didn't, and every old pod hung around for thirty seconds.",
+       "hl": [
+        5,
+        5
+       ]
+      },
+      {
+       "say": "And for every visitor, it asks payments, by name, and reports which pods answered. [p]",
+       "hl": [
+        6,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Build ==both images==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "docker build -q -t kartly-web:1.0 ../ep02-app",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "sha256:1fa4be69da8d…",
+        "kind": "dim",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "docker build -q -t kartly-shop:2.0 app",
+        "kind": "cmd",
+        "at": 0,
+        "d": 70
+       },
+       {
+        "t": "sha256:92693fc4b080…",
+        "kind": "dim",
+        "at": 0,
+        "d": 100
+       },
+       {
+        "t": "docker images kartly-*",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "kartly-shop:2.0  168MB",
+        "kind": "ok",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "kartly-web:1.0   168MB",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "kind load docker-image kartly-web:1.0 kartly-shop:2.0 --name kartly",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "Image: \"kartly-shop:2.0\" … not yet present on node \"kartly-worker\", loading...",
+        "kind": "out",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "# output shortened to fit",
+        "kind": "dim",
+        "at": 2,
+        "d": 46
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Build both."
+      },
+      {
+       "say": "A hundred and sixty eight megabytes each, thanks to the small image habits from episode two."
+      },
+      {
+       "say": "And load them into our laptop cluster. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "One folder, ==the whole shop==",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "ls k8s",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "00-namespace.yaml",
+        "kind": "out",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "10-config.yaml",
+        "kind": "out",
+        "at": 0,
+        "d": 32
+       },
+       {
+        "t": "20-payments.yaml",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "30-web.yaml",
+        "kind": "ok",
+        "at": 0,
+        "d": 36
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "The whole shop is one folder of files, numbered so they apply in order. [p] Namespace, config, payments, web."
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "30-web.yaml",
+     "editor": {
+      "file": "30-web.yaml (compacted to fit)",
+      "size": 25,
+      "lines": [
+       {
+        "t": "apiVersion: apps/v1",
+        "at": 0
+       },
+       {
+        "t": "kind: Deployment",
+        "at": 0
+       },
+       {
+        "t": "metadata: { name: web, namespace: shop }",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  replicas: 3",
+        "at": 0
+       },
+       {
+        "t": "  template:",
+        "at": 0
+       },
+       {
+        "t": "    spec:",
+        "at": 0
+       },
+       {
+        "t": "      containers:",
+        "at": 0
+       },
+       {
+        "t": "      - name: web",
+        "at": 0
+       },
+       {
+        "t": "        image: kartly-shop:2.0",
+        "at": 0
+       },
+       {
+        "t": "        envFrom:",
+        "at": 0
+       },
+       {
+        "t": "        - configMapRef: { name: kartly-config }",
+        "at": 0
+       },
+       {
+        "t": "        - secretRef: { name: db-secret }",
+        "at": 0
+       },
+       {
+        "t": "---",
+        "at": 0
+       },
+       {
+        "t": "kind: Service",
+        "at": 0
+       },
+       {
+        "t": "spec: { type: NodePort, ports: [{ port: 80, targetPort: 3000, nodePort: 30080 }] }",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's the web file. Three replicas.",
+       "hl": [
+        4,
+        4
+       ]
+      },
+      {
+       "say": "The image we just built.",
+       "hl": [
+        9,
+        9
+       ]
+      },
+      {
+       "say": "Settings plugged in with envFrom, from the ConfigMap and the Secret.",
+       "hl": [
+        10,
+        12
+       ]
+      },
+      {
+       "say": "And a NodePort Service on port thirty thousand and eighty.",
+       "hl": [
+        14,
+        15
+       ]
+      },
+      {
+       "say": "Notice what's not in the folder. The Secret itself. Passwords don't go in Git. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Deploy, and open the shop",
+   "tag": "DEPLOY",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Deploy: ==one command==",
+     "terminal": {
+      "title": "real output",
+      "size": 22,
+      "lines": [
+       {
+        "t": "kubectl create secret generic db-secret -n shop --from-literal=DATABASE_URL=… --from-literal=DB_PASSWORD=…",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "secret/db-secret created",
+        "kind": "out",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl apply -f k8s/",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "namespace/shop unchanged",
+        "kind": "dim",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "configmap/kartly-config created",
+        "kind": "ok",
+        "at": 1,
+        "d": 32
+       },
+       {
+        "t": "deployment.apps/payments created",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "service/payments created",
+        "kind": "ok",
+        "at": 1,
+        "d": 36
+       },
+       {
+        "t": "deployment.apps/web created",
+        "kind": "ok",
+        "at": 1,
+        "d": 38
+       },
+       {
+        "t": "service/web created",
+        "kind": "ok",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "kubectl get deployments,services -n shop",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/payments   2/2",
+        "kind": "ok",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "deployment.apps/web        3/3",
+        "kind": "ok",
+        "at": 2,
+        "d": 32
+       },
+       {
+        "t": "service/payments   ClusterIP   10.96.194.131   80/TCP",
+        "kind": "out",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "service/web        NodePort    10.96.231.125   80:30080/TCP",
+        "kind": "out",
+        "at": 2,
+        "d": 36
+       },
+       {
+        "t": "kubectl logs -n shop deployment/web",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "Kartly web 2.0 listening on 3000, database host kartly-db",
+        "kind": "ok",
+        "at": 3,
+        "d": 40
+       },
+       {
+        "t": "# values and columns trimmed to fit",
+        "kind": "dim",
+        "at": 3,
+        "d": 46
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "The Secret goes in by hand, first. We created the namespace a moment earlier, so it has a home."
+      },
+      {
+       "say": "Then one command. Apply the folder. [p] Config, payments, web, and both Services, created."
+      },
+      {
+       "say": "Payments, two of two ready. Web, three of three."
+      },
+      {
+       "say": "And the web log says it started, and found its database address. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Open ==the shop==",
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "for i in 1 2 3 4; do curl -s http://kartly-worker:30080; done",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "{\"banner\":\"20% off\",\"web\":\"web-7557b89844-mm849\",\"paymentsPod\":\"payments-768c8956ff-dmsmv\"}",
+        "kind": "ok",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "{\"banner\":\"20% off\",\"web\":\"web-7557b89844-9d8gm\",\"paymentsPod\":\"payments-768c8956ff-dmsmv\"}",
+        "kind": "out",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "{\"banner\":\"20% off\",\"web\":\"web-7557b89844-84fm9\",\"paymentsPod\":\"payments-768c8956ff-54kkv\"}",
+        "kind": "err",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "{\"banner\":\"20% off\",\"web\":\"web-7557b89844-9d8gm\",\"paymentsPod\":\"payments-768c8956ff-dmsmv\"}",
+        "kind": "out",
+        "at": 1,
+        "d": 60
+       },
+       {
+        "t": "# shop, version and status fields trimmed to fit",
+        "kind": "dim",
+        "at": 1,
+        "d": 70
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1000,
+       "y": 640,
+       "text": "3 web pods, 2 payments pods, 0 hard-coded addresses",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Open the shop. Four visits."
+      },
+      {
+       "say": "Every answer says which web pod served it, and which payments pod that web pod reached. [p] Three different web pods. Two different payments pods.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "Two Services, both spreading the load. And nobody hard-coded a single address. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Break it, scale it, change it, roll it back",
+   "tag": "BREAK IT",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Break it: ==a pod dies==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl delete pod -n shop web-7557b89844-84fm9",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "pod \"web-7557b89844-84fm9\" deleted from shop namespace",
+        "kind": "out",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pods -n shop -l app=web",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME                   READY   STATUS    AGE",
+        "kind": "dim",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "web-7557b89844-9d8gm   1/1     Running   6s",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "web-7557b89844-c8bmt   1/1     Running   3s",
+        "kind": "ok",
+        "at": 1,
+        "d": 36
+       },
+       {
+        "t": "web-7557b89844-mm849   1/1     Running   6s",
+        "kind": "out",
+        "at": 1,
+        "d": 38
+       },
+       {
+        "t": "curl -s http://kartly-worker:30080",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "{\"banner\":\"20% off\",\"web\":\"web-7557b89844-mm849\",\"paymentsPod\":\"payments-768c8956ff-54kkv\"}",
+        "kind": "ok",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "# RESTARTS column and some fields trimmed to fit",
+        "kind": "dim",
+        "at": 2,
+        "d": 36
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now, let's break it. Delete a web pod."
+      },
+      {
+       "say": "Three seconds later, a replacement is running."
+      },
+      {
+       "say": "And the shop never stopped answering. [p] That's episode one's promise, on our own app. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Sale night, ==then a new banner==",
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl scale deployment web -n shop --replicas=6",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/web scaled",
+        "kind": "out",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl get deployment web -n shop",
+        "kind": "cmd",
+        "at": 0,
+        "d": 70
+       },
+       {
+        "t": "NAME   READY   UP-TO-DATE   AVAILABLE",
+        "kind": "dim",
+        "at": 0,
+        "d": 100
+       },
+       {
+        "t": "web    6/6     6            6",
+        "kind": "ok",
+        "at": 0,
+        "d": 104
+       },
+       {
+        "t": "kubectl patch configmap kartly-config -n shop --type merge -p '{\"data\":{\"SALE_BANNER\":\"30% off\"}}'",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "configmap/kartly-config patched",
+        "kind": "out",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "kubectl rollout restart deployment/web -n shop",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/web restarted",
+        "kind": "out",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "curl -s http://kartly-worker:30080",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "{\"banner\":\"30% off\",\"web\":\"web-599b54697f-cq54h\",\"paymentsPod\":\"payments-768c8956ff-54kkv\"}",
+        "kind": "ok",
+        "at": 3,
+        "d": 30
+       },
+       {
+        "t": "# shop, version and status fields trimmed to fit",
+        "kind": "dim",
+        "at": 3,
+        "d": 36
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Nine PM. The sale starts. Scale web to six. [p] Six of six."
+      },
+      {
+       "say": "Marketing wants thirty percent. Patch the ConfigMap,"
+      },
+      {
+       "say": "and restart the deployment, as we learned last episode."
+      },
+      {
+       "say": "The shop now says thirty percent off. No rebuild. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "A bad release, ==and the rollback==",
+     "terminal": {
+      "title": "real output",
+      "size": 22,
+      "lines": [
+       {
+        "t": "kubectl set image deployment/web -n shop web=kartly-shop:2.1",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/web image updated",
+        "kind": "out",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pods -n shop -l app=web",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "web-599b54697f-c7npj   1/1     Running            0   36s",
+        "kind": "ok",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "web-599b54697f-cq54h   1/1     Running            0   36s",
+        "kind": "ok",
+        "at": 1,
+        "d": 31
+       },
+       {
+        "t": "web-599b54697f-l5nkb   1/1     Running            0   36s",
+        "kind": "ok",
+        "at": 1,
+        "d": 32
+       },
+       {
+        "t": "web-599b54697f-pxlwh   1/1     Running            0   37s",
+        "kind": "ok",
+        "at": 1,
+        "d": 33
+       },
+       {
+        "t": "web-599b54697f-xvp88   1/1     Running            0   37s",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "web-5cfc967766-7h6xd   0/1     ImagePullBackOff   0   30s",
+        "kind": "err",
+        "at": 1,
+        "d": 36
+       },
+       {
+        "t": "web-5cfc967766-d9v84   0/1     ErrImagePull       0   30s",
+        "kind": "err",
+        "at": 1,
+        "d": 37
+       },
+       {
+        "t": "web-5cfc967766-tvxkn   0/1     ErrImagePull       0   30s",
+        "kind": "err",
+        "at": 1,
+        "d": 38
+       },
+       {
+        "t": "curl -s http://kartly-worker:30080",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "{\"banner\":\"30% off\",\"web\":\"web-599b54697f-c7npj\",\"paymentsPod\":\"payments-768c8956ff-54kkv\"}",
+        "kind": "ok",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "kubectl rollout history deployment/web -n shop",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "1  first release 2.0",
+        "kind": "out",
+        "at": 3,
+        "d": 30
+       },
+       {
+        "t": "2  banner 30% off",
+        "kind": "out",
+        "at": 3,
+        "d": 32
+       },
+       {
+        "t": "3  release 2.1",
+        "kind": "err",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "kubectl rollout undo deployment/web -n shop",
+        "kind": "cmd",
+        "at": 4,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/web rolled back",
+        "kind": "ok",
+        "at": 4,
+        "d": 40
+       },
+       {
+        "t": "# header rows, a warning and some fields trimmed to fit",
+        "kind": "dim",
+        "at": 4,
+        "d": 46
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1180,
+       "y": 330,
+       "text": "old pods kept serving",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Then, a mistake. Someone ships version two point one. But that image was never built."
+      },
+      {
+       "say": "The new pods can't pull it. [p] But look. Five old pods are still running. A rolling update only removes old pods when new ones are ready.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "So customers saw nothing. Still thirty percent off."
+      },
+      {
+       "say": "The history shows three changes, each with a reason we wrote down."
+      },
+      {
+       "say": "One undo, and we're back on revision two. [p] Six running pods, all healthy again. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "What we built, and the honest gaps",
+   "tag": "WHAT WE BUILT",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "ns",
+       "k": "group",
+       "x": 960,
+       "y": 480,
+       "w": 1600,
+       "h": 520,
+       "t": "WHAT WE BUILT",
+       "c": "blue"
+      },
+      {
+       "id": "i",
+       "k": "block",
+       "x": 380,
+       "y": 400,
+       "w": 300,
+       "h": 120,
+       "t": "images",
+       "sub": "episode 2",
+       "c": "purple",
+       "fill": "solid",
+       "size": 40
+      },
+      {
+       "id": "k",
+       "k": "block",
+       "x": 740,
+       "y": 400,
+       "w": 300,
+       "h": 120,
+       "t": "cluster",
+       "sub": "episode 3",
+       "c": "blue",
+       "fill": "solid",
+       "size": 40
+      },
+      {
+       "id": "p",
+       "k": "block",
+       "x": 1100,
+       "y": 400,
+       "w": 300,
+       "h": 120,
+       "t": "pods",
+       "sub": "episodes 4 and 5",
+       "c": "teal",
+       "fill": "solid",
+       "size": 40
+      },
+      {
+       "id": "d",
+       "k": "block",
+       "x": 1460,
+       "y": 400,
+       "w": 300,
+       "h": 120,
+       "t": "deployments",
+       "sub": "episode 6",
+       "c": "orange",
+       "fill": "solid",
+       "size": 40
+      },
+      {
+       "id": "s",
+       "k": "block",
+       "x": 560,
+       "y": 600,
+       "w": 300,
+       "h": 120,
+       "t": "Services",
+       "sub": "episode 7",
+       "c": "orange",
+       "fill": "solid",
+       "size": 40
+      },
+      {
+       "id": "c",
+       "k": "block",
+       "x": 960,
+       "y": 600,
+       "w": 420,
+       "h": 120,
+       "t": "config & Secrets",
+       "sub": "episode 8",
+       "c": "purple",
+       "fill": "solid",
+       "size": 40
+      },
+      {
+       "id": "n",
+       "k": "block",
+       "x": 1380,
+       "y": 600,
+       "w": 320,
+       "h": 120,
+       "t": "namespace",
+       "sub": "episode 8",
+       "c": "blue",
+       "fill": "solid",
+       "size": 40
+      },
+      {
+       "id": "x",
+       "k": "chip",
+       "x": 960,
+       "y": 860,
+       "t": "kubectl delete namespace shop  →  all of it gone",
+       "c": "red",
+       "size": 34
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's what we built, and where each piece came from.",
+       "show": [
+        "ns"
+       ]
+      },
+      {
+       "say": "Images, from episode two.",
+       "show": [
+        "i"
+       ]
+      },
+      {
+       "say": "A cluster, from three.",
+       "show": [
+        "k"
+       ]
+      },
+      {
+       "say": "Pods, from four and five.",
+       "show": [
+        "p"
+       ]
+      },
+      {
+       "say": "Deployments, from six.",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "Services, from seven.",
+       "show": [
+        "s"
+       ]
+      },
+      {
+       "say": "Config, Secrets and namespaces, from eight.",
+       "show": [
+        "c",
+        "n"
+       ]
+      },
+      {
+       "say": "And when we're done, one command deletes the namespace, and everything in it. [pp]",
+       "show": [
+        "x"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Clean up ==in one command==",
+     "terminal": {
+      "title": "real output",
+      "size": 28,
+      "lines": [
+       {
+        "t": "kubectl delete namespace shop",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "namespace \"shop\" deleted",
+        "kind": "ok",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl get namespaces",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME                 STATUS   AGE",
+        "kind": "dim",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "default              Active   2m21s",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "kube-node-lease      Active   2m21s",
+        "kind": "out",
+        "at": 1,
+        "d": 36
+       },
+       {
+        "t": "kube-public          Active   2m21s",
+        "kind": "out",
+        "at": 1,
+        "d": 38
+       },
+       {
+        "t": "kube-system          Active   2m21s",
+        "kind": "out",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "local-path-storage   Active   2m17s",
+        "kind": "out",
+        "at": 1,
+        "d": 42
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Delete shop."
+      },
+      {
+       "say": "Gone. Back to the five rooms we started with. [p] The whole launch, from nothing to clean up, took under two and a half minutes on a laptop. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xmistakes",
+     "title": "Not production ==yet==",
+     "cards": [
+      {
+       "k": "MISSING",
+       "t": "==Health checks==, ==resource limits==, and a ==real database== with storage."
+      },
+      {
+       "k": "ALSO MISSING",
+       "t": "An ==HTTPS front door== (Ingress, Gateway API) and ==autoscaling==. All of it: the intermediate level."
+      }
+     ],
+     "lines": [
+      {
+       "say": "Honest moment. This is a real deployment, but it's not production yet."
+      },
+      {
+       "say": "No health checks. No resource limits. No real database with storage."
+      },
+      {
+       "say": "No HTTPS front door, and no autoscaling. [p] That's exactly the intermediate level, starting next. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Kartly is online",
+   "tag": "ONLINE",
+   "track": 5,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 1400,
+       "y": 260,
+       "t": "9:15 PM"
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1400,
+       "y": 600
+      },
+      {
+       "id": "ok",
+       "k": "hand",
+       "x": 1400,
+       "y": 880,
+       "t": "Kartly is online",
+       "size": 60,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Nine fifteen. Kartly is online, the sale is running, and nobody is panicking.",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "ph",
+        "ok"
+       ]
+      },
+      {
+       "say": "That's the Basic level, done. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "What would you add before going to production?\nWhich episode helped you most?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe for the intermediate level"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] What would you add before going to production? [p] And which episode helped you most? [p] Tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, for the intermediate level. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
