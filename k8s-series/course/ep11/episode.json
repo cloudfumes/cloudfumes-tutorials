@@ -1,0 +1,1515 @@
+{
+ "slug": "kubernetes-from-zero-11-storage-statefulsets",
+ "title": "Kubernetes from zero, episode 11: Storage, volumes, PVCs and StatefulSets",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "CLAIMS",
+  "STATEFULSET",
+  "DELETE",
+  "HONESTLY"
+ ],
+ "chapters": [
+  {
+   "label": "Where do the orders live?",
+   "tag": "THE PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "pod",
+       "k": "pod",
+       "x": 1250,
+       "y": 420,
+       "size": 130,
+       "c": "blue",
+       "label": "pod"
+      },
+      {
+       "id": "nt",
+       "k": "note",
+       "x": 1250,
+       "y": 620,
+       "t": "order-1001",
+       "w": 300,
+       "h": 100,
+       "size": 40,
+       "rot": -3
+      },
+      {
+       "id": "db",
+       "k": "block",
+       "x": 1650,
+       "y": 420,
+       "w": 260,
+       "h": 200,
+       "t": "database?",
+       "c": "grey",
+       "size": 40
+      },
+      {
+       "id": "bb",
+       "k": "bubble",
+       "x": 820,
+       "y": 300,
+       "t": "where do the orders live?",
+       "w": 500,
+       "h": 100
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kartly is taking orders.",
+       "show": [
+        "mee",
+        "arj"
+       ]
+      },
+      {
+       "say": "But in episode nine, the database was only an address. There was no database at all.",
+       "show": [
+        "db"
+       ]
+      },
+      {
+       "say": "And everything we learned says pods are temporary. They crash, move, and get replaced.",
+       "show": [
+        "pod",
+        "nt"
+       ]
+      },
+      {
+       "say": "So if a pod holds the orders, what happens to them when the pod goes away?",
+       "set": {
+        "pod": {
+         "ghost": true
+        },
+        "nt": {
+         "gone": true
+        }
+       },
+       "show": [
+        "bb"
+       ]
+      },
+      {
+       "say": "Let's find out. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "==Storage==: volumes, claims and StatefulSets",
+     "size": 96,
+     "sub": "Kubernetes from zero · Intermediate · Episode 11",
+     "chips": [
+      {
+       "t": "The problem",
+       "icon": "!",
+       "color": "red"
+      },
+      {
+       "t": "StorageClass",
+       "icon": "S",
+       "color": "orange"
+      },
+      {
+       "t": "Claims",
+       "icon": "C",
+       "color": "blue"
+      },
+      {
+       "t": "StatefulSets",
+       "icon": "0",
+       "color": "teal"
+      },
+      {
+       "t": "Delete safely",
+       "icon": "X",
+       "color": "purple"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode eleven.",
+       "lit": -1
+      },
+      {
+       "say": "Storage. Volumes, claims, and StatefulSets. [pp]",
+       "lit": 4
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Proof: ==data dies with the pod==",
+     "terminal": {
+      "title": "real output",
+      "size": 27,
+      "lines": [
+       {
+        "t": "kubectl exec -n shop scratch -- sh -c 'echo order-1001 > /tmp/orders.txt; cat /tmp/orders.txt'",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "order-1001",
+        "kind": "ok",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl delete pod scratch -n shop",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "pod \"scratch\" deleted from shop namespace",
+        "kind": "out",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "kubectl apply -f nopvc.yaml        # same pod, started again",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "pod/scratch created",
+        "kind": "out",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "kubectl exec -n shop scratch -- cat /tmp/orders.txt",
+        "kind": "cmd",
+        "at": 2,
+        "d": 60
+       },
+       {
+        "t": "cat: can't open '/tmp/orders.txt': No such file or directory",
+        "kind": "err",
+        "at": 2,
+        "d": 90
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's the problem, for real. Write an order into a file inside a pod. It's there."
+      },
+      {
+       "say": "Delete the pod,"
+      },
+      {
+       "say": "and start it again. [p] No such file. [p] A container's own disk is thrown away with the pod. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Claims, volumes and classes",
+   "tag": "CLAIMS",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "app",
+       "k": "pod",
+       "x": 200,
+       "y": 520,
+       "size": 110,
+       "c": "blue",
+       "label": "app"
+      },
+      {
+       "id": "pvc",
+       "k": "note",
+       "x": 520,
+       "y": 520,
+       "t": "PVC: 1Gi, one pod at a time",
+       "w": 380,
+       "h": 150,
+       "size": 34,
+       "rot": -2
+      },
+      {
+       "id": "sc",
+       "k": "block",
+       "x": 960,
+       "y": 520,
+       "w": 320,
+       "h": 170,
+       "t": "StorageClass",
+       "sub": "the supplier",
+       "c": "orange",
+       "fill": "solid",
+       "size": 40
+      },
+      {
+       "id": "pv",
+       "k": "block",
+       "x": 1420,
+       "y": 520,
+       "w": 380,
+       "h": 170,
+       "t": "PersistentVolume",
+       "sub": "the real disk",
+       "c": "teal",
+       "fill": "solid",
+       "size": 32
+      },
+      {
+       "id": "a1",
+       "k": "arrow",
+       "x": 720,
+       "y": 520,
+       "x2": 790,
+       "y2": 520,
+       "c": "grey"
+      },
+      {
+       "id": "a2",
+       "k": "arrow",
+       "x": 1130,
+       "y": 520,
+       "x2": 1250,
+       "y2": 520,
+       "c": "grey"
+      },
+      {
+       "id": "c1",
+       "k": "chip",
+       "x": 700,
+       "y": 760,
+       "t": "laptop: a folder on a node",
+       "c": "grey",
+       "size": 30
+      },
+      {
+       "id": "c2",
+       "k": "chip",
+       "x": 1320,
+       "y": 760,
+       "t": "EKS: an Amazon EBS volume",
+       "c": "orange",
+       "size": 30
+      },
+      {
+       "id": "h",
+       "k": "hand",
+       "x": 960,
+       "y": 250,
+       "t": "the disk lives outside the pod",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes fixes this with three pieces."
+      },
+      {
+       "say": "The app fills in a request slip. I need one gigabyte, for one pod at a time. That's a PersistentVolumeClaim.",
+       "show": [
+        "app",
+        "pvc"
+       ]
+      },
+      {
+       "say": "A supplier, called a StorageClass,",
+       "show": [
+        "a1",
+        "sc"
+       ]
+      },
+      {
+       "say": "creates a real disk to match. That's a PersistentVolume.",
+       "show": [
+        "a2",
+        "pv"
+       ]
+      },
+      {
+       "say": "On our laptop, the supplier uses a folder on a node. On E K S, it creates an Amazon E B S volume.",
+       "show": [
+        "c1",
+        "c2"
+       ]
+      },
+      {
+       "say": "The disk lives outside the pod. So the pod can come and go. [pp]",
+       "show": [
+        "h"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "A claim ==that waits==",
+     "terminal": {
+      "title": "real output",
+      "size": 22,
+      "lines": [
+       {
+        "t": "kubectl get storageclass",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME                 PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE",
+        "kind": "dim",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "standard (default)   rancher.io/local-path   Delete          WaitForFirstConsumer",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubectl apply -f pvc.yaml           # uploads: 1Gi, ReadWriteOnce",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "persistentvolumeclaim/uploads created",
+        "kind": "out",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "kubectl get pvc -n shop",
+        "kind": "cmd",
+        "at": 1,
+        "d": 60
+       },
+       {
+        "t": "NAME      STATUS    VOLUME   CAPACITY",
+        "kind": "dim",
+        "at": 1,
+        "d": 90
+       },
+       {
+        "t": "uploads   Pending                    ",
+        "kind": "err",
+        "at": 1,
+        "d": 94
+       },
+       {
+        "t": "kubectl apply -f uploader.yaml      # a pod that uses the claim",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "pod/uploader created",
+        "kind": "out",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "kubectl get pvc -n shop",
+        "kind": "cmd",
+        "at": 2,
+        "d": 60
+       },
+       {
+        "t": "NAME      STATUS   VOLUME                                     CAPACITY",
+        "kind": "dim",
+        "at": 2,
+        "d": 90
+       },
+       {
+        "t": "uploads   Bound    pvc-e6b5feb6-e5bf-4592-aa2b-900401a3174d   1Gi",
+        "kind": "ok",
+        "at": 2,
+        "d": 94
+       },
+       {
+        "t": "kubectl get pv",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "pvc-e6b5feb6-…   1Gi   RWO   Delete   Bound   shop/uploads   standard",
+        "kind": "ok",
+        "at": 3,
+        "d": 40
+       },
+       {
+        "t": "# some columns hidden to fit",
+        "kind": "dim",
+        "at": 3,
+        "d": 46
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1250,
+       "y": 420,
+       "text": "Pending is normal here",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Our cluster has one StorageClass. Standard, the default. [p] Look at the binding mode: wait for first consumer."
+      },
+      {
+       "say": "Create the claim, and it says Pending. [p] That scares people, but it's normal here.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "The disk isn't made until a pod actually needs it, so it can be made on the right node. Start a pod that uses it, and now it's bound."
+      },
+      {
+       "say": "And a real volume exists. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The data ==survives==",
+     "terminal": {
+      "title": "real output",
+      "size": 24,
+      "lines": [
+       {
+        "t": "kubectl exec -n shop uploader -- sh -c 'echo product-photo-42.jpg > /data/uploads.txt'",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "kubectl delete pod uploader -n shop",
+        "kind": "cmd",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "pod \"uploader\" deleted from shop namespace",
+        "kind": "out",
+        "at": 0,
+        "d": 60
+       },
+       {
+        "t": "kubectl apply -f uploader.yaml",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "kubectl exec -n shop uploader -- cat /data/uploads.txt",
+        "kind": "cmd",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "product-photo-42.jpg",
+        "kind": "ok",
+        "at": 1,
+        "d": 60
+       },
+       {
+        "t": "kubectl get pv pvc-e6b5feb6-… -o jsonpath='{…nodeAffinity…values[0]}'",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "kartly-worker2",
+        "kind": "ok",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pod uploader -n shop -o wide",
+        "kind": "cmd",
+        "at": 2,
+        "d": 70
+       },
+       {
+        "t": "uploader   1/1   Running   10.244.1.4   kartly-worker2",
+        "kind": "ok",
+        "at": 2,
+        "d": 100
+       },
+       {
+        "t": "# some output and columns trimmed to fit",
+        "kind": "dim",
+        "at": 2,
+        "d": 106
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1150,
+       "y": 720,
+       "text": "the disk decides where the pod runs",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Write a file to the volume. Delete the pod."
+      },
+      {
+       "say": "Start it again. [p] The file is still there."
+      },
+      {
+       "say": "And one more detail. This disk lives on worker two. So the new pod was placed on worker two as well. [p] The disk decides where the pod can run.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "On E K S it's the same idea. An E B S volume lives in one availability zone, and the pod has to run in that zone. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A real database, as a StatefulSet",
+   "tag": "STATEFULSET",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "g1",
+       "k": "group",
+       "x": 520,
+       "y": 520,
+       "w": 700,
+       "h": 520,
+       "t": "DEPLOYMENT",
+       "c": "grey"
+      },
+      {
+       "id": "d1",
+       "k": "pod",
+       "x": 380,
+       "y": 440,
+       "size": 90,
+       "label": "web-7557b-zgtz4"
+      },
+      {
+       "id": "d2",
+       "k": "pod",
+       "x": 660,
+       "y": 440,
+       "size": 90,
+       "label": "web-7557b-c8bmt"
+      },
+      {
+       "id": "d3",
+       "k": "pod",
+       "x": 520,
+       "y": 640,
+       "size": 90,
+       "label": "web-7557b-mm849"
+      },
+      {
+       "id": "dh",
+       "k": "txt",
+       "x": 520,
+       "y": 820,
+       "t": "identical, random names, any one will do",
+       "size": 26
+      },
+      {
+       "id": "g2",
+       "k": "group",
+       "x": 1400,
+       "y": 520,
+       "w": 760,
+       "h": 520,
+       "t": "STATEFULSET",
+       "c": "teal"
+      },
+      {
+       "id": "s0",
+       "k": "pod",
+       "x": 1160,
+       "y": 440,
+       "size": 90,
+       "c": "teal",
+       "label": "postgres-0"
+      },
+      {
+       "id": "s1",
+       "k": "pod",
+       "x": 1400,
+       "y": 440,
+       "size": 90,
+       "c": "teal",
+       "label": "postgres-1"
+      },
+      {
+       "id": "s2",
+       "k": "pod",
+       "x": 1640,
+       "y": 440,
+       "size": 90,
+       "c": "teal",
+       "label": "postgres-2"
+      },
+      {
+       "id": "k0",
+       "k": "chip",
+       "x": 1160,
+       "y": 610,
+       "t": "disk-0",
+       "c": "orange",
+       "size": 26
+      },
+      {
+       "id": "k1",
+       "k": "chip",
+       "x": 1400,
+       "y": 610,
+       "t": "disk-1",
+       "c": "orange",
+       "size": 26
+      },
+      {
+       "id": "k2",
+       "k": "chip",
+       "x": 1640,
+       "y": 610,
+       "t": "disk-2",
+       "c": "orange",
+       "size": 26
+      },
+      {
+       "id": "sh",
+       "k": "txt",
+       "x": 1400,
+       "y": 820,
+       "t": "fixed names · own disk · in order · own address",
+       "size": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "For a database, a plain deployment isn't enough."
+      },
+      {
+       "say": "Deployment pods are like taxis. Identical, random names. Any one will do.",
+       "show": [
+        "g1",
+        "d1",
+        "d2",
+        "d3",
+        "dh"
+       ]
+      },
+      {
+       "say": "A database needs more. [p] A StatefulSet gives each pod a fixed name. Postgres zero, then one, then two.",
+       "show": [
+        "g2",
+        "s0",
+        "s1",
+        "s2"
+       ]
+      },
+      {
+       "say": "Each gets its own disk, that follows it forever.",
+       "show": [
+        "k0",
+        "k1",
+        "k2"
+       ]
+      },
+      {
+       "say": "They start in order. And each has its own stable address. [pp]",
+       "show": [
+        "sh"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Kartly's ==real database==",
+     "editor": {
+      "file": "postgres.yaml (compacted to fit)",
+      "size": 22,
+      "lines": [
+       {
+        "t": "kind: Service",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  clusterIP: None              # headless: one name per pod",
+        "at": 0
+       },
+       {
+        "t": "---",
+        "at": 0
+       },
+       {
+        "t": "kind: StatefulSet",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  serviceName: postgres",
+        "at": 0
+       },
+       {
+        "t": "  template:",
+        "at": 0
+       },
+       {
+        "t": "    spec:",
+        "at": 0
+       },
+       {
+        "t": "      containers:",
+        "at": 0
+       },
+       {
+        "t": "      - image: postgres:17-alpine",
+        "at": 0
+       },
+       {
+        "t": "        env:",
+        "at": 0
+       },
+       {
+        "t": "        - name: POSTGRES_PASSWORD",
+        "at": 0
+       },
+       {
+        "t": "          valueFrom: { secretKeyRef: { name: db-secret, key: DB_PASSWORD } }",
+        "at": 0
+       },
+       {
+        "t": "        volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]",
+        "at": 0
+       },
+       {
+        "t": "  volumeClaimTemplates:",
+        "at": 0
+       },
+       {
+        "t": "  - metadata: { name: data }",
+        "at": 0
+       },
+       {
+        "t": "    spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 1Gi } } }",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's Kartly's real database. A Service with no cluster address, called headless, so each pod gets its own name.",
+       "hl": [
+        0,
+        2
+       ]
+      },
+      {
+       "say": "A StatefulSet,",
+       "hl": [
+        4,
+        6
+       ]
+      },
+      {
+       "say": "with the password from the Secret, as we learned in episode eight.",
+       "hl": [
+        11,
+        13
+       ]
+      },
+      {
+       "say": "And instead of one claim, a claim template. Every pod gets its own disk, made from this. [p]",
+       "hl": [
+        15,
+        17
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "One pod, ==one disk==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl apply -f postgres.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "service/postgres created",
+        "kind": "out",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "statefulset.apps/postgres created",
+        "kind": "out",
+        "at": 0,
+        "d": 32
+       },
+       {
+        "t": "kubectl get pods,pvc -n shop -l app=postgres",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "pod/postgres-0   1/1   Running   0   10s",
+        "kind": "ok",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "persistentvolumeclaim/data-postgres-0   Bound   pvc-43784fcc-…   1Gi   RWO",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "# some columns hidden to fit",
+        "kind": "dim",
+        "at": 1,
+        "d": 40
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Apply it."
+      },
+      {
+       "say": "One pod, postgres zero. And its own claim, data postgres zero. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Kill ==the database==",
+     "terminal": {
+      "title": "real output",
+      "size": 23,
+      "lines": [
+       {
+        "t": "psql -c \"CREATE TABLE orders …; INSERT INTO orders VALUES (1001,'sneakers',2499), …\"",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "CREATE TABLE",
+        "kind": "out",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "INSERT 0 3",
+        "kind": "ok",
+        "at": 0,
+        "d": 32
+       },
+       {
+        "t": "kubectl exec -n shop postgres-0 -- psql -U postgres -c 'SELECT * FROM orders;'",
+        "kind": "cmd",
+        "at": 0,
+        "d": 60
+       },
+       {
+        "t": " 1001 | sneakers |  2499",
+        "kind": "ok",
+        "at": 0,
+        "d": 90
+       },
+       {
+        "t": " 1002 | hoodie   |  1799",
+        "kind": "ok",
+        "at": 0,
+        "d": 92
+       },
+       {
+        "t": " 1003 | cap      |   599",
+        "kind": "ok",
+        "at": 0,
+        "d": 94
+       },
+       {
+        "t": "kubectl get pod postgres-0 -n shop -o jsonpath='{.metadata.uid}'",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "09c9da17-2a2d-4758-8665-1c5cd6c385df",
+        "kind": "out",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "kubectl delete pod postgres-0 -n shop",
+        "kind": "cmd",
+        "at": 1,
+        "d": 60
+       },
+       {
+        "t": "pod \"postgres-0\" deleted from shop namespace",
+        "kind": "err",
+        "at": 1,
+        "d": 90
+       },
+       {
+        "t": "kubectl get pod postgres-0 -n shop -o jsonpath='{.metadata.uid}'",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "ec5ed18c-58ac-40fa-b981-cb4ebbb4b4ad",
+        "kind": "ok",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "kubectl exec -n shop postgres-0 -- psql -U postgres -c 'SELECT * FROM orders;'",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": " 1001 | sneakers |  2499",
+        "kind": "ok",
+        "at": 3,
+        "d": 30
+       },
+       {
+        "t": " 1002 | hoodie   |  1799",
+        "kind": "ok",
+        "at": 3,
+        "d": 32
+       },
+       {
+        "t": " 1003 | cap      |   599",
+        "kind": "ok",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "# psql commands shortened, header rows hidden",
+        "kind": "dim",
+        "at": 3,
+        "d": 40
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1150,
+       "y": 760,
+       "text": "new pod, same name, same orders",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Create an orders table, and add three orders. Sneakers, a hoodie, and a cap."
+      },
+      {
+       "say": "Now, the scary part. Note the pod's unique ID. And delete the database pod."
+      },
+      {
+       "say": "It comes back with the same name, postgres zero. But the ID is different, so it really is a brand new pod."
+      },
+      {
+       "say": "And the orders? [p] All three are still there. [p] New pod, same name, same disk, same data. [p]",
+       "show": [
+        "n1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Names, order, and deleting safely",
+   "tag": "DELETE SAFELY",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Names, ==order and addresses==",
+     "terminal": {
+      "title": "real output",
+      "size": 21,
+      "lines": [
+       {
+        "t": "kubectl apply -f counter.yaml       # StatefulSet 'cache', 3 replicas, 100Mi each",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "kubectl get pods -n shop -l app=cache -o custom-columns=NAME:…,STARTED:…",
+        "kind": "cmd",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "cache-0   2026-12-13T15:13:04Z",
+        "kind": "ok",
+        "at": 0,
+        "d": 60
+       },
+       {
+        "t": "cache-1   2026-12-13T15:13:07Z",
+        "kind": "ok",
+        "at": 0,
+        "d": 62
+       },
+       {
+        "t": "cache-2   2026-12-13T15:13:11Z",
+        "kind": "ok",
+        "at": 0,
+        "d": 64
+       },
+       {
+        "t": "kubectl get pvc -n shop -l app=cache",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "data-cache-0   Bound   100Mi",
+        "kind": "ok",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "data-cache-1   Bound   100Mi",
+        "kind": "ok",
+        "at": 1,
+        "d": 32
+       },
+       {
+        "t": "data-cache-2   Bound   100Mi",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "nslookup postgres-0.postgres.shop.svc.cluster.local",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "Name:    postgres-0.postgres.shop.svc.cluster.local",
+        "kind": "ok",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "Address: 10.244.3.6",
+        "kind": "ok",
+        "at": 2,
+        "d": 32
+       },
+       {
+        "t": "kubectl delete pod cache-1 -n shop",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "kubectl exec -n shop cache-1 -- cat /data/id",
+        "kind": "cmd",
+        "at": 3,
+        "d": 30
+       },
+       {
+        "t": "I am cache-1",
+        "kind": "ok",
+        "at": 3,
+        "d": 60
+       },
+       {
+        "t": "kubectl scale statefulset cache -n shop --replicas=1",
+        "kind": "cmd",
+        "at": 4,
+        "d": 0
+       },
+       {
+        "t": "cache-0   Running",
+        "kind": "out",
+        "at": 4,
+        "d": 30
+       },
+       {
+        "t": "cache-1   Running",
+        "kind": "out",
+        "at": 4,
+        "d": 32
+       },
+       {
+        "t": "cache-2   Terminating",
+        "kind": "err",
+        "at": 4,
+        "d": 34
+       },
+       {
+        "t": "kubectl get pvc -n shop -l app=cache",
+        "kind": "cmd",
+        "at": 4,
+        "d": 60
+       },
+       {
+        "t": "data-cache-0  data-cache-1  data-cache-2   all Bound",
+        "kind": "ok",
+        "at": 4,
+        "d": 90
+       },
+       {
+        "t": "# commands and output shortened to fit",
+        "kind": "dim",
+        "at": 4,
+        "d": 96
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "A second StatefulSet, with three pods, shows the rules. They started in order. Zero, then one, three seconds later, then two."
+      },
+      {
+       "say": "Each got its own claim."
+      },
+      {
+       "say": "Each has its own address. Like postgres zero, dot postgres."
+      },
+      {
+       "say": "Delete cache one, and it comes back as cache one, with its own disk, which still says: I am cache one."
+      },
+      {
+       "say": "Scale down to one, and the highest number goes first. [p] And notice. The claims are all kept. Kubernetes never deletes your data just because you scaled down. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Deleting ==safely==",
+     "terminal": {
+      "title": "real output",
+      "size": 23,
+      "lines": [
+       {
+        "t": "kubectl delete statefulset postgres -n shop",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "statefulset.apps \"postgres\" deleted from shop namespace",
+        "kind": "out",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pvc data-postgres-0 -n shop",
+        "kind": "cmd",
+        "at": 0,
+        "d": 70
+       },
+       {
+        "t": "data-postgres-0   Bound   pvc-43784fcc-…   1Gi",
+        "kind": "ok",
+        "at": 0,
+        "d": 100
+       },
+       {
+        "t": "kubectl get pv -o custom-columns=NAME:…,CLAIM:…,RECLAIM:…",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "pvc-43784fcc-…   data-postgres-0   Delete",
+        "kind": "err",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "pvc-e6b5feb6-…   uploads           Delete",
+        "kind": "out",
+        "at": 1,
+        "d": 32
+       },
+       {
+        "t": "kubectl delete pvc data-postgres-0 -n shop",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "persistentvolumeclaim \"data-postgres-0\" deleted from shop namespace",
+        "kind": "err",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pv -o custom-columns=NAME:…,CLAIM:…",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "pvc-e6b5feb6-…   uploads",
+        "kind": "out",
+        "at": 3,
+        "d": 30
+       },
+       {
+        "t": "pvc-1e02be12-…   data-cache-1",
+        "kind": "out",
+        "at": 3,
+        "d": 32
+       },
+       {
+        "t": "# the postgres volume is gone. Lists shortened to fit",
+        "kind": "dim",
+        "at": 3,
+        "d": 40
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1250,
+       "y": 760,
+       "text": "delete the claim = delete the disk",
+       "size": 54
+      }
+     ],
+     "lines": [
+      {
+       "say": "Even deleting the whole StatefulSet keeps the claim. So the data is safe."
+      },
+      {
+       "say": "But look at the reclaim policy. Delete. That means deleting the claim deletes the disk."
+      },
+      {
+       "say": "Delete data postgres zero,",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "and its volume is gone. Along with every order on it. [p] For anything important, use a class with the Retain policy, or take backups. On E K S, that means E B S snapshots, or AWS Backup. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Databases on Kubernetes, honestly",
+   "tag": "HONESTLY",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xmistakes",
+     "title": "Databases on Kubernetes: ==honestly==",
+     "cards": [
+      {
+       "k": "RUN IT YOURSELF",
+       "t": "StatefulSet plus an operator. ==Backups==, ==upgrades== and ==failover== are your job."
+      },
+      {
+       "k": "MANAGED",
+       "t": "==Amazon RDS== or ==Aurora==: AWS handles backups, patching, multi-AZ. Apps stay on Kubernetes."
+      }
+     ],
+     "lines": [
+      {
+       "say": "Honest question. Should Kartly's database run on Kubernetes at all? You can, and operators help a lot. But then backups, upgrades and failover are your job."
+      },
+      {
+       "say": "Many teams keep the database on a managed service, like Amazon R D S or Aurora, and run the apps on Kubernetes. [p] Whatever you choose: use Retain or backups, know which zone your disks live in, and actually test a restore. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "db",
+       "k": "block",
+       "x": 1450,
+       "y": 440,
+       "w": 420,
+       "h": 240,
+       "t": "postgres-0",
+       "sub": "3 orders, safe",
+       "c": "teal",
+       "fill": "solid",
+       "size": 48,
+       "subSize": 28
+      },
+      {
+       "id": "ok",
+       "k": "hand",
+       "x": 1300,
+       "y": 760,
+       "t": "safe from pod failures",
+       "size": 46,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "The orders now survive anything a pod can throw at them.",
+       "show": [
+        "mee",
+        "arj",
+        "db",
+        "ok"
+       ]
+      },
+      {
+       "say": "Next episode. Health checks and resource limits. So Kubernetes knows when an app is really ready, and one noisy app can't starve the rest. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "Databases on Kubernetes, or a managed service?\nHave you ever tested a restore?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe for episode 12: probes and resource limits"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] Do you run databases on Kubernetes, or on a managed service? [p] And have you ever actually tested a restore? [p] Tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, for episode twelve. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
