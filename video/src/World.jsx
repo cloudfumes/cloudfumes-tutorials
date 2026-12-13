@@ -171,8 +171,8 @@ const Phone = ({ e }) => {
       <rect x={-64} y={-122} width={128} height={244} rx={12} fill={err ? "#f1f5f9" : "#fff7ed"} />
       {err ? (
         <g><circle cx={0} cy={-20} r={34} fill="#ef4444" /><text x={0} y={-6} textAnchor="middle" fontFamily={FONT} fontWeight="900" fontSize="46" fill="#fff">!</text>
-          <text x={0} y={46} textAnchor="middle" fontFamily={FONT} fontWeight="800" fontSize="17" fill="#334155">Can't reach</text>
-          <text x={0} y={68} textAnchor="middle" fontFamily={FONT} fontWeight="800" fontSize="17" fill="#334155">Kartly</text></g>
+          <text x={0} y={46} textAnchor="middle" fontFamily={FONT} fontWeight="800" fontSize="17" fill="#334155">{(e.msg || ["Can't reach", "Kartly"])[0]}</text>
+          <text x={0} y={68} textAnchor="middle" fontFamily={FONT} fontWeight="800" fontSize="17" fill="#334155">{(e.msg || ["Can't reach", "Kartly"])[1]}</text></g>
       ) : (
         <g><rect x={-64} y={-122} width={128} height={36} rx={10} fill="#f97316" /><text x={0} y={-97} textAnchor="middle" fontFamily={FONT} fontWeight="900" fontSize="20" fill="#fff">Kartly</text>
           <rect x={-52} y={-74} width={104} height={30} rx={8} fill="#ef4444" /><text x={0} y={-53} textAnchor="middle" fontFamily={FONT} fontWeight="900" fontSize="18" fill="#fff">SALE</text>
