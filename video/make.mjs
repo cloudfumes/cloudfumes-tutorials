@@ -279,6 +279,8 @@ async function main(specPath) {
       if (s.type === "diagram" && c.dot) sfx.push({ at, name: "whoosh", vol: 0.14 });
       if (["bullets", "table", "whiteboard", "iso", "keynote", "blueprint", "vbars", "vdraw", "vsplit", "vnews", "xmistakes"].includes(s.type) && c.reveal) sfx.push({ at, name: "pop", vol: 0.22 });
       if (s.type === "xstage" && c.show && c.show.length) sfx.push({ at: at + 2, name: "pop", vol: 0.14 });
+      if ((s.type === "xstory" || s.type === "xdiagram") && c.show && c.show.length) sfx.push({ at: at + 2, name: "pop", vol: 0.16 });
+      if ((s.type === "xstory" || s.type === "xdiagram") && c.cam) sfx.push({ at, name: "whoosh", vol: 0.08 });
       if ((s.type === "xtable" && c.row) || (s.type === "xcheck" && c.item)) sfx.push({ at, name: "pop", vol: 0.2 });
       if (c.mark) sfx.push({ at, name: "marker", vol: 0.12 });
       if (c.stamp) sfx.push({ at, name: "pop", vol: 0.35 });

@@ -2,6 +2,7 @@
 // one growing diagram per idea, code typed next to a terminal, a progress tracker and a section tag.
 // Every element appears when the narration line that names it starts (cue.show / cue.reveal etc.).
 import React from "react";
+import { WSHOTS } from "./World.jsx";
 import { AbsoluteFill, Sequence, Audio, Img, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring, Easing } from "remotion";
 
 const FPS = 30;
@@ -300,7 +301,7 @@ const XCheck = ({ s }) => {
   );
 };
 
-export const XSHOTS = { xtitle: XTitle, xstage: XStage, xcode: XCode, xmistakes: XMistakes, xtable: XTable, xcheck: XCheck };
+export const XSHOTS = { xtitle: XTitle, xstage: XStage, xcode: XCode, xmistakes: XMistakes, xtable: XTable, xcheck: XCheck, ...WSHOTS };
 
 const Fade = ({ children }) => {
   const f = useCurrentFrame();
@@ -318,7 +319,7 @@ export const Explainer = ({ total, chapters, shots, sfx = [], music, tracker = [
           <Sequence key={i} from={s.from} durationInFrames={s.frames + (last ? 0 : XF)}>
             <Fade>
               <Shot s={s} />
-              {s.type !== "xtitle" ? <Tag text={s.tag} /> : null}
+              {s.type !== "xtitle" && !s.noTag ? <Tag text={s.tag} /> : null}
               {s.type !== "xtitle" && s.track !== undefined && s.track !== null ? <Tracker items={tracker} current={s.track} /> : null}
               <Brand />
             </Fade>

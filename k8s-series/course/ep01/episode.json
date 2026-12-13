@@ -1,0 +1,2261 @@
+{
+ "slug": "kubernetes-from-zero-01-why-kubernetes-exists",
+ "title": "Kubernetes from zero, episode 1: why containers and Kubernetes exist",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 1.0,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "CONTAINERS",
+  "KUBERNETES",
+  "LIVE",
+  "NEXT"
+ ],
+ "chapters": [
+  {
+   "label": "Sale night",
+   "tag": "THE PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "night",
+     "initial": [
+      "ttl"
+     ],
+     "els": [
+      {
+       "id": "ttl",
+       "k": "hand",
+       "x": 960,
+       "y": 130,
+       "t": "SALE NIGHT · 9 PM",
+       "size": 84
+      },
+      {
+       "id": "crowd",
+       "k": "crowd",
+       "x": 420,
+       "y": 640,
+       "n": 6,
+       "phones": true
+      },
+      {
+       "id": "phone",
+       "k": "phone",
+       "x": 880,
+       "y": 560
+      },
+      {
+       "id": "arr",
+       "k": "arrow",
+       "x": 990,
+       "y": 560,
+       "x2": 1300,
+       "y2": 560,
+       "c": "orange",
+       "flow": true
+      },
+      {
+       "id": "srv",
+       "k": "server",
+       "x": 1500,
+       "y": 560,
+       "label": "Kartly's only server"
+      },
+      {
+       "id": "met",
+       "k": "meter",
+       "x": 1500,
+       "y": 830,
+       "value": 30,
+       "label": "load"
+      }
+     ],
+     "lines": [
+      {
+       "say": "It's nine o'clock on Kartly's biggest sale night.",
+       "show": [
+        "phone"
+       ]
+      },
+      {
+       "say": "The ads went out, and the shoppers showed up.",
+       "show": [
+        "crowd"
+       ]
+      },
+      {
+       "say": "And every single one of them is hitting one small server, in a back room.",
+       "show": [
+        "arr",
+        "srv",
+        "met"
+       ],
+       "set": {
+        "met": {
+         "value": 75
+        }
+       },
+       "cam": {
+        "x": 1250,
+        "y": 600,
+        "z": 1.2
+       }
+      },
+      {
+       "say": "You can guess what happens next.",
+       "set": {
+        "srv": {
+         "state": "hot",
+         "shake": true
+        },
+        "met": {
+         "value": 100
+        }
+       }
+      },
+      {
+       "say": "[p] And... it's gone. [p]",
+       "set": {
+        "srv": {
+         "state": "dead",
+         "shake": false
+        },
+        "phone": {
+         "state": "error"
+        }
+       },
+       "cam": {
+        "x": 960,
+        "y": 540,
+        "z": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "room",
+     "els": [
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 1560,
+       "y": 170,
+       "t": "2:07 AM"
+      },
+      {
+       "id": "meera",
+       "k": "person",
+       "x": 480,
+       "y": 560,
+       "prop": "laptop",
+       "mood": "worried",
+       "hairStyle": "bun",
+       "color": "teal",
+       "label": "Meera"
+      },
+      {
+       "id": "s1",
+       "k": "server",
+       "x": 1050,
+       "y": 560,
+       "state": "dead",
+       "label": "server 1"
+      },
+      {
+       "id": "a2",
+       "k": "arrow",
+       "x": 620,
+       "y": 640,
+       "x2": 1360,
+       "y2": 600,
+       "c": "grey",
+       "dashed": true
+      },
+      {
+       "id": "s2",
+       "k": "server",
+       "x": 1500,
+       "y": 560,
+       "label": "server 2 (new)"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Meera, Kartly's only developer, is up at two in the morning, restarting it by hand.",
+       "show": [
+        "clk",
+        "meera",
+        "s1"
+       ]
+      },
+      {
+       "say": "It comes back.",
+       "set": {
+        "s1": {
+         "state": "ok"
+        }
+       }
+      },
+      {
+       "say": "Falls over.",
+       "set": {
+        "s1": {
+         "state": "dead"
+        }
+       }
+      },
+      {
+       "say": "Comes back.",
+       "set": {
+        "s1": {
+         "state": "ok"
+        }
+       }
+      },
+      {
+       "say": "So she does the obvious thing. [p] She rents a second server, and copies the app across...",
+       "show": [
+        "a2",
+        "s2"
+       ]
+      },
+      {
+       "say": "and it doesn't even start.",
+       "set": {
+        "s2": {
+         "state": "dead",
+         "shake": true
+        }
+       }
+      },
+      {
+       "say": "[p] On her laptop, it works perfectly. [p]",
+       "set": {
+        "s2": {
+         "shake": false
+        },
+        "meera": {
+         "mood": "shock"
+        }
+       },
+       "cam": {
+        "x": 560,
+        "y": 560,
+        "z": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "backroom",
+     "els": [
+      {
+       "id": "bub",
+       "k": "bubble",
+       "x": 960,
+       "y": 120,
+       "t": "It works on my machine!",
+       "w": 560,
+       "h": 100
+      },
+      {
+       "id": "g1",
+       "k": "group",
+       "x": 520,
+       "y": 560,
+       "w": 680,
+       "h": 600,
+       "t": "MEERA'S LAPTOP",
+       "c": "teal"
+      },
+      {
+       "id": "lap",
+       "k": "laptop",
+       "x": 520,
+       "y": 400,
+       "screen": "ok"
+      },
+      {
+       "id": "c1",
+       "k": "chip",
+       "x": 520,
+       "y": 620,
+       "t": "Node 22",
+       "c": "teal"
+      },
+      {
+       "id": "c2",
+       "k": "chip",
+       "x": 520,
+       "y": 710,
+       "t": "library ✓",
+       "c": "teal"
+      },
+      {
+       "id": "c3",
+       "k": "chip",
+       "x": 520,
+       "y": 800,
+       "t": "settings ✓",
+       "c": "teal"
+      },
+      {
+       "id": "g2",
+       "k": "group",
+       "x": 1400,
+       "y": 560,
+       "w": 680,
+       "h": 600,
+       "t": "NEW SERVER",
+       "c": "red"
+      },
+      {
+       "id": "srv",
+       "k": "server",
+       "x": 1400,
+       "y": 390,
+       "state": "dead"
+      },
+      {
+       "id": "d1",
+       "k": "chip",
+       "x": 1400,
+       "y": 620,
+       "t": "Node 18",
+       "c": "red"
+      },
+      {
+       "id": "d2",
+       "k": "chip",
+       "x": 1400,
+       "y": 710,
+       "t": "library ✗",
+       "c": "red"
+      },
+      {
+       "id": "d3",
+       "k": "chip",
+       "x": 1400,
+       "y": 800,
+       "t": "settings ?",
+       "c": "yellow"
+      },
+      {
+       "id": "hd",
+       "k": "hand",
+       "x": 960,
+       "y": 150,
+       "t": "same code, different world",
+       "size": 72
+      }
+     ],
+     "lines": [
+      {
+       "say": "This is the most famous sentence in software.",
+       "show": [
+        "bub"
+       ]
+      },
+      {
+       "say": "It works on my machine. [p]"
+      },
+      {
+       "say": "Her laptop has one version of Node, the right libraries, the right settings.",
+       "show": [
+        "g1",
+        "lap",
+        "c1",
+        "c2",
+        "c3"
+       ],
+       "set": {
+        "bub": {
+         "gone": true
+        }
+       }
+      },
+      {
+       "say": "The server has an older Node, and a missing library.",
+       "show": [
+        "g2",
+        "srv",
+        "d1",
+        "d2",
+        "d3"
+       ]
+      },
+      {
+       "say": "The code is identical. [p] Everything around the code is different.",
+       "show": [
+        "hd"
+       ]
+      },
+      {
+       "say": "And that, everything around it, is the real problem. [pp]",
+       "set": {
+        "d1": {
+         "hot": true,
+         "hotR": 0
+        },
+        "d2": {
+         "hot": true,
+         "hotR": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "Why ==Kubernetes== exists",
+     "size": 130,
+     "sub": "Kubernetes from zero · Episode 1",
+     "chips": [
+      {
+       "t": "Containers",
+       "icon": "C",
+       "color": "orange"
+      },
+      {
+       "t": "Kubernetes",
+       "icon": "K",
+       "color": "blue"
+      },
+      {
+       "t": "A real cluster",
+       "icon": "$",
+       "color": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode one.",
+       "lit": -1
+      },
+      {
+       "say": "Why containers exist, why Kubernetes exists, and a real cluster healing itself. [pp]",
+       "lit": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Containers",
+   "tag": "CONTAINERS",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "tb",
+       "k": "txt",
+       "x": 480,
+       "y": 250,
+       "t": "Before: every load is different",
+       "size": 44
+      },
+      {
+       "id": "k1",
+       "k": "cargo",
+       "x": 300,
+       "y": 480,
+       "kind": "sack"
+      },
+      {
+       "id": "k2",
+       "k": "cargo",
+       "x": 450,
+       "y": 500,
+       "kind": "barrel"
+      },
+      {
+       "id": "k3",
+       "k": "cargo",
+       "x": 610,
+       "y": 480,
+       "kind": "crate"
+      },
+      {
+       "id": "k4",
+       "k": "cargo",
+       "x": 370,
+       "y": 630,
+       "kind": "box"
+      },
+      {
+       "id": "k5",
+       "k": "cargo",
+       "x": 560,
+       "y": 640,
+       "kind": "sack"
+      },
+      {
+       "id": "wk",
+       "k": "person",
+       "x": 760,
+       "y": 600,
+       "s": 0.75,
+       "color": "orange",
+       "mood": "worried",
+       "label": "dock worker"
+      },
+      {
+       "id": "hb",
+       "k": "hand",
+       "x": 440,
+       "y": 800,
+       "t": "slow, and things break",
+       "size": 60
+      },
+      {
+       "id": "arr",
+       "k": "arrow",
+       "x": 880,
+       "y": 540,
+       "x2": 1080,
+       "y2": 540,
+       "c": "orange"
+      },
+      {
+       "id": "ta",
+       "k": "txt",
+       "x": 1450,
+       "y": 250,
+       "t": "One standard box",
+       "size": 44
+      },
+      {
+       "id": "cont",
+       "k": "container",
+       "x": 1450,
+       "y": 520,
+       "w": 660,
+       "h": 300,
+       "t": "CONTAINER",
+       "items": []
+      },
+      {
+       "id": "ship",
+       "k": "ship",
+       "x": 1450,
+       "y": 820,
+       "w": 720
+      },
+      {
+       "id": "h2",
+       "k": "hand",
+       "x": 1450,
+       "y": 820,
+       "t": "runs the same anywhere",
+       "size": 64
+      }
+     ],
+     "lines": [
+      {
+       "say": "Ports had this exact problem, a long time ago.",
+       "show": [
+        "tb"
+       ],
+       "cam": {
+        "x": 520,
+        "y": 540,
+        "z": 1.35
+       }
+      },
+      {
+       "say": "Every cargo was packed differently. [p] Sacks, barrels, crates.",
+       "show": [
+        "k1",
+        "k2",
+        "k3",
+        "k4",
+        "k5"
+       ]
+      },
+      {
+       "say": "So loading a ship was slow, and things broke.",
+       "show": [
+        "wk",
+        "hb"
+       ]
+      },
+      {
+       "say": "Then someone standardised the box.",
+       "show": [
+        "arr",
+        "ta",
+        "cont"
+       ],
+       "cam": {
+        "x": 960,
+        "y": 540,
+        "z": 1
+       }
+      },
+      {
+       "say": "A shipping container is the same size everywhere. [p] So any crane, any ship, any truck can move it, without caring what's inside.",
+       "show": [
+        "ship"
+       ]
+      },
+      {
+       "say": "A software container is that idea, for apps.",
+       "set": {
+        "ship": {
+         "gone": true
+        }
+       },
+       "cam": {
+        "x": 1450,
+        "y": 540,
+        "z": 1.3
+       }
+      },
+      {
+       "say": "You pack your code together with the exact Node version, the libraries, and the settings it needs.",
+       "set": {
+        "cont": {
+         "items": [
+          {
+           "t": "app code"
+          },
+          {
+           "t": "Node 22",
+           "c": "teal"
+          },
+          {
+           "t": "libraries",
+           "c": "blue"
+          },
+          {
+           "t": "settings",
+           "c": "purple"
+          }
+         ]
+        }
+       }
+      },
+      {
+       "say": "And you seal it."
+      },
+      {
+       "say": "Now the box runs the same on Meera's laptop, on the new server, anywhere. [p]",
+       "show": [
+        "h2"
+       ],
+       "cam": {
+        "x": 960,
+        "y": 540,
+        "z": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "ttl",
+       "k": "txt",
+       "x": 960,
+       "y": 130,
+       "t": "Image vs container",
+       "size": 54
+      },
+      {
+       "id": "cut",
+       "k": "cutter",
+       "x": 520,
+       "y": 520,
+       "label": "IMAGE"
+      },
+      {
+       "id": "h1",
+       "k": "hand",
+       "x": 520,
+       "y": 790,
+       "t": "a saved, read-only recipe",
+       "size": 54
+      },
+      {
+       "id": "a1",
+       "k": "arrow",
+       "x": 680,
+       "y": 520,
+       "x2": 1060,
+       "y2": 300,
+       "c": "grey"
+      },
+      {
+       "id": "a2",
+       "k": "arrow",
+       "x": 680,
+       "y": 520,
+       "x2": 1060,
+       "y2": 520,
+       "c": "grey"
+      },
+      {
+       "id": "a3",
+       "k": "arrow",
+       "x": 680,
+       "y": 520,
+       "x2": 1060,
+       "y2": 740,
+       "c": "grey"
+      },
+      {
+       "id": "q1",
+       "k": "cookie",
+       "x": 1200,
+       "y": 300,
+       "label": ""
+      },
+      {
+       "id": "q2",
+       "k": "cookie",
+       "x": 1200,
+       "y": 520
+      },
+      {
+       "id": "q3",
+       "k": "cookie",
+       "x": 1200,
+       "y": 740
+      },
+      {
+       "id": "t1",
+       "k": "txt",
+       "x": 1300,
+       "y": 310,
+       "t": "container 1",
+       "size": 36,
+       "anchor": "start",
+       "c": "teal"
+      },
+      {
+       "id": "t2",
+       "k": "txt",
+       "x": 1300,
+       "y": 530,
+       "t": "container 2",
+       "size": 36,
+       "anchor": "start",
+       "c": "teal"
+      },
+      {
+       "id": "t3",
+       "k": "txt",
+       "x": 1300,
+       "y": 750,
+       "t": "container 3",
+       "size": 36,
+       "anchor": "start",
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Two words you'll hear all the time.",
+       "show": [
+        "ttl"
+       ]
+      },
+      {
+       "say": "The image is the cutter. [p] A saved, read only package of everything your app needs.",
+       "show": [
+        "cut",
+        "h1"
+       ]
+      },
+      {
+       "say": "A container is a cookie stamped from it. [p] A running copy.",
+       "show": [
+        "a1",
+        "q1",
+        "t1"
+       ]
+      },
+      {
+       "say": "You can stamp as many as you like.",
+       "show": [
+        "a2",
+        "q2",
+        "t2",
+        "a3",
+        "q3",
+        "t3"
+       ]
+      },
+      {
+       "say": "Throw one away.",
+       "set": {
+        "q2": {
+         "eaten": true
+        }
+       }
+      },
+      {
+       "say": "And stamp another.",
+       "set": {
+        "q2": {
+         "eaten": false
+        }
+       }
+      },
+      {
+       "say": "The image never changes. [p]",
+       "set": {
+        "cut": {
+         "hot": true
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "tl",
+       "k": "txt",
+       "x": 500,
+       "y": 180,
+       "t": "Virtual machines",
+       "size": 48
+      },
+      {
+       "id": "tr",
+       "k": "txt",
+       "x": 1420,
+       "y": 180,
+       "t": "Containers",
+       "size": 48,
+       "c": "teal"
+      },
+      {
+       "id": "hw1",
+       "k": "block",
+       "x": 500,
+       "y": 770,
+       "w": 640,
+       "h": 70,
+       "t": "hardware",
+       "c": "grey",
+       "fill": "solid",
+       "size": 32
+      },
+      {
+       "id": "v1",
+       "k": "stack",
+       "x": 300,
+       "y": 560,
+       "w": 180,
+       "rows": [
+        {
+         "t": "app",
+         "c": "blue"
+        },
+        {
+         "t": "full OS",
+         "c": "red",
+         "h": 150
+        }
+       ]
+      },
+      {
+       "id": "v2",
+       "k": "stack",
+       "x": 500,
+       "y": 560,
+       "w": 180,
+       "rows": [
+        {
+         "t": "app",
+         "c": "blue"
+        },
+        {
+         "t": "full OS",
+         "c": "red",
+         "h": 150
+        }
+       ]
+      },
+      {
+       "id": "v3",
+       "k": "stack",
+       "x": 700,
+       "y": 560,
+       "w": 180,
+       "rows": [
+        {
+         "t": "app",
+         "c": "blue"
+        },
+        {
+         "t": "full OS",
+         "c": "red",
+         "h": 150
+        }
+       ]
+      },
+      {
+       "id": "hb1",
+       "k": "hand",
+       "x": 500,
+       "y": 330,
+       "t": "heavy, slow to boot",
+       "size": 56
+      },
+      {
+       "id": "hw2",
+       "k": "block",
+       "x": 1420,
+       "y": 770,
+       "w": 640,
+       "h": 70,
+       "t": "hardware",
+       "c": "grey",
+       "fill": "solid",
+       "size": 32
+      },
+      {
+       "id": "os",
+       "k": "block",
+       "x": 1420,
+       "y": 680,
+       "w": 640,
+       "h": 70,
+       "t": "one shared OS",
+       "c": "teal",
+       "fill": "solid",
+       "size": 32
+      },
+      {
+       "id": "p1",
+       "k": "block",
+       "x": 1220,
+       "y": 560,
+       "w": 180,
+       "h": 110,
+       "t": "app",
+       "c": "blue",
+       "fill": "solid",
+       "size": 34
+      },
+      {
+       "id": "p2",
+       "k": "block",
+       "x": 1420,
+       "y": 560,
+       "w": 180,
+       "h": 110,
+       "t": "app",
+       "c": "blue",
+       "fill": "solid",
+       "size": 34
+      },
+      {
+       "id": "p3",
+       "k": "block",
+       "x": 1620,
+       "y": 560,
+       "w": 180,
+       "h": 110,
+       "t": "app",
+       "c": "blue",
+       "fill": "solid",
+       "size": 34
+      },
+      {
+       "id": "hb2",
+       "k": "hand",
+       "x": 1420,
+       "y": 400,
+       "t": "small, starts in seconds",
+       "size": 56,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Isn't that just a virtual machine? [p] Not quite.",
+       "show": [
+        "tl",
+        "tr"
+       ]
+      },
+      {
+       "say": "A virtual machine pretends to be a whole computer, with its own full operating system inside.",
+       "show": [
+        "hw1",
+        "v1",
+        "v2",
+        "v3"
+       ],
+       "cam": {
+        "x": 500,
+        "y": 540,
+        "z": 1.3
+       }
+      },
+      {
+       "say": "So it's heavy, and slow to boot.",
+       "show": [
+        "hb1"
+       ]
+      },
+      {
+       "say": "Containers share the host's operating system, and carry only the app and its parts.",
+       "show": [
+        "hw2",
+        "os",
+        "p1",
+        "p2",
+        "p3"
+       ],
+       "cam": {
+        "x": 960,
+        "y": 540,
+        "z": 1
+       }
+      },
+      {
+       "say": "That's why they're small, they start in seconds, and you can run lots of them on one machine. [pp]",
+       "show": [
+        "hb2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Kubernetes, the shift manager",
+   "tag": "KUBERNETES",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "backroom",
+     "els": [
+      {
+       "id": "s0",
+       "k": "server",
+       "x": 300,
+       "y": 500,
+       "s": 0.8
+      },
+      {
+       "id": "s1",
+       "k": "server",
+       "x": 630,
+       "y": 500,
+       "s": 0.8
+      },
+      {
+       "id": "s2",
+       "k": "server",
+       "x": 960,
+       "y": 500,
+       "s": 0.8
+      },
+      {
+       "id": "s3",
+       "k": "server",
+       "x": 1290,
+       "y": 500,
+       "s": 0.8
+      },
+      {
+       "id": "s4",
+       "k": "server",
+       "x": 1620,
+       "y": 500,
+       "s": 0.8
+      },
+      {
+       "id": "p1",
+       "k": "pod",
+       "x": 255,
+       "y": 330,
+       "size": 44
+      },
+      {
+       "id": "p2",
+       "k": "pod",
+       "x": 300,
+       "y": 330,
+       "size": 44
+      },
+      {
+       "id": "p3",
+       "k": "pod",
+       "x": 345,
+       "y": 330,
+       "size": 44
+      },
+      {
+       "id": "p4",
+       "k": "pod",
+       "x": 255,
+       "y": 270,
+       "size": 44
+      },
+      {
+       "id": "p5",
+       "k": "pod",
+       "x": 300,
+       "y": 270,
+       "size": 44
+      },
+      {
+       "id": "p6",
+       "k": "pod",
+       "x": 630,
+       "y": 330,
+       "size": 44
+      },
+      {
+       "id": "p7",
+       "k": "pod",
+       "x": 1245,
+       "y": 330,
+       "size": 44
+      },
+      {
+       "id": "p8",
+       "k": "pod",
+       "x": 1335,
+       "y": 330,
+       "size": 44
+      },
+      {
+       "id": "p9",
+       "k": "pod",
+       "x": 1620,
+       "y": 330,
+       "size": 44
+      },
+      {
+       "id": "q1",
+       "k": "chip",
+       "x": 480,
+       "y": 210,
+       "t": "which server?",
+       "c": "yellow"
+      },
+      {
+       "id": "q2",
+       "k": "chip",
+       "x": 960,
+       "y": 210,
+       "t": "who restarts it?",
+       "c": "yellow"
+      },
+      {
+       "id": "q3",
+       "k": "chip",
+       "x": 1400,
+       "y": 210,
+       "t": "who spreads the load?",
+       "c": "yellow"
+      },
+      {
+       "id": "meera",
+       "k": "person",
+       "x": 960,
+       "y": 760,
+       "s": 0.7,
+       "mood": "worried",
+       "prop": "phone",
+       "hairStyle": "bun",
+       "color": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Containers fixed, it works on my machine.",
+       "show": [
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+       ]
+      },
+      {
+       "say": "But sale night needs lots of copies, spread over lots of servers.",
+       "show": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8",
+        "p9"
+       ]
+      },
+      {
+       "say": "Now who decides which server runs which copy?",
+       "show": [
+        "q1"
+       ]
+      },
+      {
+       "say": "Who notices when one dies at three a.m., and starts a new one?",
+       "show": [
+        "q2"
+       ],
+       "set": {
+        "p8": {
+         "ghost": true
+        }
+       }
+      },
+      {
+       "say": "Who moves work off a server that's full?",
+       "show": [
+        "q3"
+       ],
+       "set": {
+        "s0": {
+         "state": "hot"
+        }
+       }
+      },
+      {
+       "say": "Doing that by hand is Meera's old night, all over again. [p] Just with more boxes. [p]",
+       "show": [
+        "meera"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "kitchen",
+     "els": [
+      {
+       "id": "own",
+       "k": "person",
+       "x": 300,
+       "y": 560,
+       "s": 0.85,
+       "color": "orange",
+       "hairStyle": "long",
+       "mood": "happy",
+       "label": "you (the owner)"
+      },
+      {
+       "id": "mgr",
+       "k": "person",
+       "x": 720,
+       "y": 560,
+       "s": 0.85,
+       "color": "teal",
+       "hairStyle": "bun",
+       "prop": "note",
+       "label": "Kubernetes"
+      },
+      {
+       "id": "note",
+       "k": "note",
+       "x": 510,
+       "y": 320,
+       "t": "keep 3 cooks on the grill",
+       "w": 300,
+       "h": 170,
+       "size": 44
+      },
+      {
+       "id": "c1",
+       "k": "person",
+       "x": 1080,
+       "y": 600,
+       "s": 0.7,
+       "prop": "chef",
+       "color": "white",
+       "seed": 1
+      },
+      {
+       "id": "c2",
+       "k": "person",
+       "x": 1330,
+       "y": 600,
+       "s": 0.7,
+       "prop": "chef",
+       "color": "white",
+       "seed": 2
+      },
+      {
+       "id": "c2b",
+       "k": "person",
+       "x": 1330,
+       "y": 600,
+       "s": 0.7,
+       "prop": "chef",
+       "color": "white",
+       "skin": "#8d5524",
+       "seed": 5
+      },
+      {
+       "id": "c3",
+       "k": "person",
+       "x": 1580,
+       "y": 600,
+       "s": 0.7,
+       "prop": "chef",
+       "color": "white",
+       "seed": 3
+      },
+      {
+       "id": "c4",
+       "k": "person",
+       "x": 1205,
+       "y": 560,
+       "s": 0.62,
+       "prop": "chef",
+       "color": "white",
+       "skin": "#c68642",
+       "seed": 4
+      },
+      {
+       "id": "c5",
+       "k": "person",
+       "x": 1455,
+       "y": 560,
+       "s": 0.62,
+       "prop": "chef",
+       "color": "white",
+       "skin": "#f1c27d",
+       "seed": 6
+      },
+      {
+       "id": "cnt",
+       "k": "counter",
+       "x": 1330,
+       "y": 700,
+       "w": 820
+      },
+      {
+       "id": "hd",
+       "k": "hand",
+       "x": 960,
+       "y": 120,
+       "t": "you say what you want, it keeps it true",
+       "size": 64,
+       "c": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "This is the job Kubernetes does. [p] Think of a restaurant.",
+       "show": [
+        "own",
+        "mgr",
+        "cnt",
+        "c1",
+        "c2",
+        "c3"
+       ]
+      },
+      {
+       "say": "The owner doesn't manage every cook, minute by minute."
+      },
+      {
+       "say": "She leaves a note for the shift manager. [p] Keep three cooks on the grill.",
+       "show": [
+        "note"
+       ]
+      },
+      {
+       "say": "If one goes home sick,",
+       "set": {
+        "c2": {
+         "gone": true
+        }
+       }
+      },
+      {
+       "say": "the manager calls in a replacement. [p] No phone call to the owner.",
+       "show": [
+        "c2b"
+       ],
+       "set": {
+        "mgr": {
+         "hot": true,
+         "hotR": 0
+        }
+       }
+      },
+      {
+       "say": "When the rush hits, she changes the note to five,",
+       "set": {
+        "note": {
+         "t": "keep 5 cooks on the grill"
+        },
+        "mgr": {
+         "hot": false
+        }
+       }
+      },
+      {
+       "say": "and the manager makes it happen.",
+       "show": [
+        "c4",
+        "c5"
+       ]
+      },
+      {
+       "say": "You're the owner. [p] Kubernetes is the shift manager. [p]",
+       "show": [
+        "hd"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "gW",
+       "k": "group",
+       "x": 420,
+       "y": 520,
+       "w": 520,
+       "h": 400,
+       "t": "WANTED",
+       "c": "orange"
+      },
+      {
+       "id": "w1",
+       "k": "pod",
+       "x": 300,
+       "y": 520,
+       "c": "orange",
+       "size": 90
+      },
+      {
+       "id": "w2",
+       "k": "pod",
+       "x": 420,
+       "y": 520,
+       "c": "orange",
+       "size": 90
+      },
+      {
+       "id": "w3",
+       "k": "pod",
+       "x": 540,
+       "y": 520,
+       "c": "orange",
+       "size": 90
+      },
+      {
+       "id": "gR",
+       "k": "group",
+       "x": 1500,
+       "y": 520,
+       "w": 520,
+       "h": 400,
+       "t": "RUNNING",
+       "c": "teal"
+      },
+      {
+       "id": "r1",
+       "k": "pod",
+       "x": 1380,
+       "y": 520,
+       "size": 90
+      },
+      {
+       "id": "r2",
+       "k": "pod",
+       "x": 1500,
+       "y": 520,
+       "size": 90
+      },
+      {
+       "id": "r3",
+       "k": "pod",
+       "x": 1620,
+       "y": 520,
+       "size": 90
+      },
+      {
+       "id": "lp",
+       "k": "loop",
+       "x": 960,
+       "y": 520,
+       "r": 150,
+       "t": "watch",
+       "sub": "compare · fix"
+      },
+      {
+       "id": "a1",
+       "k": "arrow",
+       "x": 690,
+       "y": 520,
+       "x2": 790,
+       "y2": 520,
+       "c": "grey"
+      },
+      {
+       "id": "a2",
+       "k": "arrow",
+       "x": 1130,
+       "y": 520,
+       "x2": 1230,
+       "y2": 520,
+       "c": "grey"
+      },
+      {
+       "id": "hd",
+       "k": "hand",
+       "x": 960,
+       "y": 860,
+       "t": "desired state",
+       "size": 80
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's the one idea to take away from today.",
+       "show": [
+        "gW",
+        "gR"
+       ]
+      },
+      {
+       "say": "You write down what you want. [p] Three copies of Kartly's web app.",
+       "show": [
+        "w1",
+        "w2",
+        "w3"
+       ]
+      },
+      {
+       "say": "Kubernetes keeps looking at what's actually running.",
+       "show": [
+        "r1",
+        "r2",
+        "r3",
+        "lp",
+        "a1",
+        "a2"
+       ]
+      },
+      {
+       "say": "If what's running doesn't match what you wanted,",
+       "set": {
+        "r3": {
+         "ghost": true
+        }
+       }
+      },
+      {
+       "say": "it fixes the difference. [p] Again and again. [p] Forever.",
+       "set": {
+        "r3": {
+         "ghost": false,
+         "hot": true,
+         "hotR": 70
+        }
+       }
+      },
+      {
+       "say": "Engineers call this, the desired state.",
+       "show": [
+        "hd"
+       ],
+       "set": {
+        "r3": {
+         "hot": false
+        }
+       }
+      },
+      {
+       "say": "It's why Kubernetes can heal itself, while you sleep. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "ttl",
+       "k": "txt",
+       "x": 960,
+       "y": 100,
+       "t": "A cluster",
+       "size": 54
+      },
+      {
+       "id": "cp",
+       "k": "block",
+       "x": 820,
+       "y": 250,
+       "w": 640,
+       "h": 150,
+       "t": "control plane",
+       "sub": "the brain",
+       "c": "purple",
+       "fill": "solid",
+       "size": 48
+      },
+      {
+       "id": "k1",
+       "k": "chip",
+       "x": 1500,
+       "y": 180,
+       "t": "takes your requests",
+       "c": "purple",
+       "size": 26
+      },
+      {
+       "id": "k2",
+       "k": "chip",
+       "x": 1500,
+       "y": 250,
+       "t": "remembers what you want",
+       "c": "purple",
+       "size": 26
+      },
+      {
+       "id": "k3",
+       "k": "chip",
+       "x": 1500,
+       "y": 320,
+       "t": "decides where things run",
+       "c": "purple",
+       "size": 26
+      },
+      {
+       "id": "ar1",
+       "k": "arrow",
+       "x": 700,
+       "y": 340,
+       "x2": 560,
+       "y2": 490,
+       "c": "grey"
+      },
+      {
+       "id": "ar2",
+       "k": "arrow",
+       "x": 940,
+       "y": 340,
+       "x2": 1360,
+       "y2": 490,
+       "c": "grey"
+      },
+      {
+       "id": "wk1",
+       "k": "group",
+       "x": 560,
+       "y": 690,
+       "w": 640,
+       "h": 340,
+       "t": "WORKER 1",
+       "c": "blue"
+      },
+      {
+       "id": "wk2",
+       "k": "group",
+       "x": 1360,
+       "y": 690,
+       "w": 640,
+       "h": 340,
+       "t": "WORKER 2",
+       "c": "blue"
+      },
+      {
+       "id": "p1",
+       "k": "pod",
+       "x": 480,
+       "y": 700,
+       "label": "pod"
+      },
+      {
+       "id": "p2",
+       "k": "pod",
+       "x": 640,
+       "y": 700,
+       "label": "pod"
+      },
+      {
+       "id": "p3",
+       "k": "pod",
+       "x": 1360,
+       "y": 700,
+       "label": "pod"
+      }
+     ],
+     "lines": [
+      {
+       "say": "A group of machines run by Kubernetes is called a cluster.",
+       "show": [
+        "ttl"
+       ]
+      },
+      {
+       "say": "At the top is the control plane. [p] The brain.",
+       "show": [
+        "cp"
+       ]
+      },
+      {
+       "say": "It takes your requests, remembers what you asked for, and decides where things should run.",
+       "show": [
+        "k1",
+        "k2",
+        "k3"
+       ]
+      },
+      {
+       "say": "Below are the worker machines, where your apps actually run.",
+       "show": [
+        "ar1",
+        "ar2",
+        "wk1",
+        "wk2"
+       ]
+      },
+      {
+       "say": "Kubernetes doesn't run containers on their own. [p] It wraps them in a pod. [p] The smallest thing it manages.",
+       "show": [
+        "p1",
+        "p2",
+        "p3"
+       ],
+       "cam": {
+        "x": 600,
+        "y": 680,
+        "z": 1.5
+       }
+      },
+      {
+       "say": "We'll open up the brain properly in episode four. [pp]",
+       "cam": {
+        "x": 960,
+        "y": 540,
+        "z": 1
+       },
+       "set": {
+        "cp": {
+         "hot": true,
+         "hotR": 0
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A real cluster heals itself",
+   "tag": "LIVE",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "A ==real== cluster",
+     "terminal": {
+      "title": "real output · kind cluster · Kubernetes v1.37",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl get nodes",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME                   STATUS   ROLES           VERSION",
+        "kind": "dim",
+        "at": 0,
+        "d": 20
+       },
+       {
+        "t": "kartly-control-plane   Ready    control-plane   v1.37.0",
+        "kind": "ok",
+        "at": 0,
+        "d": 24
+       },
+       {
+        "t": "kartly-worker          Ready    <none>          v1.37.0",
+        "kind": "ok",
+        "at": 0,
+        "d": 26
+       },
+       {
+        "t": "kartly-worker2         Ready    <none>          v1.37.0",
+        "kind": "ok",
+        "at": 0,
+        "d": 28
+       },
+       {
+        "t": "kubectl create deployment kartly-web --image=nginx:1.29 --replicas=3",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/kartly-web created",
+        "kind": "ok",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pods -o wide",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "NAME                         STATUS   AGE  NODE",
+        "kind": "dim",
+        "at": 2,
+        "d": 20
+       },
+       {
+        "t": "kartly-web-859c45576-hqn24   Running  4s   kartly-worker2",
+        "kind": "ok",
+        "at": 2,
+        "d": 24
+       },
+       {
+        "t": "kartly-web-859c45576-nkmdd   Running  4s   kartly-worker2",
+        "kind": "ok",
+        "at": 2,
+        "d": 26
+       },
+       {
+        "t": "kartly-web-859c45576-rd54x   Running  4s   kartly-worker",
+        "kind": "ok",
+        "at": 2,
+        "d": 28
+       },
+       {
+        "t": "# some columns hidden to fit",
+        "kind": "dim",
+        "at": 2,
+        "d": 30
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Enough pictures. [p] Let's see a real one. [p] This is a three machine cluster, running Kubernetes one point three seven. [p] One control plane, two workers, all ready."
+      },
+      {
+       "say": "Now I'll tell it what I want. [p] A deployment called kartly web. [p] Three copies."
+      },
+      {
+       "say": "Four seconds later, three pods are running. [p] And notice, Kubernetes spread them across both workers, on its own. [p] I never said which machine. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Kill a pod, ==watch it heal==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl delete pod kartly-web-859c45576-hqn24 --wait=false",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "pod \"kartly-web-859c45576-hqn24\" deleted from default namespace",
+        "kind": "out",
+        "at": 0,
+        "d": 46
+       },
+       {
+        "t": "kubectl get pods",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME                         READY  STATUS       AGE",
+        "kind": "dim",
+        "at": 1,
+        "d": 14
+       },
+       {
+        "t": "kartly-web-859c45576-7lw5b   1/1    Running      1s",
+        "kind": "ok",
+        "at": 1,
+        "d": 18
+       },
+       {
+        "t": "kartly-web-859c45576-hqn24   1/1    Terminating  5s",
+        "kind": "err",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "kartly-web-859c45576-nkmdd   1/1    Running      5s",
+        "kind": "out",
+        "at": 1,
+        "d": 22
+       },
+       {
+        "t": "kartly-web-859c45576-rd54x   1/1    Running      5s",
+        "kind": "out",
+        "at": 1,
+        "d": 24
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1080,
+       "y": 400,
+       "text": "brand new, 1 second old",
+       "size": 60
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the fun part. [p] I'll delete one of these pods. [p] Like a server crashing at three a.m."
+      },
+      {
+       "say": "And look. [p] The old one is still shutting down, and a brand new one is already running. [p] It's one second old.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "Nobody restarted anything. [p] I wanted three, there were two, so Kubernetes fixed it. [p] That's the loop from a minute ago, happening for real. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Rush hour: ==scale to 5==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl scale deployment kartly-web --replicas=5",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/kartly-web scaled",
+        "kind": "ok",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl get deployment kartly-web",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME         READY   UP-TO-DATE   AVAILABLE",
+        "kind": "dim",
+        "at": 1,
+        "d": 26
+       },
+       {
+        "t": "kartly-web   5/5     5            5",
+        "kind": "ok",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "kubectl get pods",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "kartly-web-859c45576-5qv7t   1/1   Running   1s",
+        "kind": "ok",
+        "at": 2,
+        "d": 14
+       },
+       {
+        "t": "kartly-web-859c45576-7lw5b   1/1   Running   5s",
+        "kind": "out",
+        "at": 2,
+        "d": 16
+       },
+       {
+        "t": "kartly-web-859c45576-nkmdd   1/1   Running   9s",
+        "kind": "out",
+        "at": 2,
+        "d": 18
+       },
+       {
+        "t": "kartly-web-859c45576-rd54x   1/1   Running   9s",
+        "kind": "out",
+        "at": 2,
+        "d": 20
+       },
+       {
+        "t": "kartly-web-859c45576-tfmbx   1/1   Running   1s",
+        "kind": "ok",
+        "at": 2,
+        "d": 22
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "And when the sale traffic comes, I just change the note. [p] Five copies, please."
+      },
+      {
+       "say": "One command, and a moment later, we have five out of five ready."
+      },
+      {
+       "say": "Two new pods, one second old. [p] That's Meera's whole terrible night, replaced by one line. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The honest part, and what's next",
+   "tag": "NEXT",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xmistakes",
+     "title": "What Kubernetes ==won't== do",
+     "cards": [
+      {
+       "k": "HONEST PART 1",
+       "t": "It ==won't fix== broken code. A crashing app just crashes again."
+      },
+      {
+       "k": "HONEST PART 2",
+       "t": "One small app? You ==may not need it== yet."
+      }
+     ],
+     "lines": [
+      {
+       "say": "Let me be honest about two things, because most tutorials won't be.",
+       "reveal": 0
+      },
+      {
+       "say": "Kubernetes won't fix broken code. [p] If your app crashes, it'll just restart it, and it'll crash again. [p] We'll debug exactly that, in episode five.",
+       "reveal": 1
+      },
+      {
+       "say": "And if you run one small app, you may not need Kubernetes yet. [p] It earns its keep when you have many services that must stay up. [pp]",
+       "reveal": 2
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "night",
+     "initial": [
+      "ttl"
+     ],
+     "els": [
+      {
+       "id": "ttl",
+       "k": "hand",
+       "x": 960,
+       "y": 130,
+       "t": "SALE NIGHT · TAKE TWO",
+       "size": 80,
+       "c": "teal"
+      },
+      {
+       "id": "crowd",
+       "k": "crowd",
+       "x": 260,
+       "y": 650,
+       "n": 4,
+       "phones": true,
+       "s": 0.85
+      },
+      {
+       "id": "phone",
+       "k": "phone",
+       "x": 600,
+       "y": 560
+      },
+      {
+       "id": "arr",
+       "k": "arrow",
+       "x": 700,
+       "y": 560,
+       "x2": 880,
+       "y2": 560,
+       "c": "orange",
+       "flow": true
+      },
+      {
+       "id": "clu",
+       "k": "group",
+       "x": 1150,
+       "y": 560,
+       "w": 520,
+       "h": 360,
+       "t": "KARTLY CLUSTER",
+       "c": "teal"
+      },
+      {
+       "id": "k0",
+       "k": "pod",
+       "x": 1010,
+       "y": 560,
+       "size": 58
+      },
+      {
+       "id": "k1",
+       "k": "pod",
+       "x": 1080,
+       "y": 560,
+       "size": 58
+      },
+      {
+       "id": "k2",
+       "k": "pod",
+       "x": 1150,
+       "y": 560,
+       "size": 58
+      },
+      {
+       "id": "k3",
+       "k": "pod",
+       "x": 1220,
+       "y": 560,
+       "size": 58
+      },
+      {
+       "id": "k4",
+       "k": "pod",
+       "x": 1290,
+       "y": 560,
+       "size": 58
+      },
+      {
+       "id": "meera",
+       "k": "person",
+       "x": 1650,
+       "y": 600,
+       "s": 0.9,
+       "mood": "sleep",
+       "hairStyle": "bun",
+       "color": "teal",
+       "label": "Meera, asleep"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Same sale. [p] Same crowd. [p] And this time, Meera sleeps through it.",
+       "show": [
+        "crowd",
+        "phone",
+        "arr",
+        "clu",
+        "meera",
+        "k0",
+        "k1",
+        "k2",
+        "k3",
+        "k4"
+       ]
+      },
+      {
+       "say": "One copy drops,",
+       "set": {
+        "k2": {
+         "ghost": true
+        }
+       }
+      },
+      {
+       "say": "and a new one is already there.",
+       "set": {
+        "k2": {
+         "ghost": false,
+         "hot": true,
+         "hotR": 50
+        }
+       }
+      },
+      {
+       "say": "Next episode, we build Kartly's own container from scratch, and make it small and safe. [p] Which almost nobody teaches. [p]",
+       "set": {
+        "k2": {
+         "hot": false
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "What breaks first at your company on a busy day?\nHave you ever said “it works on my machine”?",
+       "size": 60
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe: the whole Kubernetes series is coming"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go, tell me in the comments. [p] What breaks first at your company on a busy day? [p] And have you ever said, it works on my machine?",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "If this made Kubernetes click, subscribe. [p] The whole series is coming. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
