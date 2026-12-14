@@ -4,7 +4,7 @@
 // Both read the same spec: els = [{id, k: kind, x, y, s, ...props}], initial = [ids],
 // and line cues: show: [ids], set: {id: {prop: value}} (x, y, s, value animate), cam: {x, y, z}.
 import React from "react";
-import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easing } from "remotion";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easing, staticFile } from "remotion";
 
 const FONT = '"Schibsted Grotesk", system-ui, sans-serif';
 const MONO = '"JetBrains Mono", "DejaVu Sans Mono", monospace';
@@ -453,7 +453,58 @@ const Truck = ({ e }) => {
   );
 };
 
-const KINDS = { truck: Truck, person: Person, crowd: Crowd, server: Server, phone: Phone, laptop: Laptop, meter: Meter, clock: Clock, block: Block, chip: Chip, container: Container, cargo: Cargo, ship: Ship, crane: Crane, cutter: Cutter, cookie: Cookie, note: Note, loop: Loop, pod: Pod, group: Group, arrow: Arrow, hand: Hand, txt: Txt, mark: Mark, bubble: Bubble, counter: Counter, stack: Stack };
+
+/* ---------- Flow look: real Kubernetes icons, thin wires, moving requests ---------- */
+const STATE = { ready: "#16a34a", warming: "#f59e0b", fail: "#dc2626", off: "#94a3b8" };
+const Icon = ({ e, f }) => {
+  const sz = e.size || 150;
+  const st = e.state ? STATE[e.state] : null;
+  const pulse = e.state === "warming" ? 0.5 + 0.5 * Math.sin(f / 5) : 1;
+  return (
+    <g opacity={e.state === "off" ? 0.35 : 1}>
+      {st ? <circle r={sz * 0.62} fill="none" stroke={st} strokeWidth="7" opacity={pulse} /> : null}
+      <image href={staticFile(`k8s/${e.icon}.svg`)} x={-sz / 2} y={-sz / 2} width={sz} height={sz} />
+      {e.t ? <text y={sz * 0.62 + 40} textAnchor="middle" fontFamily={FONT} fontWeight="800" fontSize={e.ts || 30} fill={INK}>{e.t}</text> : null}
+      {e.sub ? <text y={sz * 0.62 + 76} textAnchor="middle" fontFamily={MONO} fontWeight="600" fontSize={24} fill="#475569">{e.sub}</text> : null}
+      {e.badge ? (
+        <g transform={`translate(${sz * 0.5} ${-sz * 0.5})`}>
+          <rect x={-8} y={-26} width={String(e.badge).length * 17 + 28} height={44} rx={22} fill={st || "#0f172a"} />
+          <text x={6} y={6} fontFamily={MONO} fontWeight="800" fontSize={26} fill="#fff">{e.badge}</text>
+        </g>
+      ) : null}
+    </g>
+  );
+};
+const Wire = ({ e, f, at }) => {
+  const t = p(f - at, 0, 16);
+  const x2 = e.x2 - e.x, y2 = e.y2 - e.y;
+  const L = Math.hypot(x2, y2);
+  const col = e.on ? (e.c ? c(e.c) : "#334155") : "#cbd5e1";
+  const n = e.n || 3, speed = e.speed || 40;
+  const dots = e.on ? Array.from({ length: n }, (_, i) => (f / speed + i / n) % 1) : [];
+  const ang = (Math.atan2(y2, x2) * 180) / Math.PI;
+  return (
+    <g>
+      <line x1={0} y1={0} x2={x2 * t} y2={y2 * t} stroke={col} strokeWidth={e.w || 6} strokeLinecap="round" strokeDasharray={e.dashed ? "14 14" : "none"} />
+      {t > 0.95 && !e.noHead ? <path d="M-20 -13 L4 0 L-20 13 Z" fill={col} transform={`translate(${x2} ${y2}) rotate(${ang})`} /> : null}
+      {t > 0.95 ? dots.map((u, i) => (
+        <rect key={i} x={x2 * u - 11} y={y2 * u - 11} width={22} height={22} rx={6} fill={c(e.dot || "orange")} transform={`rotate(${ang} ${x2 * u} ${y2 * u})`} />
+      )) : null}
+      {e.t && t > 0.9 ? <g transform={`translate(${x2 / 2 + (e.tx || 0)} ${y2 / 2 + (e.ty ?? -30)})`}><rect x={-(String(e.t).length * 8.6 + 16)} y={-22} width={String(e.t).length * 17.2 + 32} height={38} rx={10} fill="#fff" stroke="#e2e8f0" strokeWidth="2" /><text y={6} textAnchor="middle" fontFamily={MONO} fontWeight="700" fontSize={24} fill={e.on ? col : "#64748b"}>{e.t}</text></g> : null}
+    </g>
+  );
+};
+const Zone = ({ e }) => {
+  const w = e.w || 500, h = e.h || 300, col = c(e.c || "blue");
+  return (
+    <g>
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={22} fill={`${col}0d`} stroke={`${col}66`} strokeWidth="3" />
+      {e.t ? <text x={-w / 2 + 26} y={-h / 2 + 44} fontFamily={FONT} fontWeight="800" fontSize={28} fill={col}>{e.t}</text> : null}
+    </g>
+  );
+};
+
+const KINDS = { icon: Icon, wire: Wire, zone: Zone,  truck: Truck, person: Person, crowd: Crowd, server: Server, phone: Phone, laptop: Laptop, meter: Meter, clock: Clock, block: Block, chip: Chip, container: Container, cargo: Cargo, ship: Ship, crane: Crane, cutter: Cutter, cookie: Cookie, note: Note, loop: Loop, pod: Pod, group: Group, arrow: Arrow, hand: Hand, txt: Txt, mark: Mark, bubble: Bubble, counter: Counter, stack: Stack };
 
 /* ---------- sets ---------- */
 const Stars = () => Array.from({ length: 60 }, (_, i) => { const x = (i * 337) % 1920, y = (i * 191) % 560; return <circle key={i} cx={x} cy={y} r={(i % 3) + 1} fill="#fff" opacity={0.35 + (i % 4) * 0.12} />; });
@@ -465,6 +516,11 @@ const Skyline = ({ lit = 1 }) => (
   </g>
 );
 const SetBg = ({ bg, f }) => {
+  if (bg === "flow") return (
+    <AbsoluteFill style={{ background: "#ffffff" }}>
+      <AbsoluteFill style={{ backgroundImage: "radial-gradient(rgba(15,23,42,.07) 1.5px, transparent 1.5px)", backgroundSize: "36px 36px" }} />
+    </AbsoluteFill>
+  );
   if (bg === "paper") return (
     <AbsoluteFill style={{ background: "#f6f1e7" }}>
       <AbsoluteFill style={{ backgroundImage: "radial-gradient(rgba(17,24,39,.10) 1.6px, transparent 1.6px)", backgroundSize: "40px 40px" }} />
@@ -553,8 +609,8 @@ const SetBg = ({ bg, f }) => {
 const World = ({ s, look }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const paper = look === "diagram";
-  const bg = s.bg || (paper ? "paper" : "night");
+  const paper = look === "diagram" || look === "flow";
+  const bg = s.bg || (look === "flow" ? "flow" : paper ? "paper" : "night");
   const cam = camAt(s, f);
   const drift = paper ? 1 : 1 + 0.025 * (f / Math.max(1, s.frames));
   const z = cam.z * drift;
@@ -571,7 +627,7 @@ const World = ({ s, look }) => {
               const e = propsAt(s, el, f);
               const Kind = KINDS[e.k];
               if (!Kind) return null;
-              const k = el.k === "arrow" ? 1 : spring({ frame: f - at, fps, config: { damping: 14, mass: 0.7 } });
+              const k = el.k === "arrow" || el.k === "wire" || el.k === "zone" ? 1 : spring({ frame: f - at, fps, config: { damping: 14, mass: 0.7 } });
               const gone = e.gone ? 1 - p(e._since ?? 0, 0, 12) : 1;
               if (gone <= 0) return null;
               const sh = e.shake ? Math.sin(f * 2.1) * 7 : 0;
@@ -595,4 +651,10 @@ const World = ({ s, look }) => {
 
 const XStory = ({ s }) => <World s={s} look="story" />;
 const XDiagram = ({ s }) => <World s={s} look="diagram" />;
-export const WSHOTS = { xstory: XStory, xdiagram: XDiagram };
+const XFlow = ({ s }) => (
+  <>
+    <World s={s} look="flow" />
+    {s.heading ? <div style={{ position: "absolute", left: 80, top: 56, fontFamily: FONT, fontWeight: 900, fontSize: 54, color: INK }}>{s.heading}</div> : null}
+  </>
+);
+export const WSHOTS = { xstory: XStory, xdiagram: XDiagram, xflow: XFlow };

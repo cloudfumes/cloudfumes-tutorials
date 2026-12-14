@@ -1,0 +1,2 @@
+Kubernetes icons from github.com/kubernetes/community/tree/master/icons
+Licensed Apache-2.0 or CC-BY-4.0. Kubernetes is a trademark of The Linux Foundation.

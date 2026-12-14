@@ -1,0 +1,250 @@
+{
+ "slug": "flow-style-test-readiness",
+ "title": "Flow style test",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "FLOW TEST"
+ ],
+ "chapters": [
+  {
+   "label": "Flow style test",
+   "tag": "FLOW TEST",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Readiness: who gets traffic?",
+     "els": [
+      {
+       "id": "zone",
+       "k": "zone",
+       "x": 1180,
+       "y": 560,
+       "w": 560,
+       "h": 760,
+       "t": "Deployment: web",
+       "c": "blue"
+      },
+      {
+       "id": "user",
+       "k": "laptop",
+       "x": 190,
+       "y": 560,
+       "s": 0.8,
+       "screen": "ok"
+      },
+      {
+       "id": "ut",
+       "k": "txt",
+       "x": 190,
+       "y": 690,
+       "t": "customers",
+       "size": 30
+      },
+      {
+       "id": "svc",
+       "k": "icon",
+       "x": 600,
+       "y": 560,
+       "icon": "svc",
+       "size": 170,
+       "t": "Service: web",
+       "sub": "ClusterIP"
+      },
+      {
+       "id": "w0",
+       "k": "wire",
+       "x": 250,
+       "y": 560,
+       "x2": 500,
+       "y2": 560,
+       "on": true
+      },
+      {
+       "id": "p1",
+       "k": "icon",
+       "x": 1180,
+       "y": 330,
+       "icon": "pod",
+       "size": 140,
+       "state": "ready",
+       "badge": "200",
+       "t": "web-\u2026-b8sq6"
+      },
+      {
+       "id": "p2",
+       "k": "icon",
+       "x": 1180,
+       "y": 560,
+       "icon": "pod",
+       "size": 140,
+       "state": "ready",
+       "badge": "200",
+       "t": "web-\u2026-dlh6f"
+      },
+      {
+       "id": "p3",
+       "k": "icon",
+       "x": 1180,
+       "y": 790,
+       "icon": "pod",
+       "size": 140,
+       "state": "warming",
+       "badge": "503",
+       "t": "web-\u2026-fxhl2",
+       "sub": "warming up"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 690,
+       "y": 520,
+       "x2": 1090,
+       "y2": 350,
+       "on": true
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 700,
+       "y": 560,
+       "x2": 1090,
+       "y2": 560,
+       "on": true
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 690,
+       "y": 600,
+       "x2": 1090,
+       "y2": 770,
+       "on": false,
+       "dashed": true,
+       "t": "no traffic",
+       "tx": 20,
+       "ty": -10
+      },
+      {
+       "id": "kl",
+       "k": "icon",
+       "x": 1700,
+       "y": 790,
+       "icon": "kubelet",
+       "size": 150,
+       "t": "kubelet",
+       "sub": "every 2 seconds"
+      },
+      {
+       "id": "pr",
+       "k": "wire",
+       "x": 1610,
+       "y": 790,
+       "x2": 1270,
+       "y2": 790,
+       "on": true,
+       "c": "purple",
+       "dot": "purple",
+       "n": 1,
+       "speed": 60,
+       "dashed": true,
+       "t": "GET /ready",
+       "ty": -34
+      },
+      {
+       "id": "n1",
+       "k": "hand",
+       "x": 1180,
+       "y": 1010,
+       "t": "20 calls \u00b7 20 answered",
+       "size": 56,
+       "c": "teal",
+       "rot": -2
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's what really happens during a release. Customers call the Service,",
+       "show": [
+        "zone",
+        "user",
+        "ut",
+        "w0",
+        "svc"
+       ]
+      },
+      {
+       "say": "and the Service sends each call to a pod that's ready.",
+       "show": [
+        "p1",
+        "p2",
+        "w1",
+        "w2"
+       ]
+      },
+      {
+       "say": "Now a new pod starts. It's running, but it's still warming up.",
+       "show": [
+        "p3",
+        "w3"
+       ]
+      },
+      {
+       "say": "Every two seconds, the kubelet asks it one question. Are you ready? [p] Not yet. Five oh three.",
+       "show": [
+        "kl",
+        "pr"
+       ],
+       "cam": {
+        "x": 1360,
+        "y": 640,
+        "z": 1.18
+       }
+      },
+      {
+       "say": "So the Service sends it nothing. No customer ever reaches it.",
+       "cam": {
+        "x": 960,
+        "y": 560,
+        "z": 1
+       }
+      },
+      {
+       "say": "Fifteen seconds later, it answers: yes.",
+       "set": {
+        "p3": {
+         "state": "ready",
+         "badge": "200",
+         "sub": "ready"
+        },
+        "w3": {
+         "on": true,
+         "dashed": false,
+         "t": ""
+        }
+       }
+      },
+      {
+       "say": "Now it joins the list, and an old pod can leave. [p] Twenty calls. Twenty answered. [pp]",
+       "set": {
+        "p1": {
+         "state": "off",
+         "badge": ""
+        },
+        "w1": {
+         "on": false
+        }
+       },
+       "show": [
+        "n1"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
