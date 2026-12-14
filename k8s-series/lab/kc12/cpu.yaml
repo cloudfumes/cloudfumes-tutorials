@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cpu-demo
+  namespace: shop
+spec:
+  containers:
+  - name: web
+    image: kartly-health:1.0
+    imagePullPolicy: IfNotPresent
+    env:
+    - name: WARMUP_SECONDS
+      value: "0"
+    resizePolicy:
+    - resourceName: cpu
+      restartPolicy: NotRequired
+    resources:
+      requests:
+        cpu: 100m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
