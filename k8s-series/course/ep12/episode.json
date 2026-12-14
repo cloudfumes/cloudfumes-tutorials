@@ -1,0 +1,1278 @@
+{
+ "slug": "kubernetes-from-zero-12-probes-requests-limits",
+ "title": "Kubernetes from zero, episode 12: Health probes, requests and limits",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "PROBES",
+  "RESOURCES",
+  "CHEAT SHEET"
+ ],
+ "chapters": [
+  {
+   "label": "Running is not working",
+   "tag": "THE PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "ok",
+       "k": "chip",
+       "x": 420,
+       "y": 330,
+       "t": "all pods: Running",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1250,
+       "y": 520,
+       "state": "error"
+      },
+      {
+       "id": "sv",
+       "k": "server",
+       "x": 1600,
+       "y": 520,
+       "state": "hot"
+      },
+      {
+       "id": "sl",
+       "k": "hand",
+       "x": 1600,
+       "y": 780,
+       "t": "one app ate all the memory",
+       "size": 40,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes says every Kartly pod is Running.",
+       "show": [
+        "mee",
+        "arj",
+        "ok"
+       ]
+      },
+      {
+       "say": "But customers keep seeing errors, right after each release.",
+       "show": [
+        "ph"
+       ]
+      },
+      {
+       "say": "And last night, one app ate all the memory on a machine.",
+       "show": [
+        "sv",
+        "sl"
+       ]
+      },
+      {
+       "say": "Kubernetes only knows what we tell it. Today we tell it two things. When an app is really healthy, and how much it's allowed to use. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "==Health probes==, requests and limits",
+     "size": 100,
+     "sub": "Kubernetes from zero · Intermediate · Episode 12",
+     "chips": [
+      {
+       "t": "Readiness",
+       "icon": "R",
+       "color": "blue"
+      },
+      {
+       "t": "Liveness",
+       "icon": "L",
+       "color": "red"
+      },
+      {
+       "t": "Requests",
+       "icon": "Q",
+       "color": "teal"
+      },
+      {
+       "t": "Limits",
+       "icon": "!",
+       "color": "orange"
+      },
+      {
+       "t": "Resize",
+       "icon": "+",
+       "color": "purple"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode twelve.",
+       "lit": -1
+      },
+      {
+       "say": "Health probes, requests, and limits. [pp]",
+       "lit": 4
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Running, but ==20 out of 20 errors==",
+     "terminal": {
+      "title": "real output",
+      "size": 27,
+      "lines": [
+       {
+        "t": "kubectl apply -f web-noprobe.yaml        # warms up for 15 seconds",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/web created",
+        "kind": "out",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "kubectl get pods -n shop -l app=web",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME                   READY   STATUS    RESTARTS   AGE",
+        "kind": "dim",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "web-65589d6dcf-b8sq6   1/1     Running   0          4s",
+        "kind": "ok",
+        "at": 1,
+        "d": 32
+       },
+       {
+        "t": "web-65589d6dcf-dlh6f   1/1     Running   0          4s",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "web-65589d6dcf-dxg6q   1/1     Running   0          4s",
+        "kind": "ok",
+        "at": 1,
+        "d": 36
+       },
+       {
+        "t": "# 20 calls to http://web over 10 seconds, counted",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "     20 503 warming up",
+        "kind": "err",
+        "at": 2,
+        "d": 40
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1150,
+       "y": 760,
+       "text": "Running is not the same as ready",
+       "size": 54
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's Kartly's web app. Like many real apps, it needs about fifteen seconds to warm up. Loading products, connecting to the database."
+      },
+      {
+       "say": "Deploy it. Four seconds later: three pods, one of one ready, Running."
+      },
+      {
+       "say": "Now call it twenty times. [p] Twenty errors. Warming up.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "Kubernetes sent customers to pods that weren't ready, because nobody told it how to check. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Readiness and liveness probes",
+   "tag": "PROBES",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "doc",
+       "k": "person",
+       "x": 960,
+       "y": 300,
+       "s": 0.6,
+       "color": "teal",
+       "prop": "note"
+      },
+      {
+       "id": "dl",
+       "k": "txt",
+       "x": 960,
+       "y": 410,
+       "t": "the kubelet, every few seconds",
+       "size": 28
+      },
+      {
+       "id": "r",
+       "k": "block",
+       "x": 560,
+       "y": 600,
+       "w": 520,
+       "h": 160,
+       "t": "Readiness",
+       "sub": "can you take customers right now?",
+       "c": "blue",
+       "fill": "solid",
+       "size": 44,
+       "subSize": 24
+      },
+      {
+       "id": "l",
+       "k": "block",
+       "x": 1360,
+       "y": 600,
+       "w": 520,
+       "h": 160,
+       "t": "Liveness",
+       "sub": "are you alive at all?",
+       "c": "red",
+       "fill": "solid",
+       "size": 44,
+       "subSize": 24
+      },
+      {
+       "id": "rn",
+       "k": "chip",
+       "x": 560,
+       "y": 780,
+       "t": "no → off the Service's list, not restarted",
+       "c": "blue",
+       "size": 26
+      },
+      {
+       "id": "ln",
+       "k": "chip",
+       "x": 1360,
+       "y": 780,
+       "t": "no, 3 times in a row → restarted",
+       "c": "red",
+       "size": 26
+      },
+      {
+       "id": "st",
+       "k": "chip",
+       "x": 960,
+       "y": 900,
+       "t": "startup probe: holds both back for slow starters",
+       "c": "grey",
+       "size": 28
+      }
+     ],
+     "lines": [
+      {
+       "say": "A probe is a question the kubelet asks, every few seconds.",
+       "show": [
+        "doc",
+        "dl"
+       ]
+      },
+      {
+       "say": "The readiness probe asks: can you take customers, right now?",
+       "show": [
+        "r"
+       ]
+      },
+      {
+       "say": "If not, the pod is quietly taken off the Service's list. Nothing is restarted.",
+       "show": [
+        "rn"
+       ]
+      },
+      {
+       "say": "The liveness probe asks: are you alive at all?",
+       "show": [
+        "l"
+       ]
+      },
+      {
+       "say": "If it fails a few times in a row, the container is restarted.",
+       "show": [
+        "ln"
+       ]
+      },
+      {
+       "say": "And for apps that take minutes to start, a startup probe holds the other two back until it's up. [pp]",
+       "show": [
+        "st"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Adding ==the probes==",
+     "editor": {
+      "file": "web-probes.yaml (new lines, compacted)",
+      "size": 26,
+      "lines": [
+       {
+        "t": "        readinessProbe:",
+        "at": 0
+       },
+       {
+        "t": "          httpGet: { path: /ready, port: 3000 }",
+        "at": 0
+       },
+       {
+        "t": "          periodSeconds: 2",
+        "at": 0
+       },
+       {
+        "t": "        livenessProbe:",
+        "at": 0
+       },
+       {
+        "t": "          httpGet: { path: /healthz, port: 3000 }",
+        "at": 0
+       },
+       {
+        "t": "          periodSeconds: 3",
+        "at": 0
+       },
+       {
+        "t": "          timeoutSeconds: 1",
+        "at": 0
+       },
+       {
+        "t": "          failureThreshold: 3",
+        "at": 0
+       },
+       {
+        "t": "        resources:",
+        "at": 0
+       },
+       {
+        "t": "          requests:",
+        "at": 0
+       },
+       {
+        "t": "            cpu: 100m",
+        "at": 0
+       },
+       {
+        "t": "            memory: 64Mi",
+        "at": 0
+       },
+       {
+        "t": "          limits:",
+        "at": 0
+       },
+       {
+        "t": "            memory: 128Mi",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here are the new lines. A readiness probe, that calls slash ready every two seconds.",
+       "hl": [
+        0,
+        2
+       ]
+      },
+      {
+       "say": "A liveness probe, that calls slash healthz every three seconds, waits one second for an answer, and gives up after three failures in a row.",
+       "hl": [
+        3,
+        7
+       ]
+      },
+      {
+       "say": "And a resources section, which we'll come back to. [p]",
+       "hl": [
+        8,
+        13
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "20 out of 20 ==answered==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl apply -f web-probes.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/web configured",
+        "kind": "out",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "kubectl get pods -n shop -l app=web",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME                   READY   STATUS    RESTARTS   AGE",
+        "kind": "dim",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "web-65589d6dcf-b8sq6   1/1     Running   0          37s",
+        "kind": "out",
+        "at": 1,
+        "d": 32
+       },
+       {
+        "t": "web-65589d6dcf-dlh6f   1/1     Running   0          37s",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "web-65589d6dcf-dxg6q   1/1     Running   0          37s",
+        "kind": "out",
+        "at": 1,
+        "d": 36
+       },
+       {
+        "t": "web-65bc56c8b-fxhl2    0/1     Running   0          6s",
+        "kind": "err",
+        "at": 1,
+        "d": 38
+       },
+       {
+        "t": "# 20 calls to http://web during the rollout, counted",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "     20 200 open",
+        "kind": "ok",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pods -n shop -l app=web",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "web-65bc56c8b-bhg9p   1/1     Running   0          36s",
+        "kind": "ok",
+        "at": 3,
+        "d": 30
+       },
+       {
+        "t": "web-65bc56c8b-fxhl2   1/1     Running   0          53s",
+        "kind": "ok",
+        "at": 3,
+        "d": 32
+       },
+       {
+        "t": "web-65bc56c8b-t8d6r   1/1     Running   0          19s",
+        "kind": "ok",
+        "at": 3,
+        "d": 34
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1250,
+       "y": 380,
+       "text": "0/1 = not on the list yet",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Apply it."
+      },
+      {
+       "say": "The new pod is running, but look. Zero of one ready. It's warming up, so it's not on the Service's list yet, and the old pods keep serving.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "Twenty calls, during the whole rollout. Twenty answered. Zero errors."
+      },
+      {
+       "say": "And the rolling update waits for each new pod to be ready, before removing an old one. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "A stuck app ==gets restarted==",
+     "terminal": {
+      "title": "real output",
+      "size": 21,
+      "lines": [
+       {
+        "t": "kubectl exec -n shop web-65bc56c8b-bhg9p -- wget -qO- http://localhost:3000/hang",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "main loop stuck (simulated)",
+        "kind": "err",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pod web-65bc56c8b-bhg9p -n shop        # 20 seconds later",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME                  READY   STATUS    RESTARTS      AGE",
+        "kind": "dim",
+        "at": 1,
+        "d": 30
+       },
+       {
+        "t": "web-65bc56c8b-bhg9p   0/1     Running   1 (13s ago)   56s",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "kubectl get events -n shop --field-selector involvedObject.name=web-65bc56c8b-bhg9p",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "Unhealthy  Readiness probe failed: Get \"http://10.244.1.4:3000/ready\": … connection refused",
+        "kind": "out",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "Unhealthy  Readiness probe failed: HTTP probe failed with statuscode: 503",
+        "kind": "out",
+        "at": 2,
+        "d": 32
+       },
+       {
+        "t": "Unhealthy  Liveness probe failed: Get \"http://10.244.1.4:3000/healthz\": context deadline exceeded",
+        "kind": "err",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "Killing    Container web failed liveness probe, will be restarted",
+        "kind": "err",
+        "at": 2,
+        "d": 36
+       },
+       {
+        "t": "# events filtered and shortened to fit",
+        "kind": "dim",
+        "at": 2,
+        "d": 40
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now, a nastier failure. The app gets stuck. The process is still running, so a crash restart would never happen. But it answers nothing."
+      },
+      {
+       "say": "Twenty seconds later: one restart."
+      },
+      {
+       "say": "The events tell the story. The liveness probe timed out, three times, so the kubelet killed the container, and started a fresh one."
+      },
+      {
+       "say": "And notice the readiness failures. While it warmed up again, it was off the list. [p] Customers never saw the stuck pod. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xmistakes",
+     "title": "Probe mistakes ==that cause outages==",
+     "cards": [
+      {
+       "k": "MISTAKE 1",
+       "t": "A liveness probe that checks the ==database==. One database blip, and ==every pod restarts at once==."
+      },
+      {
+       "k": "MISTAKE 2",
+       "t": "Liveness ==too strict== for a slow start: killed before it's ever ready. Use a ==startup probe==."
+      }
+     ],
+     "lines": [
+      {
+       "say": "Two probe mistakes cause real outages. One. A liveness probe that checks the database. The database has a short blip, every pod fails liveness, and Kubernetes restarts your whole app at once. Liveness should only ask: is this process stuck?"
+      },
+      {
+       "say": "Two. A liveness probe that's too strict for a slow start, so the app is killed before it's ever ready. That's what the startup probe is for. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Requests and limits",
+   "tag": "RESOURCES",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xdiagram",
+     "els": [
+      {
+       "id": "node",
+       "k": "group",
+       "x": 620,
+       "y": 520,
+       "w": 760,
+       "h": 520,
+       "t": "NODE: 4 CPUs",
+       "c": "blue"
+      },
+      {
+       "id": "p1",
+       "k": "block",
+       "x": 440,
+       "y": 440,
+       "w": 260,
+       "h": 110,
+       "t": "request 100m",
+       "c": "teal",
+       "fill": "solid",
+       "size": 32
+      },
+      {
+       "id": "p2",
+       "k": "block",
+       "x": 800,
+       "y": 440,
+       "w": 260,
+       "h": 110,
+       "t": "request 100m",
+       "c": "teal",
+       "fill": "solid",
+       "size": 32
+      },
+      {
+       "id": "p3",
+       "k": "block",
+       "x": 440,
+       "y": 600,
+       "w": 260,
+       "h": 110,
+       "t": "request 100m",
+       "c": "teal",
+       "fill": "solid",
+       "size": 32
+      },
+      {
+       "id": "p4",
+       "k": "block",
+       "x": 800,
+       "y": 600,
+       "w": 260,
+       "h": 110,
+       "t": "request 100m",
+       "c": "teal",
+       "fill": "solid",
+       "size": 32
+      },
+      {
+       "id": "al",
+       "k": "hand",
+       "x": 620,
+       "y": 820,
+       "t": "reserved: 400m (10%) · 378Mi",
+       "size": 42
+      },
+      {
+       "id": "cpu",
+       "k": "block",
+       "x": 1460,
+       "y": 380,
+       "w": 520,
+       "h": 150,
+       "t": "over the CPU limit",
+       "sub": "slowed down",
+       "c": "orange",
+       "fill": "solid",
+       "size": 40,
+       "subSize": 28
+      },
+      {
+       "id": "mem",
+       "k": "block",
+       "x": 1460,
+       "y": 640,
+       "w": 520,
+       "h": 150,
+       "t": "over the memory limit",
+       "sub": "killed: OOMKilled",
+       "c": "red",
+       "fill": "solid",
+       "size": 40,
+       "subSize": 28
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, resources. A request is a reservation."
+      },
+      {
+       "say": "The scheduler adds up requests to decide where a pod fits. Like reserving seats on a bus.",
+       "show": [
+        "node",
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+       ]
+      },
+      {
+       "say": "Our worker has four hundred millicores, ten percent, already reserved.",
+       "show": [
+        "al"
+       ]
+      },
+      {
+       "say": "A limit is a ceiling. And here's the key difference. Go over the CPU limit, and you're slowed down.",
+       "show": [
+        "cpu"
+       ]
+      },
+      {
+       "say": "Go over the memory limit, and you're killed. [pp]",
+       "show": [
+        "mem"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The ==memory limit==",
+     "terminal": {
+      "title": "real output",
+      "size": 24,
+      "lines": [
+       {
+        "t": "kubectl top pods -n shop -l app=web",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME                  CPU(cores)   MEMORY(bytes)",
+        "kind": "dim",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "web-65bc56c8b-fxhl2   1m           11Mi",
+        "kind": "ok",
+        "at": 0,
+        "d": 32
+       },
+       {
+        "t": "web-65bc56c8b-t8d6r   1m           10Mi",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubectl exec -n shop web-65bc56c8b-fxhl2 -- wget -qO- http://localhost:3000/leak",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "leaking 20 MiB every 0.3s",
+        "kind": "err",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pod web-65bc56c8b-fxhl2 -n shop        # 8 seconds later",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "web-65bc56c8b-fxhl2   0/1     Running   1 (6s ago)   2m30s",
+        "kind": "ok",
+        "at": 2,
+        "d": 30
+       },
+       {
+        "t": "kubectl get pod web-65bc56c8b-fxhl2 -o jsonpath='{…lastState.terminated…}'",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "OOMKilled exit code 137",
+        "kind": "err",
+        "at": 3,
+        "d": 30
+       },
+       {
+        "t": "kubectl logs -n shop web-65bc56c8b-fxhl2 --previous | tail -3",
+        "kind": "cmd",
+        "at": 4,
+        "d": 0
+       },
+       {
+        "t": "holding 60 MiB",
+        "kind": "out",
+        "at": 4,
+        "d": 30
+       },
+       {
+        "t": "holding 80 MiB",
+        "kind": "out",
+        "at": 4,
+        "d": 32
+       },
+       {
+        "t": "holding 100 MiB",
+        "kind": "err",
+        "at": 4,
+        "d": 34
+       },
+       {
+        "t": "# some lines and columns trimmed to fit",
+        "kind": "dim",
+        "at": 4,
+        "d": 40
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1250,
+       "y": 560,
+       "text": "one leaky pod, not the whole machine",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Normally, each web pod uses about ten megabytes."
+      },
+      {
+       "say": "Now one of them starts leaking memory. Twenty megabytes every third of a second."
+      },
+      {
+       "say": "Eight seconds later, it was restarted."
+      },
+      {
+       "say": "The reason: O O M killed. Exit code one three seven."
+      },
+      {
+       "say": "Its last words: holding a hundred megabytes. It hit the one hundred and twenty eight megabyte limit, and was stopped. One leaky pod, instead of the whole machine. [p]",
+       "show": [
+        "n1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "CPU limit, and ==resize without a restart==",
+     "terminal": {
+      "title": "real output",
+      "size": 21,
+      "lines": [
+       {
+        "t": "kubectl apply -f cpu.yaml           # cpu-demo: request 100m, limit 200m",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "pod/cpu-demo created",
+        "kind": "out",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "kubectl exec -n shop cpu-demo -- wget -qO- http://localhost:3000/burn",
+        "kind": "cmd",
+        "at": 0,
+        "d": 60
+       },
+       {
+        "t": "burning CPU for 60s",
+        "kind": "err",
+        "at": 0,
+        "d": 90
+       },
+       {
+        "t": "kubectl top pod cpu-demo -n shop",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "cpu-demo   202m         11Mi",
+        "kind": "ok",
+        "at": 1,
+        "d": 40
+       },
+       {
+        "t": "kubectl patch pod cpu-demo -n shop --subresource resize --patch '{…\"requests\":{\"cpu\":\"500m\"},\"limits\":{\"cpu\":\"1\"}…}'",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "pod/cpu-demo patched",
+        "kind": "out",
+        "at": 2,
+        "d": 40
+       },
+       {
+        "t": "kubectl top pod cpu-demo -n shop",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "cpu-demo   401m         11Mi",
+        "kind": "ok",
+        "at": 3,
+        "d": 40
+       },
+       {
+        "t": "kubectl get pod cpu-demo -n shop",
+        "kind": "cmd",
+        "at": 3,
+        "d": 70
+       },
+       {
+        "t": "cpu-demo   1/1     Running   0          75s",
+        "kind": "ok",
+        "at": 3,
+        "d": 100
+       },
+       {
+        "t": "kubectl get pod cpu-demo -o jsonpath='{.status.containerStatuses[0].resources}'",
+        "kind": "cmd",
+        "at": 4,
+        "d": 0
+       },
+       {
+        "t": "{\"limits\":{\"cpu\":\"1\",\"memory\":\"128Mi\"},\"requests\":{\"cpu\":\"500m\",\"memory\":\"64Mi\"}}",
+        "kind": "ok",
+        "at": 4,
+        "d": 40
+       },
+       {
+        "t": "# patch shortened, headers hidden",
+        "kind": "dim",
+        "at": 4,
+        "d": 46
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "CPU is different. This pod has a limit of two hundred millicores, and tries to use as much as it can."
+      },
+      {
+       "say": "kubectl top: two hundred and two. Held at the ceiling. Slowed down, but not killed."
+      },
+      {
+       "say": "In older Kubernetes, raising that limit meant restarting the pod. Not anymore. One resize command,"
+      },
+      {
+       "say": "and the same pod is now using four hundred. [p] Restarts: zero."
+      },
+      {
+       "say": "The new values are live, on the running pod. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Who gets evicted first: ==QoS classes==",
+     "terminal": {
+      "title": "real output",
+      "size": 28,
+      "lines": [
+       {
+        "t": "kubectl get pods -n shop -o custom-columns=NAME:.metadata.name,QOS:.status.qosClass",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME                  QOS",
+        "kind": "dim",
+        "at": 0,
+        "d": 30
+       },
+       {
+        "t": "no-limits             BestEffort",
+        "kind": "err",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "web-65bc56c8b-t8d6r   Burstable",
+        "kind": "out",
+        "at": 0,
+        "d": 38
+       },
+       {
+        "t": "cpu-demo              Burstable",
+        "kind": "out",
+        "at": 0,
+        "d": 40
+       },
+       {
+        "t": "guaranteed            Guaranteed",
+        "kind": "ok",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "# rows reordered, some hidden",
+        "kind": "dim",
+        "at": 0,
+        "d": 50
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1200,
+       "y": 700,
+       "text": "memory runs short: BestEffort goes first",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Your choices also decide who gets evicted first, when a node runs short of memory."
+      },
+      {
+       "say": "No requests at all: best effort. First to go.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "Requests lower than limits: burstable."
+      },
+      {
+       "say": "Requests equal to limits: guaranteed. Last to go. For Kartly's database, that's the one you want. [p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Cheat sheet, and what's next",
+   "tag": "CHEAT SHEET",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xmistakes",
+     "title": "Cheat sheet, ==and on AWS==",
+     "cards": [
+      {
+       "k": "EVERY CONTAINER",
+       "t": "==Readiness== for traffic. ==Liveness== checks only the process. Real ==requests==. Always a ==memory limit==."
+      },
+      {
+       "k": "ON EKS",
+       "t": "Requests decide how many nodes ==Karpenter== or ==Auto Mode== buy. Honest requests, ==smaller bill==."
+      }
+     ],
+     "lines": [
+      {
+       "say": "Cheat sheet. Readiness on every app that takes traffic. Liveness that only checks the process itself. A startup probe for slow starters. Requests on every container, based on what kubectl top really shows. Always a memory limit. And CPU limits, with care."
+      },
+      {
+       "say": "And on E K S, requests decide how many nodes Karpenter, or Auto Mode, buy for you. Honest requests mean a smaller bill. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1300,
+       "y": 520
+      },
+      {
+       "id": "ok",
+       "k": "hand",
+       "x": 1300,
+       "y": 820,
+       "t": "release: 0 errors",
+       "size": 50,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Releases with zero errors. Stuck pods restarted. And one leaky app can't take down a machine.",
+       "show": [
+        "mee",
+        "arj",
+        "ph",
+        "ok"
+       ]
+      },
+      {
+       "say": "Next episode: autoscaling. Now that Kubernetes knows what each pod needs, it can add pods, and even machines, when the sale starts. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "Do your liveness probes check the database?\nEver been OOMKilled in production?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe for episode 13: autoscaling"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] Do your liveness probes check the database? [p] And have you ever been O O M killed, in production? [p] Tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, for episode thirteen. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
