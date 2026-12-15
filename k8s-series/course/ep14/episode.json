@@ -1,0 +1,1773 @@
+{
+ "slug": "kubernetes-from-zero-14-jobs-cronjobs-daemonsets",
+ "title": "Kubernetes from zero, episode 14: Jobs, CronJobs and DaemonSets",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "JOBS",
+  "CRONJOBS",
+  "DAEMONSETS",
+  "RULES"
+ ],
+ "chapters": [
+  {
+   "label": "The receipt that was sent five times",
+   "tag": "THE PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "shock"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 420,
+       "y": 330,
+       "t": "9:00 AM",
+       "color": "orange"
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1250,
+       "y": 520
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1518,
+       "y": 365,
+       "t": "Receipt #881",
+       "w": 270,
+       "h": 64,
+       "size": 34,
+       "rot": -3
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1482,
+       "y": 437,
+       "t": "Receipt #881",
+       "w": 270,
+       "h": 64,
+       "size": 34,
+       "rot": 3
+      },
+      {
+       "id": "n3",
+       "k": "note",
+       "x": 1518,
+       "y": 509,
+       "t": "Receipt #881",
+       "w": 270,
+       "h": 64,
+       "size": 34,
+       "rot": -2
+      },
+      {
+       "id": "n4",
+       "k": "note",
+       "x": 1482,
+       "y": 581,
+       "t": "Receipt #881",
+       "w": 270,
+       "h": 64,
+       "size": 34,
+       "rot": 3
+      },
+      {
+       "id": "n5",
+       "k": "note",
+       "x": 1518,
+       "y": 653,
+       "t": "Receipt #881",
+       "w": 270,
+       "h": 64,
+       "size": 34,
+       "rot": -3
+      },
+      {
+       "id": "sl",
+       "k": "hand",
+       "x": 1480,
+       "y": 840,
+       "t": "the same receipt, 5 times!",
+       "size": 52,
+       "c": "red"
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 900,
+       "y": 390,
+       "t": "But I only deployed it once!",
+       "w": 500,
+       "h": 120,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Monday, nine A M. Kartly's customers are complaining.",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "ph"
+       ]
+      },
+      {
+       "say": "They got the same receipt. Five times.",
+       "show": [
+        "n1",
+        "n2",
+        "n3",
+        "n4",
+        "n5",
+        "sl"
+       ]
+      },
+      {
+       "say": "Arjun checks his work. He wrote a small script that sends receipts, and deployed it, once.",
+       "show": [
+        "b1"
+       ]
+      },
+      {
+       "say": "Meera looks at it for three seconds. That's the problem, she says. You deployed it. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "==Jobs,== CronJobs and DaemonSets",
+     "size": 110,
+     "sub": "Kubernetes from zero · Intermediate · Episode 14",
+     "chips": [
+      {
+       "t": "Job",
+       "icon": "1",
+       "color": "blue"
+      },
+      {
+       "t": "Retries",
+       "icon": "R",
+       "color": "red"
+      },
+      {
+       "t": "CronJob",
+       "icon": "C",
+       "color": "orange"
+      },
+      {
+       "t": "Overlap",
+       "icon": "=",
+       "color": "purple"
+      },
+      {
+       "t": "DaemonSet",
+       "icon": "D",
+       "color": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode fourteen.",
+       "lit": -1
+      },
+      {
+       "say": "Jobs, cron jobs, and daemon sets. Work that isn't a web server. [pp]",
+       "lit": 4
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "One task, ==sent five times==",
+     "split": 900,
+     "editor": {
+      "file": "wrong.yaml (the important lines)",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kind: Deployment",
+        "at": 0
+       },
+       {
+        "t": "metadata: {name: send-receipts}",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  replicas: 1",
+        "at": 0
+       },
+       {
+        "t": "  …",
+        "at": 0
+       },
+       {
+        "t": "      containers:",
+        "at": 0
+       },
+       {
+        "t": "      - name: task",
+        "at": 0
+       },
+       {
+        "t": "        image: busybox:1.37",
+        "at": 0
+       },
+       {
+        "t": "        command: [\"sh\", \"-c\",",
+        "at": 0
+       },
+       {
+        "t": "          \"echo 120 receipts sent; sleep 3\"]",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 28,
+      "lines": [
+       {
+        "t": "kubectl get pods",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "# 25 seconds in",
+        "kind": "dim",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "Completed   2 (16s ago)",
+        "kind": "out",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "# 50 seconds in",
+        "kind": "dim",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "Running     3 (26s ago)",
+        "kind": "out",
+        "at": 1,
+        "d": 49
+       },
+       {
+        "t": "# 100 seconds in",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "Completed   4 (50s ago)",
+        "kind": "err",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "# STATUS and RESTARTS only,",
+        "kind": "dim",
+        "at": 2,
+        "d": 10
+       },
+       {
+        "t": "# other columns hidden",
+        "kind": "dim",
+        "at": 2,
+        "d": 15
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1060,
+       "y": 700,
+       "text": "1 start + 4 restarts = 5 runs",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's what he did. The script sends a hundred and twenty receipts, and exits. And it's inside a Deployment.",
+       "hl": [
+        0,
+        0
+       ]
+      },
+      {
+       "say": "Watch the pod. It completes. And Kubernetes starts it again. And again."
+      },
+      {
+       "say": "A hundred seconds in: four restarts. So the script has run five times.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "Nothing is broken here. A Deployment's promise is: keep this running, forever. When the script finishes, the Deployment sees a stopped container, and fixes it. [p] We need something with a different promise. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Jobs: run until done",
+   "tag": "JOBS",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Two different promises",
+     "els": [
+      {
+       "id": "d",
+       "k": "icon",
+       "x": 330,
+       "y": 330,
+       "icon": "deploy",
+       "size": 150,
+       "t": "Deployment",
+       "sub": "keep it running"
+      },
+      {
+       "id": "p1",
+       "k": "icon",
+       "x": 900,
+       "y": 330,
+       "icon": "pod",
+       "size": 130,
+       "state": "ready",
+       "t": "web server"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 450,
+       "y": 330,
+       "x2": 790,
+       "y2": 330,
+       "on": true,
+       "c": "blue",
+       "n": 1
+      },
+      {
+       "id": "l1",
+       "k": "loop",
+       "x": 1400,
+       "y": 330,
+       "r": 100,
+       "c": "orange",
+       "t": "stops?",
+       "sub": "restart",
+       "size": 32
+      },
+      {
+       "id": "w1b",
+       "k": "wire",
+       "x": 1000,
+       "y": 330,
+       "x2": 1280,
+       "y2": 330,
+       "on": true,
+       "c": "orange",
+       "n": 1
+      },
+      {
+       "id": "j",
+       "k": "icon",
+       "x": 330,
+       "y": 700,
+       "icon": "job",
+       "size": 150,
+       "t": "Job",
+       "sub": "run until done"
+      },
+      {
+       "id": "p2",
+       "k": "icon",
+       "x": 900,
+       "y": 700,
+       "icon": "pod",
+       "size": 130,
+       "state": "ready",
+       "t": "send receipts"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 450,
+       "y": 700,
+       "x2": 790,
+       "y2": 700,
+       "on": true,
+       "c": "teal",
+       "n": 1
+      },
+      {
+       "id": "m",
+       "k": "mark",
+       "x": 1400,
+       "y": 690,
+       "ok": true,
+       "s": 1.6
+      },
+      {
+       "id": "w2b",
+       "k": "wire",
+       "x": 1000,
+       "y": 700,
+       "x2": 1280,
+       "y2": 700,
+       "on": true,
+       "c": "teal",
+       "n": 1,
+       "t": "exit 0",
+       "ty": -34
+      },
+      {
+       "id": "t2",
+       "k": "txt",
+       "x": 1400,
+       "y": 830,
+       "t": "done, and stays done",
+       "size": 32
+      }
+     ],
+     "lines": [
+      {
+       "say": "A Deployment is for things that should never stop. A web server. An A P I.",
+       "show": [
+        "d",
+        "w1",
+        "p1"
+       ]
+      },
+      {
+       "say": "If it stops, that's a failure, so it's restarted.",
+       "show": [
+        "w1b",
+        "l1"
+       ]
+      },
+      {
+       "say": "A Job is for things that should finish. Run this, until it succeeds.",
+       "show": [
+        "j",
+        "w2",
+        "p2"
+       ]
+      },
+      {
+       "say": "When the container exits with zero, the Job is complete. And it stays complete. [pp]",
+       "show": [
+        "w2b",
+        "m",
+        "t2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The same script, ==as a Job==",
+     "split": 900,
+     "editor": {
+      "file": "job.yaml",
+      "size": 25,
+      "lines": [
+       {
+        "t": "apiVersion: batch/v1",
+        "at": 0
+       },
+       {
+        "t": "kind: Job",
+        "at": 0
+       },
+       {
+        "t": "metadata: {name: send-receipts}",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  backoffLimit: 3",
+        "at": 0
+       },
+       {
+        "t": "  template:",
+        "at": 0
+       },
+       {
+        "t": "    spec:",
+        "at": 0
+       },
+       {
+        "t": "      restartPolicy: Never",
+        "at": 0
+       },
+       {
+        "t": "      containers:",
+        "at": 0
+       },
+       {
+        "t": "      - name: task",
+        "at": 0
+       },
+       {
+        "t": "        image: busybox:1.37",
+        "at": 0
+       },
+       {
+        "t": "        command: [\"sh\", \"-c\",",
+        "at": 0
+       },
+       {
+        "t": "          \"echo 120 receipts sent; sleep 3\"]",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl get job send-receipts",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "STATUS     COMPLETIONS   DURATION",
+        "kind": "dim",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "Complete   1/1           6s",
+        "kind": "ok",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "kubectl logs job/send-receipts",
+        "kind": "cmd",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "120 receipts sent",
+        "kind": "out",
+        "at": 2,
+        "d": 78
+       },
+       {
+        "t": "# 45 seconds later",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "kubectl get pods",
+        "kind": "cmd",
+        "at": 3,
+        "d": 5
+       },
+       {
+        "t": "STATUS      RESTARTS   AGE",
+        "kind": "dim",
+        "at": 3,
+        "d": 39
+       },
+       {
+        "t": "Completed   0          59s",
+        "kind": "ok",
+        "at": 3,
+        "d": 44
+       },
+       {
+        "t": "# names, some columns hidden",
+        "kind": "dim",
+        "at": 3,
+        "d": 49
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1080,
+       "y": 740,
+       "text": "sent once",
+       "size": 60
+      }
+     ],
+     "lines": [
+      {
+       "say": "Same script. Same image. Only the kind changes, to Job.",
+       "hl": [
+        1,
+        1
+       ]
+      },
+      {
+       "say": "And a Job needs a restart policy of Never, or On Failure. Always isn't allowed, because this is meant to end.",
+       "hl": [
+        7,
+        7
+       ]
+      },
+      {
+       "say": "Run it. Complete. One of one, in six seconds. A hundred and twenty receipts sent."
+      },
+      {
+       "say": "Forty five seconds later. Still completed. Zero restarts. Sent once. [pp]",
+       "show": [
+        "n1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Bigger work: ==three at a time==",
+     "split": 720,
+     "editor": {
+      "file": "images.yaml (the new lines)",
+      "size": 28,
+      "lines": [
+       {
+        "t": "kind: Job",
+        "at": 0
+       },
+       {
+        "t": "metadata:",
+        "at": 0
+       },
+       {
+        "t": "  name: resize-images",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  completions: 6",
+        "at": 0
+       },
+       {
+        "t": "  parallelism: 3",
+        "at": 0
+       },
+       {
+        "t": "  completionMode: Indexed",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl get pods        # 6 seconds in",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "resize-images-0-d8bhm   Running",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "resize-images-1-svwgq   Running",
+        "kind": "out",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "resize-images-2-n9t55   Running",
+        "kind": "out",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "kubectl get pods        # 19 seconds in",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "resize-images-0-d8bhm   Completed",
+        "kind": "ok",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "resize-images-1-svwgq   Completed",
+        "kind": "ok",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "resize-images-2-n9t55   Completed",
+        "kind": "ok",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "resize-images-3-zkm28   Running",
+        "kind": "out",
+        "at": 2,
+        "d": 49
+       },
+       {
+        "t": "resize-images-4-5wps9   Running",
+        "kind": "out",
+        "at": 2,
+        "d": 54
+       },
+       {
+        "t": "resize-images-5-wmx7q   Running",
+        "kind": "out",
+        "at": 2,
+        "d": 59
+       },
+       {
+        "t": "kubectl get job resize-images",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "Complete   6/6   30s",
+        "kind": "ok",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "# some columns and headers hidden",
+        "kind": "dim",
+        "at": 3,
+        "d": 39
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Jobs can also split big work. Say, six batches of product photos to resize. Six completions, three at a time, and each pod gets its own number.",
+       "hl": [
+        4,
+        6
+       ]
+      },
+      {
+       "say": "Three pods start. Batch zero, one, and two."
+      },
+      {
+       "say": "When they finish, the next three start by themselves."
+      },
+      {
+       "say": "Six of six, in thirty seconds. Each pod reads its number, and takes its own batch. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "When a Job ==keeps failing==",
+     "split": 720,
+     "editor": {
+      "file": "fail.yaml (the important lines)",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kind: Job",
+        "at": 0
+       },
+       {
+        "t": "metadata: {name: charge-cards}",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  backoffLimit: 2",
+        "at": 0
+       },
+       {
+        "t": "  activeDeadlineSeconds: 300",
+        "at": 0
+       },
+       {
+        "t": "  ttlSecondsAfterFinished: 60",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl get pods",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "charge-cards-76s92   Error   34s",
+        "kind": "err",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "charge-cards-jnk6s   Error   23s",
+        "kind": "err",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "charge-cards-f6l4f   Error   3s",
+        "kind": "err",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "kubectl describe job charge-cards",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "BackoffLimitExceeded  Job has reached the",
+        "kind": "err",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "                      specified backoff limit",
+        "kind": "err",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "kubectl get job charge-cards   # 75 s later",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "Error from server (NotFound):",
+        "kind": "out",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "jobs.batch \"charge-cards\" not found",
+        "kind": "out",
+        "at": 3,
+        "d": 39
+       },
+       {
+        "t": "# columns and rows hidden, rows reordered",
+        "kind": "dim",
+        "at": 3,
+        "d": 44
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "What if it fails? This one tries to charge cards, and the payment gateway is down. We allow two retries.",
+       "hl": [
+        3,
+        3
+       ]
+      },
+      {
+       "say": "So, three attempts. And look at the gaps. About ten seconds, then twenty. Kubernetes waits longer each time."
+      },
+      {
+       "say": "Then it gives up, and marks the Job as failed. That's the event to alert on. If you don't set a limit, the default is six retries."
+      },
+      {
+       "say": "Two more useful lines. A deadline, so a stuck Job can't run forever. And a cleanup timer. A minute after it ended, the Job and its pods were gone. [pp]",
+       "hl": [
+        4,
+        5
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmistakes",
+     "title": "The rule that ==saves you==",
+     "cards": [
+      {
+       "k": "REMEMBER THIS",
+       "t": "A Job can ==run twice==. A retry, or a rare double start."
+      },
+      {
+       "k": "SO",
+       "t": "Make it ==safe to repeat==: check “already sent?” before you send."
+      }
+     ],
+     "lines": [
+      {
+       "say": "One rule, that matters more than any setting. A Job can run twice. It might fail halfway, and be retried. And the Kubernetes docs say it plainly: sometimes, the same program may be started twice.",
+       "reveal": 1
+      },
+      {
+       "say": "So make it safe to repeat. Before you send a receipt, or charge a card, check: did I already do this one? [p] Quick question for you. Could your nightly jobs run twice, without hurting anyone? Tell me in the comments. [pp]",
+       "reveal": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "CronJobs: schedules and overlaps",
+   "tag": "CRONJOBS",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "A CronJob is an alarm clock that creates Jobs",
+     "els": [
+      {
+       "id": "c",
+       "k": "icon",
+       "x": 300,
+       "y": 470,
+       "icon": "cronjob",
+       "size": 180,
+       "t": "CronJob",
+       "sub": "0 6 * * *"
+      },
+      {
+       "id": "j",
+       "k": "icon",
+       "x": 900,
+       "y": 470,
+       "icon": "job",
+       "size": 150,
+       "t": "Job",
+       "sub": "today's run"
+      },
+      {
+       "id": "p",
+       "k": "icon",
+       "x": 1480,
+       "y": 470,
+       "icon": "pod",
+       "size": 130,
+       "state": "ready",
+       "t": "sales report"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 420,
+       "y": 470,
+       "x2": 790,
+       "y2": 470,
+       "on": true,
+       "c": "orange",
+       "n": 1,
+       "t": "6:00 AM",
+       "ty": -38
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 1000,
+       "y": 470,
+       "x2": 1370,
+       "y2": 470,
+       "on": true,
+       "c": "teal",
+       "n": 1
+      },
+      {
+       "id": "f",
+       "k": "txt",
+       "x": 760,
+       "y": 780,
+       "t": "minute · hour · day of month · month · day of week",
+       "size": 36
+      },
+      {
+       "id": "tz",
+       "k": "chip",
+       "x": 760,
+       "y": 870,
+       "t": "timeZone: Asia/Kolkata",
+       "c": "purple",
+       "size": 32
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, work that repeats. Kartly wants a sales report, every morning at six.",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "A CronJob is just an alarm clock. When it rings, it creates a Job, and the Job creates a pod.",
+       "show": [
+        "w1",
+        "j",
+        "w2",
+        "p"
+       ]
+      },
+      {
+       "say": "The schedule has five fields. Minute, hour, day of the month, month, and day of the week. Zero, six, star star star, means six A M, every day.",
+       "show": [
+        "f"
+       ]
+      },
+      {
+       "say": "Six A M where? Always set the time zone. If you don't, you get whatever zone the control plane uses. [pp]",
+       "show": [
+        "tz"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "What if a run is ==still going?==",
+     "terminal": {
+      "title": "real output",
+      "size": 21,
+      "lines": [
+       {
+        "t": "# two CronJobs, every minute, each run takes 75 seconds. 75 seconds in:",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "kubectl get cronjob",
+        "kind": "cmd",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "NAME                 SCHEDULE      TIMEZONE       ACTIVE",
+        "kind": "dim",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "sales-report-allow   */1 * * * *   Asia/Kolkata   2         # Allow",
+        "kind": "err",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "sales-report         */1 * * * *   Asia/Kolkata   1         # Forbid",
+        "kind": "ok",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "kubectl describe cronjob sales-report        # events",
+        "kind": "cmd",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "JobAlreadyActive  Not starting job because prior execution is running",
+        "kind": "ok",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "                  and concurrency policy is Forbid",
+        "kind": "ok",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "kubectl get jobs        # 4 minutes in",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "sales-report-29955842         Complete",
+        "kind": "ok",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "sales-report-29955843         Complete",
+        "kind": "ok",
+        "at": 3,
+        "d": 39
+       },
+       {
+        "t": "sales-report-29955844         Running",
+        "kind": "ok",
+        "at": 3,
+        "d": 44
+       },
+       {
+        "t": "sales-report-allow-29955842   Complete",
+        "kind": "err",
+        "at": 3,
+        "d": 49
+       },
+       {
+        "t": "sales-report-allow-29955843   Complete",
+        "kind": "err",
+        "at": 3,
+        "d": 54
+       },
+       {
+        "t": "sales-report-allow-29955844   Complete",
+        "kind": "err",
+        "at": 3,
+        "d": 59
+       },
+       {
+        "t": "sales-report-allow-29955845   Running",
+        "kind": "err",
+        "at": 3,
+        "d": 64
+       },
+       {
+        "t": "# some columns and rows hidden, rows reordered",
+        "kind": "dim",
+        "at": 3,
+        "d": 69
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's the trap. What if one run is still going, when the alarm rings again? We tested it. A report every minute, that takes seventy five seconds."
+      },
+      {
+       "say": "By default, the policy is Allow. So now two reports run at the same time. If each one is slow because the database is busy, you just made it worse."
+      },
+      {
+       "say": "With Forbid, there's only ever one. The event says it. Not starting job, because prior execution is running."
+      },
+      {
+       "say": "The next one starts late, when the first is done. In four minutes: three runs, instead of four. For reports, and backups, that's usually what you want. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xtable",
+     "title": "concurrencyPolicy: ==pick one on purpose==",
+     "titleSize": 60,
+     "head": [
+      "",
+      "What it does",
+      "Good for"
+     ],
+     "colors": [
+      "grey",
+      "blue",
+      "teal"
+     ],
+     "colW": [
+      360,
+      760,
+      600
+     ],
+     "rows": [
+      [
+       "ALLOW (DEFAULT)",
+       "runs can overlap",
+       "short, independent tasks"
+      ],
+      [
+       "FORBID",
+       "no new run while one is active",
+       "reports, backups, syncs"
+      ],
+      [
+       "REPLACE",
+       "stops the old run, starts a new one",
+       "only the newest result matters"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "So, three choices. Allow, the default. Runs can overlap.",
+       "row": 1
+      },
+      {
+       "say": "Forbid. One at a time.",
+       "row": 2
+      },
+      {
+       "say": "And Replace. Stop the old one, and start fresh. [p]",
+       "row": 3
+      },
+      {
+       "say": "Two handy commands while you're here. Kubectl create job, from cron job, runs it right now, to test it. And setting suspend to true pauses the schedule, without deleting it. [pp]",
+       "row": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "DaemonSets: one pod per node",
+   "tag": "DAEMONSETS",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "DaemonSet: one pod on every node",
+     "els": [
+      {
+       "id": "d",
+       "k": "icon",
+       "x": 170,
+       "y": 440,
+       "icon": "ds",
+       "size": 160,
+       "t": "DaemonSet",
+       "sub": "log-agent"
+      },
+      {
+       "id": "z1",
+       "k": "zone",
+       "x": 620,
+       "y": 440,
+       "w": 380,
+       "h": 540,
+       "t": "Node 1",
+       "c": "blue"
+      },
+      {
+       "id": "z2",
+       "k": "zone",
+       "x": 1060,
+       "y": 440,
+       "w": 380,
+       "h": 540,
+       "t": "Node 2",
+       "c": "blue"
+      },
+      {
+       "id": "z3",
+       "k": "zone",
+       "x": 1500,
+       "y": 440,
+       "w": 380,
+       "h": 540,
+       "t": "Node 3 (new)",
+       "c": "green"
+      },
+      {
+       "id": "a1",
+       "k": "icon",
+       "x": 620,
+       "y": 340,
+       "icon": "pod",
+       "size": 110,
+       "t": "web"
+      },
+      {
+       "id": "a2",
+       "k": "icon",
+       "x": 1060,
+       "y": 340,
+       "icon": "pod",
+       "size": 110,
+       "t": "payments"
+      },
+      {
+       "id": "g1",
+       "k": "icon",
+       "x": 620,
+       "y": 580,
+       "icon": "pod",
+       "size": 110,
+       "state": "ready",
+       "t": "log-agent"
+      },
+      {
+       "id": "g2",
+       "k": "icon",
+       "x": 1060,
+       "y": 580,
+       "icon": "pod",
+       "size": 110,
+       "state": "ready",
+       "t": "log-agent"
+      },
+      {
+       "id": "g3",
+       "k": "icon",
+       "x": 1500,
+       "y": 580,
+       "icon": "pod",
+       "size": 110,
+       "state": "ready",
+       "t": "log-agent"
+      },
+      {
+       "id": "t",
+       "k": "chip",
+       "x": 1060,
+       "y": 850,
+       "t": "logs · monitoring · networking · security agents",
+       "c": "teal",
+       "size": 30
+      }
+     ],
+     "lines": [
+      {
+       "say": "The last one. Some work belongs to the machine itself. Like collecting the logs, on every node.",
+       "show": [
+        "z1",
+        "z2",
+        "a1",
+        "a2"
+       ]
+      },
+      {
+       "say": "A DaemonSet runs exactly one copy on each node. You don't set a number of replicas. The number of nodes is the number.",
+       "show": [
+        "d",
+        "g1",
+        "g2"
+       ]
+      },
+      {
+       "say": "A new node joins? It gets its own copy, automatically. A node leaves, and its copy goes with it.",
+       "show": [
+        "z3",
+        "g3"
+       ]
+      },
+      {
+       "say": "That's how log collectors, monitoring, networking, and security agents usually run. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Three nodes, but ==only two pods?==",
+     "terminal": {
+      "title": "real output",
+      "size": 27,
+      "lines": [
+       {
+        "t": "kubectl get daemonset log-agent",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "DESIRED   CURRENT   READY",
+        "kind": "dim",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "2         2         2",
+        "kind": "err",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "kubectl describe node kartly-control-plane | grep Taints",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "Taints:  node-role.kubernetes.io/control-plane:NoSchedule",
+        "kind": "err",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "kubectl patch daemonset log-agent -p '{…\"tolerations\":[{…control-plane…}]…}'",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "daemonset.apps/log-agent patched",
+        "kind": "out",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "kubectl get pods -l app=log-agent -o wide",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "log-agent-6qtkn   1/1   Running   kartly-control-plane",
+        "kind": "ok",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "log-agent-gjfj6   1/1   Running   kartly-worker",
+        "kind": "ok",
+        "at": 3,
+        "d": 39
+       },
+       {
+        "t": "log-agent-hdtwt   1/1   Running   kartly-worker2",
+        "kind": "ok",
+        "at": 3,
+        "d": 44
+       },
+       {
+        "t": "# patch shortened; some columns and headers hidden",
+        "kind": "dim",
+        "at": 3,
+        "d": 49
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Let's run it. Three nodes in our cluster. But the DaemonSet wants only two pods. Why?"
+      },
+      {
+       "say": "You saw this last episode. The control plane has a taint. It says: normal pods, stay away."
+      },
+      {
+       "say": "For a log agent, we do want that node too. So we add a toleration. It means: this pod is allowed past that sign."
+      },
+      {
+       "say": "And now, three. One on every node, including the control plane. On a managed cluster, like E K S, AWS runs the control plane, so your agents only cover your own nodes. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Which one when, checklist, and what's next",
+   "tag": "CHEAT SHEET",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xtable",
+     "title": "Which one, ==and when?==",
+     "head": [
+      "",
+      "Use it when the work…",
+      "Kartly example"
+     ],
+     "colors": [
+      "grey",
+      "blue",
+      "teal"
+     ],
+     "colW": [
+      360,
+      760,
+      600
+     ],
+     "rows": [
+      [
+       "DEPLOYMENT",
+       "should never stop",
+       "web shop, payments"
+      ],
+      [
+       "JOB",
+       "should finish, once",
+       "send receipts, resize photos"
+      ],
+      [
+       "CRONJOB",
+       "should finish, on a schedule",
+       "6 AM sales report"
+      ],
+      [
+       "DAEMONSET",
+       "belongs to every node",
+       "log agent"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "So, which one, when? Should it never stop? Deployment.",
+       "row": 1
+      },
+      {
+       "say": "Should it finish, once? Job.",
+       "row": 2
+      },
+      {
+       "say": "Finish, on a schedule? CronJob.",
+       "row": 3
+      },
+      {
+       "say": "Does it belong to every machine? DaemonSet. [pp]",
+       "row": 4
+      }
+     ]
+    },
+    {
+     "type": "xcheck",
+     "title": "Before you ==ship it==",
+     "listTitle": "JOBS CHECKLIST",
+     "items": [
+      {
+       "t": "Safe to run twice",
+       "icon": "1",
+       "color": "red",
+       "sub": "Check “already done?” before you act"
+      },
+      {
+       "t": "Limits on failure",
+       "icon": "2",
+       "color": "orange",
+       "sub": "Retries and a deadline",
+       "code": "backoffLimit: 3\nactiveDeadlineSeconds: 600"
+      },
+      {
+       "t": "Clean up",
+       "icon": "3",
+       "color": "teal",
+       "sub": "Remove finished Jobs automatically",
+       "code": "ttlSecondsAfterFinished: 3600"
+      },
+      {
+       "t": "Time zone + policy",
+       "icon": "4",
+       "color": "purple",
+       "sub": "On every CronJob",
+       "code": "timeZone: \"Asia/Kolkata\"\nconcurrencyPolicy: Forbid"
+      },
+      {
+       "t": "Alert on failure",
+       "icon": "5",
+       "color": "blue",
+       "sub": "A silent failed backup is the worst kind",
+       "code": "kubectl get jobs        # STATUS: Failed"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Five checks, before you ship one. One. It's safe to run twice.",
+       "item": 1
+      },
+      {
+       "say": "Two. Retries and a deadline are set.",
+       "item": 2
+      },
+      {
+       "say": "Three. Finished Jobs clean themselves up.",
+       "item": 3
+      },
+      {
+       "say": "Four. Every CronJob has a time zone, and a concurrency policy.",
+       "item": 4
+      },
+      {
+       "say": "And five. Somebody gets an alert when a Job fails. Because nobody notices a failed backup, until the day they need it. [pp]",
+       "item": 5
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 420,
+       "y": 330,
+       "t": "6:00 AM",
+       "color": "green"
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1250,
+       "y": 520
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1520,
+       "y": 460,
+       "t": "Receipt #882",
+       "w": 250,
+       "h": 120,
+       "size": 40,
+       "rot": -4
+      },
+      {
+       "id": "ok",
+       "k": "hand",
+       "x": 1480,
+       "y": 840,
+       "t": "just one this time",
+       "size": 52,
+       "c": "teal"
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 900,
+       "y": 390,
+       "t": "One receipt. One report. One agent per node.",
+       "w": 540,
+       "h": 130,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Next morning. The report arrived at six. Every customer got one receipt. One.",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "ph",
+        "n1",
+        "ok"
+       ]
+      },
+      {
+       "say": "And every machine has its own log agent.",
+       "show": [
+        "b1"
+       ]
+      },
+      {
+       "say": "But Kartly now has a lot of YAML files. And a test environment, that needs all of them again, slightly different. [p] Next episode: Helm, and Kustomize. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "What's your most important nightly job?\nWho finds out when it fails?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe for episode 15: Helm and Kustomize"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] What's your most important nightly job? [p] And who finds out, when it fails? [p] Tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, for episode fifteen. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
