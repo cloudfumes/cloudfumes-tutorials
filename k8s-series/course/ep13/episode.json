@@ -1,0 +1,1615 @@
+{
+ "slug": "kubernetes-from-zero-13-autoscaling",
+ "title": "Kubernetes from zero, episode 13: Autoscaling",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "HPA",
+  "LIVE",
+  "NODES",
+  "RULES"
+ ],
+ "chapters": [
+  {
+   "label": "One pod, one flash sale",
+   "tag": "THE PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 420,
+       "y": 330,
+       "t": "8:00 PM",
+       "color": "red"
+      },
+      {
+       "id": "cr",
+       "k": "crowd",
+       "x": 700,
+       "y": 870,
+       "n": 7,
+       "phones": true
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1250,
+       "y": 520,
+       "state": "error",
+       "msg": [
+        "Loading…",
+        "still loading"
+       ]
+      },
+      {
+       "id": "sv",
+       "k": "server",
+       "x": 1600,
+       "y": 520,
+       "state": "hot"
+      },
+      {
+       "id": "sl",
+       "k": "hand",
+       "x": 1560,
+       "y": 330,
+       "t": "CPU: 223%",
+       "size": 64,
+       "c": "red"
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 900,
+       "y": 390,
+       "t": "Can't Kubernetes just add more pods?",
+       "w": 520,
+       "h": 130,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Eight P M. Kartly's flash sale just started.",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "cr"
+       ]
+      },
+      {
+       "say": "And the whole shop is running on one web pod. Its CPU is at two hundred and twenty three percent of what it asked for, and pages are crawling.",
+       "show": [
+        "ph",
+        "sv",
+        "sl"
+       ]
+      },
+      {
+       "say": "Arjun asks: can't Kubernetes just add more pods, by itself?",
+       "show": [
+        "b1"
+       ]
+      },
+      {
+       "say": "It can, says Meera. But only if we tell it how. And only if there's room. [p] Remember that second part. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "==Autoscaling== pods and machines",
+     "size": 110,
+     "sub": "Kubernetes from zero · Intermediate · Episode 13",
+     "chips": [
+      {
+       "t": "HPA",
+       "icon": "H",
+       "color": "blue"
+      },
+      {
+       "t": "Metrics",
+       "icon": "M",
+       "color": "teal"
+      },
+      {
+       "t": "Scale down",
+       "icon": "-",
+       "color": "purple"
+      },
+      {
+       "t": "Pending",
+       "icon": "!",
+       "color": "red"
+      },
+      {
+       "t": "Karpenter",
+       "icon": "K",
+       "color": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode thirteen.",
+       "lit": -1
+      },
+      {
+       "say": "Autoscaling. Pods first, then the machines under them. [pp]",
+       "lit": 4
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "Two things can scale: pods, and nodes",
+     "els": [
+      {
+       "id": "z1",
+       "k": "zone",
+       "x": 640,
+       "y": 470,
+       "w": 420,
+       "h": 560,
+       "t": "Node 1",
+       "c": "blue"
+      },
+      {
+       "id": "z2",
+       "k": "zone",
+       "x": 1120,
+       "y": 470,
+       "w": 420,
+       "h": 560,
+       "t": "Node 2",
+       "c": "blue"
+      },
+      {
+       "id": "p1",
+       "k": "icon",
+       "x": 640,
+       "y": 330,
+       "icon": "pod",
+       "size": 120,
+       "state": "ready"
+      },
+      {
+       "id": "p2",
+       "k": "icon",
+       "x": 1120,
+       "y": 330,
+       "icon": "pod",
+       "size": 120,
+       "state": "ready"
+      },
+      {
+       "id": "p3",
+       "k": "icon",
+       "x": 640,
+       "y": 580,
+       "icon": "pod",
+       "size": 120,
+       "state": "ready"
+      },
+      {
+       "id": "p4",
+       "k": "icon",
+       "x": 1120,
+       "y": 580,
+       "icon": "pod",
+       "size": 120,
+       "state": "ready"
+      },
+      {
+       "id": "h",
+       "k": "icon",
+       "x": 190,
+       "y": 470,
+       "icon": "hpa",
+       "size": 150,
+       "t": "HPA",
+       "sub": "adds pods"
+      },
+      {
+       "id": "wh",
+       "k": "wire",
+       "x": 300,
+       "y": 470,
+       "x2": 420,
+       "y2": 470,
+       "on": true,
+       "c": "blue",
+       "n": 1
+      },
+      {
+       "id": "z3",
+       "k": "zone",
+       "x": 1600,
+       "y": 470,
+       "w": 420,
+       "h": 560,
+       "t": "Node 3 (new)",
+       "c": "orange"
+      },
+      {
+       "id": "n3",
+       "k": "icon",
+       "x": 1600,
+       "y": 460,
+       "icon": "node",
+       "size": 150,
+       "t": "node autoscaler",
+       "sub": "adds machines"
+      },
+      {
+       "id": "vpa",
+       "k": "chip",
+       "x": 880,
+       "y": 860,
+       "t": "vertical scaling (VPA): bigger pods, separate add-on",
+       "c": "grey",
+       "size": 28
+      }
+     ],
+     "lines": [
+      {
+       "say": "Two different things can scale. The first is the number of pods.",
+       "show": [
+        "z1",
+        "z2",
+        "p1",
+        "p2"
+       ]
+      },
+      {
+       "say": "The Horizontal Pod Autoscaler, or H P A, adds copies of your app when it's busy, and removes them when it's quiet.",
+       "show": [
+        "h",
+        "wh",
+        "p3",
+        "p4"
+       ]
+      },
+      {
+       "say": "The second is the number of machines. When new pods don't fit anywhere, a node autoscaler adds another node.",
+       "show": [
+        "z3",
+        "n3"
+       ]
+      },
+      {
+       "say": "You may also hear about vertical scaling. That means bigger pods, instead of more pods. Its autoscaler, the V P A, is an add-on you install separately. Today is about more pods, and more nodes. [pp]",
+       "show": [
+        "vpa"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "How the HPA works",
+   "tag": "HPA",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "The HPA is a thermostat for pods",
+     "els": [
+      {
+       "id": "dep",
+       "k": "icon",
+       "x": 1500,
+       "y": 430,
+       "icon": "deploy",
+       "size": 150,
+       "t": "Deployment",
+       "sub": "kartly-web"
+      },
+      {
+       "id": "h",
+       "k": "icon",
+       "x": 960,
+       "y": 430,
+       "icon": "hpa",
+       "size": 180,
+       "t": "HPA",
+       "sub": "target: 50% CPU"
+      },
+      {
+       "id": "pod",
+       "k": "icon",
+       "x": 1500,
+       "y": 740,
+       "icon": "pod",
+       "size": 120,
+       "state": "warming",
+       "badge": "200%"
+      },
+      {
+       "id": "ms",
+       "k": "block",
+       "x": 400,
+       "y": 430,
+       "w": 360,
+       "h": 140,
+       "t": "Metrics Server",
+       "sub": "CPU of every pod",
+       "c": "teal",
+       "size": 40
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 590,
+       "y": 430,
+       "x2": 840,
+       "y2": 430,
+       "on": true,
+       "c": "teal",
+       "n": 1,
+       "speed": 60,
+       "t": "every 15 s",
+       "ty": -40
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 1080,
+       "y": 430,
+       "x2": 1390,
+       "y2": 430,
+       "on": true,
+       "c": "blue",
+       "n": 1,
+       "speed": 60,
+       "t": "replicas",
+       "ty": -40
+      },
+      {
+       "id": "f1",
+       "k": "txt",
+       "x": 700,
+       "y": 700,
+       "t": "pods needed = pods now × CPU now ÷ target",
+       "size": 38
+      },
+      {
+       "id": "f2",
+       "k": "txt",
+       "x": 700,
+       "y": 780,
+       "t": "1 × 200 ÷ 50 = 4",
+       "size": 60,
+       "c": "orange"
+      },
+      {
+       "id": "f3",
+       "k": "txt",
+       "x": 700,
+       "y": 845,
+       "t": "example, always rounded up",
+       "size": 28,
+       "c": "#475569"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of a thermostat. You don't turn the heater on and off. You set a temperature, and it does the rest.",
+       "show": [
+        "h"
+       ]
+      },
+      {
+       "say": "The H P A works the same way. Every fifteen seconds, it reads the average CPU of your pods,",
+       "show": [
+        "ms",
+        "w1"
+       ]
+      },
+      {
+       "say": "compares it to your target, and changes the number of replicas.",
+       "show": [
+        "w2",
+        "dep",
+        "pod"
+       ]
+      },
+      {
+       "say": "The math is simple. Pods now, times CPU now, divided by the target.",
+       "show": [
+        "f1"
+       ]
+      },
+      {
+       "say": "So, one pod at two hundred percent, with a target of fifty, means: you need four pods. [pp]",
+       "show": [
+        "f2",
+        "f3"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmistakes",
+     "title": "The HPA needs ==two things==",
+     "cards": [
+      {
+       "k": "1 · A THERMOMETER",
+       "t": "==Metrics Server== reports CPU and memory. It's ==installed separately==."
+      },
+      {
+       "k": "2 · CPU REQUESTS",
+       "t": "50% ==of what?== Of the pod's ==request==. No request, ==no scaling==."
+      }
+     ],
+     "lines": [
+      {
+       "say": "It needs two things. First, a thermometer. That's the Metrics Server, and it's a separate install.",
+       "reveal": 1
+      },
+      {
+       "say": "Second, CPU requests, from the last episode. Fifty percent of what? Fifty percent of the request. If your pods don't have one, the H P A can't do the math, and it does nothing. [p] This is the number one reason people say: my autoscaler doesn't work. [pp]",
+       "reveal": 2
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The whole autoscaler: ==one small file==",
+     "split": 1060,
+     "editor": {
+      "file": "hpa.yaml (long lines wrapped)",
+      "size": 23,
+      "lines": [
+       {
+        "t": "apiVersion: autoscaling/v2",
+        "at": 0
+       },
+       {
+        "t": "kind: HorizontalPodAutoscaler",
+        "at": 0
+       },
+       {
+        "t": "metadata: {name: kartly-web}",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  scaleTargetRef:",
+        "at": 0
+       },
+       {
+        "t": "    {apiVersion: apps/v1, kind: Deployment,",
+        "at": 0
+       },
+       {
+        "t": "     name: kartly-web}",
+        "at": 0
+       },
+       {
+        "t": "  minReplicas: 1",
+        "at": 0
+       },
+       {
+        "t": "  maxReplicas: 10",
+        "at": 0
+       },
+       {
+        "t": "  metrics:",
+        "at": 0
+       },
+       {
+        "t": "  - type: Resource",
+        "at": 0
+       },
+       {
+        "t": "    resource:",
+        "at": 0
+       },
+       {
+        "t": "      name: cpu",
+        "at": 0
+       },
+       {
+        "t": "      target:",
+        "at": 0
+       },
+       {
+        "t": "        {type: Utilization,",
+        "at": 0
+       },
+       {
+        "t": "         averageUtilization: 50}",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "# kartly-web, per pod",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "requests: cpu 200m",
+        "kind": "out",
+        "at": 3,
+        "d": 5
+       },
+       {
+        "t": "limits:   cpu 500m",
+        "kind": "out",
+        "at": 3,
+        "d": 10
+       },
+       {
+        "t": "kubectl apply -f hpa.yaml",
+        "kind": "cmd",
+        "at": 4,
+        "d": 0
+       },
+       {
+        "t": ".../kartly-web created",
+        "kind": "out",
+        "at": 4,
+        "d": 34
+       },
+       {
+        "t": "kubectl get hpa kartly-web",
+        "kind": "cmd",
+        "at": 4,
+        "d": 39
+       },
+       {
+        "t": "TARGETS       REPLICAS",
+        "kind": "dim",
+        "at": 4,
+        "d": 73
+       },
+       {
+        "t": "cpu: 0%/50%   1",
+        "kind": "ok",
+        "at": 4,
+        "d": 78
+       },
+       {
+        "t": "# columns hidden to fit",
+        "kind": "dim",
+        "at": 4,
+        "d": 83
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's the whole thing. It points at a Deployment: Kartly web.",
+       "hl": [
+        4,
+        6
+       ]
+      },
+      {
+       "say": "At least one pod. At most ten.",
+       "hl": [
+        7,
+        8
+       ]
+      },
+      {
+       "say": "And the target: keep average CPU at fifty percent.",
+       "hl": [
+        9,
+        15
+       ]
+      },
+      {
+       "say": "Each web pod requests two hundred millicores. So fifty percent means one hundred."
+      },
+      {
+       "say": "Apply it, and look. Zero percent, out of fifty. One replica. The thermostat is on. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Real run: 1 to 10 pods, and back",
+   "tag": "LIVE RUN",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "The sale starts: ==1 pod to 10==",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "# kubectl get hpa + kubectl get deployment, every 15 seconds, 3 load generators",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "TIME     TARGETS           PODS READY",
+        "kind": "dim",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "+137s    cpu: 0%/50%       1/1",
+        "kind": "out",
+        "at": 0,
+        "d": 10
+       },
+       {
+        "t": "+152s    cpu: 213%/50%     2/4",
+        "kind": "err",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "+168s    cpu: 223%/50%     5/5",
+        "kind": "err",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "+183s    cpu: 148%/50%     10/10",
+        "kind": "ok",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "+198s    cpu: 100%/50%     10/10",
+        "kind": "out",
+        "at": 4,
+        "d": 0
+       },
+       {
+        "t": "+213s    cpu: 74%/50%      10/10",
+        "kind": "out",
+        "at": 4,
+        "d": 5
+       },
+       {
+        "t": "+351s    cpu: 71%/50%      10/10",
+        "kind": "ok",
+        "at": 4,
+        "d": 10
+       },
+       {
+        "t": "# some rows and columns hidden to fit",
+        "kind": "dim",
+        "at": 4,
+        "d": 15
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1120,
+       "y": 400,
+       "text": "under a minute,\nno human touched it",
+       "size": 58
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the sale. We point three load generators at the shop. At first, nothing. The metrics need a moment to catch up."
+      },
+      {
+       "say": "Then, CPU jumps to two hundred and thirteen percent. The H P A asks for four pods. Two are ready already."
+      },
+      {
+       "say": "Fifteen seconds later, five pods."
+      },
+      {
+       "say": "Fifteen more, and it's ten. From one pod to ten, in under a minute. Nobody touched anything.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "And the load spreads out. A hundred percent. Seventy four. It settles around seventy. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Why did it ==stop at ten?==",
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl describe hpa kartly-web        # events",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "SuccessfulRescale  New size: 4; reason: cpu resource utilization (percentage of request) above target",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "SuccessfulRescale  New size: 5; reason:",
+        "kind": "out",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "SuccessfulRescale  New size: 10; reason: cpu resource utilization (percentage of request) above target",
+        "kind": "out",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "kubectl get hpa kartly-web",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "TARGETS        MINPODS   MAXPODS   REPLICAS",
+        "kind": "dim",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "cpu: 71%/50%   1         10        10",
+        "kind": "err",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "# the formula: 10 × 71 ÷ 50 = 14.2, rounded up to 15",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "# columns hidden to fit; two early warnings hidden (metrics not ready yet)",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1080,
+       "y": 660,
+       "text": "max = a safety ceiling,\nand a budget",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "The events show each step. Four. Five. Ten."
+      },
+      {
+       "say": "But wait. Seventy one percent is still above our target of fifty. So why did it stop?"
+      },
+      {
+       "say": "By the formula, it wants fifteen pods. But we said: ten, maximum."
+      },
+      {
+       "say": "That maximum is a safety ceiling. And it's a budget. If your H P A sits at its maximum, for a long time, that's an alert you want. [pp]",
+       "show": [
+        "n1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The sale ends: ==why is it waiting?==",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "kubectl delete pod load-1 load-2 load-3        # traffic stops",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "TIME     TARGETS           PODS READY",
+        "kind": "dim",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "+397s    cpu: 67%/50%      10/10",
+        "kind": "out",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "+427s    cpu: 39%/50%      10/10",
+        "kind": "out",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "+457s    cpu: 0%/50%       10/10",
+        "kind": "err",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "+548s    cpu: 0%/50%       10/10",
+        "kind": "err",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "+668s    cpu: 0%/50%       10/10",
+        "kind": "err",
+        "at": 1,
+        "d": 10
+       },
+       {
+        "t": "+698s    cpu: 0%/50%       8/8",
+        "kind": "ok",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "+728s    cpu: 0%/50%       1/1",
+        "kind": "ok",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "# some rows and columns hidden to fit",
+        "kind": "dim",
+        "at": 2,
+        "d": 10
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1120,
+       "y": 470,
+       "text": "5 minutes after the\nlast busy reading",
+       "size": 58
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the sale ends. We stop the traffic, and CPU falls."
+      },
+      {
+       "say": "Zero percent. And still, ten pods. A minute passes. Two. Three. Is it broken?"
+      },
+      {
+       "say": "No. Five minutes after the last busy reading, it drops to eight. And thirty seconds later, to one.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "That wait is on purpose. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Fast up, ==slow down==",
+     "editor": {
+      "file": "the defaults, written out (from the Kubernetes docs)",
+      "size": 28,
+      "lines": [
+       {
+        "t": "behavior:",
+        "at": 0
+       },
+       {
+        "t": "  scaleUp:",
+        "at": 0
+       },
+       {
+        "t": "    stabilizationWindowSeconds: 0",
+        "at": 0
+       },
+       {
+        "t": "    selectPolicy: Max",
+        "at": 0
+       },
+       {
+        "t": "    policies:",
+        "at": 0
+       },
+       {
+        "t": "    - {type: Pods, value: 4, periodSeconds: 15}",
+        "at": 0
+       },
+       {
+        "t": "    - {type: Percent, value: 100, periodSeconds: 15}",
+        "at": 0
+       },
+       {
+        "t": "  scaleDown:",
+        "at": 1
+       },
+       {
+        "t": "    stabilizationWindowSeconds: 300     # 5 minutes",
+        "at": 1
+       },
+       {
+        "t": "    policies:",
+        "at": 1
+       },
+       {
+        "t": "    - {type: Percent, value: 100, periodSeconds: 15}",
+        "at": 1
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1180,
+       "y": 780,
+       "text": "tune it, don't remove it",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "By default, scaling up has no wait. Every fifteen seconds, it can add four pods, or double, whichever is more.",
+       "hl": [
+        1,
+        6
+       ]
+      },
+      {
+       "say": "Scaling down waits for five quiet minutes. Traffic often dips, and comes right back. Without the wait, you'd delete pods, and need them again a minute later.",
+       "hl": [
+        7,
+        10
+       ]
+      },
+      {
+       "say": "You can change all of this, per autoscaler, in the behavior section. Tune it. Don't remove it. [pp]",
+       "show": [
+        "n1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Pending pods, Cluster Autoscaler and Karpenter",
+   "tag": "NODES",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "No room left: ==Pending==",
+     "terminal": {
+      "title": "real output",
+      "size": 23,
+      "lines": [
+       {
+        "t": "kubectl get nodes -o custom-columns=NODE:…,CPU:.status.allocatable.cpu",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "kartly-worker          2",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kartly-worker2         2",
+        "kind": "out",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "kubectl apply -f batch.yaml        # kartly-reports: 6 pods, each requests 1500m CPU",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/kartly-reports created",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "kubectl get pods -l app=kartly-reports -o wide",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "NAME                              READY   STATUS    AGE   NODE",
+        "kind": "dim",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "kartly-reports-68f55b7875-m25k5   1/1     Running   25s   kartly-worker",
+        "kind": "ok",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "kartly-reports-68f55b7875-pjv46   1/1     Running   25s   kartly-worker2",
+        "kind": "ok",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "kartly-reports-68f55b7875-d4qgp   0/1     Pending   25s   <none>",
+        "kind": "err",
+        "at": 2,
+        "d": 49
+       },
+       {
+        "t": "kartly-reports-68f55b7875-qxt9v   0/1     Pending   25s   <none>",
+        "kind": "err",
+        "at": 2,
+        "d": 54
+       },
+       {
+        "t": "kartly-reports-68f55b7875-r2cd7   0/1     Pending   25s   <none>",
+        "kind": "err",
+        "at": 2,
+        "d": 59
+       },
+       {
+        "t": "kartly-reports-68f55b7875-vdw8p   0/1     Pending   25s   <none>",
+        "kind": "err",
+        "at": 2,
+        "d": 64
+       },
+       {
+        "t": "kubectl describe pod kartly-reports-68f55b7875-d4qgp        # last event",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu.",
+        "kind": "err",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "# columns and rows hidden, rows reordered, message shortened to fit",
+        "kind": "dim",
+        "at": 3,
+        "d": 39
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now, the second part of Meera's answer. Only if there's room. Our two worker nodes have two CPUs each."
+      },
+      {
+       "say": "Kartly's reports job wants six pods, and each one requests one and a half CPUs."
+      },
+      {
+       "say": "Two are running. One on each worker. The other four are Pending. Waiting."
+      },
+      {
+       "say": "The event says why. Insufficient CPU, on both workers. And the third node is the control plane, which is tainted: reserved, so normal pods stay off it. [p] An H P A can ask for more pods. It can't make more machines. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "Node autoscaler: a pending pod gets a machine",
+     "els": [
+      {
+       "id": "z1",
+       "k": "zone",
+       "x": 420,
+       "y": 460,
+       "w": 420,
+       "h": 520,
+       "t": "Worker nodes: full",
+       "c": "blue"
+      },
+      {
+       "id": "n1",
+       "k": "icon",
+       "x": 320,
+       "y": 400,
+       "icon": "node",
+       "size": 120,
+       "state": "ready",
+       "sub": "2 CPU"
+      },
+      {
+       "id": "n2",
+       "k": "icon",
+       "x": 520,
+       "y": 400,
+       "icon": "node",
+       "size": 120,
+       "state": "ready",
+       "sub": "2 CPU"
+      },
+      {
+       "id": "pp",
+       "k": "icon",
+       "x": 960,
+       "y": 330,
+       "icon": "pod",
+       "size": 130,
+       "state": "warming",
+       "badge": "Pending",
+       "t": "kartly-reports",
+       "sub": "needs 1500m"
+      },
+      {
+       "id": "w0",
+       "k": "wire",
+       "x": 860,
+       "y": 360,
+       "x2": 650,
+       "y2": 420,
+       "on": false,
+       "dashed": true,
+       "t": "no room",
+       "ty": -36
+      },
+      {
+       "id": "ka",
+       "k": "block",
+       "x": 960,
+       "y": 740,
+       "w": 420,
+       "h": 150,
+       "t": "Node autoscaler",
+       "sub": "Cluster Autoscaler or Karpenter",
+       "c": "orange",
+       "size": 40,
+       "subSize": 24
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 960,
+       "y": 540,
+       "x2": 960,
+       "y2": 650,
+       "on": true,
+       "c": "orange",
+       "n": 1,
+       "speed": 60
+      },
+      {
+       "id": "z2",
+       "k": "zone",
+       "x": 1540,
+       "y": 460,
+       "w": 420,
+       "h": 520,
+       "t": "New node",
+       "c": "green"
+      },
+      {
+       "id": "n3",
+       "k": "icon",
+       "x": 1540,
+       "y": 400,
+       "icon": "node",
+       "size": 130,
+       "state": "warming",
+       "sub": "starting"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 1185,
+       "y": 740,
+       "x2": 1420,
+       "y2": 690,
+       "on": true,
+       "c": "orange",
+       "n": 1,
+       "speed": 60,
+       "t": "launch",
+       "ty": -36
+      }
+     ],
+     "lines": [
+      {
+       "say": "That's the job of a node autoscaler. It watches for pods that can't be scheduled,",
+       "show": [
+        "z1",
+        "n1",
+        "n2",
+        "pp",
+        "w0"
+       ]
+      },
+      {
+       "say": "looks at what they request,",
+       "show": [
+        "ka",
+        "w1"
+       ]
+      },
+      {
+       "say": "and launches a machine that fits.",
+       "show": [
+        "z2",
+        "n3",
+        "w2"
+       ]
+      },
+      {
+       "say": "The node joins, the pending pod lands on it, and it runs.",
+       "set": {
+        "n3": {
+         "state": "ready",
+         "sub": "",
+         "y": 345,
+         "size": 100
+        },
+        "pp": {
+         "state": "ready",
+         "badge": "Running",
+         "x": 1540,
+         "y": 550,
+         "sub": ""
+        },
+        "w0": {
+         "gone": true
+        },
+        "w1": {
+         "on": false
+        },
+        "w2": {
+         "on": false
+        }
+       }
+      },
+      {
+       "say": "When the rush is over, it removes nodes that are no longer well used. And notice: it looks at requests, not at real usage. So again, honest requests mean a smaller bill. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xtable",
+     "title": "Cluster Autoscaler, Karpenter, ==Auto Mode==",
+     "titleSize": 56,
+     "head": [
+      "",
+      "Cluster Autoscaler",
+      "Karpenter",
+      "EKS Auto Mode"
+     ],
+     "colors": [
+      "grey",
+      "blue",
+      "orange",
+      "teal"
+     ],
+     "rows": [
+      [
+       "ADDS NODES",
+       "from node groups you set up in advance",
+       "picks a machine that fits, from your rules",
+       "built on Karpenter, run by AWS"
+      ],
+      [
+       "NODE UPKEEP",
+       "scaling only",
+       "also replaces old and outdated nodes",
+       "replaced after 21 days at most"
+      ],
+      [
+       "GOOD FIT",
+       "stable, uniform node groups",
+       "mixed workloads, changing sizes",
+       "teams that don't want to run it themselves"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "There are two well known ones. Cluster Autoscaler adds and removes nodes in groups that you set up in advance.",
+       "row": 0
+      },
+      {
+       "say": "Karpenter skips the groups. You give it rules, and it picks a machine that fits the waiting pods.",
+       "row": 1
+      },
+      {
+       "say": "It also looks after the nodes, replacing them when they're old or outdated. On Amazon E K S, Auto Mode runs on Karpenter, and AWS operates it for you. Nodes live for twenty one days at most, then they're replaced.",
+       "row": 2
+      },
+      {
+       "say": "My rule of thumb. On E K S, start with Auto Mode, or Karpenter. If you already run stable node groups with Cluster Autoscaler, and it works, there's no rush to move. [pp]",
+       "row": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Five rules, and what's next",
+   "tag": "CHEAT SHEET",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcheck",
+     "title": "Five rules for ==production==",
+     "listTitle": "AUTOSCALING",
+     "items": [
+      {
+       "t": "Set requests",
+       "icon": "1",
+       "color": "teal",
+       "sub": "No CPU request, no CPU autoscaling",
+       "code": "requests: {cpu: 200m, memory: 64Mi}"
+      },
+      {
+       "t": "Install Metrics Server",
+       "icon": "2",
+       "color": "blue",
+       "sub": "Check that it really answers",
+       "code": "kubectl top pods"
+      },
+      {
+       "t": "Choose min and max",
+       "icon": "3",
+       "color": "orange",
+       "sub": "Min: what you need at night. Max: what you can afford.",
+       "code": "minReplicas: 2      # example\nmaxReplicas: 10"
+      },
+      {
+       "t": "Keep the slow down",
+       "icon": "4",
+       "color": "purple",
+       "sub": "Five minutes by default. Tune it, don't remove it.",
+       "code": "stabilizationWindowSeconds: 300"
+      },
+      {
+       "t": "Add a node autoscaler",
+       "icon": "5",
+       "color": "red",
+       "sub": "Or new pods just sit there, Pending",
+       "code": "kubectl get pods \\\n  --field-selector status.phase=Pending"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Five rules to take with you. One. Set requests, on every pod.",
+       "item": 1
+      },
+      {
+       "say": "Two. Install the Metrics Server, and check that kubectl top answers.",
+       "item": 2
+      },
+      {
+       "say": "Three. The minimum is what you need at night. And for anything important, that's at least two. The maximum is what you can afford.",
+       "item": 3
+      },
+      {
+       "say": "Four. Keep the slow scale down.",
+       "item": 4
+      },
+      {
+       "say": "Five. Pair the H P A with a node autoscaler. Or your new pods just wait. [p] And if your work comes from a queue, scale on queue length instead of CPU. A tool called KEDA does that. [pp]",
+       "item": 5
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 420,
+       "y": 330,
+       "t": "8:45 PM",
+       "color": "green"
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1250,
+       "y": 520
+      },
+      {
+       "id": "s1",
+       "k": "server",
+       "x": 1480,
+       "y": 520,
+       "s": 0.8
+      },
+      {
+       "id": "s2",
+       "k": "server",
+       "x": 1680,
+       "y": 520,
+       "s": 0.8
+      },
+      {
+       "id": "ok",
+       "k": "hand",
+       "x": 1400,
+       "y": 850,
+       "t": "more pods, then more machines",
+       "size": 50,
+       "c": "teal"
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 900,
+       "y": 390,
+       "t": "So we only pay for the rush during the rush.",
+       "w": 540,
+       "h": 130,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Eight forty five. Traffic doubles again. The H P A adds pods, and Karpenter adds a machine for them.",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "ph",
+        "s1",
+        "s2",
+        "ok"
+       ]
+      },
+      {
+       "say": "By midnight, it has all shrunk back.",
+       "set": {
+        "clk": {
+         "t": "12:00 AM"
+        },
+        "s2": {
+         "gone": true
+        },
+        "ok": {
+         "t": "and back down again"
+        }
+       }
+      },
+      {
+       "say": "So we only pay for the rush, during the rush, says Arjun. [p] Exactly.",
+       "show": [
+        "b1"
+       ]
+      },
+      {
+       "say": "Next episode: jobs, cron jobs, and daemon sets. For work that has to finish, work that runs on a schedule, and work that runs on every node. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "Do you scale on CPU, or on something smarter?\nCluster Autoscaler or Karpenter, and why?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe for episode 14: Jobs, CronJobs, DaemonSets"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] Do you scale on CPU, or on something smarter, like queue length? [p] And which one do you run: Cluster Autoscaler, or Karpenter? [p] Tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, for episode fourteen. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
