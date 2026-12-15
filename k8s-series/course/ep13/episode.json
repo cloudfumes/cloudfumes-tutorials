@@ -1368,7 +1368,7 @@
      "lines": [
       {
        "say": "There are two well known ones. Cluster Autoscaler adds and removes nodes in groups that you set up in advance.",
-       "row": 0
+       "row": 1
       },
       {
        "say": "Karpenter skips the groups. You give it rules, and it picks a machine that fits the waiting pods.",
