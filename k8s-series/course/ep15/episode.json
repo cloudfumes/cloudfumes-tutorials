@@ -1,0 +1,1495 @@
+{
+ "slug": "kubernetes-from-zero-15-helm-kustomize",
+ "title": "Kubernetes from zero, episode 15: Helm and Kustomize",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "KUSTOMIZE",
+  "HELM",
+  "WHICH ONE",
+  "RULES"
+ ],
+ "chapters": [
+  {
+   "label": "212 orders, zero payments",
+   "tag": "THE PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "worried"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "shock"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 420,
+       "y": 330,
+       "t": "9:00 AM",
+       "color": "orange"
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1250,
+       "y": 520
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1500,
+       "y": 420,
+       "t": "Orders: 212",
+       "w": 290,
+       "h": 80,
+       "size": 40,
+       "rot": -3
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1500,
+       "y": 540,
+       "t": "Payments: 0",
+       "w": 290,
+       "h": 80,
+       "size": 40,
+       "rot": 3
+      },
+      {
+       "id": "sl",
+       "k": "hand",
+       "x": 1480,
+       "y": 840,
+       "t": "nobody was charged!",
+       "size": 52,
+       "c": "red"
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 900,
+       "y": 390,
+       "t": "But it worked in the test environment!",
+       "w": 520,
+       "h": 130,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Monday, nine A M. A great weekend for Kartly. Two hundred and twelve orders.",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "ph",
+        "n1"
+       ]
+      },
+      {
+       "say": "And zero payments. Every order went through. Nobody was charged.",
+       "show": [
+        "n2",
+        "sl"
+       ]
+      },
+      {
+       "say": "Arjun is confused. It worked in the test environment, he says.",
+       "show": [
+        "b1"
+       ]
+      },
+      {
+       "say": "Meera opens the production file. And finds one word, that was copied from test. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "==Helm== and Kustomize",
+     "size": 120,
+     "sub": "Kubernetes from zero · Intermediate · Episode 15",
+     "chips": [
+      {
+       "t": "Copy-paste",
+       "icon": "!",
+       "color": "red"
+      },
+      {
+       "t": "Kustomize",
+       "icon": "K",
+       "color": "blue"
+      },
+      {
+       "t": "Helm",
+       "icon": "H",
+       "color": "teal"
+      },
+      {
+       "t": "Rollback",
+       "icon": "R",
+       "color": "orange"
+      },
+      {
+       "t": "Which one?",
+       "icon": "?",
+       "color": "purple"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode fifteen.",
+       "lit": -1
+      },
+      {
+       "say": "Helm, and Kustomize. One app, many environments, no copy paste. [pp]",
+       "lit": 4
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Two copies, ==drifting apart==",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "diff copies/test/web.yaml copies/prod/web.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "<   replicas: 1",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": ">   replicas: 3",
+        "kind": "out",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "<         image: nginx:1.29-alpine",
+        "kind": "err",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": ">         image: nginx:1.28-alpine",
+        "kind": "err",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "grep PAYMENTS_MODE copies/prod/web.yaml",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "        - {name: PAYMENTS_MODE, value: sandbox}",
+        "kind": "err",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "# diff markers hidden",
+        "kind": "dim",
+        "at": 2,
+        "d": 39
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1010,
+       "y": 690,
+       "text": "the diff can't show you\nwhat should be different",
+       "size": 52
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kartly has two copies of the same file. One for test, one for production. Let's compare them. More replicas in production. That's on purpose."
+      },
+      {
+       "say": "But production also runs an older image. Somebody updated test, and forgot the other file."
+      },
+      {
+       "say": "And here's the expensive one. Payments mode, sandbox. In production. The diff didn't even show it, because both files say the same wrong thing.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "With two copies, you can't tell what's different on purpose, and what's a mistake. And most companies have more than two. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Kustomize: one base, small overlays",
+   "tag": "KUSTOMIZE",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Kustomize: one base, small overlays",
+     "els": [
+      {
+       "id": "b",
+       "k": "block",
+       "x": 330,
+       "y": 470,
+       "w": 330,
+       "h": 160,
+       "t": "base",
+       "sub": "the app, once",
+       "c": "blue",
+       "size": 36,
+       "subSize": 24
+      },
+      {
+       "id": "t",
+       "k": "block",
+       "x": 900,
+       "y": 290,
+       "w": 330,
+       "h": 130,
+       "t": "overlay: test",
+       "sub": "sandbox · 1 pod",
+       "c": "teal",
+       "size": 36,
+       "subSize": 24
+      },
+      {
+       "id": "p",
+       "k": "block",
+       "x": 900,
+       "y": 650,
+       "w": 330,
+       "h": 130,
+       "t": "overlay: prod",
+       "sub": "live · 3 pods",
+       "c": "orange",
+       "size": 36,
+       "subSize": 24
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 500,
+       "y": 440,
+       "x2": 725,
+       "y2": 310,
+       "on": true,
+       "c": "blue",
+       "n": 1
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 500,
+       "y": 500,
+       "x2": 725,
+       "y2": 630,
+       "on": true,
+       "c": "blue",
+       "n": 1
+      },
+      {
+       "id": "d1",
+       "k": "icon",
+       "x": 1480,
+       "y": 290,
+       "icon": "deploy",
+       "size": 140,
+       "t": "test",
+       "sub": "base + test changes"
+      },
+      {
+       "id": "d2",
+       "k": "icon",
+       "x": 1480,
+       "y": 650,
+       "icon": "deploy",
+       "size": 140,
+       "t": "prod",
+       "sub": "base + prod changes"
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 1070,
+       "y": 290,
+       "x2": 1380,
+       "y2": 290,
+       "on": true,
+       "c": "teal",
+       "n": 1
+      },
+      {
+       "id": "w4",
+       "k": "wire",
+       "x": 1070,
+       "y": 650,
+       "x2": 1380,
+       "y2": 650,
+       "on": true,
+       "c": "orange",
+       "n": 1
+      }
+     ],
+     "lines": [
+      {
+       "say": "The first fix is Kustomize. Think of a house plan. You draw the house once. That's the base.",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Then, for each customer, a short note. Blue door. Bigger garage. Those notes are the overlays.",
+       "show": [
+        "w1",
+        "w2",
+        "t",
+        "p"
+       ]
+      },
+      {
+       "say": "Kustomize puts them together, and gives you plain Kubernetes YAML. And it's already inside kubectl. Nothing to install. [pp]",
+       "show": [
+        "w3",
+        "w4",
+        "d1",
+        "d2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Production, in ==seven lines==",
+     "split": 900,
+     "editor": {
+      "file": "overlays/prod/kustomization.yaml",
+      "size": 29,
+      "lines": [
+       {
+        "t": "namespace: prod",
+        "at": 0
+       },
+       {
+        "t": "resources: [../../base]",
+        "at": 0
+       },
+       {
+        "t": "replicas:",
+        "at": 0
+       },
+       {
+        "t": "- {name: web, count: 3}",
+        "at": 0
+       },
+       {
+        "t": "configMapGenerator:",
+        "at": 0
+       },
+       {
+        "t": "- name: web-config",
+        "at": 0
+       },
+       {
+        "t": "  literals: [PAYMENTS_MODE=live]",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "kubectl apply -k k/overlays/prod",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/web created",
+        "kind": "out",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "kubectl get deploy -A",
+        "kind": "cmd",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "NAMESPACE  READY  IMAGES",
+        "kind": "dim",
+        "at": 2,
+        "d": 73
+       },
+       {
+        "t": "prod       3/3    nginx:1.29-alpine",
+        "kind": "ok",
+        "at": 2,
+        "d": 78
+       },
+       {
+        "t": "test       1/1    nginx:1.29-alpine",
+        "kind": "ok",
+        "at": 2,
+        "d": 83
+       },
+       {
+        "t": "kubectl -n prod exec deploy/web \\",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "    -- printenv PAYMENTS_MODE",
+        "kind": "out",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "live",
+        "kind": "ok",
+        "at": 3,
+        "d": 39
+       },
+       {
+        "t": "# rows and columns hidden",
+        "kind": "dim",
+        "at": 3,
+        "d": 44
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's the whole production overlay. Start from the base. Use three replicas.",
+       "hl": [
+        1,
+        3
+       ]
+      },
+      {
+       "say": "And payments mode, live. Everything in this file is different on purpose. That's the point.",
+       "hl": [
+        4,
+        6
+       ]
+      },
+      {
+       "say": "Apply it with minus K. Both environments get the same image, because it's set once, in the base."
+      },
+      {
+       "say": "And production says: live. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Change a setting, ==pods follow==",
+     "terminal": {
+      "title": "real output",
+      "size": 27,
+      "lines": [
+       {
+        "t": "# in the prod overlay: add MAX_CART=50",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "kubectl diff -k k/overlays/prod",
+        "kind": "cmd",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "-            name: web-config-2ff226c6d6",
+        "kind": "err",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "+            name: web-config-d6t6gkh972",
+        "kind": "ok",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "kubectl apply -k k/overlays/prod",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "configmap/web-config-d6t6gkh972 created",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "deployment.apps/web configured",
+        "kind": "out",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "kubectl -n prod get pods",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "web-68f8fb4fb6-z9nsp   Terminating",
+        "kind": "err",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "web-7c786d99df-5nqwj   Running",
+        "kind": "ok",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "web-7c786d99df-cntzd   Running",
+        "kind": "ok",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "web-7c786d99df-kzhlw   Running",
+        "kind": "ok",
+        "at": 2,
+        "d": 49
+       },
+       {
+        "t": "# most of the diff, and some columns, hidden",
+        "kind": "dim",
+        "at": 2,
+        "d": 54
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1110,
+       "y": 420,
+       "text": "new content,\nnew name",
+       "size": 58
+      }
+     ],
+     "lines": [
+      {
+       "say": "One more nice thing. Say we add a setting. Kubectl diff shows what will change, before you apply it. Look at the name. Kustomize adds a code, made from the content. New content, new name.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "So the Deployment points to a new config map."
+      },
+      {
+       "say": "And that starts a normal rolling update. Remember episode eight? Change a config map, and running pods don't pick it up as environment variables. This solves it. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Helm: charts, upgrades and rollback",
+   "tag": "HELM",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Helm: an app store package for Kubernetes",
+     "els": [
+      {
+       "id": "c",
+       "k": "block",
+       "x": 330,
+       "y": 330,
+       "w": 330,
+       "h": 150,
+       "t": "chart",
+       "sub": "the package",
+       "c": "teal",
+       "size": 36,
+       "subSize": 24
+      },
+      {
+       "id": "v",
+       "k": "block",
+       "x": 330,
+       "y": 650,
+       "w": 330,
+       "h": 150,
+       "t": "values",
+       "sub": "your settings",
+       "c": "orange",
+       "size": 36,
+       "subSize": 24
+      },
+      {
+       "id": "r",
+       "k": "icon",
+       "x": 980,
+       "y": 490,
+       "icon": "deploy",
+       "size": 170,
+       "t": "release",
+       "sub": "shop"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 500,
+       "y": 350,
+       "x2": 860,
+       "y2": 460,
+       "on": true,
+       "c": "teal",
+       "n": 1
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 500,
+       "y": 630,
+       "x2": 860,
+       "y2": 520,
+       "on": true,
+       "c": "orange",
+       "n": 1
+      },
+      {
+       "id": "h1",
+       "k": "block",
+       "x": 1530,
+       "y": 300,
+       "w": 340,
+       "h": 100,
+       "t": "revision 1",
+       "sub": "install",
+       "c": "grey",
+       "size": 36,
+       "subSize": 24
+      },
+      {
+       "id": "h2",
+       "k": "block",
+       "x": 1530,
+       "y": 450,
+       "w": 340,
+       "h": 100,
+       "t": "revision 2",
+       "sub": "upgrade",
+       "c": "grey",
+       "size": 36,
+       "subSize": 24
+      },
+      {
+       "id": "h3",
+       "k": "block",
+       "x": 1530,
+       "y": 600,
+       "w": 340,
+       "h": 100,
+       "t": "revision 3",
+       "sub": "upgrade",
+       "c": "grey",
+       "size": 36,
+       "subSize": 24
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 1100,
+       "y": 490,
+       "x2": 1340,
+       "y2": 450,
+       "on": true,
+       "c": "blue",
+       "n": 1,
+       "t": "history",
+       "ty": -40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, Helm. Helm is a package manager. Like an app store, for your cluster. The package is called a chart.",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "You give it your settings. They're called values.",
+       "show": [
+        "v"
+       ]
+      },
+      {
+       "say": "Chart plus values, installed in your cluster, is a release.",
+       "show": [
+        "w1",
+        "w2",
+        "r"
+       ]
+      },
+      {
+       "say": "And this is the big difference from Kustomize. Helm remembers. Every install, and every upgrade, is a numbered revision. So you can go back. [pp]",
+       "show": [
+        "w3",
+        "h1",
+        "h2",
+        "h3"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "A chart is ==YAML with blanks==",
+     "split": 1000,
+     "editor": {
+      "file": "templates/deployment.yaml (the important lines)",
+      "size": 27,
+      "lines": [
+       {
+        "t": "kind: Deployment",
+        "at": 0
+       },
+       {
+        "t": "metadata:",
+        "at": 0
+       },
+       {
+        "t": "  name: {{ .Release.Name }}",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  replicas: {{ .Values.replicas }}",
+        "at": 0
+       },
+       {
+        "t": "  …",
+        "at": 0
+       },
+       {
+        "t": "        image: nginx:{{ .Values.image.tag }}",
+        "at": 0
+       },
+       {
+        "t": "        env:",
+        "at": 0
+       },
+       {
+        "t": "        - name: PAYMENTS_MODE",
+        "at": 0
+       },
+       {
+        "t": "          value: {{ .Values.paymentsMode }}",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "cat prod.yaml",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "replicas: 3",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "paymentsMode: live",
+        "kind": "out",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "helm install shop kartly-web \\",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "    -n shop -f prod.yaml --wait",
+        "kind": "out",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "STATUS: deployed",
+        "kind": "ok",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "REVISION: 1",
+        "kind": "ok",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "# timeout flag, some lines hidden",
+        "kind": "dim",
+        "at": 2,
+        "d": 49
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Inside a chart, it's the same YAML you know. But with blanks, in double curly brackets.",
+       "hl": [
+        2,
+        4
+       ]
+      },
+      {
+       "say": "The values fill the blanks. The chart has defaults, and each environment has a small file. This is production: three replicas, payments live."
+      },
+      {
+       "say": "Install it. Deployed. Revision one. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "A bad release, ==and the way back==",
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "helm upgrade shop kartly-web … --set image.tag=1.29-alpin --wait --timeout 40s",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "Error: UPGRADE FAILED: resource Deployment/shop/shop not ready.",
+        "kind": "err",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubectl -n shop get pods",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "shop-58db6bcd5b-h7gn6   0/1   ImagePullBackOff",
+        "kind": "err",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "shop-bb965d4d9-6wxm9    1/1   Running",
+        "kind": "ok",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "shop-bb965d4d9-744lc    1/1   Running",
+        "kind": "ok",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "shop-bb965d4d9-748xl    1/1   Running",
+        "kind": "ok",
+        "at": 1,
+        "d": 49
+       },
+       {
+        "t": "helm rollback shop 2 -n shop --wait --timeout 90s",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "Rollback was a success! Happy Helming!",
+        "kind": "ok",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "helm history shop -n shop",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "1   superseded   Install complete",
+        "kind": "out",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "2   superseded   Upgrade complete",
+        "kind": "out",
+        "at": 3,
+        "d": 39
+       },
+       {
+        "t": "3   failed       Upgrade \"shop\" failed: …",
+        "kind": "err",
+        "at": 3,
+        "d": 44
+       },
+       {
+        "t": "4   deployed     Rollback to 2",
+        "kind": "ok",
+        "at": 3,
+        "d": 49
+       },
+       {
+        "t": "# columns and rows hidden, long lines shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 54
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Revision two was a good upgrade. Now, revision three. Somebody types the image tag wrong. One missing letter. We told Helm to wait, so after forty seconds, it says: failed."
+      },
+      {
+       "say": "The old pods are still running, so customers didn't notice. That's the rolling update from episode five."
+      },
+      {
+       "say": "And now, one command. Roll back, to revision two."
+      },
+      {
+       "say": "Look at the history. One, two, the failure, and the way back. Going back is a new revision too. [p] In Helm four, you can add: rollback on failure. Then Helm does this by itself. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The typo Helm ==doesn't catch==",
+     "terminal": {
+      "title": "real output",
+      "size": 27,
+      "lines": [
+       {
+        "t": "helm upgrade shop kartly-web … --set replica=6",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "Release \"shop\" has been upgraded. Happy Helming!",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubectl -n shop get deploy shop",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "shop   3/3",
+        "kind": "err",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "# now with values.schema.json in the chart",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "helm upgrade shop kartly-web … --set replica=6",
+        "kind": "cmd",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "Error: UPGRADE FAILED: … additional properties 'replica' not allowed",
+        "kind": "ok",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "helm upgrade shop kartly-web … --set paymentsMode=sanbox",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "Error: UPGRADE FAILED: … value must be one of 'sandbox', 'live'",
+        "kind": "ok",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "# flags, columns and long lines shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 39
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1180,
+       "y": 300,
+       "text": "replica, or replicas?",
+       "size": 54
+      }
+     ],
+     "lines": [
+      {
+       "say": "But careful. We ask for six replicas. Helm says: upgraded. Happy Helming.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "Still three. Why? We typed replica, without the S. There's no such setting, and Helm didn't complain."
+      },
+      {
+       "say": "The fix is one small file in the chart: a values schema. It lists the settings you allow. Same typo, and now it stops."
+      },
+      {
+       "say": "It can check the values too. Misspell sandbox, and it's refused, before anything reaches the cluster. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Other people's apps, ==one command==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "helm show values oci://ghcr.io/stefanprodan/charts/podinfo | wc -l",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "427",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "helm install podinfo oci://ghcr.io/stefanprodan/charts/podinfo -n shop --set replicaCount=2",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "STATUS: deployed",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "helm list -n shop",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "podinfo   1   deployed   podinfo-7.0.0",
+        "kind": "out",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "shop      5   deployed   kartly-web-0.1.0",
+        "kind": "out",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "helm uninstall podinfo -n shop",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "release \"podinfo\" uninstalled",
+        "kind": "ok",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "# flags, columns and lines hidden",
+        "kind": "dim",
+        "at": 3,
+        "d": 39
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "And this is where Helm really shines. Software you didn't write. This is podinfo, a small open source demo app. Its chart has more than four hundred lines of settings."
+      },
+      {
+       "say": "You don't read them all. You set the one you need, and install."
+      },
+      {
+       "say": "Now it's a release, next to your own."
+      },
+      {
+       "say": "And when you're done, one command removes what it installed. [p] But read before you install. A chart can create anything in your cluster, including permissions. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Helm or Kustomize?",
+   "tag": "WHICH ONE",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xtable",
+     "title": "Helm or Kustomize? ==Which one, when==",
+     "titleSize": 64,
+     "head": [
+      "",
+      "Kustomize",
+      "Helm"
+     ],
+     "colors": [
+      "grey",
+      "blue",
+      "teal"
+     ],
+     "colW": [
+      360,
+      680,
+      680
+     ],
+     "rows": [
+      [
+       "HOW IT WORKS",
+       "plain YAML plus small changes",
+       "templates plus values"
+      ],
+      [
+       "INSTALL",
+       "already in kubectl",
+       "a separate tool"
+      ],
+      [
+       "HISTORY",
+       "none, use Git",
+       "revisions and rollback"
+      ],
+      [
+       "BEST FOR",
+       "your own apps, a few environments",
+       "sharing apps, other people's software"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "So, which one? Kustomize keeps plain YAML, and adds small changes. Helm uses templates, and values.",
+       "row": 1
+      },
+      {
+       "say": "Kustomize is already in kubectl. Helm is a separate tool.",
+       "row": 2
+      },
+      {
+       "say": "Helm keeps a history, and can roll back. With Kustomize, your history is Git.",
+       "row": 3
+      },
+      {
+       "say": "My rule of thumb. Your own apps, in a few environments: start with Kustomize. Installing other people's software, or sharing yours: Helm. And many teams use both. That's fine. [p] What does your team use? Tell me in the comments. [pp]",
+       "row": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Five rules, and what's next",
+   "tag": "CHEAT SHEET",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcheck",
+     "title": "Five rules for ==clean releases==",
+     "listTitle": "RELEASE CHECKLIST",
+     "items": [
+      {
+       "t": "Write it once",
+       "icon": "1",
+       "color": "blue",
+       "sub": "Only real differences go in an environment file"
+      },
+      {
+       "t": "Look before you apply",
+       "icon": "2",
+       "color": "teal",
+       "sub": "See the result first",
+       "code": "kubectl diff -k overlays/prod\nhelm template shop ./chart -f prod.yaml"
+      },
+      {
+       "t": "Wait, and roll back",
+       "icon": "3",
+       "color": "orange",
+       "sub": "Don't let a bad release sit there",
+       "code": "helm upgrade … --rollback-on-failure"
+      },
+      {
+       "t": "Check the values",
+       "icon": "4",
+       "color": "purple",
+       "sub": "A schema stops typos",
+       "code": "values.schema.json"
+      },
+      {
+       "t": "No secrets in Git",
+       "icon": "5",
+       "color": "red",
+       "sub": "Not in values files, not in overlays"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Five rules. One. Write the app once. Only real differences go in the environment files.",
+       "item": 1
+      },
+      {
+       "say": "Two. Look at the result, before you apply it.",
+       "item": 2
+      },
+      {
+       "say": "Three. Wait for the rollout, and roll back when it fails.",
+       "item": 3
+      },
+      {
+       "say": "Four. Add a schema, so typos stop early.",
+       "item": 4
+      },
+      {
+       "say": "And five. No passwords in values files, or overlays. They end up in Git, and everyone with access can read them. Keep secrets in a secrets manager. [pp]",
+       "item": 5
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 420,
+       "y": 330,
+       "t": "6:00 PM",
+       "color": "green"
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1250,
+       "y": 520
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1500,
+       "y": 420,
+       "t": "Orders: 48",
+       "w": 290,
+       "h": 80,
+       "size": 40,
+       "rot": -3
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1500,
+       "y": 540,
+       "t": "Payments: 48",
+       "w": 290,
+       "h": 80,
+       "size": 40,
+       "rot": 3
+      },
+      {
+       "id": "ok",
+       "k": "hand",
+       "x": 1480,
+       "y": 840,
+       "t": "now they match",
+       "size": 52,
+       "c": "teal"
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 900,
+       "y": 390,
+       "t": "One file says what's different in production.",
+       "w": 540,
+       "h": 130,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Monday evening. Forty eight orders. Forty eight payments.",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "ph",
+        "n1",
+        "n2",
+        "ok"
+       ]
+      },
+      {
+       "say": "And one short file, that says exactly what's different in production.",
+       "show": [
+        "b1"
+       ]
+      },
+      {
+       "say": "But who's allowed to change that file, or the cluster? Right now, everybody at Kartly is an admin. [p] Next episode: permissions. Roles, and service accounts. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "Helm, Kustomize, or both?\nWhat was your worst copy-paste mistake?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe for episode 16: RBAC and service accounts"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] Helm, Kustomize, or both? [p] And what was your worst copy paste mistake? [p] Tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, for episode sixteen. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
