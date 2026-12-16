@@ -227,6 +227,58 @@ const XCode = ({ s }) => {
   );
 };
 
+// Real screenshot in a window (video/assets/shots/<img>). Cues: { zoom: [cx, cy, scale] } in image fractions, { show } for notes.
+const XShot = ({ s }) => {
+  const f = useCurrentFrame();
+  const W = 1740, H = 758, iw = W - 4, ih = iw * s.ratio;
+  let z = [0.5, 0.5, 1];
+  for (const c of s.cues || []) if (c.zoom && f >= c.at) { const k = interpolate(f - c.at, [0, 26], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }); z = z.map((v, i) => v + (c.zoom[i] - v) * k); }
+  const fit = Math.min(1, (H - 54) / ih), sc = fit * z[2];
+  const tx = interpolate(z[2], [1, 1.2], [(iw - iw * fit) / 2, iw / 2 - z[0] * iw * sc], clamp), ty = interpolate(z[2], [1, 1.2], [0, (H - 54) / 2 - z[1] * ih * sc], clamp);
+  return (
+    <AbsoluteFill>
+      <Backdrop />
+      <Title s={s} f={f} />
+      <div style={{ position: "absolute", left: 90, top: 178, width: W, height: H, borderRadius: 18, overflow: "hidden", background: "#111217", border: `2px solid ${K.line}`, boxSizing: "border-box", opacity: p(f, 0, 12) }}>
+        <div style={{ height: 50, background: K.card, display: "flex", alignItems: "center", padding: "0 22px", fontFamily: MONO, fontSize: 24, color: K.dim }}>{s.file}</div>
+        <div style={{ position: "relative", width: iw, height: H - 54, overflow: "hidden" }}>
+          <Img src={staticFile(`shots/${s.img}`)} style={{ position: "absolute", left: 0, top: 0, width: iw, height: ih, transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${sc})` }} />
+        </div>
+      </div>
+      {(s.notes || []).map((n) => { const at = shownAt(s, n.id); return at === null || f < at ? null : <Note key={n.id} n={n} f={f} at={at} />; })}
+    </AbsoluteFill>
+  );
+};
+
+// Line chart from recorded data: { data: [[t, v]], yMax, unit, xLabel, limit: { v, t }, marks: [{ id, t, text, color }] }. Cue: { upto: t } draws the line to that time.
+const XChart = ({ s }) => {
+  const f = useCurrentFrame();
+  const L = 220, T = 250, W = 1540, H = 560, t0 = s.data[0][0], t1 = s.data[s.data.length - 1][0];
+  const X = (t) => L + ((t - t0) / (t1 - t0)) * W, Y = (v) => T + H - (v / s.yMax) * H;
+  let up = t0;
+  for (const c of s.cues || []) if (c.upto !== undefined && f >= c.at) up = interpolate(f - c.at, [0, 40], [up, c.upto], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const at = (t) => { for (let i = 1; i < s.data.length; i++) if (t <= s.data[i][0]) { const [a, b] = [s.data[i - 1], s.data[i]]; return a[1] + ((b[1] - a[1]) * (t - a[0])) / (b[0] - a[0]); } return s.data[s.data.length - 1][1]; };
+  const pts = [...s.data.filter((d) => d[0] < up), [up, at(up)]], line = pts.map((d) => `${X(d[0])},${Y(d[1])}`).join(" ");
+  const c = col(s.color || "red"), ticks = [0, 0.5, 1].map((k) => k * s.yMax);
+  return (
+    <AbsoluteFill>
+      <Backdrop />
+      <Title s={s} f={f} />
+      <svg width="1920" height="1080" style={{ position: "absolute", inset: 0, opacity: p(f, 0, 12) }}>
+        {ticks.map((v) => <g key={v}><line x1={L} x2={L + W} y1={Y(v)} y2={Y(v)} stroke={K.line} strokeWidth="2" /><text x={L - 20} y={Y(v) + 9} textAnchor="end" fontFamily={MONO} fontSize="26" fill={K.dim}>{v}{s.unit}</text></g>)}
+        {(s.xTicks || []).map((t) => <text key={t} x={X(t)} y={T + H + 44} textAnchor="middle" fontFamily={MONO} fontSize="26" fill={K.dim}>{t}s</text>)}
+        {s.limit ? <g><line x1={L} x2={L + W} y1={Y(s.limit.v)} y2={Y(s.limit.v)} stroke={K.yellow} strokeWidth="4" strokeDasharray="14 10" /><text x={L + W} y={Y(s.limit.v) - 14} textAnchor="end" fontFamily={MONO} fontSize="28" fontWeight="700" fill={K.yellow}>{s.limit.t}</text></g> : null}
+        <polygon points={`${X(t0)},${Y(0)} ${line} ${X(up)},${Y(0)}`} fill={c} opacity="0.16" />
+        <polyline points={line} fill="none" stroke={c} strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" />
+        <circle cx={X(up)} cy={Y(at(up))} r="12" fill={c} />
+        {(s.marks || []).map((m) => { const a = shownAt(s, m.id); if (a === null || f < a) return null; const k = p(f - a, 0, 12), w = m.text.length * 17.5 + 36, x = X(m.t), y = T + (m.dy || 0);
+          return <g key={m.id} opacity={k}><line x1={x} x2={x} y1={y + 26} y2={T + H} stroke={col(m.color)} strokeWidth="3" strokeDasharray="6 8" /><rect x={x - w / 2} y={y - 30} width={w} height="54" rx="12" fill={K.bg} stroke={col(m.color)} strokeWidth="3" /><text x={x} y={y + 7} textAnchor="middle" fontFamily={MONO} fontSize="28" fontWeight="700" fill={col(m.color)}>{m.text}</text></g>; })}
+      </svg>
+      {s.foot ? <div style={{ position: "absolute", left: 90, top: 888, fontFamily: MONO, fontSize: 24, color: K.faint }}>{s.foot}</div> : null}
+    </AbsoluteFill>
+  );
+};
+
 // Mistake cards with WRONG stamps (cue.stamp = index).
 const XMistakes = ({ s }) => {
   const f = useCurrentFrame();
@@ -302,7 +354,7 @@ const XCheck = ({ s }) => {
   );
 };
 
-export const XSHOTS = { xtitle: XTitle, xstage: XStage, xcode: XCode, xmistakes: XMistakes, xtable: XTable, xcheck: XCheck, xcall: XCall, ...WSHOTS };
+export const XSHOTS = { xtitle: XTitle, xstage: XStage, xcode: XCode, xmistakes: XMistakes, xtable: XTable, xcheck: XCheck, xcall: XCall, xshot: XShot, xchart: XChart, ...WSHOTS };
 
 const Fade = ({ children }) => {
   const f = useCurrentFrame();
@@ -320,8 +372,8 @@ export const Explainer = ({ total, chapters, shots, sfx = [], music, tracker = [
           <Sequence key={i} from={s.from} durationInFrames={s.frames + (last ? 0 : XF)}>
             <Fade>
               <Shot s={s} />
-              {s.type !== "xtitle" && !s.noTag ? <Tag text={s.tag} /> : null}
-              {s.type !== "xtitle" && s.track !== undefined && s.track !== null ? <Tracker items={tracker} current={s.track} /> : null}
+              {!["xtitle", "xcall"].includes(s.type) && !s.noTag ? <Tag text={s.tag} /> : null}
+              {!["xtitle", "xcall"].includes(s.type) && s.track !== undefined && s.track !== null ? <Tracker items={tracker} current={s.track} /> : null}
               <Brand />
             </Fade>
           </Sequence>

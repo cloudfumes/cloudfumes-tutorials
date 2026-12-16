@@ -50,6 +50,26 @@ const Situation = ({ s, f }) => {
   );
 };
 
+// Left panel for a recorded measurement instead of pods: series [[t, v]], yMax, unit, line { v, t }, big { t, sub }.
+const Measured = ({ s, f }) => {
+  const L = 130, T = 430, W = 610, H = 430, d = s.series, t1 = d[d.length - 1][0], t0 = d[0][0];
+  const X = (t) => L + ((t - t0) / (t1 - t0)) * W, Y = (v) => T + H - (v / s.yMax) * H;
+  const head = seen(f, when(s, "ask"), 20), k = seen(f, when(s, "fact", 2), 60), end = t0 + (t1 - t0) * k;
+  const pts = d.filter((q) => q[0] <= end), big = seen(f, when(s, "fact", 1));
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width: 820, height: 1080, background: INK, color: "#fff", fontFamily: FONT }}>
+      <div style={{ position: "absolute", left: 80, top: 70, fontSize: 34, fontWeight: 800, color: AMBER, opacity: head }}>{s.label}</div>
+      <div style={{ position: "absolute", left: 80, top: 130, opacity: big, display: "flex", alignItems: "baseline", gap: 24 }}><span style={{ fontSize: 170, fontWeight: 800, letterSpacing: -6, lineHeight: 1 }}>{s.big.t}</span><span style={{ fontSize: 36, color: MUTE, width: 420, lineHeight: 1.15 }}>{s.big.sub}</span></div>
+      <svg width="820" height="1080" style={{ position: "absolute", inset: 0, opacity: k > 0 ? 1 : 0 }}>
+        {[0, s.yMax].map((v) => <g key={v}><line x1={L} x2={L + W} y1={Y(v)} y2={Y(v)} stroke={INK2} strokeWidth="3" /><text x={L - 14} y={Y(v) + 9} textAnchor="end" fontFamily={MONO} fontSize="24" fill={MUTE}>{v}</text></g>)}
+        <line x1={L} x2={L + W} y1={Y(s.line.v)} y2={Y(s.line.v)} stroke={RED} strokeWidth="5" strokeDasharray="14 9" /><text x={L + W} y={Y(s.line.v) - 14} textAnchor="end" fontFamily={MONO} fontSize="26" fontWeight="700" fill="#ff8a80">{s.line.t}</text>
+        <polyline points={pts.map((q) => `${X(q[0])},${Y(q[1])}`).join(" ")} fill="none" stroke={AMBER} strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" />
+        <text x={L} y={T + H + 46} fontFamily={MONO} fontSize="26" fill={MUTE}>{s.axis}</text>
+      </svg>
+    </div>
+  );
+};
+
 const Option = ({ o, i, s, f }) => {
   const inAt = when(s, "opts", i + 1), judged = when(s, "rule", i + 1), right = i === s.answer;
   const k = seen(f, inAt), j = seen(f, judged), allDone = seen(f, when(s, "rule", s.options.length));
@@ -85,7 +105,7 @@ export const XCall = ({ s }) => {
   const q = seen(f, when(s, "ask")), l = seen(f, when(s, "lesson"), 14);
   return (
     <AbsoluteFill style={{ background: CREAM, fontFamily: FONT }}>
-      <Situation s={s} f={f} />
+      {s.series ? <Measured s={s} f={f} /> : <Situation s={s} f={f} />}
       <div style={{ position: "absolute", left: 900, top: 64, width: 960, fontSize: 68, lineHeight: 1.08, fontWeight: 800, letterSpacing: -2, color: INK, opacity: q }}>{s.question}</div>
       <div style={{ position: "absolute", left: 900, top: 250, width: 940, height: 780 }}>
         {s.options.map((o, i) => <Option key={i} o={o} i={i} s={s} f={f} />)}

@@ -1,0 +1,1284 @@
+{
+ "slug": "kubernetes-from-zero-17-prometheus-grafana",
+ "title": "Kubernetes from zero, episode 17: Prometheus and Grafana",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "HOW",
+  "ALERT",
+  "GRAFANA",
+  "RULES"
+ ],
+ "chapters": [
+  {
+   "label": "A customer noticed first",
+   "tag": "THE PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "worried"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 420,
+       "y": 330,
+       "t": "9:00 AM",
+       "color": "orange"
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1250,
+       "y": 520,
+       "state": "error"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1530,
+       "y": 430,
+       "t": "Failing since 2 AM?",
+       "w": 390,
+       "h": 80,
+       "size": 36,
+       "rot": -3
+      },
+      {
+       "id": "sl",
+       "k": "hand",
+       "x": 1480,
+       "y": 840,
+       "t": "a customer told us!",
+       "size": 52,
+       "c": "red"
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 900,
+       "y": 390,
+       "t": "But all the pods are running!",
+       "w": 500,
+       "h": 120,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Nine A M. A customer writes to Kartly. Your checkout has been failing. Since two o'clock last night.",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "ph",
+        "n1"
+       ]
+      },
+      {
+       "say": "Seven hours. And Kartly heard it from a customer.",
+       "show": [
+        "sl"
+       ]
+      },
+      {
+       "say": "Arjun checks the cluster. But all the pods are running, he says.",
+       "show": [
+        "b1"
+       ]
+      },
+      {
+       "say": "Meera isn't surprised. Running, she says, only means the process is alive. It doesn't mean customers are happy. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "==Prometheus== and Grafana",
+     "size": 120,
+     "sub": "Kubernetes from zero · Intermediate · Episode 17",
+     "chips": [
+      {
+       "t": "Collect",
+       "icon": "1",
+       "color": "blue"
+      },
+      {
+       "t": "Ask",
+       "icon": "2",
+       "color": "teal"
+      },
+      {
+       "t": "Alert",
+       "icon": "3",
+       "color": "red"
+      },
+      {
+       "t": "See",
+       "icon": "4",
+       "color": "orange"
+      },
+      {
+       "t": "Decide",
+       "icon": "5",
+       "color": "purple"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode seventeen.",
+       "lit": -1
+      },
+      {
+       "say": "Monitoring. So you know before your customers do. [pp]",
+       "lit": 4
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "“Running” is ==not== “working”",
+     "terminal": {
+      "title": "kubectl",
+      "size": 30,
+      "lines": [
+       {
+        "t": "kubectl get pods -n prod",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME                            READY   STATUS    RESTARTS",
+        "kind": "dim",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "shop-podinfo-57dffcbbd5-d5qc4   1/1     Running   0",
+        "kind": "ok",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "shop-podinfo-57dffcbbd5-z8prq   1/1     Running   0",
+        "kind": "ok",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "# what it can't tell you:",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "how many requests fail?",
+        "kind": "err",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "since when?",
+        "kind": "err",
+        "at": 1,
+        "d": 10
+       },
+       {
+        "t": "is it getting worse?",
+        "kind": "err",
+        "at": 1,
+        "d": 15
+       },
+       {
+        "t": "# the first four lines are real output, some rows and columns hidden",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's what Arjun sees. Ready. Running. Zero restarts. All green."
+      },
+      {
+       "say": "But this is a photo of right now. It can't tell you how many requests fail, or since when, or if it's getting worse."
+      },
+      {
+       "say": "For that, you need history. Numbers, collected all the time. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Prometheus: collect and ask",
+   "tag": "HOW IT WORKS",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "How monitoring works: collect, store, ask, alert",
+     "els": [
+      {
+       "id": "z",
+       "k": "zone",
+       "x": 330,
+       "y": 450,
+       "w": 440,
+       "h": 620,
+       "t": "your pods",
+       "c": "blue"
+      },
+      {
+       "id": "p1",
+       "k": "icon",
+       "x": 330,
+       "y": 330,
+       "icon": "pod",
+       "size": 120,
+       "t": "shop",
+       "sub": "/metrics"
+      },
+      {
+       "id": "p2",
+       "k": "icon",
+       "x": 330,
+       "y": 580,
+       "icon": "pod",
+       "size": 120,
+       "t": "cart",
+       "sub": "/metrics"
+      },
+      {
+       "id": "pr",
+       "k": "block",
+       "x": 960,
+       "y": 450,
+       "w": 400,
+       "h": 170,
+       "t": "Prometheus",
+       "sub": "collects and stores numbers",
+       "c": "orange",
+       "size": 36,
+       "subSize": 24
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 760,
+       "y": 420,
+       "x2": 420,
+       "y2": 340,
+       "on": true,
+       "c": "orange",
+       "n": 1,
+       "t": "every 15 s",
+       "ty": -36
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 760,
+       "y": 490,
+       "x2": 420,
+       "y2": 570,
+       "on": true,
+       "c": "orange",
+       "n": 1
+      },
+      {
+       "id": "g",
+       "k": "block",
+       "x": 1590,
+       "y": 270,
+       "w": 360,
+       "h": 140,
+       "t": "Grafana",
+       "sub": "draws the pictures",
+       "c": "teal",
+       "size": 36,
+       "subSize": 24
+      },
+      {
+       "id": "a",
+       "k": "block",
+       "x": 1590,
+       "y": 630,
+       "w": 360,
+       "h": 140,
+       "t": "Alertmanager",
+       "sub": "tells a human",
+       "c": "red",
+       "size": 36,
+       "subSize": 24
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 1160,
+       "y": 400,
+       "x2": 1405,
+       "y2": 290,
+       "on": true,
+       "c": "teal",
+       "n": 1
+      },
+      {
+       "id": "w4",
+       "k": "wire",
+       "x": 1160,
+       "y": 500,
+       "x2": 1405,
+       "y2": 610,
+       "on": true,
+       "c": "red",
+       "n": 1
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of a nurse on a ward. Every few minutes, she checks every patient, and writes the numbers on a chart.",
+       "show": [
+        "z",
+        "p1",
+        "p2"
+       ]
+      },
+      {
+       "say": "That's Prometheus. Every app has a page with its numbers. Prometheus visits each one, here every fifteen seconds, and writes them down, with the time.",
+       "show": [
+        "pr",
+        "w1",
+        "w2"
+       ]
+      },
+      {
+       "say": "Grafana turns the chart into pictures.",
+       "show": [
+        "g",
+        "w3"
+       ]
+      },
+      {
+       "say": "And when a number looks dangerous, Alertmanager calls the doctor. [pp]",
+       "show": [
+        "a",
+        "w4"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The whole stack, ==one Helm chart==",
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "helm install monitoring \\",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "    oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack -n monitoring --create-namespace",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "STATUS: deployed",
+        "kind": "ok",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "kubectl get pods -n monitoring",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "alertmanager-monitoring-kube-prometheus-alertmanager-0   2/2   Running",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "monitoring-grafana-577f89d98-lshmd                       3/3   Running",
+        "kind": "out",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "monitoring-prometheus-node-exporter-8ctth                1/1   Running",
+        "kind": "out",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "prometheus-monitoring-kube-prometheus-prometheus-0       2/2   Running",
+        "kind": "out",
+        "at": 1,
+        "d": 49
+       },
+       {
+        "t": "# ready on day one",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "30 dashboards",
+        "kind": "ok",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "160 alert rules",
+        "kind": "ok",
+        "at": 2,
+        "d": 10
+       },
+       {
+        "t": "# flags, rows and columns hidden; counted on our test cluster",
+        "kind": "dim",
+        "at": 2,
+        "d": 15
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Two episodes ago, you met Helm. Here's a great reason to use it. One chart installs everything."
+      },
+      {
+       "say": "Prometheus, Grafana, Alertmanager. And a node exporter on every machine. That's a DaemonSet, from episode fourteen."
+      },
+      {
+       "say": "On our cluster, it came with thirty dashboards, and a hundred and sixty alert rules. Before we wrote anything. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Asking questions: ==PromQL==",
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "# what the shop publishes on /metrics",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "http_requests_total{status=\"200\"} 4",
+        "kind": "out",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "# how many requests per second, right now?",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "sum(rate(http_requests_total{namespace=\"prod\"}[1m]))",
+        "kind": "cmd",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "9.91",
+        "kind": "ok",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "# split by answer, after something broke",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "sum by (path, status) (rate(http_request_duration_seconds_count{namespace=\"prod\"}[1m]))",
+        "kind": "cmd",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "{path=\"root\",   status=\"200\"}   9.38",
+        "kind": "ok",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "{path=\"status\", status=\"500\"}   2.44",
+        "kind": "err",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "# rows hidden, numbers rounded",
+        "kind": "dim",
+        "at": 2,
+        "d": 49
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "So what's in those numbers? The shop counts its requests. This counter only goes up. Four requests, so far."
+      },
+      {
+       "say": "On its own, that's not useful. So we ask: how fast is it growing? That's rate. About ten requests, every second."
+      },
+      {
+       "say": "And we can split it. By page, and by answer. Two hundred means fine. Five hundred means it failed. More than two failures, every second. Now we know where to look. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xtable",
+     "title": "What to watch first: ==four signals==",
+     "titleSize": 64,
+     "head": [
+      "",
+      "The question",
+      "At Kartly"
+     ],
+     "colors": [
+      "grey",
+      "blue",
+      "teal"
+     ],
+     "colW": [
+      360,
+      680,
+      680
+     ],
+     "rows": [
+      [
+       "LATENCY",
+       "how slow is it?",
+       "how long checkout takes"
+      ],
+      [
+       "TRAFFIC",
+       "how busy is it?",
+       "requests per second"
+      ],
+      [
+       "ERRORS",
+       "how often does it fail?",
+       "failed requests, in percent"
+      ],
+      [
+       "SATURATION",
+       "how full is it?",
+       "memory and CPU, near the limit"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "You can measure thousands of things. Google's reliability engineers start with four. Latency. How slow is it?",
+       "row": 1
+      },
+      {
+       "say": "Traffic. How busy?",
+       "row": 2
+      },
+      {
+       "say": "Errors. How often does it fail?",
+       "row": 3
+      },
+      {
+       "say": "And saturation. How full is it? [p] If you watch only these four, for every service your customers touch, you're ahead of many teams. [pp]",
+       "row": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "An alert that fires in 90 seconds",
+   "tag": "ALERT",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Tell me when it ==really hurts==",
+     "editor": {
+      "file": "rule.yaml (the important lines)",
+      "size": 28,
+      "lines": [
+       {
+        "t": "- alert: ShopErrorsHigh",
+        "at": 0
+       },
+       {
+        "t": "  expr: |",
+        "at": 0
+       },
+       {
+        "t": "    sum(rate(http_requests_total{namespace=\"prod\",status=~\"5..\"}[1m]))",
+        "at": 0
+       },
+       {
+        "t": "      / sum(rate(http_requests_total{namespace=\"prod\"}[1m])) > 0.05",
+        "at": 0
+       },
+       {
+        "t": "  for: 1m",
+        "at": 0
+       },
+       {
+        "t": "  labels: {severity: critical}",
+        "at": 0
+       },
+       {
+        "t": "  annotations: {summary: \"More than 5% of shop requests fail\"}",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now, the alert Kartly was missing. Failed requests, divided by all requests. If that's more than five percent.",
+       "hl": [
+        1,
+        3
+       ]
+      },
+      {
+       "say": "And this line matters. For one minute. One bad second shouldn't wake anybody up. It has to stay bad.",
+       "hl": [
+        4,
+        4
+       ]
+      },
+      {
+       "say": "And a message that a tired human understands, at two in the morning. [pp]",
+       "hl": [
+        6,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xchart",
+     "title": "The same failure, ==with an alert==",
+     "data": [
+      [
+       30,
+       10.8
+      ],
+      [
+       45,
+       15.6
+      ],
+      [
+       60,
+       19.4
+      ],
+      [
+       75,
+       20
+      ],
+      [
+       90,
+       19.5
+      ],
+      [
+       105,
+       20
+      ],
+      [
+       120,
+       20
+      ],
+      [
+       135,
+       20.3
+      ],
+      [
+       150,
+       19.5
+      ],
+      [
+       165,
+       19.5
+      ],
+      [
+       180,
+       19.8
+      ],
+      [
+       195,
+       20.1
+      ],
+      [
+       210,
+       19.7
+      ],
+      [
+       225,
+       19
+      ],
+      [
+       240,
+       13.4
+      ],
+      [
+       255,
+       7
+      ],
+      [
+       270,
+       0
+      ],
+      [
+       285,
+       0
+      ],
+      [
+       300,
+       0
+      ],
+      [
+       315,
+       0
+      ],
+      [
+       330,
+       0
+      ]
+     ],
+     "yMax": 30,
+     "unit": "%",
+     "color": "red",
+     "xTicks": [
+      60,
+      120,
+      180,
+      240,
+      300
+     ],
+     "limit": {
+      "v": 5,
+      "t": "alert line: 5%"
+     },
+     "marks": [
+      {
+       "id": "m1",
+       "t": 30,
+       "text": "pending",
+       "color": "yellow",
+       "dy": 110
+      },
+      {
+       "id": "m2",
+       "t": 90,
+       "text": "FIRING",
+       "color": "red",
+       "dy": 110
+      },
+      {
+       "id": "m3",
+       "t": 210,
+       "text": "fixed",
+       "color": "teal",
+       "dy": 40
+      }
+     ],
+     "foot": "# real measurements from our test cluster; seconds since the failure started, checked every 15 s",
+     "lines": [
+      {
+       "say": "Let's break the shop again, and watch. These are real measurements. The errors climb past the line, to ten percent, then twenty.",
+       "upto": 60
+      },
+      {
+       "say": "Thirty seconds in, the alert is pending. It's bad, but is it still bad in a minute?",
+       "show": [
+        "m1"
+       ],
+       "upto": 80
+      },
+      {
+       "say": "Yes. At ninety seconds: firing. Somebody's phone rings.",
+       "show": [
+        "m2"
+       ],
+       "upto": 195
+      },
+      {
+       "say": "We fix it, the errors drop to zero, and the alert clears by itself, about a minute later.",
+       "show": [
+        "m3"
+       ],
+       "upto": 330
+      },
+      {
+       "say": "Seven hours, became ninety seconds. [p] Quick question. If your checkout broke tonight, who would know first? You, or a customer? Tell me in the comments. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Grafana, and a hidden memory leak",
+   "tag": "GRAFANA",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xshot",
+     "title": "The whole story, ==in one picture==",
+     "titleSize": 62,
+     "img": "ep17-grafana.png",
+     "ratio": 0.475,
+     "file": "Grafana · Kartly shop (real screenshot from our test cluster)",
+     "lines": [
+      {
+       "say": "And this is Grafana. One page, for the whole shop. Everything you see is real data, from our test cluster."
+      },
+      {
+       "say": "Top right, there's our failure. The red hill, and the five percent line.",
+       "zoom": [
+        0.747,
+        0.3,
+        1.75
+       ]
+      },
+      {
+       "say": "But look at the bottom left. This is the cart. Its memory climbs, and climbs. Then falls to almost nothing. And climbs again.",
+       "zoom": [
+        0.253,
+        0.74,
+        1.75
+       ]
+      },
+      {
+       "say": "And every time it falls, the restart counter goes up. Nobody was looking for this. The picture showed it. [pp]",
+       "zoom": [
+        0.747,
+        0.74,
+        1.75
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcall",
+     "label": "Kartly's cart",
+     "question": "The cart keeps restarting. What do you do first?",
+     "big": {
+      "t": "2",
+      "sub": "restarts in six minutes"
+     },
+     "series": [
+      [
+       15,
+       2.2
+      ],
+      [
+       30,
+       7
+      ],
+      [
+       45,
+       9.9
+      ],
+      [
+       60,
+       13.7
+      ],
+      [
+       75,
+       16.6
+      ],
+      [
+       90,
+       19.4
+      ],
+      [
+       105,
+       22.3
+      ],
+      [
+       120,
+       24.2
+      ],
+      [
+       135,
+       27.1
+      ],
+      [
+       150,
+       29.9
+      ],
+      [
+       165,
+       32.6
+      ],
+      [
+       180,
+       4.3
+      ],
+      [
+       195,
+       7
+      ],
+      [
+       210,
+       9.8
+      ],
+      [
+       225,
+       12.7
+      ],
+      [
+       240,
+       14.6
+      ],
+      [
+       255,
+       18.5
+      ],
+      [
+       270,
+       21.3
+      ],
+      [
+       285,
+       25.1
+      ],
+      [
+       300,
+       27.1
+      ],
+      [
+       315,
+       30.9
+      ],
+      [
+       330,
+       31.6
+      ],
+      [
+       345,
+       31.6
+      ],
+      [
+       360,
+       4
+      ]
+     ],
+     "yMax": 70,
+     "line": {
+      "v": 64,
+      "t": "limit 64 MiB"
+     },
+     "axis": "memory in MiB, over six minutes",
+     "options": [
+      {
+       "t": "Run more copies of it",
+       "proof": "3 pods, memory still climbs to 32 MiB"
+      },
+      {
+       "t": "Restart it",
+       "proof": "after restart: 5 MiB, then 30 in 2 min"
+      },
+      {
+       "t": "Find out what ended it",
+       "proof": "Reason: OOMKilled   Exit Code: 137"
+      }
+     ],
+     "answer": 2,
+     "lesson": "A restart hides the problem. Who looks for the cause?",
+     "lines": [
+      {
+       "say": "So, you make the call. The cart keeps restarting. What do you do first?",
+       "ask": true
+      },
+      {
+       "say": "Two restarts, in six minutes.",
+       "fact": 1
+      },
+      {
+       "say": "And this is its memory.",
+       "fact": 2
+      },
+      {
+       "say": "A. Run more copies of it.",
+       "opts": 1
+      },
+      {
+       "say": "B. Restart it.",
+       "opts": 2
+      },
+      {
+       "say": "Or C. Find out what ended it.",
+       "opts": 3
+      },
+      {
+       "say": "Your call. [pp][pp][pp][pp]",
+       "timer": 3,
+       "delay": 0.6
+      },
+      {
+       "say": "Not A. We tried. Every copy has the same leak.",
+       "rule": 1
+      },
+      {
+       "say": "Not B. After a restart, the memory climbs right back.",
+       "rule": 2
+      },
+      {
+       "say": "It's C. Out of memory, killed. It went over its limit. Prometheus only looks every fifteen seconds, so the chart misses that last jump. Kubernetes doesn't. [p]",
+       "rule": 3
+      },
+      {
+       "say": "Restarts hide problems. So somebody has to look for the cause. Here, it's a memory leak in the code. [pp]",
+       "lesson": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Five rules, and what's next",
+   "tag": "CHEAT SHEET",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcheck",
+     "title": "Five rules for ==calm nights==",
+     "listTitle": "MONITORING CHECKLIST",
+     "items": [
+      {
+       "t": "Four signals first",
+       "icon": "1",
+       "color": "blue",
+       "sub": "Latency, traffic, errors, saturation"
+      },
+      {
+       "t": "Alert on pain",
+       "icon": "2",
+       "color": "red",
+       "sub": "What customers feel, not every busy CPU"
+      },
+      {
+       "t": "Wait a moment",
+       "icon": "3",
+       "color": "orange",
+       "sub": "One bad second is not an incident",
+       "code": "for: 1m        # or longer"
+      },
+      {
+       "t": "Say what to do",
+       "icon": "4",
+       "color": "teal",
+       "sub": "Every alert needs an owner and a next step"
+      },
+      {
+       "t": "Keep the history",
+       "icon": "5",
+       "color": "purple",
+       "sub": "Give Prometheus a disk, protect Grafana",
+       "code": "prometheus:\n  prometheusSpec:\n    storageSpec: …"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Five rules. One. Start with the four signals.",
+       "item": 1
+      },
+      {
+       "say": "Two. Alert on what customers feel. A busy CPU is not a problem, if the shop is fast.",
+       "item": 2
+      },
+      {
+       "say": "Three. Wait a moment, before you wake somebody.",
+       "item": 3
+      },
+      {
+       "say": "Four. Every alert has an owner, and a next step. If nobody needs to act, it's not an alert. It's noise.",
+       "item": 4
+      },
+      {
+       "say": "Five. Give Prometheus a disk, or its history can disappear with the pod. And put Grafana behind a login. It shows a lot about your company. [pp]",
+       "item": 5
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 420,
+       "y": 330,
+       "t": "2:04 AM",
+       "color": "green"
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1250,
+       "y": 520
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1530,
+       "y": 430,
+       "t": "Fixed at 2:04 AM",
+       "w": 370,
+       "h": 80,
+       "size": 36,
+       "rot": -3
+      },
+      {
+       "id": "ok",
+       "k": "hand",
+       "x": 1480,
+       "y": 840,
+       "t": "before any customer wrote",
+       "size": 50,
+       "c": "teal"
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 900,
+       "y": 390,
+       "t": "The phone rang. Nobody else noticed.",
+       "w": 520,
+       "h": 130,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "A week later. Two A M. Checkout breaks again. Arjun's phone rings. Four minutes later, it's fixed.",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "ph",
+        "n1",
+        "ok"
+       ]
+      },
+      {
+       "say": "And in the morning, there's no angry email.",
+       "show": [
+        "b1"
+       ]
+      },
+      {
+       "say": "That's the end of the Intermediate part. You can scale, schedule, package, protect, and now watch a cluster. [p] Next, we go Advanced. And we move Kartly to the cloud. Kubernetes on AWS, with E K S. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "If your checkout broke tonight, who would know first?\nWhich alert do you wish you never had?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe for episode 18: Kubernetes on AWS (EKS)"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] Who would know first, if your checkout broke tonight? [p] And which alert do you wish you never had? [p] Tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, for episode eighteen. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
