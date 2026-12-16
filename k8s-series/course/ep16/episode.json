@@ -1,0 +1,1311 @@
+{
+ "slug": "kubernetes-from-zero-16-rbac-service-accounts",
+ "title": "Kubernetes from zero, episode 16: RBAC and service accounts",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [
+  "PROBLEM",
+  "PEOPLE",
+  "PODS",
+  "CHECK",
+  "RULES"
+ ],
+ "chapters": [
+  {
+   "label": "The delete that should have been refused",
+   "tag": "THE PROBLEM",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 420,
+       "y": 330,
+       "t": "6:40 PM",
+       "color": "orange"
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1250,
+       "y": 520
+      },
+      {
+       "id": "sv",
+       "k": "server",
+       "x": 1490,
+       "y": 520,
+       "state": "hot"
+      },
+      {
+       "id": "sl",
+       "k": "hand",
+       "x": 1480,
+       "y": 840,
+       "t": "that was production!",
+       "size": 52,
+       "c": "red"
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 900,
+       "y": 390,
+       "t": "I was only cleaning up the test environment!",
+       "w": 540,
+       "h": 130,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Friday evening. Arjun wants to clean up the test environment, before the weekend.",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "ph"
+       ]
+      },
+      {
+       "say": "He deletes the old web app. One command. And Kartly's real shop goes down.",
+       "show": [
+        "sv",
+        "sl"
+       ],
+       "set": {
+        "ph": {
+         "state": "error"
+        },
+        "arj": {
+         "mood": "shock"
+        }
+       }
+      },
+      {
+       "say": "He was connected to production.",
+       "show": [
+        "b1"
+       ]
+      },
+      {
+       "say": "Everybody makes that mistake once, says Meera. The real question is: why did the cluster say yes? [p]"
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "==RBAC== and service accounts",
+     "size": 110,
+     "sub": "Kubernetes from zero · Intermediate · Episode 16",
+     "chips": [
+      {
+       "t": "Who",
+       "icon": "1",
+       "color": "blue"
+      },
+      {
+       "t": "Role",
+       "icon": "2",
+       "color": "teal"
+      },
+      {
+       "t": "Binding",
+       "icon": "3",
+       "color": "orange"
+      },
+      {
+       "t": "Pods too",
+       "icon": "4",
+       "color": "purple"
+      },
+      {
+       "t": "Least privilege",
+       "icon": "5",
+       "color": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes, from zero. [p] Episode sixteen.",
+       "lit": -1
+      },
+      {
+       "say": "Permissions. Who can do what, in your cluster. For people, and for pods. [pp]",
+       "lit": 4
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Everybody is ==an admin==",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "kubectl auth whoami",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "Username   kubernetes-admin",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubectl auth can-i '*' '*' --all-namespaces",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "yes",
+        "kind": "err",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "kubectl delete deploy web -n prod",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps \"web\" deleted from prod namespace",
+        "kind": "err",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "kubectl get deploy -n prod",
+        "kind": "cmd",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "No resources found in prod namespace.",
+        "kind": "err",
+        "at": 2,
+        "d": 73
+       },
+       {
+        "t": "# some rows hidden",
+        "kind": "dim",
+        "at": 2,
+        "d": 78
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's the problem. Kartly shares one login. Kubernetes admin."
+      },
+      {
+       "say": "You can ask Kubernetes what you're allowed to do. Can I do everything, to everything, everywhere? Yes."
+      },
+      {
+       "say": "So the delete just works. No question, no warning. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Roles and bindings for people",
+   "tag": "PEOPLE",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "RBAC: who, can do what, where",
+     "els": [
+      {
+       "id": "u",
+       "k": "icon",
+       "x": 300,
+       "y": 420,
+       "icon": "user",
+       "size": 170,
+       "t": "who",
+       "sub": "Arjun"
+      },
+      {
+       "id": "b",
+       "k": "icon",
+       "x": 930,
+       "y": 420,
+       "icon": "rb",
+       "size": 150,
+       "t": "RoleBinding",
+       "sub": "connects them"
+      },
+      {
+       "id": "r",
+       "k": "icon",
+       "x": 1560,
+       "y": 420,
+       "icon": "role",
+       "size": 170,
+       "t": "Role",
+       "sub": "what is allowed"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 430,
+       "y": 420,
+       "x2": 820,
+       "y2": 420,
+       "on": true,
+       "c": "blue",
+       "n": 1
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 1440,
+       "y": 420,
+       "x2": 1040,
+       "y2": 420,
+       "on": true,
+       "c": "teal",
+       "n": 1
+      },
+      {
+       "id": "t1",
+       "k": "txt",
+       "x": 930,
+       "y": 700,
+       "t": "the person  ·  the programmed badge  ·  the list of doors",
+       "size": 34,
+       "c": "#475569"
+      },
+      {
+       "id": "t2",
+       "k": "chip",
+       "x": 930,
+       "y": 810,
+       "t": "no rule = no access",
+       "c": "red",
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "The fix is called R BAC. Role based access control. Think of an office building. First, there's a person. Arjun.",
+       "show": [
+        "u"
+       ]
+      },
+      {
+       "say": "Then a role: a list of doors, and what you may do behind them.",
+       "show": [
+        "r"
+       ]
+      },
+      {
+       "say": "And a role binding, that gives this list to this person. Like programming his badge.",
+       "show": [
+        "b",
+        "w1",
+        "w2",
+        "t1"
+       ]
+      },
+      {
+       "say": "And there are only allow rules. No deny rules. If nothing says yes, the answer is no. [pp]",
+       "show": [
+        "t2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Look, but ==don't touch==",
+     "split": 1000,
+     "editor": {
+      "file": "role.yaml",
+      "size": 27,
+      "lines": [
+       {
+        "t": "kind: Role",
+        "at": 0
+       },
+       {
+        "t": "metadata: {name: read-pods, namespace: prod}",
+        "at": 0
+       },
+       {
+        "t": "rules:",
+        "at": 0
+       },
+       {
+        "t": "- apiGroups: [\"\"]",
+        "at": 0
+       },
+       {
+        "t": "  resources: [pods, pods/log]",
+        "at": 0
+       },
+       {
+        "t": "  verbs: [get, list, watch]",
+        "at": 0
+       },
+       {
+        "t": "- apiGroups: [apps]",
+        "at": 0
+       },
+       {
+        "t": "  resources: [deployments]",
+        "at": 0
+       },
+       {
+        "t": "  verbs: [get, list, watch]",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 24,
+      "lines": [
+       {
+        "t": "# binding.yaml",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "kind: RoleBinding",
+        "kind": "out",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "subjects:",
+        "kind": "out",
+        "at": 2,
+        "d": 10
+       },
+       {
+        "t": "- {kind: User, name: arjun, …}",
+        "kind": "out",
+        "at": 2,
+        "d": 15
+       },
+       {
+        "t": "roleRef:",
+        "kind": "out",
+        "at": 2,
+        "d": 20
+       },
+       {
+        "t": "  {kind: Role, name: read-pods, …}",
+        "kind": "out",
+        "at": 2,
+        "d": 25
+       },
+       {
+        "t": "kubectl apply -f role.yaml \\",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "    -f binding.yaml",
+        "kind": "out",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "read-pods created",
+        "kind": "ok",
+        "at": 3,
+        "d": 39
+       },
+       {
+        "t": "arjun-read-pods created",
+        "kind": "ok",
+        "at": 3,
+        "d": 44
+       },
+       {
+        "t": "# lines shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 49
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's a role for production. Pods, and their logs. The verbs are: get, list, and watch. So, reading only.",
+       "hl": [
+        3,
+        5
+       ]
+      },
+      {
+       "say": "The same for deployments. No create. No delete.",
+       "hl": [
+        6,
+        8
+       ]
+      },
+      {
+       "say": "And the binding gives it to Arjun. Notice the word namespace. This role only exists in production.",
+       "hl": [
+        1,
+        1
+       ]
+      },
+      {
+       "say": "Apply both, and the new rules work right away. No restart, for Arjun, or for the cluster. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The same mistake, ==one week later==",
+     "terminal": {
+      "title": "real output",
+      "size": 24,
+      "lines": [
+       {
+        "t": "# --as=arjun: an admin checks what Arjun can do",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "kubectl get pods -n prod --as=arjun",
+        "kind": "cmd",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "web-587bcb4dcb-6l4hj   1/1   Running",
+        "kind": "ok",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "web-587bcb4dcb-hfxdt   1/1   Running",
+        "kind": "ok",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "kubectl delete deploy web -n prod --as=arjun",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "Error from server (Forbidden): deployments.apps \"web\" is forbidden:",
+        "kind": "err",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "User \"arjun\" cannot delete resource \"deployments\" … in the namespace \"prod\"",
+        "kind": "err",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "kubectl create rolebinding arjun-edit --clusterrole=edit --user=arjun -n test",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "kubectl delete deploy web -n test --as=arjun",
+        "kind": "cmd",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "deployment.apps \"web\" deleted from test namespace",
+        "kind": "ok",
+        "at": 2,
+        "d": 68
+       },
+       {
+        "t": "kubectl auth can-i get secrets -n prod --as=arjun",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "no",
+        "kind": "ok",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "kubectl auth can-i get secrets -n test --as=arjun",
+        "kind": "cmd",
+        "at": 3,
+        "d": 39
+       },
+       {
+        "t": "yes",
+        "kind": "err",
+        "at": 3,
+        "d": 73
+       },
+       {
+        "t": "# some rows and columns hidden, long lines shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 78
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Let's test it. An admin can pretend to be Arjun, with minus minus as. He can still see the pods."
+      },
+      {
+       "say": "But delete? Forbidden. And the message tells you exactly who, what, and where. Same mistake, no outage."
+      },
+      {
+       "say": "In test, he should be free to work. So we use a ready made role, called edit. Kubernetes ships with four: view, edit, admin, and cluster admin. Now he can delete, in test only."
+      },
+      {
+       "say": "One surprise. Edit can read secrets. View can't. So be careful who gets edit in production. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xtable",
+     "title": "Four ready-made roles",
+     "titleSize": 64,
+     "head": [
+      "",
+      "What it allows",
+      "Give it to"
+     ],
+     "colors": [
+      "grey",
+      "blue",
+      "teal"
+     ],
+     "colW": [
+      360,
+      820,
+      540
+     ],
+     "rows": [
+      [
+       "VIEW",
+       "read most things, but not Secrets",
+       "support, new joiners"
+      ],
+      [
+       "EDIT",
+       "change most things, and read Secrets",
+       "developers, in test"
+      ],
+      [
+       "ADMIN",
+       "edit, plus roles in that namespace",
+       "team leads"
+      ],
+      [
+       "CLUSTER-ADMIN",
+       "everything, everywhere",
+       "almost nobody"
+      ]
+     ],
+     "lines": [
+      {
+       "say": "So, view, for people who only need to look.",
+       "row": 1
+      },
+      {
+       "say": "Edit, for people who build.",
+       "row": 2
+      },
+      {
+       "say": "Admin can also manage permissions, inside one namespace.",
+       "row": 3
+      },
+      {
+       "say": "And cluster admin can do everything, everywhere. That's what everyone at Kartly had. [p] How many people in your company have cluster admin today? Be honest. Tell me in the comments. [pp]",
+       "row": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Service accounts: permissions for pods",
+   "tag": "PODS",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Pods have an identity too",
+     "els": [
+      {
+       "id": "z",
+       "k": "zone",
+       "x": 560,
+       "y": 470,
+       "w": 780,
+       "h": 520,
+       "t": "prod",
+       "c": "blue"
+      },
+      {
+       "id": "p",
+       "k": "icon",
+       "x": 360,
+       "y": 440,
+       "icon": "pod",
+       "size": 140,
+       "t": "shop"
+      },
+      {
+       "id": "s",
+       "k": "icon",
+       "x": 740,
+       "y": 440,
+       "icon": "sa",
+       "size": 140,
+       "t": "ServiceAccount",
+       "sub": "default"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 460,
+       "y": 440,
+       "x2": 640,
+       "y2": 440,
+       "on": true,
+       "c": "blue",
+       "n": 1
+      },
+      {
+       "id": "api",
+       "k": "icon",
+       "x": 1300,
+       "y": 440,
+       "icon": "api",
+       "size": 150,
+       "t": "API server"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 850,
+       "y": 440,
+       "x2": 1190,
+       "y2": 440,
+       "on": true,
+       "c": "orange",
+       "n": 1,
+       "t": "token",
+       "ty": -38
+      },
+      {
+       "id": "sec",
+       "k": "icon",
+       "x": 1650,
+       "y": 440,
+       "icon": "secret",
+       "size": 130,
+       "t": "payments-key"
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 1410,
+       "y": 440,
+       "x2": 1560,
+       "y2": 440,
+       "on": false,
+       "dashed": true,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "People are only half of the story. Pods have an identity too. It's called a service account.",
+       "show": [
+        "z",
+        "p",
+        "s",
+        "w1"
+       ]
+      },
+      {
+       "say": "By default, every pod gets a small token, mounted as a file. With it, the pod can talk to the Kubernetes A P I.",
+       "show": [
+        "api",
+        "w2"
+       ]
+      },
+      {
+       "say": "So here's the question a security team asks. If somebody breaks into this pod, what can they do with that token? [pp]",
+       "show": [
+        "sec",
+        "w3"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The quick fix ==that opens everything==",
+     "terminal": {
+      "title": "real output",
+      "size": 24,
+      "lines": [
+       {
+        "t": "# ask.sh: from inside the pod, call the API with the pod's own token",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "kubectl -n prod exec shop -- sh /tmp/ask.sh secrets/payments-key | jq '{code, reason}'",
+        "kind": "cmd",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "{ \"code\": 403, \"reason\": \"Forbidden\" }",
+        "kind": "ok",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "kubectl create clusterrolebinding quick-fix --clusterrole=cluster-admin \\",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "    --serviceaccount=prod:default",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "kubectl -n prod exec shop -- sh /tmp/ask.sh secrets/payments-key | jq .data",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "{ \"key\": \"ZGVtby1ub3QtYS1yZWFsLWtleQ==\" }",
+        "kind": "err",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "kubectl -n prod exec shop -- sh /tmp/ask.sh secrets/payments-key | jq -r .data.key | base64 -d",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "demo-not-a-real-key",
+        "kind": "err",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "# output put on one line; a made-up key, on a throwaway cluster",
+        "kind": "dim",
+        "at": 3,
+        "d": 39
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "We're inside the shop's pod, and ask for the payment key. Forbidden. Good. The default account has almost no permissions."
+      },
+      {
+       "say": "But then, some tool doesn't work. And somebody finds this on the internet. Just give it cluster admin. It works, everyone's happy, and nobody removes it."
+      },
+      {
+       "say": "Now we ask again, from the same pod. And there's the key. It looks scrambled."
+      },
+      {
+       "say": "It isn't. Episode eight: that's only base sixty four. One command, and it's readable. One weak pod, and now the whole cluster is open. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "One app, one account, ==one permission==",
+     "split": 900,
+     "editor": {
+      "file": "the shop's own role",
+      "size": 27,
+      "lines": [
+       {
+        "t": "kind: Role",
+        "at": 0
+       },
+       {
+        "t": "metadata:",
+        "at": 0
+       },
+       {
+        "t": "  {name: shop-config-reader, namespace: prod}",
+        "at": 0
+       },
+       {
+        "t": "rules:",
+        "at": 0
+       },
+       {
+        "t": "- apiGroups: [\"\"]",
+        "at": 0
+       },
+       {
+        "t": "  resources: [configmaps]",
+        "at": 0
+       },
+       {
+        "t": "  resourceNames: [shop-config]",
+        "at": 0
+       },
+       {
+        "t": "  verbs: [get]",
+        "at": 0
+       }
+      ]
+     },
+     "terminal": {
+      "title": "real output",
+      "size": 25,
+      "lines": [
+       {
+        "t": "# pod shop2, serviceAccountName: shop",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "# asks for configmaps/shop-config",
+        "kind": "dim",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "{ \"currency\": \"INR\" }",
+        "kind": "ok",
+        "at": 1,
+        "d": 10
+       },
+       {
+        "t": "# asks for secrets/payments-key",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "{ \"code\": 403,",
+        "kind": "ok",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "  \"reason\": \"Forbidden\" }",
+        "kind": "ok",
+        "at": 2,
+        "d": 10
+       },
+       {
+        "t": "# automountServiceAccountToken: false",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "ls /var/run/secrets/kubernetes.io/\\",
+        "kind": "cmd",
+        "at": 3,
+        "d": 5
+       },
+       {
+        "t": "    serviceaccount",
+        "kind": "out",
+        "at": 3,
+        "d": 39
+       },
+       {
+        "t": "No such file or directory",
+        "kind": "ok",
+        "at": 3,
+        "d": 44
+       },
+       {
+        "t": "# commands and output shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 49
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's the right way. The shop gets its own service account, and a role with one permission. Get this one config map. By name.",
+       "hl": [
+        4,
+        7
+       ]
+      },
+      {
+       "say": "It can read its config."
+      },
+      {
+       "say": "It can't read the payment key."
+      },
+      {
+       "say": "And most apps never talk to the Kubernetes A P I at all. For those, turn the token off. Auto mount service account token: false. No token, nothing to steal. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Find every cluster-admin",
+   "tag": "CHECK",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Check your cluster ==today==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "# who has cluster-admin?",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "kubectl get clusterrolebindings -o json | jq -r '.items[]",
+        "kind": "cmd",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "    | select(.roleRef.name==\"cluster-admin\")",
+        "kind": "out",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "    | \"\\(.metadata.name)  \\(.subjects[0].kind)  \\(.subjects[0].name)\"'",
+        "kind": "out",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "cluster-admin            Group            system:masters",
+        "kind": "out",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "kubeadm:cluster-admins   Group            kubeadm:cluster-admins",
+        "kind": "out",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "quick-fix                ServiceAccount   default",
+        "kind": "err",
+        "at": 1,
+        "d": 10
+       },
+       {
+        "t": "kubectl delete clusterrolebinding quick-fix",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "clusterrolebinding.rbac.authorization.k8s.io \"quick-fix\" deleted",
+        "kind": "ok",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "# shows only the first subject of each binding; spaces added to line up",
+        "kind": "dim",
+        "at": 2,
+        "d": 39
+       }
+      ]
+     },
+     "notes": [
+      {
+       "id": "n1",
+       "kind": "hand",
+       "x": 1150,
+       "y": 640,
+       "text": "a default account,\nwith full power",
+       "size": 52
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, do this on your own cluster. One command lists everyone with cluster admin. It's in the description."
+      },
+      {
+       "say": "Two of these come with the cluster. And there's our quick fix. A default service account, with full power.",
+       "show": [
+        "n1"
+       ]
+      },
+      {
+       "say": "Check who needs it, and remove it. [p] And one more trap. Anyone who can create pods in a namespace, can use any service account in that namespace. So keep powerful accounts in their own namespace. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Five rules, and what's next",
+   "tag": "CHEAT SHEET",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcheck",
+     "title": "Five rules for ==safe access==",
+     "listTitle": "ACCESS CHECKLIST",
+     "items": [
+      {
+       "t": "No shared admin",
+       "icon": "1",
+       "color": "red",
+       "sub": "Everyone has their own login"
+      },
+      {
+       "t": "One namespace",
+       "icon": "2",
+       "color": "blue",
+       "sub": "RoleBinding first, ClusterRoleBinding rarely"
+      },
+      {
+       "t": "No stars",
+       "icon": "3",
+       "color": "orange",
+       "sub": "A wildcard also covers what's added later",
+       "code": "resources: [\"*\"]   # avoid\nverbs: [\"*\"]       # avoid"
+      },
+      {
+       "t": "One account per app",
+       "icon": "4",
+       "color": "teal",
+       "sub": "No token if it isn't needed",
+       "code": "automountServiceAccountToken: false"
+      },
+      {
+       "t": "Review it",
+       "icon": "5",
+       "color": "purple",
+       "sub": "People leave, quick fixes stay",
+       "code": "kubectl auth can-i --list -n prod --as=arjun"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Five rules. One. No shared admin login. Everyone gets their own.",
+       "item": 1
+      },
+      {
+       "say": "Two. Give access to one namespace, not the whole cluster.",
+       "item": 2
+      },
+      {
+       "say": "Three. No stars. A wildcard also covers everything that's added later.",
+       "item": 3
+      },
+      {
+       "say": "Four. One service account per app. And no token, if it doesn't need one.",
+       "item": 4
+      },
+      {
+       "say": "Five. Review it regularly. People leave. Quick fixes stay. [pp]",
+       "item": 5
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 420,
+       "y": 330,
+       "t": "6:40 PM",
+       "color": "green"
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1250,
+       "y": 520
+      },
+      {
+       "id": "sv",
+       "k": "server",
+       "x": 1490,
+       "y": 520
+      },
+      {
+       "id": "ok",
+       "k": "hand",
+       "x": 1480,
+       "y": 840,
+       "t": "Forbidden. And the shop is still up.",
+       "size": 46,
+       "c": "teal"
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 900,
+       "y": 390,
+       "t": "Best error message I've ever seen.",
+       "w": 520,
+       "h": 130,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Next Friday. Same time, same command, same mistake. But this time: forbidden. The shop stays up.",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "ph",
+        "sv",
+        "ok"
+       ]
+      },
+      {
+       "say": "Best error message I've ever seen, says Arjun.",
+       "show": [
+        "b1"
+       ]
+      },
+      {
+       "say": "But how would Kartly know, if something did go wrong at night? [p] Next episode: monitoring. Prometheus, and Grafana. [p]"
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "How many people have cluster-admin in your company?\nAnd how many pods?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe for episode 17: Prometheus and Grafana"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before you go. [p] How many people have cluster admin in your company? [p] And how many pods? [p] Run the command, and tell me in the comments.",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe, for episode seventeen. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
