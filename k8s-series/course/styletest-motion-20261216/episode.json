@@ -1,0 +1,1923 @@
+{
+ "slug": "styletest-motion-20261216",
+ "title": "Style test: every phrase moves",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "A customer noticed first",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "dial",
+       "k": "dial",
+       "x": 420,
+       "y": 520,
+       "h": 9,
+       "r": 230,
+       "a0": 2,
+       "arc": 0,
+       "c": "blue"
+      },
+      {
+       "id": "nine",
+       "k": "word",
+       "op": 1,
+       "x": 420,
+       "y": 850,
+       "t": "9:00 AM",
+       "size": 84
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 990,
+       "y": 540,
+       "screen": "msg",
+       "time": "9:00",
+       "msg": "Your checkout has been failing since 2 AM",
+       "in": "up"
+      },
+      {
+       "id": "moon",
+       "k": "tile",
+       "i": "i:moon",
+       "x": 190,
+       "y": 250,
+       "c": "purple",
+       "size": 120
+      },
+      {
+       "id": "shop",
+       "k": "tile",
+       "i": "i:store",
+       "x": 1530,
+       "y": 430,
+       "c": "orange",
+       "size": 230,
+       "t": "Kartly",
+       "ts": 52,
+       "in": "right"
+      },
+      {
+       "id": "w",
+       "k": "wire",
+       "x": 1200,
+       "y": 540,
+       "x2": 1400,
+       "y2": 430,
+       "c": "red",
+       "speed": 26
+      },
+      {
+       "id": "cnt",
+       "k": "count",
+       "x": 420,
+       "y": 850,
+       "v": 0,
+       "unit": "hours",
+       "c": "red",
+       "size": 170
+      },
+      {
+       "id": "late",
+       "k": "word",
+       "x": 1530,
+       "y": 800,
+       "t": "A customer ==told them==",
+       "c": "red",
+       "size": 60
+      }
+     ],
+     "lines": [
+      {
+       "say": "Nine A M. A customer writes to Kartly. Your checkout has been failing. Since two o'clock last night.",
+       "beats": [
+        [
+         "Nine",
+         {
+          "show": [
+           "dial",
+           "nine"
+          ],
+          "cam": [
+           560,
+           540,
+           1.25
+          ]
+         }
+        ],
+        [
+         "customer",
+         {
+          "show": [
+           "ph"
+          ],
+          "cam": [
+           860,
+           540,
+           1.08
+          ]
+         }
+        ],
+        [
+         "Kartly",
+         {
+          "show": [
+           "shop",
+           "w"
+          ],
+          "cam": [
+           960,
+           540,
+           1
+          ]
+         }
+        ],
+        [
+         "checkout",
+         {
+          "set": {
+           "ph": {
+            "screen": "pay"
+           },
+           "nine": {
+            "op": 0
+           }
+          },
+          "cam": [
+           990,
+           540,
+           1.3
+          ],
+          "sfx": "click"
+         }
+        ],
+        [
+         "failing",
+         {
+          "set": {
+           "ph": {
+            "screen": "fail"
+           }
+          },
+          "mood": 1,
+          "hit": [
+           "ph"
+          ],
+          "sfx": "pop"
+         }
+        ],
+        [
+         "two",
+         {
+          "show": [
+           "moon"
+          ],
+          "set": {
+           "dial": {
+            "h": 2
+           },
+           "nine": {
+            "t": "2:00 AM",
+            "op": 1
+           }
+          },
+          "cam": [
+           620,
+           540,
+           1.2
+          ],
+          "d": 26,
+          "sfx": "whoosh"
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Seven hours. And Kartly heard it from a customer.",
+       "beats": [
+        [
+         "Seven",
+         {
+          "hide": [
+           "nine"
+          ],
+          "show": [
+           "cnt"
+          ],
+          "set": {
+           "dial": {
+            "h": 9,
+            "arc": 7
+           },
+           "cnt": {
+            "v": 7
+           }
+          },
+          "d": 34,
+          "cam": [
+           500,
+           560,
+           1.3
+          ]
+         }
+        ],
+        [
+         "Kartly",
+         {
+          "cam": [
+           1330,
+           540,
+           1.25
+          ],
+          "hit": [
+           "shop"
+          ],
+          "set": {
+           "ph": {
+            "screen": "msg"
+           }
+          }
+         }
+        ],
+        [
+         "heard",
+         {
+          "show": [
+           "late"
+          ]
+         }
+        ],
+        [
+         "customer",
+         {
+          "set": {
+           "shop": {
+            "i": "i:triangle-exclamation-point",
+            "c": "red"
+           }
+          },
+          "cam": [
+           1440,
+           560,
+           1.35
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "How Prometheus works",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "nur",
+       "k": "tile",
+       "i": "i:stethoscope",
+       "x": 380,
+       "y": 540,
+       "c": "teal",
+       "size": 230,
+       "t": "Nurse",
+       "ts": 50,
+       "in": "left"
+      },
+      {
+       "id": "p1",
+       "k": "tile",
+       "i": "i:bed",
+       "x": 900,
+       "y": 270,
+       "c": "blue",
+       "size": 150
+      },
+      {
+       "id": "g1",
+       "k": "page",
+       "x": 1180,
+       "y": 270,
+       "c": "teal",
+       "t": "/metrics",
+       "code": "requests  4"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 480,
+       "y": 540,
+       "x2": 815,
+       "y2": 270,
+       "c": "teal",
+       "speed": 30
+      },
+      {
+       "id": "p2",
+       "k": "tile",
+       "i": "i:bed",
+       "x": 900,
+       "y": 540,
+       "c": "blue",
+       "size": 150
+      },
+      {
+       "id": "g2",
+       "k": "page",
+       "x": 1180,
+       "y": 540,
+       "c": "teal",
+       "t": "/metrics",
+       "code": "memory  27 MiB"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 480,
+       "y": 540,
+       "x2": 815,
+       "y2": 540,
+       "c": "teal",
+       "speed": 30
+      },
+      {
+       "id": "p3",
+       "k": "tile",
+       "i": "i:bed",
+       "x": 900,
+       "y": 810,
+       "c": "blue",
+       "size": 150
+      },
+      {
+       "id": "g3",
+       "k": "page",
+       "x": 1180,
+       "y": 810,
+       "c": "teal",
+       "t": "/metrics",
+       "code": "memory  4 MiB"
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 480,
+       "y": 540,
+       "x2": 815,
+       "y2": 810,
+       "c": "teal",
+       "speed": 30
+      },
+      {
+       "id": "tm",
+       "k": "ring",
+       "x": 380,
+       "y": 250,
+       "v": 0,
+       "max": 15,
+       "unit": "s",
+       "c": "yellow",
+       "r": 80
+      },
+      {
+       "id": "s1",
+       "k": "sheet",
+       "x": 1640,
+       "y": 540,
+       "c": "teal",
+       "t": "Ward chart",
+       "rows": 0,
+       "data": [
+        [
+         "Bed 1",
+         "37.0 °C"
+        ],
+        [
+         "Bed 2",
+         "36.8 °C"
+        ],
+        [
+         "Bed 3",
+         "38.9 °C",
+         "red"
+        ]
+       ],
+       "w": 480,
+       "in": "right"
+      },
+      {
+       "id": "sh",
+       "k": "sheet",
+       "x": 1640,
+       "y": 540,
+       "c": "orange",
+       "t": "Prometheus",
+       "icon": "i:activity",
+       "rows": 0,
+       "data": [
+        [
+         "0:30",
+         "10.8% errors",
+         "red"
+        ],
+        [
+         "0:45",
+         "15.6% errors",
+         "red"
+        ],
+        [
+         "1:00",
+         "19.4% errors",
+         "red"
+        ],
+        [
+         "1:15",
+         "20.0% errors",
+         "red"
+        ]
+       ],
+       "w": 520,
+       "in": "right"
+      },
+      {
+       "id": "ch",
+       "k": "chart",
+       "x": 1500,
+       "y": 540,
+       "t": "Failed requests",
+       "unit": "%",
+       "yMax": 30,
+       "data": [
+        [
+         30,
+         10.8
+        ],
+        [
+         45,
+         15.6
+        ],
+        [
+         60,
+         19.4
+        ],
+        [
+         75,
+         20
+        ],
+        [
+         90,
+         19.5
+        ],
+        [
+         105,
+         20
+        ],
+        [
+         120,
+         20
+        ],
+        [
+         135,
+         20.3
+        ],
+        [
+         150,
+         19.5
+        ],
+        [
+         165,
+         19.5
+        ],
+        [
+         180,
+         19.8
+        ],
+        [
+         195,
+         20.1
+        ],
+        [
+         210,
+         19.7
+        ],
+        [
+         225,
+         19
+        ],
+        [
+         240,
+         13.4
+        ],
+        [
+         255,
+         7
+        ],
+        [
+         270,
+         0
+        ],
+        [
+         285,
+         0
+        ],
+        [
+         300,
+         0
+        ],
+        [
+         315,
+         0
+        ],
+        [
+         330,
+         0
+        ]
+       ],
+       "upto": 30,
+       "limit": 5,
+       "limitT": "alert line: 5%",
+       "foot": "real measurements, our test cluster",
+       "xt": [
+        60,
+        120,
+        180,
+        240,
+        300
+       ],
+       "w": 760,
+       "h": 400,
+       "c": "blue",
+       "z": 3,
+       "in": "right"
+      },
+      {
+       "id": "bell",
+       "k": "tile",
+       "i": "i:bell-ring",
+       "x": 2230,
+       "y": 360,
+       "c": "red",
+       "size": 190,
+       "t": "Alertmanager",
+       "z": 3
+      },
+      {
+       "id": "wb",
+       "k": "wire",
+       "x": 1985,
+       "y": 540,
+       "x2": 2125,
+       "y2": 360,
+       "c": "red",
+       "speed": 22
+      },
+      {
+       "id": "wd",
+       "k": "wire",
+       "x": 2340,
+       "y": 360,
+       "x2": 2450,
+       "y2": 540,
+       "c": "red",
+       "speed": 22
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 2660,
+       "y": 540,
+       "screen": "ring",
+       "time": "2:01",
+       "msg": "Checkout is failing",
+       "z": 3,
+       "in": "right"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of a nurse on a ward. Every few minutes, she checks every patient, and writes the numbers on a chart.",
+       "beats": [
+        [
+         "nurse",
+         {
+          "show": [
+           "nur"
+          ],
+          "cam": [
+           520,
+           540,
+           1.35
+          ]
+         }
+        ],
+        [
+         "ward",
+         {
+          "show": [
+           "p1",
+           "p2",
+           "p3"
+          ],
+          "cam": [
+           700,
+           540,
+           1.1
+          ]
+         }
+        ],
+        [
+         "Every few",
+         {
+          "show": [
+           "w1"
+          ],
+          "hit": [
+           "p1"
+          ],
+          "sfx": "click"
+         }
+        ],
+        [
+         "checks",
+         {
+          "show": [
+           "w2"
+          ],
+          "hit": [
+           "p2"
+          ],
+          "sfx": "click"
+         }
+        ],
+        [
+         "patient",
+         {
+          "show": [
+           "w3"
+          ],
+          "hit": [
+           "p3"
+          ],
+          "sfx": "click"
+         }
+        ],
+        [
+         "writes",
+         {
+          "show": [
+           "s1"
+          ],
+          "cam": [
+           1060,
+           540,
+           0.96
+          ]
+         }
+        ],
+        [
+         "numbers",
+         {
+          "set": {
+           "s1": {
+            "rows": 3
+           }
+          },
+          "d": 36,
+          "sfx": "marker"
+         }
+        ]
+       ]
+      },
+      {
+       "say": "That's Prometheus. Every app has a page with its numbers. Prometheus visits each one, every fifteen seconds, and writes them down, with the time.",
+       "beats": [
+        [
+         "That's",
+         {
+          "set": {
+           "nur": {
+            "i": "i:activity",
+            "t": "Prometheus",
+            "c": "orange"
+           }
+          },
+          "hide": [
+           "s1"
+          ],
+          "cam": [
+           620,
+           540,
+           1.3
+          ],
+          "sfx": "whoosh"
+         }
+        ],
+        [
+         "Every app",
+         {
+          "set": {
+           "p1": {
+            "i": "pod"
+           },
+           "p2": {
+            "i": "pod"
+           },
+           "p3": {
+            "i": "pod"
+           }
+          },
+          "cam": [
+           900,
+           540,
+           1.15
+          ]
+         }
+        ],
+        [
+         "page",
+         {
+          "show": [
+           "g1",
+           "g2",
+           "g3"
+          ]
+         }
+        ],
+        [
+         "numbers",
+         {
+          "hit": [
+           "g1"
+          ],
+          "cam": [
+           1100,
+           400,
+           1.5
+          ]
+         }
+        ],
+        [
+         "visits",
+         {
+          "hit": [
+           "nur"
+          ],
+          "cam": [
+           780,
+           540,
+           1.15
+          ]
+         }
+        ],
+        [
+         "fifteen",
+         {
+          "show": [
+           "tm"
+          ],
+          "set": {
+           "tm": {
+            "v": 15
+           }
+          },
+          "d": 40,
+          "cam": [
+           560,
+           430,
+           1.3
+          ]
+         }
+        ],
+        [
+         "writes",
+         {
+          "cam": [
+           1340,
+           540,
+           1.08
+          ],
+          "show": [
+           "sh"
+          ],
+          "set": {
+           "sh": {
+            "rows": 4
+           }
+          },
+          "d": 50,
+          "sfx": "marker"
+         }
+        ],
+        [
+         "time",
+         {
+          "set": {
+           "sh": {
+            "hot": true
+           }
+          },
+          "cam": [
+           1560,
+           540,
+           1.4
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Grafana turns the chart into pictures. And when a number looks dangerous, Alertmanager calls the doctor.",
+       "beats": [
+        [
+         "Grafana",
+         {
+          "hide": [
+           "sh",
+           "g1",
+           "g2",
+           "g3"
+          ],
+          "show": [
+           "ch"
+          ],
+          "cam": [
+           1430,
+           540,
+           1.15
+          ],
+          "sfx": "whoosh"
+         }
+        ],
+        [
+         "pictures",
+         {
+          "set": {
+           "ch": {
+            "upto": 60
+           }
+          },
+          "d": 26
+         }
+        ],
+        [
+         "number",
+         {
+          "set": {
+           "ch": {
+            "upto": 120
+           }
+          },
+          "d": 26
+         }
+        ],
+        [
+         "dangerous",
+         {
+          "set": {
+           "ch": {
+            "c": "red"
+           }
+          },
+          "mood": 1,
+          "hit": [
+           "ch"
+          ],
+          "cam": [
+           1500,
+           540,
+           1.35
+          ]
+         }
+        ],
+        [
+         "Alertmanager",
+         {
+          "show": [
+           "wb",
+           "bell"
+          ],
+          "cam": [
+           2080,
+           480,
+           1.2
+          ]
+         }
+        ],
+        [
+         "calls",
+         {
+          "show": [
+           "wd",
+           "ph"
+          ],
+          "cam": [
+           2380,
+           540,
+           1.15
+          ]
+         }
+        ],
+        [
+         "doctor",
+         {
+          "hit": [
+           "bell"
+          ],
+          "cam": [
+           2600,
+           560,
+           1.35
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Four signals",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "lat",
+       "k": "tile",
+       "i": "i:timer",
+       "x": 600,
+       "y": 560,
+       "c": "yellow",
+       "size": 170,
+       "t": "Latency",
+       "s": 1,
+       "op": 1
+      },
+      {
+       "id": "tra",
+       "k": "tile",
+       "i": "i:shopping-cart",
+       "x": 840,
+       "y": 560,
+       "c": "teal",
+       "size": 170,
+       "t": "Traffic",
+       "s": 1,
+       "op": 1
+      },
+      {
+       "id": "err",
+       "k": "tile",
+       "i": "i:circle-x",
+       "x": 1080,
+       "y": 560,
+       "c": "red",
+       "size": 170,
+       "t": "Errors",
+       "s": 1,
+       "op": 1
+      },
+      {
+       "id": "sat",
+       "k": "tile",
+       "i": "i:gauge",
+       "x": 1320,
+       "y": 560,
+       "c": "purple",
+       "size": 170,
+       "t": "Saturation",
+       "s": 1,
+       "op": 1
+      },
+      {
+       "id": "four",
+       "k": "word",
+       "x": 960,
+       "y": 250,
+       "t": "Start with ==four signals==",
+       "size": 104
+      },
+      {
+       "id": "lane",
+       "k": "lane",
+       "x": 1230,
+       "y": 520,
+       "s": 1.1
+      },
+      {
+       "id": "stream",
+       "k": "stream",
+       "x": 1230,
+       "y": 520,
+       "busy": 0,
+       "s": 1.1
+      },
+      {
+       "id": "fails",
+       "k": "fails",
+       "x": 1230,
+       "y": 520,
+       "s": 1.1
+      },
+      {
+       "id": "tank",
+       "k": "tank",
+       "x": 1230,
+       "y": 520,
+       "v": 0.15,
+       "s": 1.1
+      },
+      {
+       "id": "q0",
+       "k": "word",
+       "x": 1230,
+       "y": 250,
+       "t": "How ==slow== is it?",
+       "c": "yellow",
+       "size": 96
+      },
+      {
+       "id": "q1",
+       "k": "word",
+       "x": 1230,
+       "y": 250,
+       "t": "How ==busy==?",
+       "c": "teal",
+       "size": 96
+      },
+      {
+       "id": "q2",
+       "k": "word",
+       "x": 1230,
+       "y": 250,
+       "t": "How often does it ==fail?==",
+       "c": "red",
+       "size": 96
+      },
+      {
+       "id": "q3",
+       "k": "word",
+       "x": 1230,
+       "y": 250,
+       "t": "How ==full== is it?",
+       "c": "purple",
+       "size": 96
+      }
+     ],
+     "lines": [
+      {
+       "say": "What should you watch first? Four signals.",
+       "beats": [
+        [
+         "What",
+         {
+          "show": [
+           "four"
+          ],
+          "cam": [
+           960,
+           400,
+           1.15
+          ]
+         }
+        ],
+        [
+         "first",
+         {
+          "show": [
+           "lat",
+           "tra"
+          ],
+          "cam": [
+           960,
+           540,
+           1
+          ]
+         }
+        ],
+        [
+         "Four",
+         {
+          "show": [
+           "err",
+           "sat"
+          ]
+         }
+        ],
+        [
+         "signals",
+         {
+          "hit": [
+           "lat",
+           "tra",
+           "err",
+           "sat"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Latency. How slow is it?",
+       "beats": [
+        [
+         "Latency",
+         {
+          "show": [
+           "lane"
+          ],
+          "hide": [
+           "four"
+          ],
+          "set": {
+           "lat": {
+            "x": 420,
+            "y": 440,
+            "s": 1.75,
+            "op": 1
+           },
+           "tra": {
+            "x": 860,
+            "y": 900,
+            "s": 0.72,
+            "op": 0.45
+           },
+           "err": {
+            "x": 1060,
+            "y": 900,
+            "s": 0.72,
+            "op": 0.45
+           },
+           "sat": {
+            "x": 1260,
+            "y": 900,
+            "s": 0.72,
+            "op": 0.45
+           }
+          },
+          "d": 20,
+          "sfx": "whoosh"
+         }
+        ],
+        [
+         "slow",
+         {
+          "show": [
+           "q0"
+          ],
+          "set": {
+           "lane": {
+            "slow": 1
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Traffic. How busy?",
+       "beats": [
+        [
+         "Traffic",
+         {
+          "show": [
+           "stream"
+          ],
+          "hide": [
+           "lane",
+           "q0"
+          ],
+          "set": {
+           "lat": {
+            "x": 660,
+            "y": 900,
+            "s": 0.72,
+            "op": 0.8
+           },
+           "tra": {
+            "x": 420,
+            "y": 440,
+            "s": 1.75,
+            "op": 1
+           },
+           "err": {
+            "x": 1060,
+            "y": 900,
+            "s": 0.72,
+            "op": 0.45
+           },
+           "sat": {
+            "x": 1260,
+            "y": 900,
+            "s": 0.72,
+            "op": 0.45
+           }
+          },
+          "d": 20,
+          "sfx": "whoosh"
+         }
+        ],
+        [
+         "busy",
+         {
+          "show": [
+           "q1"
+          ],
+          "set": {
+           "stream": {
+            "busy": 1
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Errors. How often does it fail?",
+       "beats": [
+        [
+         "Errors",
+         {
+          "show": [
+           "fails"
+          ],
+          "hide": [
+           "stream",
+           "q1"
+          ],
+          "set": {
+           "lat": {
+            "x": 660,
+            "y": 900,
+            "s": 0.72,
+            "op": 0.8
+           },
+           "tra": {
+            "x": 860,
+            "y": 900,
+            "s": 0.72,
+            "op": 0.8
+           },
+           "err": {
+            "x": 420,
+            "y": 440,
+            "s": 1.75,
+            "op": 1
+           },
+           "sat": {
+            "x": 1260,
+            "y": 900,
+            "s": 0.72,
+            "op": 0.45
+           }
+          },
+          "d": 20,
+          "sfx": "whoosh"
+         }
+        ],
+        [
+         "often",
+         {
+          "show": [
+           "q2"
+          ]
+         }
+        ],
+        [
+         "fail",
+         {
+          "set": {
+           "fails": {
+            "bad": 1
+           }
+          },
+          "mood": 0.7,
+          "sfx": "pop"
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And saturation. How full is it?",
+       "beats": [
+        [
+         "saturation",
+         {
+          "show": [
+           "tank"
+          ],
+          "hide": [
+           "fails",
+           "q2"
+          ],
+          "set": {
+           "lat": {
+            "x": 660,
+            "y": 900,
+            "s": 0.72,
+            "op": 0.8
+           },
+           "tra": {
+            "x": 860,
+            "y": 900,
+            "s": 0.72,
+            "op": 0.8
+           },
+           "err": {
+            "x": 1060,
+            "y": 900,
+            "s": 0.72,
+            "op": 0.8
+           },
+           "sat": {
+            "x": 420,
+            "y": 440,
+            "s": 1.75,
+            "op": 1
+           }
+          },
+          "d": 20,
+          "sfx": "whoosh",
+          "mood": 0
+         }
+        ],
+        [
+         "full",
+         {
+          "show": [
+           "q3"
+          ],
+          "set": {
+           "tank": {
+            "v": 0.93
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The alert",
+   "shots": [
+    {
+     "type": "xmotion",
+     "cam": [
+      960,
+      540,
+      1
+     ],
+     "els": [
+      {
+       "id": "ch",
+       "k": "chart",
+       "x": 770,
+       "y": 540,
+       "foot": "real measurements from our test cluster; seconds since the failure started",
+       "t": "Checkout errors",
+       "unit": "%",
+       "yMax": 30,
+       "data": [
+        [
+         30,
+         10.8
+        ],
+        [
+         45,
+         15.6
+        ],
+        [
+         60,
+         19.4
+        ],
+        [
+         75,
+         20
+        ],
+        [
+         90,
+         19.5
+        ],
+        [
+         105,
+         20
+        ],
+        [
+         120,
+         20
+        ],
+        [
+         135,
+         20.3
+        ],
+        [
+         150,
+         19.5
+        ],
+        [
+         165,
+         19.5
+        ],
+        [
+         180,
+         19.8
+        ],
+        [
+         195,
+         20.1
+        ],
+        [
+         210,
+         19.7
+        ],
+        [
+         225,
+         19
+        ],
+        [
+         240,
+         13.4
+        ],
+        [
+         255,
+         7
+        ],
+        [
+         270,
+         0
+        ],
+        [
+         285,
+         0
+        ],
+        [
+         300,
+         0
+        ],
+        [
+         315,
+         0
+        ],
+        [
+         330,
+         0
+        ]
+       ],
+       "upto": 30,
+       "limit": 5,
+       "limitT": "alert line: 5%",
+       "xt": [
+        60,
+        120,
+        180,
+        240,
+        300
+       ],
+       "w": 1020,
+       "h": 480,
+       "c": "red",
+       "still": true
+      },
+      {
+       "id": "br",
+       "k": "tile",
+       "i": "i:unplug",
+       "x": 1640,
+       "y": 360,
+       "c": "red",
+       "size": 200,
+       "t": "Broken on purpose"
+      },
+      {
+       "id": "pl",
+       "k": "pill",
+       "x": 1640,
+       "y": 250,
+       "t": "PENDING",
+       "c": "yellow",
+       "size": 54
+      },
+      {
+       "id": "rg",
+       "k": "ring",
+       "x": 1640,
+       "y": 520,
+       "v": 0,
+       "max": 60,
+       "unit": "s",
+       "c": "yellow",
+       "r": 130
+      },
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 1640,
+       "y": 540,
+       "s": 0.95,
+       "screen": "ring",
+       "time": "2:01",
+       "msg": "Checkout is failing",
+       "z": 3,
+       "in": "up"
+      },
+      {
+       "id": "fix",
+       "k": "tile",
+       "i": "i:wrench",
+       "x": 1640,
+       "y": 540,
+       "c": "green",
+       "size": 220,
+       "t": "Fixed"
+      },
+      {
+       "id": "a",
+       "k": "count",
+       "x": 450,
+       "y": 520,
+       "v": 0,
+       "unit": "hours",
+       "c": "red",
+       "size": 250
+      },
+      {
+       "id": "ar",
+       "k": "tile",
+       "i": "i:arrow-right",
+       "x": 890,
+       "y": 520,
+       "c": "orange",
+       "size": 150
+      },
+      {
+       "id": "b",
+       "k": "count",
+       "x": 1430,
+       "y": 520,
+       "v": 0,
+       "unit": "seconds",
+       "c": "green",
+       "size": 250
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now let's break the shop again, and watch. The errors climb past the line. Ten percent. Then twenty.",
+       "beats": [
+        [
+         "break",
+         {
+          "show": [
+           "br"
+          ],
+          "cam": [
+           1500,
+           420,
+           1.3
+          ],
+          "sfx": "pop"
+         }
+        ],
+        [
+         "watch",
+         {
+          "show": [
+           "ch"
+          ],
+          "cam": [
+           960,
+           540,
+           1
+          ]
+         }
+        ],
+        [
+         "errors",
+         {
+          "cam": [
+           480,
+           560,
+           1.35
+          ]
+         }
+        ],
+        [
+         "climb",
+         {
+          "set": {
+           "ch": {
+            "upto": 45
+           }
+          },
+          "d": 24
+         }
+        ],
+        [
+         "Ten",
+         {
+          "hit": [
+           "br"
+          ],
+          "set": {
+           "ch": {
+            "upto": 60
+           }
+          },
+          "mood": 0.5
+         }
+        ],
+        [
+         "twenty",
+         {
+          "set": {
+           "ch": {
+            "upto": 80
+           }
+          },
+          "d": 30,
+          "cam": [
+           620,
+           540,
+           1.2
+          ],
+          "mood": 1
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The alert is pending. Is it still bad in one minute?",
+       "beats": [
+        [
+         "alert",
+         {
+          "hide": [
+           "br"
+          ],
+          "cam": [
+           980,
+           540,
+           1
+          ]
+         }
+        ],
+        [
+         "pending",
+         {
+          "show": [
+           "pl"
+          ],
+          "cam": [
+           1060,
+           520,
+           1.08
+          ]
+         }
+        ],
+        [
+         "still",
+         {
+          "show": [
+           "rg"
+          ],
+          "set": {
+           "rg": {
+            "v": 60
+           },
+           "ch": {
+            "upto": 90
+           }
+          },
+          "d": 56
+         }
+        ],
+        [
+         "minute",
+         {
+          "hit": [
+           "rg"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Yes. Ninety seconds in, it's firing. Somebody's phone rings.",
+       "beats": [
+        [
+         "Yes",
+         {
+          "set": {
+           "rg": {
+            "c": "red"
+           }
+          },
+          "hit": [
+           "rg"
+          ]
+         }
+        ],
+        [
+         "firing",
+         {
+          "set": {
+           "pl": {
+            "t": "FIRING",
+            "c": "red"
+           },
+           "ch": {
+            "upto": 150
+           }
+          },
+          "d": 40,
+          "hit": [
+           "pl"
+          ],
+          "cam": [
+           1200,
+           500,
+           1.14
+          ],
+          "sfx": "chime"
+         }
+        ],
+        [
+         "phone",
+         {
+          "hide": [
+           "rg",
+           "pl"
+          ],
+          "show": [
+           "ph"
+          ],
+          "cam": [
+           1330,
+           540,
+           1.2
+          ]
+         }
+        ],
+        [
+         "rings",
+         {
+          "hit": [
+           "ph"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We fix it. The errors drop to zero.",
+       "beats": [
+        [
+         "fix",
+         {
+          "hide": [
+           "ph"
+          ],
+          "show": [
+           "fix"
+          ],
+          "set": {
+           "ch": {
+            "upto": 225
+           }
+          },
+          "cam": [
+           1120,
+           540,
+           1.05
+          ],
+          "mood": 0
+         }
+        ],
+        [
+         "errors",
+         {
+          "cam": [
+           1000,
+           560,
+           1.15
+          ]
+         }
+        ],
+        [
+         "drop",
+         {
+          "set": {
+           "ch": {
+            "upto": 270,
+            "c": "green"
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "zero",
+         {
+          "set": {
+           "ch": {
+            "upto": 330
+           }
+          },
+          "hit": [
+           "fix"
+          ],
+          "sfx": "chime"
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Seven hours, became ninety seconds.",
+       "beats": [
+        [
+         "Seven",
+         {
+          "hide": [
+           "ch",
+           "fix"
+          ],
+          "show": [
+           "a"
+          ],
+          "set": {
+           "a": {
+            "v": 7
+           }
+          },
+          "d": 20,
+          "cam": [
+           450,
+           520,
+           1.3
+          ]
+         }
+        ],
+        [
+         "became",
+         {
+          "show": [
+           "ar"
+          ],
+          "cam": [
+           960,
+           520,
+           1
+          ]
+         }
+        ],
+        [
+         "ninety",
+         {
+          "show": [
+           "b"
+          ],
+          "set": {
+           "b": {
+            "v": 90
+           }
+          },
+          "d": 26
+         }
+        ],
+        [
+         "seconds",
+         {
+          "hit": [
+           "b"
+          ],
+          "cam": [
+           1010,
+           520,
+           1.06
+          ],
+          "sfx": "chime"
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

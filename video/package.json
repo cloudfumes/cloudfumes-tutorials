@@ -12,6 +12,8 @@
     "@fontsource/schibsted-grotesk": "5.2.5",
     "@remotion/bundler": "4.0.300",
     "@remotion/renderer": "4.0.300",
+    "lucide-static": "^1.93.0",
+    "microsoft-cognitiveservices-speech-sdk": "^1.53.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "remotion": "4.0.300"

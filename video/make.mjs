@@ -93,6 +93,41 @@ async function azure(text, voice, pace, wav) {
   fs.rmSync(raw);
 }
 
+/* Word timings, for "xmotion" shots whose animations start on spoken words.
+   Returns [{ w, at }] in seconds from the start of the (trimmed) clip. */
+const norm = (w) => w.toLowerCase().replace(/[^a-z0-9%]/g, "");
+function guessWords(text, dur) { // no timings from the voice: share the clip out by word length
+  const ws = text.split(/\s+/).filter((w) => norm(w)), len = ws.map((w) => norm(w).length + 2 + (/[.,!?:]$/.test(w) ? 5 : 0)), sum = len.reduce((x, y) => x + y, 0);
+  let t = 0;
+  return ws.map((w, i) => { const o = { w: norm(w), at: (t / sum) * dur }; t += len[i]; return o; });
+}
+async function azureTimed(text, voice, pace, wav) {
+  const sdk = (await import("microsoft-cognitiveservices-speech-sdk")).default;
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const cfg = sdk.SpeechConfig.fromSubscription(process.env.AZURE_SPEECH_KEY, process.env.AZURE_SPEECH_REGION);
+  cfg.speechSynthesisOutputFormat = sdk.SpeechSynthesisOutputFormat.Riff48Khz16BitMonoPcm;
+  const syn = new sdk.SpeechSynthesizer(cfg, null), words = [];
+  syn.wordBoundary = (_, e) => { if (norm(e.text)) words.push({ w: norm(e.text), at: e.audioOffset / 1e7 }); };
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${voice.slice(0, 5)}"><voice name="${voice}"><prosody rate="${Math.round((pace - 1) * 100)}%">${esc(text)}</prosody></voice></speak>`;
+  const res = await new Promise((ok, bad) => syn.speakSsmlAsync(ssml, (r) => { syn.close(); ok(r); }, (e) => { syn.close(); bad(new Error(String(e))); }));
+  if (!res.audioData || !res.audioData.byteLength) throw new Error(`Azure Speech gave no audio: ${res.errorDetails}`);
+  const raw = `${wav}.raw.wav`;
+  fs.writeFileSync(raw, Buffer.from(res.audioData));
+  ff(["-i", raw, "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse", "-ar", String(RATE), "-ac", "1", "-c:a", "pcm_s16le", wav]);
+  fs.rmSync(raw);
+  const t0 = words.length ? words[0].at : 0; // the trim removes the silence before the first word
+  fs.writeFileSync(`${wav}.words.json`, JSON.stringify(words.map((x) => ({ w: x.w, at: +(x.at - t0).toFixed(3) }))));
+}
+async function timedPhrase(text, speaker, pace) {
+  if (MOCK || !/^[a-z]{2}-[A-Z]{2}-/.test(speaker)) { const file = await phraseAudio(text, speaker, pace); return { file, words: guessWords(text, seconds(file)) }; }
+  const id = crypto.createHash("sha1").update(JSON.stringify([text, speaker, pace, "azure-timed"])).digest("hex").slice(0, 16), file = path.join(CACHE, `${id}.wav`);
+  for (let i = 1; !fs.existsSync(`${file}.words.json`); i++) {
+    try { await azureTimed(text, speaker, pace, file); } catch (e) { if (i >= 5) throw e; await sleep(4000 * i); }
+  }
+  const words = JSON.parse(fs.readFileSync(`${file}.words.json`, "utf8"));
+  return { file, words: words.length ? words : guessWords(text, seconds(file)) };
+}
+
 async function phraseAudio(text, speaker, pace) {
   const isAzure = /^[a-z]{2}-[A-Z]{2}-/.test(speaker);
   const id = crypto.createHash("sha1").update(JSON.stringify([text, speaker, pace, isAzure ? "azure" : (process.env.SARVAM_TTS_MODEL || "bulbul:v3")])).digest("hex").slice(0, 16);
@@ -190,11 +225,11 @@ async function main(specPath) {
   const jobs = [];
   for (const ch of spec.chapters) for (const s of ch.shots) for (const l of s.lines || []) {
     l._phrases = phrases(l.say);
-    for (const ph of l._phrases) jobs.push({ ph, pace: l.pace || basePace });
+    for (const ph of l._phrases) jobs.push({ ph, pace: l.pace || basePace, timed: s.type === "xmotion" });
   }
   let done = 0;
   for (let i = 0; i < jobs.length; i += 4) {
-    await Promise.all(jobs.slice(i, i + 4).map(async (j) => { j.ph.file = await phraseAudio(j.ph.text, speaker, j.pace); }));
+    await Promise.all(jobs.slice(i, i + 4).map(async (j) => { if (j.timed) Object.assign(j.ph, await timedPhrase(j.ph.text, speaker, j.pace)); else j.ph.file = await phraseAudio(j.ph.text, speaker, j.pace); }));
     done = Math.min(jobs.length, i + 4);
     if (done % 40 === 0 || done === jobs.length) console.log(`voice: ${done}/${jobs.length} phrases`);
   }
@@ -213,7 +248,9 @@ async function main(specPath) {
       const lineTimes = [];
       for (const l of s.lines || []) {
         const ls = t;
+        const said = [];
         for (const ph of l._phrases) {
+          for (const w of ph.words || []) said.push({ w: w.w, at: t + w.at });
           files.push(ph.file);
           const d = seconds(ph.file);
           caps.push({ from: Math.round((chStart + t) * FPS), to: Math.round((chStart + t + d) * FPS), text: ph.text.replace(/\.\.\.$/, "") });
@@ -221,7 +258,7 @@ async function main(specPath) {
           files.push(silence(ph.pause));
           t += ph.pause;
         }
-        lineTimes.push({ start: ls, end: t, line: l });
+        lineTimes.push({ start: ls, end: t, line: l, said });
         srt.push({ start: chStart + ls, end: chStart + t - 0.1, text: plain(l.say) });
       }
       if (!(s.lines || []).length) { t += s.seconds || 3; files.push(silence(s.seconds || 3)); }
@@ -245,6 +282,26 @@ async function main(specPath) {
         const { say, _phrases, pace, ...cue } = lt.line;
         return { at: Math.max(0, Math.round((chStart + lt.start) * FPS) - from), ...cue };
       });
+      if (shot.type === "xmotion") {
+        // beats: [["spoken words", { cue }], ...]: each cue starts when those words are said, in order
+        shot.cues = [];
+        for (const lt of st.lineTimes) {
+          let k = 0;
+          for (const [words, cue] of lt.line.beats || []) {
+            const want = words.split(/\s+/).map(norm).filter(Boolean);
+            let hit = -1;
+            for (let j = k; j <= lt.said.length - want.length; j++) if (want.every((w, q) => lt.said[j + q].w === w)) { hit = j; break; }
+            if (hit < 0) throw new Error(`beat "${words}" is not spoken (in order) in "${plain(lt.line.say)}"; heard: ${lt.said.map((x) => x.w).join(" ")}`);
+            shot.cues.push({ at: Math.max(0, Math.round((chStart + lt.said[hit].at) * FPS) - from - 2), ...cue });
+            k = hit + 1;
+          }
+        }
+        const nodes = JSON.parse(fs.readFileSync(path.join(HERE, "node_modules/lucide-static/icon-nodes.json"), "utf8"));
+        const names = new Set(JSON.stringify(shot).match(/"i:[a-z0-9-]+"/g)?.map((x) => x.slice(3, -1)) || []);
+        for (const n of ["x", "check", "shopping-bag", "shirt", "watch", "headphones", "bell-ring", "message-circle", "phone-call", "clipboard-list", "shopping-cart", "flag"]) names.add(n);
+        shot.icons = {};
+        for (const n of names) { if (!nodes[n]) throw new Error(`no Lucide icon "${n}"`); shot.icons[n] = nodes[n]; }
+      }
       if (shot.type === "image") {
         if (!fs.existsSync(path.join(PUBLIC, "captures", shot.src || "-"))) throw new Error(`screenshot ${shot.src} is missing`);
         shot.src = `captures/${shot.src}`;
@@ -282,6 +339,7 @@ async function main(specPath) {
       if ((s.type === "xstory" || s.type === "xdiagram" || s.type === "xflow") && c.show && c.show.length) sfx.push({ at: at + 2, name: "pop", vol: 0.16 });
       if ((s.type === "xstory" || s.type === "xdiagram" || s.type === "xflow") && c.cam) sfx.push({ at, name: "whoosh", vol: 0.08 });
       if ((s.type === "xtable" && c.row) || (s.type === "xcheck" && c.item)) sfx.push({ at, name: "pop", vol: 0.2 });
+      if (s.type === "xmotion") { if (c.sfx) sfx.push({ at, name: c.sfx, vol: 0.22 }); else if (c.show && c.show.length) sfx.push({ at, name: "pop", vol: 0.13 }); else if (c.cam) sfx.push({ at, name: "whoosh", vol: 0.07 }); }
       if (s.type === "xcall") {
         if (c.opts || c.rule) sfx.push({ at, name: c.rule === s.answer + 1 ? "chime" : "pop", vol: 0.2 });
         if (c.timer) for (let k = 0; k < c.timer; k++) sfx.push({ at: at + Math.round(((c.delay || 0) + k) * FPS), name: "click", vol: 0.3 });
