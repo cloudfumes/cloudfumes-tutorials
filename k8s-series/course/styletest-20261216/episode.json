@@ -1,0 +1,88 @@
+{
+ "slug": "make-the-call-style-test",
+ "title": "Make the Call style test",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "chapters": [
+  {
+   "label": "Make the Call style test",
+   "shots": [
+    {
+     "type": "xcall",
+     "label": "Kartly, during the flash sale",
+     "pods": 10,
+     "want": 15,
+     "cpu": 71,
+     "target": 50,
+     "question": "Why did the autoscaler stop at ten pods?",
+     "options": [
+      {
+       "t": "The metrics are late",
+       "proof": "TARGETS  cpu: 71%/50%"
+      },
+      {
+       "t": "The machines are full",
+       "proof": "PODS READY  10/10"
+      },
+      {
+       "t": "We told it to stop",
+       "proof": "MAXPODS 10   REPLICAS 10"
+      }
+     ],
+     "answer": 2,
+     "limit": "maxReplicas: 10",
+     "lesson": "A maximum is a safety limit and a budget. Who set yours?",
+     "lines": [
+      {
+       "say": "Why did this autoscaler stop at ten pods?",
+       "ask": true
+      },
+      {
+       "say": "Kartly's sale is on. The target is fifty percent CPU. It's running at seventy one.",
+       "fact": 1
+      },
+      {
+       "say": "But no more pods are coming.",
+       "fact": 2
+      },
+      {
+       "say": "A. The metrics are late.",
+       "opts": 1
+      },
+      {
+       "say": "B. The machines are full.",
+       "opts": 2
+      },
+      {
+       "say": "Or C. We told it to stop.",
+       "opts": 3
+      },
+      {
+       "say": "You make the call. [pp][pp][pp][pp]",
+       "timer": 3,
+       "delay": 0.6
+      },
+      {
+       "say": "Not A. The reading is right there.",
+       "rule": 1
+      },
+      {
+       "say": "Not B. All ten pods are running.",
+       "rule": 2
+      },
+      {
+       "say": "It's C. The math asks for fifteen. Our own file says ten, maximum. [p]",
+       "rule": 3
+      },
+      {
+       "say": "That limit is also a budget. [p] Do you know who set yours? [p]",
+       "lesson": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

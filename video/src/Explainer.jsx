@@ -3,6 +3,7 @@
 // Every element appears when the narration line that names it starts (cue.show / cue.reveal etc.).
 import React from "react";
 import { WSHOTS } from "./World.jsx";
+import { XCall } from "./Call.jsx";
 import { AbsoluteFill, Sequence, Audio, Img, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring, Easing } from "remotion";
 
 const FPS = 30;
@@ -301,7 +302,7 @@ const XCheck = ({ s }) => {
   );
 };
 
-export const XSHOTS = { xtitle: XTitle, xstage: XStage, xcode: XCode, xmistakes: XMistakes, xtable: XTable, xcheck: XCheck, ...WSHOTS };
+export const XSHOTS = { xtitle: XTitle, xstage: XStage, xcode: XCode, xmistakes: XMistakes, xtable: XTable, xcheck: XCheck, xcall: XCall, ...WSHOTS };
 
 const Fade = ({ children }) => {
   const f = useCurrentFrame();

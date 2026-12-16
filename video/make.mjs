@@ -282,6 +282,10 @@ async function main(specPath) {
       if ((s.type === "xstory" || s.type === "xdiagram" || s.type === "xflow") && c.show && c.show.length) sfx.push({ at: at + 2, name: "pop", vol: 0.16 });
       if ((s.type === "xstory" || s.type === "xdiagram" || s.type === "xflow") && c.cam) sfx.push({ at, name: "whoosh", vol: 0.08 });
       if ((s.type === "xtable" && c.row) || (s.type === "xcheck" && c.item)) sfx.push({ at, name: "pop", vol: 0.2 });
+      if (s.type === "xcall") {
+        if (c.opts || c.rule) sfx.push({ at, name: c.rule === s.answer + 1 ? "chime" : "pop", vol: 0.2 });
+        if (c.timer) for (let k = 0; k < c.timer; k++) sfx.push({ at: at + Math.round(((c.delay || 0) + k) * FPS), name: "click", vol: 0.3 });
+      }
       if (c.mark) sfx.push({ at, name: "marker", vol: 0.12 });
       if (c.stamp) sfx.push({ at, name: "pop", vol: 0.35 });
       if (c.callout) sfx.push({ at, name: "chime", vol: 0.14 });
