@@ -1,0 +1,35 @@
+name: "EKS lab - read-only preflight (creates nothing)"
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+      - name: Look only
+        run: |
+          set +e
+          ARN=$(aws sts get-caller-identity --query Arn --output text); ROLE=$(echo "$ARN" | cut -d/ -f2); echo "role name: $ROLE"
+          echo "== policies on the role"
+          aws iam list-attached-role-policies --role-name $ROLE --query 'AttachedPolicies[].PolicyName' --output text
+          for P in $(aws iam list-role-policies --role-name $ROLE --query 'PolicyNames[]' --output text); do echo "-- inline $P"; aws iam get-role-policy --role-name $ROLE --policy-name $P --query PolicyDocument --output json; done
+          echo "== max session"; aws iam get-role --role-name $ROLE --query 'Role.[MaxSessionDuration,PermissionsBoundary.PermissionsBoundaryArn]' --output text
+          echo "== simulate"
+          RA=$(aws iam get-role --role-name $ROLE --query Role.Arn --output text)
+          aws iam simulate-principal-policy --policy-source-arn $RA --action-names eks:CreateCluster eks:DeleteCluster eks:CreateNodegroup eks:CreateAddon eks:CreatePodIdentityAssociation eks:CreateAccessEntry iam:CreateRole iam:PassRole iam:DeleteRole iam:CreateServiceLinkedRole ec2:CreateVpc ec2:RunInstances ec2:CreateNatGateway cloudformation:CreateStack cloudformation:DeleteStack s3:CreateBucket elasticloadbalancing:CreateLoadBalancer --query 'EvaluationResults[].[EvalActionName,EvalDecision]' --output text
+          echo "== existing clusters"; aws eks list-clusters --output text
+          echo "== EKS versions"; aws eks describe-cluster-versions --query 'clusterVersions[].[clusterVersion,versionStatus,defaultVersion]' --output text
+          echo "== stacks"; aws cloudformation list-stacks --stack-status-filter CREATE_COMPLETE UPDATE_COMPLETE ROLLBACK_COMPLETE --query 'StackSummaries[].[StackName,CreationTime]' --output text
+          echo "== running instances"; aws ec2 describe-instances --filters Name=instance-state-name,Values=pending,running,stopped --query 'Reservations[].Instances[].[InstanceType,State.Name,Tags[?Key==`Name`]|[0].Value]' --output text
+          echo "== load balancers / NAT / volumes"; aws elbv2 describe-load-balancers --query 'LoadBalancers[].LoadBalancerName' --output text; aws ec2 describe-nat-gateways --filter Name=state,Values=available --query 'NatGateways[].NatGatewayId' --output text; aws ec2 describe-volumes --query 'Volumes[].[Size,State]' --output text
+          echo "== quotas"; aws service-quotas get-service-quota --service-code ec2 --quota-code L-1216C47A --query 'Quota.[QuotaName,Value]' --output text; aws service-quotas get-service-quota --service-code ec2 --quota-code L-34B43A08 --query 'Quota.[QuotaName,Value]' --output text
+          echo "== default vpc"; aws ec2 describe-vpcs --query 'Vpcs[].[VpcId,IsDefault,CidrBlock]' --output text
+          echo "== free plan / credits"; aws freetier get-account-plan-state --query '[accountPlanType,accountPlanStatus]' --output text
