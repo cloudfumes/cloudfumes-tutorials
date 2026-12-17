@@ -15,7 +15,7 @@
  ],
  "chapters": [
   {
-   "label": "It only shows stars",
+   "label": "One small app gets hacked",
    "tag": "THE PROBLEM",
    "track": null,
    "shots": [
@@ -44,43 +44,14 @@
        "mood": "worried"
       },
       {
-       "id": "clk",
-       "k": "clock",
-       "x": 420,
-       "y": 330,
-       "t": "4:40 PM",
-       "color": "orange"
-      },
-      {
        "id": "n1",
        "k": "note",
        "x": 1480,
        "y": 330,
-       "t": "The reviews app was hacked",
-       "w": 580,
+       "t": "One small app was hacked",
+       "w": 560,
        "h": 90,
        "size": 38,
-       "rot": 0
-      },
-      {
-       "id": "n2",
-       "k": "note",
-       "x": 1480,
-       "y": 470,
-       "t": "It only shows stars",
-       "w": 480,
-       "h": 90,
-       "size": 38,
-       "rot": 0
-      },
-      {
-       "id": "h1",
-       "k": "hand",
-       "x": 1400,
-       "y": 600,
-       "t": "so are we safe?",
-       "size": 46,
-       "c": "red",
        "rot": 0
       },
       {
@@ -88,38 +59,464 @@
        "k": "bubble",
        "x": 890,
        "y": 380,
-       "t": "It can't reach payments. Right?",
-       "w": 500,
-       "h": 110,
+       "t": "How bad is it?",
+       "w": 420,
+       "h": 100,
        "size": 38
       }
      ],
      "lines": [
       {
-       "say": "Twenty to five. Somebody broke into one of Kartly's apps. [p]",
+       "say": "One small app gets hacked. [p]",
        "show": [
         "mee",
         "arj",
-        "clk",
         "n1"
        ]
       },
       {
-       "say": "It's the reviews app. All it does is show stars next to a product. [p]",
-       "show": [
-        "n2"
-       ]
-      },
-      {
-       "say": "So that sounds harmless. [p]",
-       "show": [
-        "h1"
-       ]
-      },
-      {
-       "say": "Then Arjun asks one question. It can't reach the payments database. Right? [pp]",
+       "say": "Is that a small problem? Or can it hurt the whole company? Let's find out. [pp]",
        "show": [
         "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "This is Kartly, an online shop",
+     "els": [
+      {
+       "id": "u",
+       "k": "lic",
+       "x": 230,
+       "y": 500,
+       "i": "i:user",
+       "c": "grey",
+       "size": 120,
+       "t": "customer"
+      },
+      {
+       "id": "z",
+       "k": "zone",
+       "x": 1120,
+       "y": 510,
+       "w": 1320,
+       "h": 680,
+       "t": "one Kubernetes cluster",
+       "c": "blue"
+      },
+      {
+       "id": "r",
+       "k": "lic",
+       "x": 760,
+       "y": 340,
+       "i": "i:star",
+       "c": "orange",
+       "size": 130,
+       "t": "reviews app",
+       "sub": "shows the stars"
+      },
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 760,
+       "y": 670,
+       "i": "i:shopping-cart",
+       "c": "green",
+       "size": 130,
+       "t": "checkout app",
+       "sub": "takes the order"
+      },
+      {
+       "id": "d",
+       "k": "lic",
+       "x": 1480,
+       "y": 670,
+       "i": "i:database",
+       "c": "purple",
+       "size": 150,
+       "t": "payments database",
+       "sub": "names, addresses, payments"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 330,
+       "y": 470,
+       "x2": 650,
+       "y2": 350,
+       "on": true,
+       "c": "grey",
+       "n": 1
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 330,
+       "y": 530,
+       "x2": 650,
+       "y2": 660,
+       "on": true,
+       "c": "grey",
+       "n": 1
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 880,
+       "y": 670,
+       "x2": 1360,
+       "y2": 670,
+       "on": true,
+       "c": "green",
+       "n": 1
+      }
+     ],
+     "lines": [
+      {
+       "say": "This is Kartly. It's an online shop. People come here to buy things. [p]",
+       "show": [
+        "u"
+       ]
+      },
+      {
+       "say": "The shop isn't one big program. It's made of small apps. And they all run together, in one Kubernetes cluster. [p]",
+       "show": [
+        "z"
+       ]
+      },
+      {
+       "say": "The reviews app shows the stars under each product. That's all it does. [p]",
+       "show": [
+        "r",
+        "w1"
+       ]
+      },
+      {
+       "say": "The checkout app takes your order, when you pay. [p]",
+       "show": [
+        "c",
+        "w2"
+       ]
+      },
+      {
+       "say": "And the payments database keeps the records. Names, addresses, and who paid for what. It's the most important thing Kartly has. [pp]",
+       "show": [
+        "d",
+        "w3"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "What happened?",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 300,
+       "y": 480,
+       "i": "i:user-x",
+       "c": "red",
+       "size": 140,
+       "t": "attacker"
+      },
+      {
+       "id": "r",
+       "k": "lic",
+       "x": 1010,
+       "y": 480,
+       "i": "i:star",
+       "c": "orange",
+       "size": 150,
+       "t": "reviews app"
+      },
+      {
+       "id": "h",
+       "k": "block",
+       "x": 1010,
+       "y": 250,
+       "w": 680,
+       "h": 100,
+       "t": "old software, with a known hole",
+       "sub": "",
+       "c": "orange",
+       "size": 34,
+       "subSize": 26
+      },
+      {
+       "id": "w",
+       "k": "wire",
+       "x": 420,
+       "y": 480,
+       "x2": 880,
+       "y2": 480,
+       "on": true,
+       "c": "red",
+       "n": 1
+      },
+      {
+       "id": "k",
+       "k": "block",
+       "x": 1010,
+       "y": 760,
+       "w": 720,
+       "h": 140,
+       "t": "can now run commands in here",
+       "sub": "like sitting at its keyboard",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, here's what happened. [p] The reviews app uses an old piece of software. And that software has a known hole. [p]",
+       "show": [
+        "r",
+        "h"
+       ]
+      },
+      {
+       "say": "An attacker found the hole, and used it to get in. [p]",
+       "show": [
+        "a",
+        "w"
+       ]
+      },
+      {
+       "say": "So now, they can run commands inside the reviews app. As if they were sitting at its keyboard. [pp]",
+       "show": [
+        "k"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "Why is that a problem?",
+     "els": [
+      {
+       "id": "r",
+       "k": "lic",
+       "x": 330,
+       "y": 330,
+       "i": "i:star",
+       "c": "orange",
+       "size": 120,
+       "t": "reviews app"
+      },
+      {
+       "id": "t1",
+       "k": "txt",
+       "x": 1120,
+       "y": 330,
+       "t": "the stars are public anyway",
+       "size": 42
+      },
+      {
+       "id": "d",
+       "k": "lic",
+       "x": 330,
+       "y": 690,
+       "i": "i:database",
+       "c": "red",
+       "size": 130,
+       "t": "payments database"
+      },
+      {
+       "id": "i1",
+       "k": "block",
+       "x": 1120,
+       "y": 530,
+       "w": 820,
+       "h": 100,
+       "t": "customer records get copied",
+       "sub": "",
+       "c": "red",
+       "size": 34,
+       "subSize": 26
+      },
+      {
+       "id": "i2",
+       "k": "block",
+       "x": 1120,
+       "y": 665,
+       "w": 820,
+       "h": 100,
+       "t": "checkout has to close, so no sales",
+       "sub": "",
+       "c": "red",
+       "size": 34,
+       "subSize": 26
+      },
+      {
+       "id": "i3",
+       "k": "block",
+       "x": 1120,
+       "y": 800,
+       "w": 820,
+       "h": 100,
+       "t": "customers lose trust in the shop",
+       "sub": "",
+       "c": "red",
+       "size": 34,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "Is that bad? Well, the attacker can see some stars. And those are public anyway. [p]",
+       "show": [
+        "r",
+        "t1"
+       ]
+      },
+      {
+       "say": "But nobody breaks in for the stars. They want the payments database. [p]",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "If they get there, customer records can be copied. [p]",
+       "show": [
+        "i1"
+       ]
+      },
+      {
+       "say": "Kartly has to close its checkout, to stop the damage. So there are no sales. [p]",
+       "show": [
+        "i2"
+       ]
+      },
+      {
+       "say": "And customers may never come back. [pp]",
+       "show": [
+        "i3"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "So everything depends on one question",
+     "els": [
+      {
+       "id": "r",
+       "k": "lic",
+       "x": 420,
+       "y": 430,
+       "i": "i:star",
+       "c": "orange",
+       "size": 160,
+       "t": "reviews app",
+       "sub": "the attacker is here"
+      },
+      {
+       "id": "d",
+       "k": "lic",
+       "x": 1500,
+       "y": 430,
+       "i": "i:database",
+       "c": "purple",
+       "size": 160,
+       "t": "payments database",
+       "sub": "the attacker wants this"
+      },
+      {
+       "id": "w",
+       "k": "wire",
+       "x": 570,
+       "y": 430,
+       "x2": 1350,
+       "y2": 430,
+       "on": true,
+       "c": "red",
+       "n": 1
+      },
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 960,
+       "y": 340,
+       "t": "can they get across?",
+       "size": 46,
+       "c": "red"
+      },
+      {
+       "id": "p1",
+       "k": "block",
+       "x": 400,
+       "y": 790,
+       "w": 420,
+       "h": 110,
+       "t": "1. test it",
+       "sub": "",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "p2",
+       "k": "block",
+       "x": 960,
+       "y": 790,
+       "w": 460,
+       "h": 110,
+       "t": "2. close the way",
+       "sub": "",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "p3",
+       "k": "block",
+       "x": 1520,
+       "y": 790,
+       "w": 500,
+       "h": 110,
+       "t": "3. stop the next trick",
+       "sub": "",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "So everything depends on one question. [p] The attacker is here, in the reviews app. What they want is over there. [p]",
+       "show": [
+        "r",
+        "d"
+       ]
+      },
+      {
+       "say": "Can they get across? [p]",
+       "show": [
+        "w",
+        "q"
+       ]
+      },
+      {
+       "say": "In this video, we first test that, on a real cluster. [p]",
+       "show": [
+        "p1"
+       ]
+      },
+      {
+       "say": "Then we close the way. [p]",
+       "show": [
+        "p2"
+       ]
+      },
+      {
+       "say": "And then we stop the next trick they would try. [pp]",
+       "show": [
+        "p3"
        ]
       }
      ]
@@ -158,11 +555,7 @@
      ],
      "lines": [
       {
-       "say": "Kubernetes, from zero. [p] Episode nineteen. [p]",
-       "lit": -1
-      },
-      {
-       "say": "Security, inside your cluster. Who may talk to whom, and what a pod may do. [pp]",
+       "say": "Kubernetes, from zero. Episode nineteen. Security, inside your cluster. [pp]",
        "lit": 4
       }
      ]
@@ -293,30 +686,36 @@
      "els": [
       {
        "id": "c",
-       "k": "icon",
+       "k": "lic",
        "x": 420,
-       "y": 350,
-       "icon": "pod",
-       "size": 140,
-       "t": "checkout"
+       "y": 330,
+       "i": "i:shopping-cart",
+       "c": "green",
+       "size": 130,
+       "t": "checkout app",
+       "sub": "a pod"
       },
       {
        "id": "r",
-       "k": "icon",
+       "k": "lic",
        "x": 420,
-       "y": 720,
-       "icon": "pod",
-       "size": 140,
-       "t": "reviews"
+       "y": 690,
+       "i": "i:star",
+       "c": "orange",
+       "size": 130,
+       "t": "reviews app",
+       "sub": "a pod, hacked"
       },
       {
        "id": "d",
-       "k": "icon",
+       "k": "lic",
        "x": 1300,
-       "y": 535,
-       "icon": "pod",
-       "size": 150,
-       "t": "payments database"
+       "y": 525,
+       "i": "i:database",
+       "c": "purple",
+       "size": 145,
+       "t": "payments database",
+       "sub": "a pod"
       },
       {
        "id": "w1",
@@ -349,7 +748,7 @@
      ],
      "lines": [
       {
-       "say": "A Kubernetes cluster starts like that. [p]",
+       "say": "A Kubernetes cluster starts like that. Each app runs in its own box, called a pod. [p]",
        "show": [
         "c",
         "r",
@@ -438,7 +837,7 @@
        "say": "And the reviews app can reach the internet. So stolen data has a way out. [p]"
       },
       {
-       "say": "A password may still protect the data. But the attacker should never get this far. [pp]"
+       "say": "So a hole in the least important app is now a way to the most important data. A password may still stop them. But they should never get this far. [pp]"
       }
      ]
     }
@@ -449,6 +848,112 @@
    "tag": "CLOSE",
    "track": 1,
    "shots": [
+    {
+     "type": "xflow",
+     "heading": "What do we want?",
+     "els": [
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 420,
+       "y": 330,
+       "i": "i:shopping-cart",
+       "c": "green",
+       "size": 130,
+       "t": "checkout app",
+       "sub": "a pod"
+      },
+      {
+       "id": "r",
+       "k": "lic",
+       "x": 420,
+       "y": 690,
+       "i": "i:star",
+       "c": "orange",
+       "size": 130,
+       "t": "reviews app",
+       "sub": "a pod, hacked"
+      },
+      {
+       "id": "d",
+       "k": "lic",
+       "x": 1300,
+       "y": 525,
+       "i": "i:database",
+       "c": "purple",
+       "size": 145,
+       "t": "payments database",
+       "sub": "a pod"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 530,
+       "y": 380,
+       "x2": 1180,
+       "y2": 510,
+       "on": true,
+       "c": "green",
+       "n": 1
+      },
+      {
+       "id": "x",
+       "k": "block",
+       "x": 900,
+       "y": 640,
+       "w": 180,
+       "h": 90,
+       "t": "stop",
+       "sub": "",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 530,
+       "y": 690,
+       "x2": 790,
+       "y2": 660,
+       "on": true,
+       "c": "red",
+       "n": 1
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 1180,
+       "y": 900,
+       "t": "each app reaches only what its job needs",
+       "size": 42
+      }
+     ],
+     "lines": [
+      {
+       "say": "So what do we want instead? [p] Checkout needs the database. Without it, nobody can pay. So that stays. [p]",
+       "show": [
+        "c",
+        "d",
+        "w1"
+       ]
+      },
+      {
+       "say": "The reviews app never needs it. So that has to stop. [p]",
+       "show": [
+        "r",
+        "w2",
+        "x"
+       ]
+      },
+      {
+       "say": "Each app should reach only what its job needs. Nothing more. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    },
     {
      "type": "xcode",
      "title": "Rule one: ==close every door==",
@@ -534,30 +1039,36 @@
      "els": [
       {
        "id": "c",
-       "k": "icon",
+       "k": "lic",
        "x": 420,
-       "y": 350,
-       "icon": "pod",
-       "size": 140,
-       "t": "checkout"
+       "y": 330,
+       "i": "i:shopping-cart",
+       "c": "green",
+       "size": 130,
+       "t": "checkout app",
+       "sub": "a pod"
       },
       {
        "id": "r",
-       "k": "icon",
+       "k": "lic",
        "x": 420,
-       "y": 720,
-       "icon": "pod",
-       "size": 140,
-       "t": "reviews"
+       "y": 690,
+       "i": "i:star",
+       "c": "orange",
+       "size": 130,
+       "t": "reviews app",
+       "sub": "a pod, hacked"
       },
       {
        "id": "d",
-       "k": "icon",
+       "k": "lic",
        "x": 1300,
-       "y": 535,
-       "icon": "pod",
-       "size": 150,
-       "t": "payments database"
+       "y": 525,
+       "i": "i:database",
+       "c": "purple",
+       "size": 145,
+       "t": "payments database",
+       "sub": "a pod"
       },
       {
        "id": "w1",
@@ -738,20 +1249,22 @@
      "els": [
       {
        "id": "c",
-       "k": "icon",
+       "k": "lic",
        "x": 330,
        "y": 400,
-       "icon": "pod",
-       "size": 150,
-       "t": "checkout"
+       "i": "i:shopping-cart",
+       "c": "green",
+       "size": 140,
+       "t": "checkout app"
       },
       {
        "id": "d",
-       "k": "icon",
+       "k": "lic",
        "x": 1590,
        "y": 400,
-       "icon": "pod",
-       "size": 150,
+       "i": "i:database",
+       "c": "purple",
+       "size": 140,
        "t": "payments database"
       },
       {
@@ -825,9 +1338,9 @@
        "id": "w3",
        "k": "wire",
        "x": 400,
-       "y": 500,
+       "y": 550,
        "x2": 870,
-       "y2": 630,
+       "y2": 640,
        "on": true,
        "c": "green"
       },
@@ -1080,7 +1593,7 @@
    "shots": [
     {
      "type": "xflow",
-     "heading": "What if the attacker starts a new pod?",
+     "heading": "The second problem: shared machines",
      "els": [
       {
        "id": "z",
@@ -1154,7 +1667,7 @@
      ],
      "lines": [
       {
-       "say": "Doors between pods are closed. But pods also share a machine. [p]",
+       "say": "The way to the database is closed. But there's a second problem. Apps share machines. Many pods run side by side on the same one. [p]",
        "show": [
         "z",
         "a",
@@ -1162,23 +1675,26 @@
        ]
       },
       {
-       "say": "Say the attacker can start a pod. They call it helper. [p]",
+       "say": "Normally, a pod is like a closed box. It only sees its own files. [p]",
        "show": [
         "h"
        ]
       },
       {
-       "say": "And that pod asks for the machine's whole disk. [p]",
+       "say": "But a pod may ask for more. It can even ask for the whole disk of the machine. [p]",
        "show": [
         "m"
        ]
       },
       {
-       "say": "On our cluster, it got it. No questions. [pp]",
+       "say": "So if an attacker finds a login that may start pods, they ask for exactly that. We tried it. And our cluster said yes. [p]",
        "show": [
         "w",
         "t"
        ]
+      },
+      {
+       "say": "Now they can read files of every app on that machine. Passwords too. One small app, and the whole machine is open. [pp]"
       }
      ]
     },
@@ -1535,7 +2051,7 @@
      ],
      "lines": [
       {
-       "say": "So why not use the strictest level everywhere? [p] We tried it. We set restricted. [p]",
+       "say": "So why not use the strictest level everywhere? [p] Because many apps were never built for it. Our reviews app runs as root, the all powerful user. And restricted forbids that. [p] We set it anyway. [p]",
        "show": [
         "d1"
        ]
@@ -1623,7 +2139,7 @@
        ]
       },
       {
-       "say": "Don't run as root, the all powerful user. [p]",
+       "say": "Don't run as root anymore. [p]",
        "hl": [
         1,
         2
@@ -1819,14 +2335,6 @@
        "mood": "happy"
       },
       {
-       "id": "clk",
-       "k": "clock",
-       "x": 420,
-       "y": 330,
-       "t": "4:40 PM",
-       "color": "green"
-      },
-      {
        "id": "n1",
        "k": "note",
        "x": 1480,
@@ -1865,7 +2373,6 @@
        "show": [
         "mee",
         "arj",
-        "clk",
         "n1"
        ]
       },
