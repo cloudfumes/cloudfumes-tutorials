@@ -449,12 +449,12 @@
       {
        "id": "p1",
        "k": "block",
-       "x": 400,
+       "x": 480,
        "y": 790,
-       "w": 420,
-       "h": 110,
-       "t": "1. test it",
-       "sub": "",
+       "w": 620,
+       "h": 140,
+       "t": "we try it ourselves",
+       "sub": "on a real cluster",
        "c": "blue",
        "size": 38,
        "subSize": 26
@@ -462,26 +462,13 @@
       {
        "id": "p2",
        "k": "block",
-       "x": 960,
+       "x": 1440,
        "y": 790,
-       "w": 460,
-       "h": 110,
-       "t": "2. close the way",
+       "w": 680,
+       "h": 140,
+       "t": "our first fix breaks the shop",
        "sub": "",
        "c": "orange",
-       "size": 38,
-       "subSize": 26
-      },
-      {
-       "id": "p3",
-       "k": "block",
-       "x": 1520,
-       "y": 790,
-       "w": 500,
-       "h": 110,
-       "t": "3. stop the next trick",
-       "sub": "",
-       "c": "green",
        "size": 38,
        "subSize": 26
       }
@@ -502,21 +489,15 @@
        ]
       },
       {
-       "say": "In this video, we first test that, on a real cluster. [p]",
+       "say": "We'll try it ourselves, on a real cluster. [p]",
        "show": [
         "p1"
        ]
       },
       {
-       "say": "Then we close the way. [p]",
+       "say": "And when we try to fix it, we break the shop. You'll see that too. [pp]",
        "show": [
         "p2"
-       ]
-      },
-      {
-       "say": "And then we stop the next trick they would try. [pp]",
-       "show": [
-        "p3"
        ]
       }
      ]
@@ -555,7 +536,7 @@
      ],
      "lines": [
       {
-       "say": "Kubernetes, from zero. Episode nineteen. Security, inside your cluster. [pp]",
+       "say": "Kubernetes from zero, episode nineteen. Security, inside your cluster. [pp]",
        "lit": 4
       }
      ]
@@ -563,31 +544,41 @@
    ]
   },
   {
-   "label": "An office with no inside doors",
+   "label": "Can they reach the payments?",
    "tag": "BREAK IN",
    "track": 0,
    "shots": [
     {
      "type": "xflow",
-     "heading": "An office with no inside doors",
+     "heading": "Think of an office",
      "els": [
       {
        "id": "z",
        "k": "zone",
        "x": 960,
        "y": 480,
-       "w": 1560,
-       "h": 560,
+       "w": 1600,
+       "h": 520,
        "t": "one office",
        "c": "blue"
       },
       {
+       "id": "k",
+       "k": "lic",
+       "x": 290,
+       "y": 480,
+       "i": "i:lock",
+       "c": "green",
+       "size": 110,
+       "t": "front door"
+      },
+      {
        "id": "a",
        "k": "block",
-       "x": 480,
+       "x": 640,
        "y": 480,
-       "w": 340,
-       "h": 150,
+       "w": 280,
+       "h": 140,
        "t": "reception",
        "sub": "",
        "c": "teal",
@@ -597,10 +588,10 @@
       {
        "id": "b",
        "k": "block",
-       "x": 960,
+       "x": 1060,
        "y": 480,
-       "w": 340,
-       "h": 150,
+       "w": 320,
+       "h": 140,
        "t": "meeting room",
        "sub": "",
        "c": "teal",
@@ -610,10 +601,10 @@
       {
        "id": "s",
        "k": "block",
-       "x": 1440,
+       "x": 1500,
        "y": 480,
-       "w": 340,
-       "h": 150,
+       "w": 260,
+       "h": 140,
        "t": "the safe",
        "sub": "",
        "c": "orange",
@@ -623,42 +614,45 @@
       {
        "id": "w1",
        "k": "wire",
-       "x": 660,
+       "x": 785,
        "y": 480,
-       "x2": 780,
+       "x2": 895,
        "y2": 480,
        "on": true,
-       "c": "red"
+       "c": "red",
+       "n": 1
       },
       {
        "id": "w2",
        "k": "wire",
-       "x": 1140,
+       "x": 1225,
        "y": 480,
-       "x2": 1260,
+       "x2": 1365,
        "y2": 480,
        "on": true,
-       "c": "red"
+       "c": "red",
+       "n": 1
       },
       {
        "id": "t",
        "k": "txt",
        "x": 960,
-       "y": 850,
-       "t": "one lock on the front door, and nothing after it",
+       "y": 840,
+       "t": "a good lock outside, every room open inside",
        "size": 42,
        "c": "red"
       }
      ],
      "lines": [
       {
-       "say": "Think of an office. [p]",
+       "say": "Think of an office. [p] The front door has a good lock. [p]",
        "show": [
-        "z"
+        "z",
+        "k"
        ]
       },
       {
-       "say": "There's a reception. A meeting room. And a room with the safe. [p]",
+       "say": "Behind it, there's a reception. A meeting room. And a room with the safe. [p]",
        "show": [
         "a",
         "b",
@@ -666,23 +660,18 @@
        ]
       },
       {
-       "say": "The front door has a good lock. But inside, there are no doors at all. [p]",
-       "show": [
-        "t"
-       ]
-      },
-      {
-       "say": "Once you're in, you can walk to the safe. [pp]",
+       "say": "But inside, every room is open. So once somebody is in, they can walk straight to the safe. [pp]",
        "show": [
         "w1",
-        "w2"
+        "w2",
+        "t"
        ]
       }
      ]
     },
     {
      "type": "xflow",
-     "heading": "A new cluster works the same way",
+     "heading": "Is a Kubernetes cluster like that office?",
      "els": [
       {
        "id": "c",
@@ -721,20 +710,32 @@
        "id": "w1",
        "k": "wire",
        "x": 530,
-       "y": 380,
+       "y": 360,
        "x2": 1180,
-       "y2": 510,
+       "y2": 500,
        "on": true,
-       "c": "green"
+       "c": "green",
+       "n": 1
       },
       {
        "id": "w2",
        "k": "wire",
        "x": 530,
-       "y": 690,
+       "y": 670,
        "x2": 1180,
-       "y2": 560,
+       "y2": 555,
        "on": true,
+       "c": "grey",
+       "n": 1,
+       "dashed": true
+      },
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 900,
+       "y": 700,
+       "t": "can it?",
+       "size": 46,
        "c": "red"
       },
       {
@@ -742,13 +743,13 @@
        "k": "txt",
        "x": 1180,
        "y": 900,
-       "t": "by default, every pod may talk to every pod",
+       "t": "what's your guess?",
        "size": 42
       }
      ],
      "lines": [
       {
-       "say": "A Kubernetes cluster starts like that. Each app runs in its own box, called a pod. [p]",
+       "say": "So, is a Kubernetes cluster like that office? [p] Each app runs in its own box. That box is called a pod. [p]",
        "show": [
         "c",
         "r",
@@ -762,13 +763,14 @@
        ]
       },
       {
-       "say": "But the reviews app may do that too. Nobody stops it. [p]",
+       "say": "The reviews app has no reason to. But can it? [p]",
        "show": [
-        "w2"
+        "w2",
+        "q"
        ]
       },
       {
-       "say": "By default, every pod may talk to every pod. [pp]",
+       "say": "What's your guess? [pp]",
        "show": [
         "t"
        ]
@@ -777,13 +779,13 @@
     },
     {
      "type": "xcode",
-     "title": "Can reviews ==reach payments?==",
+     "title": "We ==try it==",
      "terminal": {
       "title": "real output",
       "size": 36,
       "lines": [
        {
-        "t": "# inside the reviews app",
+        "t": "# inside the reviews app: is the payments database there?",
         "kind": "dim",
         "at": 0,
         "d": 0
@@ -807,16 +809,22 @@
         "d": 0
        },
        {
+        "t": "# and can it reach the internet?",
+        "kind": "dim",
+        "at": 2,
+        "d": 5
+       },
+       {
         "t": "wget https://example.com",
         "kind": "cmd",
         "at": 2,
-        "d": 5
+        "d": 10
        },
        {
         "t": "reached the internet",
         "kind": "err",
         "at": 2,
-        "d": 39
+        "d": 44
        },
        {
         "t": "# real output, commands shortened",
@@ -828,23 +836,23 @@
      },
      "lines": [
       {
-       "say": "Let's test it on a real cluster. We go inside the reviews app, and we knock on the database. [p]"
+       "say": "We go inside the reviews app, and we knock on the database. [p]"
       },
       {
-       "say": "It answers. It's accepting connections. [p]"
+       "say": "It answers. Nobody stopped us. [p] In a new cluster, every pod may talk to every pod. [p]"
       },
       {
        "say": "And the reviews app can reach the internet. So stolen data has a way out. [p]"
       },
       {
-       "say": "So a hole in the least important app is now a way to the most important data. A password may still stop them. But they should never get this far. [pp]"
+       "say": "The database still asks for a password. But that's now the only thing in the way. [pp]"
       }
      ]
     }
    ]
   },
   {
-   "label": "Close every door",
+   "label": "We close every door, and break the shop",
    "tag": "CLOSE",
    "track": 1,
    "shots": [
@@ -889,9 +897,9 @@
        "id": "w1",
        "k": "wire",
        "x": 530,
-       "y": 380,
+       "y": 360,
        "x2": 1180,
-       "y2": 510,
+       "y2": 500,
        "on": true,
        "c": "green",
        "n": 1
@@ -900,7 +908,7 @@
        "id": "x",
        "k": "block",
        "x": 900,
-       "y": 640,
+       "y": 625,
        "w": 180,
        "h": 90,
        "t": "stop",
@@ -913,9 +921,9 @@
        "id": "w2",
        "k": "wire",
        "x": 530,
-       "y": 690,
+       "y": 670,
        "x2": 790,
-       "y2": 660,
+       "y2": 640,
        "on": true,
        "c": "red",
        "n": 1
@@ -947,7 +955,7 @@
        ]
       },
       {
-       "say": "Each app should reach only what its job needs. Nothing more. [pp]",
+       "say": "Each app should reach only what its job needs. [pp]",
        "show": [
         "t"
        ]
@@ -955,8 +963,87 @@
      ]
     },
     {
+     "type": "xflow",
+     "heading": "One group, one rule",
+     "els": [
+      {
+       "id": "z",
+       "k": "zone",
+       "x": 960,
+       "y": 470,
+       "w": 1400,
+       "h": 440,
+       "t": "namespace: shop",
+       "c": "blue"
+      },
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 520,
+       "y": 460,
+       "i": "i:shopping-cart",
+       "c": "green",
+       "size": 120,
+       "t": "checkout app"
+      },
+      {
+       "id": "r",
+       "k": "lic",
+       "x": 960,
+       "y": 460,
+       "i": "i:star",
+       "c": "orange",
+       "size": 120,
+       "t": "reviews app"
+      },
+      {
+       "id": "d",
+       "k": "lic",
+       "x": 1400,
+       "y": 460,
+       "i": "i:database",
+       "c": "purple",
+       "size": 120,
+       "t": "payments database"
+      },
+      {
+       "id": "p",
+       "k": "block",
+       "x": 960,
+       "y": 830,
+       "w": 620,
+       "h": 140,
+       "t": "network policy",
+       "sub": "a door on every room",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "So we put a door on every room. In Kubernetes, that door is called a network policy. [p]",
+       "show": [
+        "p"
+       ]
+      },
+      {
+       "say": "Kartly's apps live together in one group. The group is called shop. [p]",
+       "show": [
+        "z",
+        "c",
+        "r",
+        "d"
+       ]
+      },
+      {
+       "say": "Kubernetes has a word for such a group. A namespace. Remember that one, we need it again. [pp]"
+      }
+     ]
+    },
+    {
      "type": "xcode",
-     "title": "Rule one: ==close every door==",
+     "title": "Step one: ==close every door==",
      "editor": {
       "file": "close-every-door.yaml",
       "size": 40,
@@ -997,35 +1084,28 @@
      },
      "lines": [
       {
-       "say": "So we add doors. In Kubernetes, that's called a network policy. [p]",
-       "hl": [
-        1,
-        1
-       ]
-      },
-      {
-       "say": "This one is for the shop namespace. [p]",
+       "say": "Here's our first rule. It's for the group called shop. [p]",
        "hl": [
         4,
         4
        ]
       },
       {
-       "say": "The empty curly brackets mean: every pod in it. [p]",
+       "say": "These empty brackets mean: every app in the group. [p]",
        "hl": [
         6,
         6
        ]
       },
       {
-       "say": "Ingress is traffic coming in. Egress is traffic going out. [p]",
+       "say": "Ingress is the way in. Egress is the way out. So this closes both. [p]",
        "hl": [
         7,
         7
        ]
       },
       {
-       "say": "And we don't list anything that's allowed. So nothing is. [pp]",
+       "say": "And now look for what's missing. There's no list of who may pass. So nobody may. [pp]",
        "hl": [
         5,
         7
@@ -1035,7 +1115,7 @@
     },
     {
      "type": "xflow",
-     "heading": "The reviews app is stuck. And so is the shop",
+     "heading": "We test again",
      "els": [
       {
        "id": "c",
@@ -1074,7 +1154,7 @@
        "id": "w1",
        "k": "wire",
        "x": 530,
-       "y": 380,
+       "y": 360,
        "x2": 870,
        "y2": 495,
        "on": true,
@@ -1085,7 +1165,7 @@
        "id": "w2",
        "k": "wire",
        "x": 530,
-       "y": 690,
+       "y": 670,
        "x2": 870,
        "y2": 575,
        "on": true,
@@ -1118,10 +1198,10 @@
        "id": "b",
        "k": "txt",
        "x": 820,
-       "y": 820,
+       "y": 790,
        "t": "no response",
        "size": 38,
-       "c": "red"
+       "c": "green"
       },
       {
        "id": "t",
@@ -1135,7 +1215,7 @@
      ],
      "lines": [
       {
-       "say": "We test again. The reviews app gets no answer. Good. [p]",
+       "say": "We test again. The reviews app gets no answer. [p]",
        "show": [
         "r",
         "d",
@@ -1145,7 +1225,10 @@
        ]
       },
       {
-       "say": "But look at checkout. It gets no answer either. [p]",
+       "say": "Good. So, are we done? [p] Let's test checkout too. [p]"
+      },
+      {
+       "say": "No answer either. [p]",
        "show": [
         "c",
         "w1",
@@ -1153,7 +1236,7 @@
        ]
       },
       {
-       "say": "Nobody can pay. We closed the door for everyone, also for the people who work here. [pp]",
+       "say": "Nobody can pay. We locked out the attacker, and our own shop. [pp]",
        "show": [
         "t"
        ]
@@ -1163,13 +1246,13 @@
    ]
   },
   {
-   "label": "Open only what you need",
+   "label": "Open only what the shop needs",
    "tag": "OPEN",
    "track": 2,
    "shots": [
     {
      "type": "xcode",
-     "title": "The database ==lets checkout in==",
+     "title": "Step two: ==let checkout in==",
      "editor": {
       "file": "db-lets-checkout-in.yaml (the important part)",
       "size": 36,
@@ -1214,7 +1297,7 @@
      },
      "lines": [
       {
-       "say": "Now we open only what we need. This rule protects the payments database. [p]",
+       "say": "So now we open only what the shop needs. This rule is for the payments database. [p]",
        "hl": [
         0,
         1
@@ -1228,14 +1311,14 @@
        ]
       },
       {
-       "say": "On one port. The database port. [p]",
+       "say": "And only through one numbered door. The one the database listens on. [p]",
        "hl": [
         7,
         8
        ]
       },
       {
-       "say": "Rules in Kubernetes only add up. You can't write deny. You close everything, and then you allow. [pp]",
+       "say": "Notice, we never wrote: keep the reviews app out. A network policy can only say who may come in. Everybody else stays out. [pp]",
        "hl": [
         3,
         8
@@ -1325,52 +1408,31 @@
        "c": "grey"
       },
       {
-       "id": "n",
-       "k": "icon",
-       "x": 960,
-       "y": 640,
-       "icon": "svc",
-       "size": 140,
-       "t": "cluster DNS",
-       "sub": "the phone book"
-      },
-      {
-       "id": "w3",
-       "k": "wire",
-       "x": 400,
-       "y": 550,
-       "x2": 870,
-       "y2": 640,
-       "on": true,
-       "c": "green"
-      },
-      {
        "id": "t",
        "k": "txt",
        "x": 960,
-       "y": 900,
-       "t": "three rules: way out, way in, and the phone book",
-       "size": 42,
-       "c": "green"
+       "y": 700,
+       "t": "both sides have to allow it",
+       "size": 42
       }
      ],
      "lines": [
       {
-       "say": "We test. Still no answer. [p]",
+       "say": "We test. Still no answer. But we just opened the door. So what's wrong? [p]",
        "show": [
         "c",
         "d"
        ]
       },
       {
-       "say": "The database opened its door. [p]",
+       "say": "The database lets checkout in. [p]",
        "show": [
         "i",
         "w2"
        ]
       },
       {
-       "say": "But checkout isn't allowed to leave its own room. Both sides have to agree. [p]",
+       "say": "But remember, we closed the way out too. Checkout can't leave its own room. [p]",
        "show": [
         "o",
         "w0",
@@ -1378,7 +1440,10 @@
        ]
       },
       {
-       "say": "So the second rule lets checkout out, to the database. [p]",
+       "say": "Both sides have to allow it. So our next rule lets checkout out. [pp]",
+       "show": [
+        "t"
+       ],
        "set": {
         "o": {
          "c": "green"
@@ -1387,25 +1452,131 @@
          "c": "green"
         }
        }
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "Both doors are open. Does it work now?",
+     "els": [
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 330,
+       "y": 380,
+       "i": "i:shopping-cart",
+       "c": "green",
+       "size": 140,
+       "t": "checkout app"
       },
       {
-       "say": "And one more. This is the mistake almost everyone makes. Apps find each other by name. And the names come from D N S, the phone book of the cluster. [p]",
+       "id": "d",
+       "k": "lic",
+       "x": 1590,
+       "y": 380,
+       "i": "i:database",
+       "c": "purple",
+       "size": 140,
+       "t": "payments database"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 440,
+       "y": 380,
+       "x2": 1470,
+       "y2": 380,
+       "on": true,
+       "c": "green",
+       "n": 1
+      },
+      {
+       "id": "n",
+       "k": "txt",
+       "x": 960,
+       "y": 310,
+       "t": "where is payments-db?",
+       "size": 40,
+       "mono": true
+      },
+      {
+       "id": "b",
+       "k": "lic",
+       "x": 960,
+       "y": 640,
+       "i": "i:book-open",
+       "c": "red",
+       "size": 140,
+       "t": "the phone book",
+       "sub": "cluster DNS"
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 400,
+       "y": 530,
+       "x2": 850,
+       "y2": 640,
+       "on": true,
+       "c": "red",
+       "n": 1
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 890,
+       "t": "three rules: way in, way out, and the phone book",
+       "size": 42,
+       "c": "green"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now both doors are open. Does it work? [p] No. Not yet. [p]",
+       "show": [
+        "c",
+        "d",
+        "w1"
+       ]
+      },
+      {
+       "say": "Checkout only knows the database by its name. [p]",
        "show": [
         "n"
        ]
       },
       {
-       "say": "We had closed that too. So the third rule opens it. [pp]",
+       "say": "To find it, it has to look in a phone book. In a cluster, that phone book is called D N S. [p]",
        "show": [
-        "w3",
-        "t"
+        "b"
        ]
+      },
+      {
+       "say": "And we had closed the way to that, too. Almost everyone forgets this one. [p]",
+       "show": [
+        "w3"
+       ]
+      },
+      {
+       "say": "So our last rule opens the phone book. [pp]",
+       "show": [
+        "t"
+       ],
+       "set": {
+        "w3": {
+         "c": "green"
+        },
+        "b": {
+         "c": "green"
+        }
+       }
       }
      ]
     },
     {
      "type": "xcode",
-     "title": "Checkout works. ==Reviews doesn't.==",
+     "title": "And now we ==test everything==",
      "terminal": {
       "title": "real output",
       "size": 32,
@@ -1447,7 +1618,7 @@
         "d": 10
        },
        {
-        "t": "payments-db:5432 - no response",
+        "t": "payments-db:5432 - no response     (blocked, as we wanted)",
         "kind": "ok",
         "at": 1,
         "d": 44
@@ -1465,13 +1636,13 @@
         "d": 5
        },
        {
-        "t": "wget: download timed out",
+        "t": "wget: download timed out           (blocked, as we wanted)",
         "kind": "ok",
         "at": 2,
         "d": 39
        },
        {
-        "t": "# real output, commands shortened",
+        "t": "# real output, commands shortened, notes in brackets are ours",
         "kind": "dim",
         "at": 3,
         "d": 0
@@ -1480,16 +1651,118 @@
      },
      "lines": [
       {
-       "say": "Now, checkout gets its answer. People can pay again. [p]"
+       "say": "Checkout gets its answer. It can reach the database again. [p]"
       },
       {
        "say": "The hacked reviews app gets nothing. [p]"
       },
       {
-       "say": "And its way to the internet is closed. [p]"
+       "say": "And its direct way to the internet is closed. [p]"
       },
       {
-       "say": "It's the same break in. But now the attacker sits in one small room. [pp]"
+       "say": "It's the same break in. But now, the attacker sits in one small room. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "One door you must not forget",
+     "els": [
+      {
+       "id": "u",
+       "k": "lic",
+       "x": 330,
+       "y": 470,
+       "i": "i:user",
+       "c": "grey",
+       "size": 140,
+       "t": "customers"
+      },
+      {
+       "id": "g",
+       "k": "block",
+       "x": 960,
+       "y": 470,
+       "w": 500,
+       "h": 160,
+       "t": "the shop's front door",
+       "sub": "closed by our first rule",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 1590,
+       "y": 470,
+       "i": "i:shopping-cart",
+       "c": "green",
+       "size": 140,
+       "t": "checkout app"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 440,
+       "y": 470,
+       "x2": 695,
+       "y2": 470,
+       "on": true,
+       "c": "grey",
+       "n": 1
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 1225,
+       "y": 470,
+       "x2": 1470,
+       "y2": 470,
+       "on": true,
+       "c": "red",
+       "n": 1
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 790,
+       "t": "in a real shop, open this one too",
+       "size": 42,
+       "c": "green"
+      }
+     ],
+     "lines": [
+      {
+       "say": "But our test was missing somebody. The customers. [p]",
+       "show": [
+        "u",
+        "c"
+       ]
+      },
+      {
+       "say": "We closed every door. So that includes the one your customers come in through. [p]",
+       "show": [
+        "g",
+        "w1"
+       ]
+      },
+      {
+       "say": "In a real shop, you open that one too. Otherwise your shop is very safe, and very empty. [pp]",
+       "show": [
+        "t",
+        "w2"
+       ],
+       "set": {
+        "g": {
+         "c": "green",
+         "sub": "open for customers"
+        },
+        "w2": {
+         "c": "green"
+        }
+       }
       }
      ]
     },
@@ -1547,9 +1820,9 @@
        "k": "block",
        "x": 960,
        "y": 790,
-       "w": 760,
+       "w": 860,
        "h": 110,
-       "t": "Amazon EKS: switch it on first",
+       "t": "Amazon EKS: switch the guard on first",
        "sub": "",
        "c": "orange",
        "size": 38,
@@ -1558,26 +1831,26 @@
      ],
      "lines": [
       {
-       "say": "One warning. A network policy is only a rule on paper. [p]",
+       "say": "One warning. The rule is only paper. [p]",
        "show": [
         "p"
        ]
       },
       {
-       "say": "The network plugin is the guard who enforces it. [p]",
+       "say": "Somebody has to stand at the door and enforce it. That's a part of your cluster, called the network plugin. [p]",
        "show": [
         "g",
         "w"
        ]
       },
       {
-       "say": "If your plugin can't do that, Kubernetes still accepts the rule. And nothing happens. No error. [p]",
+       "say": "Some clusters have a plugin that doesn't check these rules. Then your rule is saved, it does nothing, and nobody tells you. [p]",
        "show": [
         "t"
        ]
       },
       {
-       "say": "On Amazon E K S, you have to switch it on first. So always test, like we just did. [pp]",
+       "say": "On Amazon's service, E K S, you have to switch it on first. So always test, like we just did. [pp]",
        "show": [
         "a"
        ]
@@ -1587,60 +1860,155 @@
    ]
   },
   {
-   "label": "A pod that takes the whole machine",
+   "label": "The attacker tries again",
    "tag": "PODS",
    "track": 3,
    "shots": [
     {
      "type": "xflow",
-     "heading": "The second problem: shared machines",
+     "heading": "Are we safe now?",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 300,
+       "y": 480,
+       "i": "i:user-x",
+       "c": "red",
+       "size": 130,
+       "t": "attacker"
+      },
+      {
+       "id": "k",
+       "k": "lic",
+       "x": 760,
+       "y": 480,
+       "i": "i:key-round",
+       "c": "orange",
+       "size": 130,
+       "t": "a stolen login",
+       "sub": "may start new pods"
+      },
+      {
+       "id": "h",
+       "k": "lic",
+       "x": 1300,
+       "y": 480,
+       "i": "i:box",
+       "c": "red",
+       "size": 150,
+       "t": "helper",
+       "sub": "the attacker's own pod"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 410,
+       "y": 480,
+       "x2": 640,
+       "y2": 480,
+       "on": true,
+       "c": "red",
+       "n": 1
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 880,
+       "y": 480,
+       "x2": 1170,
+       "y2": 480,
+       "on": true,
+       "c": "red",
+       "n": 1
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 790,
+       "t": "a new pod needs no hole in your apps",
+       "size": 42
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, are we safe now? [p] The way to the database is closed. So the attacker tries something else. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Say they steal a login from somebody on the team. And that login may start new pods. [p]",
+       "show": [
+        "k",
+        "w1"
+       ]
+      },
+      {
+       "say": "Now they don't need the reviews app anymore. They start their own pod. Let's call it helper. [pp]",
+       "show": [
+        "h",
+        "w2",
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "What can one pod ask for?",
      "els": [
       {
        "id": "z",
        "k": "zone",
        "x": 960,
-       "y": 530,
-       "w": 1500,
+       "y": 510,
+       "w": 1560,
        "h": 620,
        "t": "one machine",
        "c": "blue"
       },
       {
        "id": "a",
-       "k": "icon",
-       "x": 450,
-       "y": 390,
-       "icon": "pod",
-       "size": 120,
-       "t": "checkout"
+       "k": "lic",
+       "x": 430,
+       "y": 370,
+       "i": "i:shopping-cart",
+       "c": "green",
+       "size": 115,
+       "t": "checkout app"
       },
       {
        "id": "b",
-       "k": "icon",
-       "x": 450,
-       "y": 670,
-       "icon": "pod",
-       "size": 120,
-       "t": "other apps"
+       "k": "lic",
+       "x": 430,
+       "y": 650,
+       "i": "i:star",
+       "c": "orange",
+       "size": 115,
+       "t": "reviews app"
       },
       {
        "id": "h",
-       "k": "icon",
-       "x": 960,
-       "y": 530,
-       "icon": "pod",
-       "size": 160,
-       "t": "helper"
+       "k": "lic",
+       "x": 940,
+       "y": 510,
+       "i": "i:box",
+       "c": "red",
+       "size": 145,
+       "t": "helper",
+       "sub": "the attacker's pod"
       },
       {
        "id": "m",
        "k": "block",
-       "x": 1440,
-       "y": 530,
-       "w": 420,
+       "x": 1450,
+       "y": 510,
+       "w": 430,
        "h": 160,
        "t": "the machine's disk",
-       "sub": "every file",
+       "sub": "files of every app",
        "c": "red",
        "size": 38,
        "subSize": 26
@@ -1648,26 +2016,27 @@
       {
        "id": "w",
        "k": "wire",
-       "x": 1070,
-       "y": 530,
-       "x2": 1225,
-       "y2": 530,
+       "x": 1060,
+       "y": 510,
+       "x2": 1230,
+       "y2": 510,
        "on": true,
-       "c": "red"
+       "c": "red",
+       "n": 1
       },
       {
        "id": "t",
        "k": "txt",
        "x": 960,
-       "y": 905,
-       "t": "it asked for everything, and got it",
-       "size": 42,
+       "y": 885,
+       "t": "our cluster said yes",
+       "size": 44,
        "c": "red"
       }
      ],
      "lines": [
       {
-       "say": "The way to the database is closed. But there's a second problem. Apps share machines. Many pods run side by side on the same one. [p]",
+       "say": "Pods share machines. Many of them run side by side. [p]",
        "show": [
         "z",
         "a",
@@ -1675,26 +2044,29 @@
        ]
       },
       {
-       "say": "Normally, a pod is like a closed box. It only sees its own files. [p]",
+       "say": "Normally, that's fine. A pod can't see the files of another pod. [p]",
        "show": [
         "h"
        ]
       },
       {
-       "say": "But a pod may ask for more. It can even ask for the whole disk of the machine. [p]",
+       "say": "But a pod may ask for more. It may ask for the whole disk of the machine. [p]",
        "show": [
         "m"
        ]
       },
       {
-       "say": "So if an attacker finds a login that may start pods, they ask for exactly that. We tried it. And our cluster said yes. [p]",
+       "say": "Would Kubernetes really allow that? We tried it. [p]"
+      },
+      {
+       "say": "Our cluster said yes. [p]",
        "show": [
         "w",
         "t"
        ]
       },
       {
-       "say": "Now they can read files of every app on that machine. Passwords too. One small app, and the whole machine is open. [pp]"
+       "say": "So now, helper can read the files of every app on that machine. One stolen login, and the whole machine is open. [pp]"
       }
      ]
     },
@@ -1745,23 +2117,23 @@
      },
      "lines": [
       {
-       "say": "Here's how that looks. Privileged, true. That switches off most of the walls around a pod. [p]",
+       "say": "This is what helper asked for. Two lines matter. [p] Privileged, true. That takes away most of the walls around a pod. [p]",
        "hl": [
         3,
         3
        ]
       },
       {
-       "say": "And host path, slash. That's the whole disk of the machine. [p]",
+       "say": "And this one gives it the machine's disk. All of it. [p]",
        "hl": [
         8,
         8
        ]
       },
       {
-       "say": "A few system tools really need this. A shop app never does. [pp]",
+       "say": "Our shop apps never need these two lines. So who should say no? [pp]",
        "hl": [
-        2,
+        8,
         8
        ]
       }
@@ -1769,7 +2141,7 @@
     },
     {
      "type": "xflow",
-     "heading": "Pod Security Standards: three house rules",
+     "heading": "Kubernetes can say no. It has three levels",
      "els": [
       {
        "id": "p",
@@ -1779,7 +2151,7 @@
        "w": 440,
        "h": 160,
        "t": "privileged",
-       "sub": "anything goes",
+       "sub": "ask for anything",
        "c": "red",
        "size": 38,
        "subSize": 26
@@ -1789,10 +2161,10 @@
        "k": "block",
        "x": 960,
        "y": 360,
-       "w": 480,
+       "w": 560,
        "h": 160,
        "t": "baseline",
-       "sub": "blocks the known tricks",
+       "sub": "no whole disk, no missing walls",
        "c": "orange",
        "size": 38,
        "subSize": 26
@@ -1800,13 +2172,26 @@
       {
        "id": "r",
        "k": "block",
-       "x": 1520,
+       "x": 1540,
        "y": 360,
        "w": 480,
        "h": 160,
        "t": "restricted",
-       "sub": "only what an app needs",
+       "sub": "the strictest list",
        "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "l",
+       "k": "block",
+       "x": 960,
+       "y": 680,
+       "w": 860,
+       "h": 140,
+       "t": "a label on the namespace",
+       "sub": "like a sticker on the door of the group",
+       "c": "blue",
        "size": 38,
        "subSize": 26
       },
@@ -1814,60 +2199,50 @@
        "id": "t",
        "k": "txt",
        "x": 960,
-       "y": 590,
-       "t": "built into Kubernetes, one label per namespace",
-       "size": 42
-      },
-      {
-       "id": "l",
-       "k": "block",
-       "x": 960,
-       "y": 740,
-       "w": 1180,
-       "h": 110,
-       "t": "pod-security.kubernetes.io/enforce: baseline",
-       "sub": "",
-       "c": "blue",
-       "size": 38,
-       "subSize": 26
+       "y": 860,
+       "t": "built in: Pod Security Standards",
+       "size": 38
       }
      ],
      "lines": [
       {
-       "say": "Kubernetes has house rules for this. They're called Pod Security Standards. Three levels. [p]",
+       "say": "Kubernetes can do it itself. This is called Pod Security Standards. And it has three levels. [p]",
        "show": [
         "t"
        ]
       },
       {
-       "say": "Privileged. Anything goes. [p]",
+       "say": "Privileged. A pod may ask for anything. That's how our cluster was. [p]",
        "show": [
         "p"
        ]
       },
       {
-       "say": "Baseline. It blocks the known tricks. [p]",
+       "say": "Baseline. No whole disk, and no taking away the walls. [p]",
        "show": [
         "b"
        ]
       },
       {
-       "say": "And restricted. An app gets only what it needs. [p]",
+       "say": "And restricted. That's the strictest. No master keys, and no extra powers. [p]",
        "show": [
         "r"
        ]
       },
       {
-       "say": "You switch one on with a label on the namespace. [pp]",
+       "say": "You choose one level for a whole namespace, so for a whole group of apps. You do that with a label. Like a sticker on the door. [p]",
        "show": [
         "l"
        ]
+      },
+      {
+       "say": "Is the middle one enough to stop helper? Let's try. [pp]"
       }
      ]
     },
     {
      "type": "xcode",
-     "title": "The same pod, ==refused==",
+     "title": "The same pod, ==once more==",
      "terminal": {
       "title": "real output",
       "size": 32,
@@ -1939,10 +2314,10 @@
        "say": "We set the label to baseline. [p]"
       },
       {
-       "say": "And we start the same pod again. [p]"
+       "say": "And we start helper again. [p]"
       },
       {
-       "say": "Refused. And it tells us why. The disk. And the privileged switch. [p]"
+       "say": "Refused. And it tells us why. The disk. And the missing walls. [p]"
       },
       {
        "say": "One label. That's all it took. [pp]"
@@ -1952,13 +2327,103 @@
    ]
   },
   {
-   "label": "The trap: it breaks next week",
+   "label": "The trap in the strictest level",
    "tag": "PODS",
    "track": 3,
    "shots": [
     {
      "type": "xflow",
-     "heading": "The trap: it breaks later",
+     "heading": "So why not the strictest level, everywhere?",
+     "els": [
+      {
+       "id": "r",
+       "k": "lic",
+       "x": 420,
+       "y": 470,
+       "i": "i:star",
+       "c": "orange",
+       "size": 150,
+       "t": "reviews app",
+       "sub": "runs as root"
+      },
+      {
+       "id": "k",
+       "k": "block",
+       "x": 420,
+       "y": 790,
+       "w": 520,
+       "h": 110,
+       "t": "root: a master key",
+       "sub": "",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "l",
+       "k": "block",
+       "x": 1440,
+       "y": 470,
+       "w": 480,
+       "h": 160,
+       "t": "restricted",
+       "sub": "no master keys",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "w",
+       "k": "wire",
+       "x": 560,
+       "y": 470,
+       "x2": 1190,
+       "y2": 470,
+       "on": true,
+       "c": "grey",
+       "n": 1
+      },
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 1330,
+       "y": 790,
+       "t": "so it should stop right away. Right?",
+       "size": 42,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So why not use the strictest level, everywhere? Let's try it, and see what breaks. [p]",
+       "show": [
+        "l"
+       ]
+      },
+      {
+       "say": "Our reviews app runs as root. Root is like a master key. [p]",
+       "show": [
+        "r",
+        "k"
+       ]
+      },
+      {
+       "say": "The strictest level says: no master keys. [p]",
+       "show": [
+        "w"
+       ]
+      },
+      {
+       "say": "So our reviews app should stop right away. Right? [pp]",
+       "show": [
+        "q"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "We set the label",
      "els": [
       {
        "id": "d1",
@@ -1975,14 +2440,14 @@
       },
       {
        "id": "r1",
-       "k": "icon",
+       "k": "lic",
        "x": 400,
        "y": 560,
-       "icon": "pod",
-       "size": 150,
-       "t": "reviews",
-       "state": "ready",
-       "badge": "running"
+       "i": "i:star",
+       "c": "green",
+       "size": 140,
+       "t": "reviews app",
+       "sub": "still running"
       },
       {
        "id": "d2",
@@ -1992,21 +2457,21 @@
        "w": 420,
        "h": 140,
        "t": "next week",
-       "sub": "reviews restarts",
+       "sub": "a new pod is made",
        "c": "orange",
        "size": 38,
        "subSize": 26
       },
       {
        "id": "r2",
-       "k": "icon",
+       "k": "lic",
        "x": 1520,
        "y": 560,
-       "icon": "pod",
-       "size": 150,
-       "t": "reviews",
-       "state": "fail",
-       "badge": "refused"
+       "i": "i:star",
+       "c": "red",
+       "size": 140,
+       "t": "reviews app",
+       "sub": "refused"
       },
       {
        "id": "w",
@@ -2016,33 +2481,34 @@
        "x2": 1280,
        "y2": 430,
        "on": true,
-       "c": "grey"
-      },
-      {
-       "id": "t",
-       "k": "txt",
-       "x": 400,
-       "y": 760,
-       "t": "running pods are left alone",
-       "size": 38
+       "c": "grey",
+       "n": 1
       },
       {
        "id": "u",
        "k": "txt",
        "x": 1520,
-       "y": 760,
-       "t": "0 of 1 pods ready",
+       "y": 770,
+       "t": "0 of 1 pods running",
        "size": 38,
        "c": "red"
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 400,
+       "y": 770,
+       "t": "a warning, nothing more",
+       "size": 38
       },
       {
        "id": "f",
        "k": "block",
        "x": 960,
        "y": 865,
-       "w": 700,
+       "w": 820,
        "h": 100,
-       "t": "check first: --dry-run=server",
+       "t": "dry run: a rehearsal, nothing changes",
        "sub": "",
        "c": "green",
        "size": 38,
@@ -2051,34 +2517,32 @@
      ],
      "lines": [
       {
-       "say": "So why not use the strictest level everywhere? [p] Because many apps were never built for it. Our reviews app runs as root, the all powerful user. And restricted forbids that. [p] We set it anyway. [p]",
+       "say": "We set the label. Kubernetes gave us a warning. But the reviews app kept running. [p]",
        "show": [
-        "d1"
-       ]
-      },
-      {
-       "say": "And nothing happened. The reviews app kept running. [p]",
-       "show": [
+        "d1",
         "r1",
         "t"
        ]
       },
       {
-       "say": "That's the trap. The rule is only checked when a pod starts. So next week, the app restarts. [p]",
+       "say": "So it's easy to ignore. And that's the trap. [p] The level is only checked when a new pod is made. [p]"
+      },
+      {
+       "say": "So next week, the pod is replaced. Maybe it moves to a new machine. [p]",
        "show": [
         "d2",
         "w"
        ]
       },
       {
-       "say": "And now it's refused. Zero of one pods. [p]",
+       "say": "And now, it's refused. The stars are gone from the shop. And nobody remembers the label from last week. [p]",
        "show": [
         "r2",
         "u"
        ]
       },
       {
-       "say": "So before you set the label, do a dry run. Kubernetes lists every pod that would fail. [pp]",
+       "say": "So before you set it, do a dry run. That's a rehearsal. Nothing changes. Kubernetes only warns you about pods that would be refused. [pp]",
        "show": [
         "f"
        ]
@@ -2087,7 +2551,7 @@
     },
     {
      "type": "xcode",
-     "title": "Fix the app, ==then== turn it on",
+     "title": "Fix the app ==first==",
      "editor": {
       "file": "reviews.yaml (the part we added)",
       "size": 36,
@@ -2132,35 +2596,35 @@
      },
      "lines": [
       {
-       "say": "The fix is a few lines in the app's own file. [p]",
+       "say": "And you fix the app first. It's a few lines in its own file. They say three things. [p]",
        "hl": [
         0,
-        8
+        0
        ]
       },
       {
-       "say": "Don't run as root anymore. [p]",
+       "say": "Give back the master key. Run as a normal user. [p]",
        "hl": [
         1,
         2
        ]
       },
       {
-       "say": "Allow only the normal calls to the system. [p]",
+       "say": "Don't ask the machine for anything unusual. [p]",
        "hl": [
         3,
         3
        ]
       },
       {
-       "say": "And give up every extra power. [p]",
+       "say": "And no extra powers. Not now, and not later. [p]",
        "hl": [
         7,
         8
        ]
       },
       {
-       "say": "With that, our reviews app started again. Under the strictest rules. [pp]",
+       "say": "The reviews app never needed those. It only shows stars. We started it again, and it runs, under the strictest level. Some apps need more work, so test yours. [pp]",
        "hl": [
         0,
         8
@@ -2186,7 +2650,7 @@
       },
       {
        "t": "0",
-       "sub": "network rules today"
+       "sub": "doors between them"
       }
      ],
      "options": [
@@ -2195,8 +2659,8 @@
        "proof": "our checkout stopped working too"
       },
       {
-       "t": "Set restricted everywhere",
-       "proof": "apps fail at their next restart"
+       "t": "Strictest level everywhere tonight",
+       "proof": "apps fail when pods are replaced"
       },
       {
        "t": "Payments first, then test it",
@@ -2204,18 +2668,15 @@
       }
      ],
      "answer": 2,
-     "lesson": "Which app in your company may reach too much?",
+     "lesson": "Start with what would hurt most.",
      "lines": [
       {
-       "say": "Now, you make the call. What should Kartly do first? [p]",
-       "ask": true
-      },
-      {
-       "say": "They have thirty apps.",
+       "say": "Now, you make the call. Kartly has thirty apps.",
+       "ask": true,
        "fact": 1
       },
       {
-       "say": "And no network rules at all. [p]",
+       "say": "And no doors between them. They can't fix it all tonight. So what comes first? [p]",
        "fact": 2
       },
       {
@@ -2223,7 +2684,7 @@
        "opts": 1
       },
       {
-       "say": "B. Set restricted everywhere.",
+       "say": "B. Put the strictest level on every app, tonight.",
        "opts": 2
       },
       {
@@ -2231,24 +2692,21 @@
        "opts": 3
       },
       {
-       "say": "Your call. [pp][pp][pp][pp]",
+       "say": "A, B, or C? Pick one, before I tell you. [pp][pp][pp][pp]",
        "timer": 3,
-       "delay": 0.6
+       "delay": 1.6
       },
       {
-       "say": "Not A. You saw it. Checkout stopped working too. [p]",
+       "say": "If you picked A, remember our test. Checkout stopped working too. [p]",
        "rule": 1
       },
       {
-       "say": "Not B. Those apps break later, at the next restart. [p]",
+       "say": "If you picked B, many of those apps break later, when their pods are replaced. [p]",
        "rule": 2
       },
       {
-       "say": "It's C. First put a door in front of the safe. Then do the next room. [p]",
-       "rule": 3
-      },
-      {
-       "say": "And baseline? For normal apps, that's often a safe early step. Do the dry run first. [pp]",
+       "say": "It's C. Start with what would hurt most. First put a door in front of the safe. Then do the next room. [pp]",
+       "rule": 3,
        "lesson": true
       }
      ]
@@ -2266,46 +2724,46 @@
      "listTitle": "SECURITY CHECKLIST",
      "items": [
       {
-       "t": "Close, then open",
+       "t": "One app at a time",
        "icon": "1",
        "color": "orange",
-       "sub": "Block everything, allow only what is needed"
+       "sub": "First allow what it needs, then close the rest"
       },
       {
-       "t": "Don't forget DNS",
+       "t": "Way in, way out, phone book",
        "icon": "2",
        "color": "blue",
-       "sub": "And both sides have to allow it"
+       "sub": "Both sides have to allow it, and DNS too"
       },
       {
        "t": "Test every rule",
        "icon": "3",
        "color": "teal",
-       "sub": "No plugin support means no protection"
+       "sub": "Without a guard, a rule does nothing"
       },
       {
-       "t": "Label your namespaces",
+       "t": "Rehearse the security level",
        "icon": "4",
        "color": "red",
-       "sub": "Baseline first, restricted after a dry run",
+       "sub": "For your own apps, not the system's",
        "code": "kubectl label --dry-run=server ns shop ..."
       }
      ],
      "lines": [
       {
-       "say": "Four things to remember. One. Close everything, then open what you need. [p]",
+       "say": "Four things to remember. One. Go one app at a time. First allow what it needs. Then close the rest. [p]",
        "item": 1
       },
       {
-       "say": "Two. Don't forget D N S. And both sides have to agree. [p]",
+       "say": "Two. Open the way in, the way out, and the phone book. [p]",
        "item": 2
       },
       {
-       "say": "Three. Test every rule. [p]",
+       "say": "Three. Test every rule. Without a guard, it does nothing. [p]",
        "item": 3
       },
       {
-       "say": "And four. Put a security label on every namespace. After a dry run. [pp]",
+       "say": "And four. Give your own apps a security level, after a rehearsal. And leave the system's own pods alone. [pp]",
        "item": 4
       }
      ]
@@ -2350,8 +2808,8 @@
        "k": "note",
        "x": 1480,
        "y": 470,
-       "t": "Payments: not reachable",
-       "w": 520,
+       "t": "Payments: no answer",
+       "w": 480,
        "h": 90,
        "size": 38,
        "rot": 0
@@ -2383,7 +2841,7 @@
        ]
       },
       {
-       "say": "And this time, it really is only stars. [pp]",
+       "say": "And this time, it really is only stars. [pp][pp]",
        "show": [
         "b1"
        ]
@@ -2392,7 +2850,7 @@
     },
     {
      "type": "xstage",
-     "title": "Before you ==go==",
+     "title": "Your ==turn==",
      "glow": "orange",
      "notes": [
       {
@@ -2407,27 +2865,41 @@
        "id": "c",
        "kind": "chip",
        "x": 110,
-       "y": 560,
+       "y": 520,
        "text": "tell me in the comments"
+      },
+      {
+       "id": "n",
+       "kind": "big",
+       "x": 110,
+       "y": 660,
+       "text": "Next: what if somebody changes a rule,\nand nobody notices?",
+       "size": 46
       },
       {
        "id": "s",
        "kind": "ok",
        "x": 110,
-       "y": 650,
-       "text": "subscribe for episode 20: GitOps with Argo CD"
+       "y": 850,
+       "text": "subscribe for episode 20"
       }
      ],
      "lines": [
       {
-       "say": "Before you go. If one small app of yours was hacked today, what could it reach? [p] Tell me in the comments. [p]",
+       "say": "If one small app of yours was hacked today, what could it reach? [p] Tell me in the comments. [p]",
        "show": [
         "q",
         "c"
        ]
       },
       {
-       "say": "And subscribe. In episode twenty, we stop typing commands. Git runs the cluster for us, with Argo C D. [pp]",
+       "say": "And one more thing. We typed all these rules by hand. What if somebody changes one tomorrow, and nobody notices? [p]",
+       "show": [
+        "n"
+       ]
+      },
+      {
+       "say": "That's episode twenty. Subscribe, and I'll see you there. [pp]",
        "show": [
         "s"
        ]
