@@ -1,4 +1,4 @@
-"""Make short Azure Speech voice samples so Ajay can pick the narrator by ear.
+"""Make short Azure Speech voice samples to pick the narrator by ear.
 
 Reads AZURE_SPEECH_KEY and AZURE_SPEECH_REGION from the environment (GitHub secrets).
 Writes samples/<NN>-<voice>.mp3 plus samples/voices.txt (the full Indian English list).

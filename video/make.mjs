@@ -352,7 +352,7 @@ async function main(specPath) {
     }
     if (s.type === "diagram") s.nodes.forEach((n, k) => sfx.push({ at: s.from + 6 + k * 10, name: "marker", vol: 0.1 }));
   }
-  if (spec.calm) sfx.length = 0; // calm: no sound effects, gentle fades, steady camera (Ajay, 17 Dec 2026)
+  if (spec.calm) sfx.length = 0; // calm: no sound effects, gentle fades, steady camera
   const props = { total: Math.round(at * FPS), chapters, shots, callouts, sfx, caps, capStyle: spec.captions || "mark", tracker: spec.tracker || [], music: spec.music ? `${spec.music}.mp3` : null };
   const COMP = spec.format === "vertical" ? "Short" : spec.format === "explainer" ? "Explainer" : "Tutorial";
   fs.writeFileSync(path.join(OUT, `${slug}.props.json`), JSON.stringify(props, null, 1));

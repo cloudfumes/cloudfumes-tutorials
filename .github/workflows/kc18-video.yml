@@ -46,7 +46,7 @@ jobs:
           gh release upload kc18-video kubernetes-from-zero-18-eks-aws.mp4 kubernetes-from-zero-18-eks-aws.srt --clobber
       - name: Save the review copy on the previews branch (adds, never wipes)
         run: |
-          mkdir -p /tmp/r && cp video/out/preview.mp4 video/out/sheet.jpg video/out/*.srt video/out/*.chapters.txt /tmp/r/
+          mkdir -p /tmp/r && cp video/out/sheet.jpg video/out/*.srt video/out/*.chapters.txt /tmp/r/
           git config user.name "cloudfumes-bot"; git config user.email "support@cloudfumes.com"
           git fetch origin previews && git checkout -B previews origin/previews
           mkdir -p kc18/render && cp /tmp/r/* kc18/render/

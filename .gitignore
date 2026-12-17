@@ -2,3 +2,7 @@ node_modules
 *.part.mp4
 ai-series/out/
 __pycache__/
+.env
+.env.*
+*.pem
+*.key

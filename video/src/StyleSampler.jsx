@@ -1,5 +1,5 @@
 // Style sampler: the same tiny story ("traffic arrives, the app scales 0 -> 3 -> 0") drawn in
-// eight Lemo-Opuscar film styles, so Ajay can pick looks for the next videos.
+// eight Lemo-Opuscar film styles, to pick looks for the next videos.
 // Each segment is SEG frames. Style names and numbers follow github.com/lemomo-ai/lemo-opuscar.
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame, interpolate, Easing } from "remotion";
