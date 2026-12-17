@@ -3,7 +3,8 @@
  "title": "LangChain from Zero #1: Course introduction",
  "format": "explainer",
  "voice": "en-US-AndrewMultilingualNeural",
- "pace": 1.0,
+ "pace": 0.9,
+ "gap": 0.7,
  "music": "pulse",
  "calm": true,
  "tracker": [],
@@ -845,6 +846,79 @@
          {
           "show": [
            "s7"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Subscribe",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "bell",
+       "k": "tile",
+       "i": "i:bell-ring",
+       "x": 960,
+       "y": 380,
+       "c": "red",
+       "size": 230
+      },
+      {
+       "id": "sub",
+       "k": "pill",
+       "x": 960,
+       "y": 600,
+       "t": "Subscribe · new episode every week",
+       "c": "red",
+       "size": 34
+      },
+      {
+       "id": "q",
+       "k": "say",
+       "x": 960,
+       "y": 800,
+       "t": "What do you want to build with AI?",
+       "w": 1100,
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick pause. If this is helping you, hit subscribe, so you don't miss the next episode.",
+       "beats": [
+        [
+         "Quick pause",
+         {
+          "show": [
+           "bell"
+          ]
+         }
+        ],
+        [
+         "subscribe",
+         {
+          "show": [
+           "sub"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And tell me in the comments: What do you want to build with AI?",
+       "beats": [
+        [
+         "tell me",
+         {
+          "show": [
+           "q"
           ]
          }
         ]

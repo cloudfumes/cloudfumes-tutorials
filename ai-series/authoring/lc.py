@@ -26,10 +26,10 @@ def subscribe(question):
 
 def save(n, title, chapters):
     ep = dict(slug=f"langchain-ep{n:02d}", title=title, format="explainer",
-              voice="en-US-AndrewMultilingualNeural", pace=1.0, music="pulse", calm=True, tracker=[],
+              voice="en-US-AndrewMultilingualNeural", pace=0.9, gap=0.7, music="pulse", calm=True, tracker=[],
               chapters=[dict(label=l, shots=s if isinstance(s, list) else [s]) for l, s in chapters])
     d = f"ai-series/course/ep{n:02d}"
     os.makedirs(d, exist_ok=True)
     json.dump(ep, open(f"{d}/episode.json", "w"), indent=1, ensure_ascii=False)
     w = sum(len(l["say"].split()) for c in ep["chapters"] for s in c["shots"] for l in s["lines"])
-    print(f"saved {d}: {w} words, about {w / 160:.1f} minutes")
+    print(f"saved {d}: {w} words, about {w / 130:.1f} minutes")

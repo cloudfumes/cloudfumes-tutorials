@@ -1,7 +1,9 @@
 """LangChain from Zero #1: course introduction. What the course covers, as animated cards; use cases at the end.
 Style: word-timed reveals (xmotion beats), no camera zoom, no sound effects.
 Run from the repository root:  python3 ai-series/authoring/build_ep01_intro.py"""
-import json, os
+import json, os, sys
+sys.path.insert(0, "ai-series/authoring")
+from lc import subscribe
 
 def tile(id, icon, x, y, t=None, c="blue", size=150, **p): return dict(id=id, k="tile", i="i:" + icon, x=x, y=y, c=c, size=size, **({"t": t} if t else {}), **p)
 def word(id, x, y, t, size=80, **p): return dict(id=id, k="word", x=x, y=y, t=t, size=size, **p)
@@ -116,12 +118,12 @@ bye = shot([
         ("comments", {"show": ["q"]})))
 
 ep = dict(slug="langchain-ep01-intro", title="LangChain from Zero #1: Course introduction", format="explainer",
-          voice="en-US-AndrewMultilingualNeural", pace=1.0, music="pulse", calm=True, tracker=[],
+          voice="en-US-AndrewMultilingualNeural", pace=0.9, gap=0.7, music="pulse", calm=True, tracker=[],
           chapters=[dict(label="Welcome", shots=[welcome]), dict(label="LangChain in one picture", shots=[idea]),
-                    dict(label="What we'll cover", shots=[parts]), dict(label="How every episode works", shots=[how]),
+                    dict(label="What we'll cover", shots=[parts]), dict(label="How every episode works", shots=[how]), dict(label="Subscribe", shots=[subscribe("What do you want to build with AI?")]),
                     dict(label="What you need", shots=[need]), dict(label="Four business projects", shots=[cases]),
                     dict(label="Next episode", shots=[bye])])
 os.makedirs("ai-series/course/ep01", exist_ok=True)
 json.dump(ep, open("ai-series/course/ep01/episode.json", "w"), indent=1, ensure_ascii=False)
 w = sum(len(l["say"].split()) for c in ep["chapters"] for s in c["shots"] for l in s["lines"])
-print(f"saved: {w} words, about {w / 160:.1f} minutes")
+print(f"saved: {w} words, about {w / 130:.1f} minutes")

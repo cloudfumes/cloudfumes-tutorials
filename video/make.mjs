@@ -203,6 +203,7 @@ async function main(specPath) {
   const slug = spec.slug;
   const speaker = spec.voice || spec.sarvam_speaker || "en-US-AndrewNeural";
   const basePace = spec.pace || 0.95;
+  if (spec.gap) PAUSE.line = spec.gap; // seconds of silence between lines (calmer narration)
   fs.rmSync(PUBLIC, { recursive: true, force: true });
   fs.mkdirSync(path.join(PUBLIC, "voice"), { recursive: true });
   fs.mkdirSync(OUT, { recursive: true });
