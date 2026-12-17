@@ -64,7 +64,10 @@ def main():
     out = agent.invoke(Command(resume={"decisions": [{"type": "reject",
                         "message": "The order was 160 rupees. Offer a free bottle tomorrow instead."}]}), cfg)
     print("  owner: reject")
-    print("  ai:", text(out["messages"][-1]).strip())
+    for m in out["messages"][-3:]:
+        if m.type == "ai" and m.tool_calls:
+            continue
+        print(f"  {m.type}: {text(m).strip() or repr(m.content)}")
     print("  refunds done so far:", len(REFUNDS))
 
     print("\n## 3. A message that tries to trick the agent")
@@ -91,8 +94,9 @@ def main():
     limited = create_agent(model, tools=[find_order], system_prompt=SYS,
                            middleware=[ModelCallLimitMiddleware(run_limit=1, exit_behavior="end")])
     out = limited.invoke({"messages": [{"role": "user", "content": "Where is order SD-2041?"}]})
-    print("  model calls:", sum(1 for m in out["messages"] if m.type == "ai"))
-    print("  last message:", out["messages"][-1].type, "->", text(out["messages"][-1]).strip()[:160])
+    for m in out["messages"]:
+        calls = f" asks tool {m.tool_calls[0]['name']}" if m.type == "ai" and m.tool_calls else ""
+        print(f"  {m.type}{calls}: {text(m).strip()[:160]}")
 
 
 if __name__ == "__main__":
