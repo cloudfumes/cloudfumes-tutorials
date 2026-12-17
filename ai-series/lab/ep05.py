@@ -14,7 +14,7 @@ def text(m):
 
 
 def main():
-    model = init_chat_model(H, temperature=0, max_tokens=200)
+    model = init_chat_model(H, max_tokens=200)
 
     print("## 1a. A vague prompt")
     r = model.invoke("Write about our milk.")

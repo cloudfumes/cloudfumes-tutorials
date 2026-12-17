@@ -14,16 +14,22 @@ def text(m):
 
 def main():
     print("## 1. A model with settings")
-    model = init_chat_model(H, temperature=0, max_tokens=300, timeout=30, max_retries=2)
+    model = init_chat_model(H, max_tokens=300, timeout=30, max_retries=2)
     print("class:", type(model).__name__)
-    print("model:", getattr(model, "model", "?"), "| temperature:", model.temperature, "| max_tokens:", model.max_tokens)
+    print("model:", getattr(model, "model", "?"), "| max_tokens:", model.max_tokens, "| timeout:", model.default_request_timeout, "| max_retries:", model.max_retries)
+
+    print("\n## 2a. An old setting: temperature")
+    try:
+        init_chat_model(H, temperature=0, max_tokens=30).invoke("Hi")
+        print("worked")
+    except Exception as e:
+        print(f"{type(e).__name__}: {str(e)[:120]}")
 
     q = "Give me one name for a small dairy shop. Just the name."
-    for t in (0, 1):
-        print(f"\n## 2. temperature={t}: the same question three times")
-        m = init_chat_model(H, temperature=t, max_tokens=30)
-        for i in range(3):
-            print(f"  run {i + 1}: {text(m.invoke(q)).strip()}")
+    print("\n## 2b. Same question three times (no temperature)")
+    m = init_chat_model(H, max_tokens=30)
+    for i in range(3):
+        print(f"  run {i + 1}: {text(m.invoke(q)).strip()}")
 
     print("\n## 3. max_tokens=12 cuts the answer")
     short = init_chat_model(H, max_tokens=12)
@@ -32,7 +38,7 @@ def main():
     print("stop_reason:", r.response_metadata.get("stop_reason"), "| output tokens:", r.usage_metadata["output_tokens"])
 
     print("\n## 4a. invoke: one question, one answer")
-    m = init_chat_model(H, temperature=0, max_tokens=60)
+    m = init_chat_model(H, max_tokens=60)
     t0 = time.time()
     print(text(m.invoke("Capital of France? One word.")).strip(), f"({time.time() - t0:.1f}s)")
 
@@ -52,7 +58,7 @@ def main():
     print("full:", "".join(pieces).strip())
 
     print("\n## 5. Pick the model when the app runs")
-    flexible = init_chat_model(temperature=0, max_tokens=60)  # no model named yet
+    flexible = init_chat_model(max_tokens=60)  # no model named yet
     for name in ("anthropic:claude-haiku-5-5", "anthropic:claude-sonnet-5-5"):
         r = flexible.invoke("Say hello in five words.", config={"configurable": {"model": name}})
         print(f"  {name}: {text(r).strip()}")

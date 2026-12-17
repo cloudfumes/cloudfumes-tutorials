@@ -18,7 +18,7 @@ def cost(u):
 
 
 def main():
-    model = init_chat_model(H, temperature=0, max_tokens=150)
+    model = init_chat_model(H, max_tokens=150)
 
     print("## 1. Three kinds of messages")
     for m in [SystemMessage("You are a helpful assistant."), HumanMessage("Hi!"), AIMessage("Hello! How can I help?")]:
