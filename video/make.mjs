@@ -296,6 +296,9 @@ async function main(specPath) {
             k = hit + 1;
           }
         }
+        // never open a scene on an empty screen: the first group of elements is there from frame 0
+        const first = shot.cues.find((c) => c.show && c.show.length);
+        if (first) first.at = 0;
       }
       if (shot.type === "xmotion" || /"i:[a-z0-9-]+"/.test(JSON.stringify(shot.els || ""))) {
         const nodes = JSON.parse(fs.readFileSync(path.join(HERE, "node_modules/lucide-static/icon-nodes.json"), "utf8"));
