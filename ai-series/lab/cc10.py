@@ -57,13 +57,14 @@ def main():
     print("\n## 2. The owner says no")
     cfg = {"configurable": {"thread_id": "t2"}}
     out = agent.invoke({"messages": [{"role": "user", "content":
-                        "Refund 500 rupees for order SD-2042, the bottle cap was loose."}]}, cfg)
+                        "Please refund the 160 rupees for order SD-2042, the bottle cap was loose and some milk spilled."}]}, cfg)
     for i in interrupts(out):
         for a in i.value["action_requests"]:
             print(f"  waiting for approval: {a['name']}({a['args']})")
-    out = agent.invoke(Command(resume={"decisions": [{"type": "reject",
-                        "message": "The order was 160 rupees. Offer a free bottle tomorrow instead."}]}), cfg)
-    print("  owner: reject")
+    if interrupts(out):
+        out = agent.invoke(Command(resume={"decisions": [{"type": "reject",
+                            "message": "No refund for spills. Offer a free bottle with tomorrow's delivery instead."}]}), cfg)
+        print("  owner: reject")
     for m in out["messages"][-3:]:
         if m.type == "ai" and m.tool_calls:
             continue
