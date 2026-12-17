@@ -17,12 +17,18 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q -r ai-series/lab/requirements.txt
+      - name: Extras for labs that use local embeddings (free, CPU only)
+        run: |
+          if grep -q langchain_huggingface "ai-series/lab/$SCRIPT.py"; then
+            pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+            pip install -q -r ai-series/lab/extra-rag.txt
+          fi
       - name: Run
         env: {ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}"}
         run: |
           set -o pipefail
           [ -n "$ANTHROPIC_API_KEY" ] || { echo "Secret ANTHROPIC_API_KEY is missing"; exit 1; }
-          { echo "# $(date -u +%F) · $MODEL"; pip freeze | grep -iE "^(langchain|langgraph|strands|crewai|openai-agents|google-adk)"; echo; } > "$SCRIPT.txt"
+          { echo "# $(date -u +%F) · $MODEL"; pip freeze | grep -iE "^(langchain|langgraph|sentence-transformers|strands|crewai|openai-agents|google-adk)"; echo; } > "$SCRIPT.txt"
           python "ai-series/lab/$SCRIPT.py" 2>&1 | tee -a "$SCRIPT.txt"
       - name: Keep the output
         env: {GH_TOKEN: "${{ github.token }}"}
