@@ -658,3 +658,6 @@ const XFlow = ({ s }) => (
   </>
 );
 export const WSHOTS = { xstory: XStory, xdiagram: XDiagram, xflow: XFlow };
+
+// The story characters, for use outside World scenes (Motion.jsx).
+export const PersonArt = Person;
