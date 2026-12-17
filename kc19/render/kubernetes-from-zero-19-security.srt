@@ -1,13 +1,13 @@
 1
-00:00:00,500 --> 00:00:02,355
+00:00:00,500 --> 00:00:02,354
 One small app gets hacked.
 
 2
-00:00:02,455 --> 00:00:07,447
+00:00:02,454 --> 00:00:07,446
 Is that a small problem? Or can it hurt the whole company? Let's find out.
 
 3
-00:00:07,547 --> 00:00:12,093
+00:00:07,546 --> 00:00:12,093
 This is Kartly. It's an online shop. People come here to buy things.
 
 4
@@ -15,11 +15,11 @@ This is Kartly. It's an online shop. People come here to buy things.
 The shop isn't one big program. It's made of small apps. And they all run together, in one Kubernetes cluster.
 
 5
-00:00:19,937 --> 00:00:24,310
+00:00:19,937 --> 00:00:24,309
 The reviews app shows the stars under each product. That's all it does.
 
 6
-00:00:24,410 --> 00:00:27,141
+00:00:24,409 --> 00:00:27,141
 The checkout app takes your order, when you pay.
 
 7
@@ -63,373 +63,433 @@ And customers may never come back.
 So everything depends on one question. The attacker is here, in the reviews app. What they want is over there.
 
 17
-00:01:21,155 --> 00:01:22,423
+00:01:21,155 --> 00:01:22,422
 Can they get across?
 
 18
-00:01:22,523 --> 00:01:26,529
-In this video, we first test that, on a real cluster.
+00:01:22,522 --> 00:01:25,241
+We'll try it ourselves, on a real cluster.
 
 19
-00:01:26,629 --> 00:01:27,943
-Then we close the way.
+00:01:25,341 --> 00:01:29,832
+And when we try to fix it, we break the shop. You'll see that too.
 
 20
-00:01:28,043 --> 00:01:30,811
-And then we stop the next trick they would try.
+00:01:29,932 --> 00:01:36,044
+Kubernetes from zero, episode nineteen. Security, inside your cluster.
 
 21
-00:01:30,911 --> 00:01:37,415
-Kubernetes, from zero. Episode nineteen. Security, inside your cluster.
+00:01:37,044 --> 00:01:40,099
+Think of an office. The front door has a good lock.
 
 22
-00:01:38,415 --> 00:01:39,578
-Think of an office.
+00:01:40,199 --> 00:01:44,977
+Behind it, there's a reception. A meeting room. And a room with the safe.
 
 23
-00:01:39,678 --> 00:01:43,634
-There's a reception. A meeting room. And a room with the safe.
+00:01:45,077 --> 00:01:51,739
+But inside, every room is open. So once somebody is in, they can walk straight to the safe.
 
 24
-00:01:43,734 --> 00:01:48,209
-The front door has a good lock. But inside, there are no doors at all.
+00:01:51,839 --> 00:01:58,811
+So, is a Kubernetes cluster like that office? Each app runs in its own box. That box is called a pod.
 
 25
-00:01:48,309 --> 00:01:51,198
-Once you're in, you can walk to the safe.
-
-26
-00:01:51,298 --> 00:01:56,815
-A Kubernetes cluster starts like that. Each app runs in its own box, called a pod.
-
-27
-00:01:56,915 --> 00:02:00,584
+00:01:58,911 --> 00:02:02,580
 Checkout talks to the payments database. That's its job.
 
+26
+00:02:02,680 --> 00:02:05,833
+The reviews app has no reason to. But can it?
+
+27
+00:02:05,933 --> 00:02:07,409
+What's your guess?
+
 28
-00:02:00,684 --> 00:02:04,187
-But the reviews app may do that too. Nobody stops it.
+00:02:07,509 --> 00:02:11,226
+We go inside the reviews app, and we knock on the database.
 
 29
-00:02:04,287 --> 00:02:07,937
-By default, every pod may talk to every pod.
+00:02:11,326 --> 00:02:17,509
+It answers. Nobody stopped us. In a new cluster, every pod may talk to every pod.
 
 30
-00:02:08,037 --> 00:02:13,876
-Let's test it on a real cluster. We go inside the reviews app, and we knock on the database.
-
-31
-00:02:13,976 --> 00:02:16,733
-It answers. It's accepting connections.
-
-32
-00:02:16,833 --> 00:02:21,564
+00:02:17,609 --> 00:02:22,340
 And the reviews app can reach the internet. So stolen data has a way out.
 
-33
-00:02:21,664 --> 00:02:31,072
-So a hole in the least important app is now a way to the most important data. A password may still stop them. But they should never get this far.
+31
+00:02:22,440 --> 00:02:27,911
+The database still asks for a password. But that's now the only thing in the way.
 
-34
-00:02:32,072 --> 00:02:39,100
+32
+00:02:28,911 --> 00:02:35,939
 So what do we want instead? Checkout needs the database. Without it, nobody can pay. So that stays.
 
-35
-00:02:39,200 --> 00:02:42,568
+33
+00:02:36,039 --> 00:02:39,407
 The reviews app never needs it. So that has to stop.
 
+34
+00:02:39,507 --> 00:02:42,728
+Each app should reach only what its job needs.
+
+35
+00:02:42,828 --> 00:02:48,586
+So we put a door on every room. In Kubernetes, that door is called a network policy.
+
 36
-00:02:42,668 --> 00:02:46,989
-Each app should reach only what its job needs. Nothing more.
+00:02:48,686 --> 00:02:53,211
+Kartly's apps live together in one group. The group is called shop.
 
 37
-00:02:47,089 --> 00:02:51,737
-So we add doors. In Kubernetes, that's called a network policy.
+00:02:53,311 --> 00:02:59,840
+Kubernetes has a word for such a group. A namespace. Remember that one, we need it again.
 
 38
-00:02:51,837 --> 00:02:54,278
-This one is for the shop namespace.
+00:02:59,940 --> 00:03:03,078
+Here's our first rule. It's for the group called shop.
 
 39
-00:02:54,378 --> 00:02:57,777
-The empty curly brackets mean: every pod in it.
+00:03:03,178 --> 00:03:06,691
+These empty brackets mean: every app in the group.
 
 40
-00:02:57,877 --> 00:03:01,939
-Ingress is traffic coming in. Egress is traffic going out.
+00:03:06,791 --> 00:03:11,664
+Ingress is the way in. Egress is the way out. So this closes both.
 
 41
-00:03:02,039 --> 00:03:06,147
-And we don't list anything that's allowed. So nothing is.
+00:03:11,764 --> 00:03:17,392
+And now look for what's missing. There's no list of who may pass. So nobody may.
 
 42
-00:03:06,247 --> 00:03:10,399
-We test again. The reviews app gets no answer. Good.
+00:03:17,492 --> 00:03:20,904
+We test again. The reviews app gets no answer.
 
 43
-00:03:10,499 --> 00:03:13,355
-But look at checkout. It gets no answer either.
+00:03:21,004 --> 00:03:24,512
+Good. So, are we done? Let's test checkout too.
 
 44
-00:03:13,455 --> 00:03:19,329
-Nobody can pay. We closed the door for everyone, also for the people who work here.
+00:03:24,612 --> 00:03:25,799
+No answer either.
 
 45
-00:03:20,329 --> 00:03:25,125
-Now we open only what we need. This rule protects the payments database.
+00:03:25,899 --> 00:03:30,478
+Nobody can pay. We locked out the attacker, and our own shop.
 
 46
-00:03:25,225 --> 00:03:27,344
-It lets one app in. Checkout.
+00:03:31,478 --> 00:03:36,765
+So now we open only what the shop needs. This rule is for the payments database.
 
 47
-00:03:27,444 --> 00:03:30,030
-On one port. The database port.
+00:03:36,865 --> 00:03:38,984
+It lets one app in. Checkout.
 
 48
-00:03:30,130 --> 00:03:37,132
-Rules in Kubernetes only add up. You can't write deny. You close everything, and then you allow.
+00:03:39,084 --> 00:03:43,399
+And only through one numbered door. The one the database listens on.
 
 49
-00:03:37,232 --> 00:03:39,531
-We test. Still no answer.
+00:03:43,499 --> 00:03:52,461
+Notice, we never wrote: keep the reviews app out. A network policy can only say who may come in. Everybody else stays out.
 
 50
-00:03:39,631 --> 00:03:41,655
-The database opened its door.
+00:03:52,561 --> 00:03:57,641
+We test. Still no answer. But we just opened the door. So what's wrong?
 
 51
-00:03:41,755 --> 00:03:46,323
-But checkout isn't allowed to leave its own room. Both sides have to agree.
+00:03:57,741 --> 00:03:59,876
+The database lets checkout in.
 
 52
-00:03:46,423 --> 00:03:50,003
-So the second rule lets checkout out, to the database.
+00:03:59,976 --> 00:04:04,678
+But remember, we closed the way out too. Checkout can't leave its own room.
 
 53
-00:03:50,103 --> 00:04:00,159
-And one more. This is the mistake almost everyone makes. Apps find each other by name. And the names come from D N S, the phone book of the cluster.
+00:04:04,778 --> 00:04:09,300
+Both sides have to allow it. So our next rule lets checkout out.
 
 54
-00:04:00,259 --> 00:04:03,840
-We had closed that too. So the third rule opens it.
+00:04:09,400 --> 00:04:13,779
+Now both doors are open. Does it work? No. Not yet.
 
 55
-00:04:03,940 --> 00:04:07,548
-Now, checkout gets its answer. People can pay again.
+00:04:13,879 --> 00:04:16,941
+Checkout only knows the database by its name.
 
 56
-00:04:07,648 --> 00:04:09,844
-The hacked reviews app gets nothing.
+00:04:17,041 --> 00:04:23,511
+To find it, it has to look in a phone book. In a cluster, that phone book is called D N S.
 
 57
-00:04:09,944 --> 00:04:12,241
-And its way to the internet is closed.
+00:04:23,611 --> 00:04:28,274
+And we had closed the way to that, too. Almost everyone forgets this one.
 
 58
-00:04:12,341 --> 00:04:16,885
-It's the same break in. But now the attacker sits in one small room.
+00:04:28,374 --> 00:04:31,442
+So our last rule opens the phone book.
 
 59
-00:04:16,985 --> 00:04:21,376
-One warning. A network policy is only a rule on paper.
+00:04:31,542 --> 00:04:35,267
+Checkout gets its answer. It can reach the database again.
 
 60
-00:04:21,476 --> 00:04:24,418
-The network plugin is the guard who enforces it.
+00:04:35,367 --> 00:04:37,564
+The hacked reviews app gets nothing.
 
 61
-00:04:24,518 --> 00:04:30,989
-If your plugin can't do that, Kubernetes still accepts the rule. And nothing happens. No error.
+00:04:37,664 --> 00:04:40,554
+And its direct way to the internet is closed.
 
 62
-00:04:31,089 --> 00:04:37,672
-On Amazon E K S, you have to switch it on first. So always test, like we just did.
+00:04:40,654 --> 00:04:45,599
+It's the same break in. But now, the attacker sits in one small room.
 
 63
-00:04:38,672 --> 00:04:47,516
-The way to the database is closed. But there's a second problem. Apps share machines. Many pods run side by side on the same one.
+00:04:45,699 --> 00:04:48,792
+But our test was missing somebody. The customers.
 
 64
-00:04:47,616 --> 00:04:52,669
-Normally, a pod is like a closed box. It only sees its own files.
+00:04:48,892 --> 00:04:53,550
+We closed every door. So that includes the one your customers come in through.
 
 65
-00:04:52,769 --> 00:04:57,341
-But a pod may ask for more. It can even ask for the whole disk of the machine.
+00:04:53,650 --> 00:05:00,463
+In a real shop, you open that one too. Otherwise your shop is very safe, and very empty.
 
 66
-00:04:57,441 --> 00:05:05,612
-So if an attacker finds a login that may start pods, they ask for exactly that. We tried it. And our cluster said yes.
+00:05:00,563 --> 00:05:03,650
+One warning. The rule is only paper.
 
 67
-00:05:05,712 --> 00:05:13,668
-Now they can read files of every app on that machine. Passwords too. One small app, and the whole machine is open.
+00:05:03,750 --> 00:05:10,018
+Somebody has to stand at the door and enforce it. That's a part of your cluster, called the network plugin.
 
 68
-00:05:13,768 --> 00:05:19,398
-Here's how that looks. Privileged, true. That switches off most of the walls around a pod.
+00:05:10,118 --> 00:05:18,327
+Some clusters have a plugin that doesn't check these rules. Then your rule is saved, it does nothing, and nobody tells you.
 
 69
-00:05:19,498 --> 00:05:23,619
-And host path, slash. That's the whole disk of the machine.
+00:05:18,427 --> 00:05:25,844
+On Amazon's service, E K S, you have to switch it on first. So always test, like we just did.
 
 70
-00:05:23,719 --> 00:05:28,265
-A few system tools really need this. A shop app never does.
+00:05:26,844 --> 00:05:33,012
+So, are we safe now? The way to the database is closed. So the attacker tries something else.
 
 71
-00:05:28,365 --> 00:05:34,287
-Kubernetes has house rules for this. They're called Pod Security Standards. Three levels.
+00:05:33,112 --> 00:05:38,479
+Say they steal a login from somebody on the team. And that login may start new pods.
 
 72
-00:05:34,387 --> 00:05:36,645
-Privileged. Anything goes.
+00:05:38,579 --> 00:05:44,497
+Now they don't need the reviews app anymore. They start their own pod. Let's call it helper.
 
 73
-00:05:36,745 --> 00:05:39,462
-Baseline. It blocks the known tricks.
+00:05:44,597 --> 00:05:48,201
+Pods share machines. Many of them run side by side.
 
 74
-00:05:39,562 --> 00:05:42,681
-And restricted. An app gets only what it needs.
+00:05:48,301 --> 00:05:52,815
+Normally, that's fine. A pod can't see the files of another pod.
 
 75
-00:05:42,781 --> 00:05:46,078
-You switch one on with a label on the namespace.
+00:05:52,915 --> 00:05:57,303
+But a pod may ask for more. It may ask for the whole disk of the machine.
 
 76
-00:05:46,178 --> 00:05:48,026
-We set the label to baseline.
+00:05:57,403 --> 00:06:00,466
+Would Kubernetes really allow that? We tried it.
 
 77
-00:05:48,126 --> 00:05:49,918
-And we start the same pod again.
+00:06:00,566 --> 00:06:02,066
+Our cluster said yes.
 
 78
-00:05:50,018 --> 00:05:55,083
-Refused. And it tells us why. The disk. And the privileged switch.
+00:06:02,166 --> 00:06:10,509
+So now, helper can read the files of every app on that machine. One stolen login, and the whole machine is open.
 
 79
-00:05:55,183 --> 00:05:57,749
-One label. That's all it took.
+00:06:10,609 --> 00:06:18,075
+This is what helper asked for. Two lines matter. Privileged, true. That takes away most of the walls around a pod.
 
 80
-00:05:58,749 --> 00:06:11,485
-So why not use the strictest level everywhere? Because many apps were never built for it. Our reviews app runs as root, the all powerful user. And restricted forbids that. We set it anyway.
+00:06:18,175 --> 00:06:21,352
+And this one gives it the machine's disk. All of it.
 
 81
-00:06:11,585 --> 00:06:14,741
-And nothing happened. The reviews app kept running.
+00:06:21,452 --> 00:06:26,058
+Our shop apps never need these two lines. So who should say no?
 
 82
-00:06:14,841 --> 00:06:21,561
-That's the trap. The rule is only checked when a pod starts. So next week, the app restarts.
+00:06:26,158 --> 00:06:32,590
+Kubernetes can do it itself. This is called Pod Security Standards. And it has three levels.
 
 83
-00:06:21,661 --> 00:06:24,804
-And now it's refused. Zero of one pods.
+00:06:32,690 --> 00:06:37,097
+Privileged. A pod may ask for anything. That's how our cluster was.
 
 84
-00:06:24,904 --> 00:06:31,377
-So before you set the label, do a dry run. Kubernetes lists every pod that would fail.
+00:06:37,197 --> 00:06:41,140
+Baseline. No whole disk, and no taking away the walls.
 
 85
-00:06:31,477 --> 00:06:34,295
-The fix is a few lines in the app's own file.
+00:06:41,240 --> 00:06:46,921
+And restricted. That's the strictest. No master keys, and no extra powers.
 
 86
-00:06:34,395 --> 00:06:36,353
-Don't run as root anymore.
+00:06:47,021 --> 00:06:54,933
+You choose one level for a whole namespace, so for a whole group of apps. You do that with a label. Like a sticker on the door.
 
 87
-00:06:36,453 --> 00:06:39,009
-Allow only the normal calls to the system.
+00:06:55,033 --> 00:06:58,765
+Is the middle one enough to stop helper? Let's try.
 
 88
-00:06:39,109 --> 00:06:41,226
-And give up every extra power.
+00:06:58,865 --> 00:07:00,713
+We set the label to baseline.
 
 89
-00:06:41,326 --> 00:06:46,413
-With that, our reviews app started again. Under the strictest rules.
+00:07:00,813 --> 00:07:02,456
+And we start helper again.
 
 90
-00:06:47,413 --> 00:06:51,047
-Now, you make the call. What should Kartly do first?
+00:07:02,556 --> 00:07:07,442
+Refused. And it tells us why. The disk. And the missing walls.
 
 91
-00:06:51,147 --> 00:06:52,495
-They have thirty apps.
+00:07:07,542 --> 00:07:10,108
+One label. That's all it took.
 
 92
-00:06:52,595 --> 00:06:54,334
-And no network rules at all.
+00:07:11,108 --> 00:07:16,454
+So why not use the strictest level, everywhere? Let's try it, and see what breaks.
 
 93
-00:06:54,434 --> 00:06:58,723
-A. Close every door, for all thirty apps, tonight.
+00:07:16,554 --> 00:07:20,676
+Our reviews app runs as root. Root is like a master key.
 
 94
-00:06:58,823 --> 00:07:01,342
-B. Set restricted everywhere.
+00:07:20,776 --> 00:07:24,030
+The strictest level says: no master keys.
 
 95
-00:07:01,442 --> 00:07:05,655
-Or C. Start with payments. Add the rules, and test them.
+00:07:24,130 --> 00:07:27,975
+So our reviews app should stop right away. Right?
 
 96
-00:07:05,755 --> 00:07:09,698
-Your call.
+00:07:28,075 --> 00:07:33,209
+We set the label. Kubernetes gave us a warning. But the reviews app kept running.
 
 97
-00:07:09,798 --> 00:07:13,284
-Not A. You saw it. Checkout stopped working too.
+00:07:33,309 --> 00:07:39,273
+So it's easy to ignore. And that's the trap. The level is only checked when a new pod is made.
 
 98
-00:07:13,384 --> 00:07:17,347
-Not B. Those apps break later, at the next restart.
+00:07:39,373 --> 00:07:44,194
+So next week, the pod is replaced. Maybe it moves to a new machine.
 
 99
-00:07:17,447 --> 00:07:22,055
-It's C. First put a door in front of the safe. Then do the next room.
+00:07:44,294 --> 00:07:51,139
+And now, it's refused. The stars are gone from the shop. And nobody remembers the label from last week.
 
 100
-00:07:22,155 --> 00:07:28,995
-And baseline? For normal apps, that's often a safe early step. Do the dry run first.
+00:07:51,239 --> 00:08:01,125
+So before you set it, do a dry run. That's a rehearsal. Nothing changes. Kubernetes only warns you about pods that would be refused.
 
 101
-00:07:29,995 --> 00:07:34,828
-Four things to remember. One. Close everything, then open what you need.
+00:08:01,225 --> 00:08:06,917
+And you fix the app first. It's a few lines in its own file. They say three things.
 
 102
-00:07:34,928 --> 00:07:39,524
-Two. Don't forget D N S. And both sides have to agree.
+00:08:07,017 --> 00:08:10,232
+Give back the master key. Run as a normal user.
 
 103
-00:07:39,624 --> 00:07:41,867
-Three. Test every rule.
+00:08:10,332 --> 00:08:13,059
+Don't ask the machine for anything unusual.
 
 104
-00:07:41,967 --> 00:07:47,999
-And four. Put a security label on every namespace. After a dry run.
+00:08:13,159 --> 00:08:16,699
+And no extra powers. Not now, and not later.
 
 105
-00:07:48,099 --> 00:07:51,822
-A month later. Somebody breaks into the reviews app again.
+00:08:16,799 --> 00:08:28,284
+The reviews app never needed those. It only shows stars. We started it again, and it runs, under the strictest level. Some apps need more work, so test yours.
 
 106
-00:07:51,922 --> 00:07:54,630
-They knock on payments. Nobody answers.
+00:08:29,284 --> 00:08:32,712
+Now, you make the call. Kartly has thirty apps.
 
 107
-00:07:54,730 --> 00:07:58,095
-And this time, it really is only stars.
+00:08:32,812 --> 00:08:37,715
+And no doors between them. They can't fix it all tonight. So what comes first?
 
 108
-00:07:58,195 --> 00:08:04,715
-Before you go. If one small app of yours was hacked today, what could it reach? Tell me in the comments.
+00:08:37,815 --> 00:08:42,104
+A. Close every door, for all thirty apps, tonight.
 
 109
-00:08:04,815 --> 00:08:13,132
-And subscribe. In episode twenty, we stop typing commands. Git runs the cluster for us, with Argo C D.
+00:08:42,204 --> 00:08:45,932
+B. Put the strictest level on every app, tonight.
+
+110
+00:08:46,032 --> 00:08:50,245
+Or C. Start with payments. Add the rules, and test them.
+
+111
+00:08:50,345 --> 00:08:56,919
+A, B, or C? Pick one, before I tell you.
+
+112
+00:08:57,019 --> 00:09:01,250
+If you picked A, remember our test. Checkout stopped working too.
+
+113
+00:09:01,350 --> 00:09:06,106
+If you picked B, many of those apps break later, when their pods are replaced.
+
+114
+00:09:06,206 --> 00:09:13,103
+It's C. Start with what would hurt most. First put a door in front of the safe. Then do the next room.
+
+115
+00:09:14,103 --> 00:09:21,051
+Four things to remember. One. Go one app at a time. First allow what it needs. Then close the rest.
+
+116
+00:09:21,151 --> 00:09:25,126
+Two. Open the way in, the way out, and the phone book.
+
+117
+00:09:25,226 --> 00:09:29,596
+Three. Test every rule. Without a guard, it does nothing.
+
+118
+00:09:29,696 --> 00:09:37,717
+And four. Give your own apps a security level, after a rehearsal. And leave the system's own pods alone.
+
+119
+00:09:37,817 --> 00:09:41,540
+A month later. Somebody breaks into the reviews app again.
+
+120
+00:09:41,640 --> 00:09:44,348
+They knock on payments. Nobody answers.
+
+121
+00:09:44,448 --> 00:09:48,714
+And this time, it really is only stars.
+
+122
+00:09:48,814 --> 00:09:54,194
+If one small app of yours was hacked today, what could it reach? Tell me in the comments.
+
+123
+00:09:54,294 --> 00:10:01,559
+And one more thing. We typed all these rules by hand. What if somebody changes one tomorrow, and nobody notices?
+
+124
+00:10:01,659 --> 00:10:05,724
+That's episode twenty. Subscribe, and I'll see you there.
