@@ -880,7 +880,7 @@
        ]
       },
       {
-       "say": "One warning. Never put a password in these files. The whole team can open them, and Git remembers it, even after you delete it. [pp]",
+       "say": "So one missing list, and the door is open. Would Argo C D see that? [pp]",
        "hl": [
         0,
         7
@@ -935,7 +935,7 @@
      },
      "lines": [
       {
-       "say": "Now we tell Argo C D two things. [p]",
+       "say": "To find out, we tell it two things. [p]",
        "hl": [
         0,
         2
@@ -1354,7 +1354,7 @@
      },
      "lines": [
       {
-       "say": "We want her to put things back. For that, we add three lines to her own settings. [p]",
+       "say": "We want her to put things back. For that, we add three lines to her own settings. But look at the differences first. She'll undo all of them. [p]",
        "hl": [
         0,
         2
@@ -1575,21 +1575,21 @@
        ]
       },
       {
-       "say": "There's a sale this weekend, so we want four copies of the website, not two. We change one number in the file, and push it to Git. [p]",
+       "say": "It's sale weekend, and more customers come. So we want four copies of the website, not two. We change one number in the file, and send it to Git. That's called a push. [p]",
        "show": [
         "h",
         "w2"
        ]
       },
       {
-       "say": "Argo C D does the rest. [p]",
+       "say": "And then, nothing happens. One minute. Two minutes. Is it broken? [p] No. After about four minutes, there are four copies. [p]",
        "show": [
         "p",
         "w3"
        ]
       },
       {
-       "say": "That took about four minutes. Why so slow? She watches the room all the time. But she only checks for a new photo every few minutes. [pp]",
+       "say": "She watches the room all the time. But she only checks for a new photo every few minutes. [pp]",
        "show": [
         "t"
        ]
@@ -1610,13 +1610,13 @@
         "d": 0
        },
        {
-        "t": "-  image: nginx:1.29-alpine",
-        "kind": "ok",
+        "t": "before:  image: nginx:1.29-alpine",
+        "kind": "out",
         "at": 0,
         "d": 5
        },
        {
-        "t": "+  image: nginx:1.29-alpnie",
+        "t": "after:   image: nginx:1.29-alpnie",
         "kind": "err",
         "at": 0,
         "d": 10
@@ -1703,10 +1703,10 @@
        "say": "Argo C D does what the file says. So the new copies can't start. The old copies keep the shop open. [p]"
       },
       {
-       "say": "The way back is short. Git still knows what it was before. We revert, and push. Argo C D looks again, and the shop is healthy. [p]"
+       "say": "The way back is short. Git still knows what it was before. We go one step back, that's called a revert, and push. We ask Argo C D to look right away, and the shop is healthy. [p]"
       },
       {
-       "say": "And if every change goes through the files, the history shows who did it, and when. [pp]"
+       "say": "But Git remembers everything. So never put a password in these files. Even if you delete it, it's still in the history. [pp]"
       }
      ]
     }
@@ -1767,7 +1767,7 @@
      ],
      "lines": [
       {
-       "say": "Now, let's trick it. This time, we don't touch the rule. [p]",
+       "say": "So now she repairs the room, and we can always go back. It looks safe. But remember the blind spot? Let's trick it. [p] This time, we don't touch the rule. [p]",
        "show": [
         "k"
        ]
@@ -2065,7 +2065,7 @@
      },
      "lines": [
       {
-       "say": "Can she look for suitcases, too? Yes. It's one setting, in the project, not in the shop's own file. And it's off, until you switch it on. [p]"
+       "say": "Can she look for suitcases, too? Yes. It's one setting in Argo C D itself. But it's off, until you switch it on. [p]"
       },
       {
        "say": "Now we get a warning. One orphaned resource. That means: something is here that's in no photo. [p]"
@@ -2074,7 +2074,7 @@
        "say": "And there's its name. It's the rule we added. We called it: just for five minutes. [p]"
       },
       {
-       "say": "But careful. The status is still green, and nobody calls you. So look for this warning, or let Argo C D send you a message. [pp]"
+       "say": "But careful. It's only a warning. The door stays open, until you delete that rule. And the status is still green. So look for it yourself, or set up a message. It doesn't come by itself. [pp]"
       }
      ]
     }
@@ -2105,12 +2105,12 @@
        "proof": "closed in seconds, or open for weeks"
       },
       {
-       "t": "Switch off the repair for one hour",
+       "t": "Switch off the repair, then on again",
        "proof": "who switches it on again?"
       },
       {
        "t": "Change the file, a colleague looks",
-       "proof": "slower, but nobody has to remember"
+       "proof": "slower, but everyone can see it"
       }
      ],
      "answer": 2,
@@ -2143,7 +2143,7 @@
        "delay": 1.6
       },
       {
-       "say": "If you picked A, and you change the rule, it's closed again in seconds. No report. And if you add a second rule? That one stays open. You saw it. [p]",
+       "say": "If you picked A, and you change the rule, it's closed again in seconds. No report. And if you add a second rule? That one stays open, until you close it. Yes, you set an alarm. But then your phone rings. Just like last time. [p]",
        "rule": 1
       },
       {
@@ -2151,7 +2151,7 @@
        "rule": 2
       },
       {
-       "say": "It's C. The boss waits a few minutes longer. But only one tool gets in, not everybody. And nobody has to remember anything. [pp]",
+       "say": "It's C. The boss waits a few minutes longer. But only one tool gets in, not everybody. And it's written in the file, where everyone can see it. [pp]",
        "rule": 3,
        "lesson": true
       }
@@ -2193,7 +2193,7 @@
        "t": "Go back in Git",
        "icon": "4",
        "color": "red",
-       "sub": "It remembers what it was before",
+       "sub": "Deleted a file? The thing stays, unless prune is on",
        "code": "git revert HEAD && git push"
       }
      ],
@@ -2211,7 +2211,7 @@
        "item": 3
       },
       {
-       "say": "And four. If a change goes wrong, go back in Git. It remembers what it was before. [pp]",
+       "say": "And four. If a change goes wrong, go back in Git. But careful. If you take a whole file away, Argo C D doesn't delete the thing in the cluster. That's a separate setting, called prune. [pp]",
        "item": 4
       }
      ]
