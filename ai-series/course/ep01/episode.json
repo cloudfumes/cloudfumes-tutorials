@@ -1,1165 +1,1194 @@
 {
- "slug": "langchain-ep01",
- "title": "LangChain from zero #1: What is LangChain?",
+ "slug": "langchain-ep01-intro",
+ "title": "LangChain from Zero #1: Course introduction",
  "format": "explainer",
- "voice": "en-US-AndrewNeural",
- "pace": 0.9,
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 1.0,
  "music": "pulse",
  "calm": true,
- "tracker": [
-  "IDEA",
-  "CODE",
-  "PROOF",
-  "DECIDE",
-  "COST"
- ],
+ "tracker": [],
  "chapters": [
   {
-   "label": "Will my milk come tomorrow?",
-   "tag": "THE PROBLEM",
-   "track": null,
+   "label": "Welcome",
    "shots": [
     {
-     "type": "xstory",
-     "bg": "office",
+     "type": "xmotion",
      "els": [
       {
-       "id": "mee",
-       "k": "person",
-       "x": 420,
-       "y": 600,
-       "s": 0.9,
-       "color": "purple",
-       "hairStyle": "long",
-       "prop": "laptop",
-       "mood": "worried"
+       "id": "w1",
+       "k": "word",
+       "x": 960,
+       "y": 380,
+       "t": "LangChain ==from Zero==",
+       "size": 130
       },
       {
-       "id": "arj",
-       "k": "person",
-       "x": 820,
-       "y": 620,
-       "s": 0.9,
-       "color": "orange",
-       "mood": "worried"
+       "id": "p1",
+       "k": "pill",
+       "x": 960,
+       "y": 560,
+       "t": "a free course · step by step · real code",
+       "c": "teal",
+       "size": 36
       },
       {
-       "id": "clk",
-       "k": "clock",
-       "x": 420,
-       "y": 330,
-       "t": "6:00 AM",
-       "color": "orange"
+       "id": "ph",
+       "k": "tile",
+       "i": "i:message-square",
+       "x": 560,
+       "y": 820,
+       "c": "blue",
+       "size": 130,
+       "t": "AI chat apps"
       },
       {
-       "id": "n1",
-       "k": "note",
-       "x": 1480,
-       "y": 300,
-       "t": "Will my milk come tomorrow?",
-       "w": 560,
-       "h": 90,
-       "size": 36,
-       "rot": 0
-      },
-      {
-       "id": "n2",
-       "k": "note",
-       "x": 1480,
-       "y": 430,
-       "t": "180 WhatsApp messages",
-       "w": 500,
-       "h": 90,
-       "size": 36,
-       "rot": 0
-      },
-      {
-       "id": "h1",
-       "k": "hand",
-       "x": 1330,
-       "y": 590,
-       "t": "4,000 homes, every morning",
-       "size": 38,
+       "id": "bot",
+       "k": "tile",
+       "i": "i:bot",
+       "x": 960,
+       "y": 820,
        "c": "orange",
-       "rot": 0
+       "size": 130,
+       "t": "your own AI helper"
       },
       {
-       "id": "b1",
-       "k": "bubble",
-       "x": 860,
-       "y": 390,
-       "t": "The chatbot just says: I can't check that.",
-       "w": 470,
-       "h": 130,
-       "size": 34
+       "id": "wq",
+       "k": "wire",
+       "x": 650,
+       "y": 820,
+       "x2": 860,
+       "y2": 820,
+       "c": "orange"
+      },
+      {
+       "id": "cap",
+       "k": "tile",
+       "i": "i:graduation-cap",
+       "x": 1360,
+       "y": 820,
+       "c": "teal",
+       "size": 130,
+       "t": "this course"
       }
      ],
      "lines": [
       {
-       "say": "Six A M at Sunrise Dairy. The milk vans are already out. [p]",
-       "show": [
-        "mee",
-        "arj",
-        "clk"
+       "say": "Welcome to LangChain from Zero.",
+       "beats": [
+        [
+         "Welcome",
+         {
+          "show": [
+           "w1"
+          ]
+         }
+        ]
        ]
       },
       {
-       "say": "Sunrise delivers milk to about four thousand homes, every morning. [p]",
-       "show": [
-        "h1"
+       "say": "A free course that takes you from your very first line of LangChain code to real AI helpers for real businesses.",
+       "beats": [
+        [
+         "free course",
+         {
+          "show": [
+           "p1"
+          ]
+         }
+        ]
        ]
       },
       {
-       "say": "And the phone keeps buzzing. Will my milk come tomorrow? [p]",
-       "show": [
-        "n1"
+       "say": "If you've used an AI chat app and wondered how people build their own AI helpers, this course is for you.",
+       "beats": [
+        [
+         "chat app",
+         {
+          "show": [
+           "ph"
+          ]
+         }
+        ],
+        [
+         "their own",
+         {
+          "show": [
+           "wq",
+           "bot"
+          ]
+         }
+        ],
+        [
+         "for you",
+         {
+          "show": [
+           "cap"
+          ]
+         }
+        ]
        ]
-      },
-      {
-       "say": "A hundred and eighty messages like that, before breakfast. [p]",
-       "show": [
-        "n2"
-       ]
-      },
-      {
-       "say": "They tried a chatbot. It's polite. But it can't see a single subscription. [pp]",
-       "show": [
-        "b1"
-       ]
-      }
-     ]
-    },
-    {
-     "type": "xtitle",
-     "text": "What is ==LangChain?==",
-     "size": 130,
-     "sub": "LangChain from zero · Basic · Episode 1",
-     "chips": [
-      {
-       "t": "Model",
-       "icon": "1",
-       "color": "purple"
-      },
-      {
-       "t": "Tools",
-       "icon": "2",
-       "color": "orange"
-      },
-      {
-       "t": "Agent",
-       "icon": "3",
-       "color": "teal"
-      },
-      {
-       "t": "Cost",
-       "icon": "4",
-       "color": "green"
-      }
-     ],
-     "lines": [
-      {
-       "say": "LangChain, from zero. Episode one. [p]",
-       "lit": -1
-      },
-      {
-       "say": "What is LangChain, and why does almost every AI team use it? [pp]",
-       "lit": 3
       }
      ]
     }
    ]
   },
   {
-   "label": "A clever new hire",
-   "tag": "THE IDEA",
-   "track": 0,
+   "label": "LangChain in one picture",
    "shots": [
     {
-     "type": "xflow",
-     "heading": "A clever new hire on day one",
+     "type": "xmotion",
      "els": [
       {
-       "id": "u",
-       "k": "lic",
-       "x": 260,
-       "y": 470,
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 130,
+       "t": "LangChain in ==one picture==",
+       "size": 64
+      },
+      {
+       "id": "you",
+       "k": "tile",
        "i": "i:user-round",
+       "x": 230,
+       "y": 540,
        "c": "grey",
-       "t": "customer"
+       "size": 140,
+       "t": "you"
       },
       {
-       "id": "m",
-       "k": "lic",
-       "x": 860,
-       "y": 470,
-       "i": "i:brain",
+       "id": "eng",
+       "k": "tile",
+       "i": "i:cpu",
+       "x": 760,
+       "y": 540,
        "c": "purple",
-       "t": "new hire",
-       "size": 180,
-       "sub": "clever, but no records"
+       "size": 190,
+       "t": "the model",
+       "sub": "the engine"
       },
       {
-       "id": "p",
-       "k": "lic",
-       "x": 1500,
-       "y": 290,
-       "i": "i:phone",
-       "c": "orange",
-       "t": "phone to the records"
-      },
-      {
-       "id": "c",
-       "k": "lic",
-       "x": 1500,
-       "y": 650,
-       "i": "i:clipboard-list",
+       "id": "car",
+       "k": "tile",
+       "i": "i:car",
+       "x": 760,
+       "y": 540,
        "c": "teal",
-       "t": "rules on the desk"
+       "size": 190,
+       "t": "LangChain",
+       "sub": "the car around it"
+      },
+      {
+       "id": "tl",
+       "k": "tile",
+       "i": "i:wrench",
+       "x": 1400,
+       "y": 300,
+       "c": "orange",
+       "size": 120,
+       "t": "tools"
+      },
+      {
+       "id": "dt",
+       "k": "tile",
+       "i": "i:database",
+       "x": 1650,
+       "y": 540,
+       "c": "blue",
+       "size": 120,
+       "t": "your data"
+      },
+      {
+       "id": "mm",
+       "k": "tile",
+       "i": "i:brain",
+       "x": 1400,
+       "y": 790,
+       "c": "green",
+       "size": 120,
+       "t": "memory"
       },
       {
        "id": "w1",
        "k": "wire",
-       "x": 360,
-       "y": 470,
-       "x2": 745,
-       "y2": 470,
-       "on": true,
-       "c": "grey",
-       "n": 1
+       "x": 330,
+       "y": 540,
+       "x2": 640,
+       "y2": 540,
+       "c": "grey"
       },
       {
        "id": "w2",
        "k": "wire",
-       "x": 975,
-       "y": 430,
-       "x2": 1400,
-       "y2": 300,
-       "on": true,
-       "c": "orange",
-       "n": 1
+       "x": 880,
+       "y": 480,
+       "x2": 1320,
+       "y2": 320,
+       "c": "orange"
       },
       {
        "id": "w3",
        "k": "wire",
-       "x": 975,
-       "y": 510,
-       "x2": 1400,
-       "y2": 640,
-       "on": true,
-       "c": "teal",
-       "n": 1
-      }
-     ],
-     "lines": [
-      {
-       "say": "Think of a clever new hire on day one. A customer asks a question. [p]",
-       "show": [
-        "u",
-        "w1"
-       ]
-      },
-      {
-       "say": "They speak well. They know a lot. But they've never seen your records. [p]",
-       "show": [
-        "m"
-       ]
-      },
-      {
-       "say": "So what do they do? They guess. Or they say, sorry, I can't check that. [p]",
-       "set": {
-        "m": {
-         "state": "warming"
-        }
-       }
-      },
-      {
-       "say": "Now give them a phone to the records. [p]",
-       "show": [
-        "p",
-        "w2"
-       ]
-      },
-      {
-       "say": "And a card with the rules. Look things up. Never guess. [p]",
-       "show": [
-        "c",
-        "w3"
-       ],
-       "set": {
-        "m": {
-         "state": "ready"
-        }
-       }
-      },
-      {
-       "say": "Same person. Suddenly, really useful. [pp]"
-      }
-     ]
-    },
-    {
-     "type": "xflow",
-     "heading": "The same picture, with the real names",
-     "els": [
-      {
-       "id": "bm",
-       "k": "block",
-       "x": 400,
-       "y": 330,
-       "w": 380,
-       "h": 130,
-       "t": "Model",
-       "sub": "the new hire",
-       "c": "purple",
-       "size": 38,
-       "subSize": 26
-      },
-      {
-       "id": "bt",
-       "k": "block",
-       "x": 960,
-       "y": 330,
-       "w": 380,
-       "h": 130,
-       "t": "Tools",
-       "sub": "the phone",
-       "c": "orange",
-       "size": 38,
-       "subSize": 26
-      },
-      {
-       "id": "bp",
-       "k": "block",
-       "x": 1520,
-       "y": 330,
-       "w": 380,
-       "h": 130,
-       "t": "Prompt",
-       "sub": "the rules card",
-       "c": "teal",
-       "size": 38,
-       "subSize": 26
-      },
-      {
-       "id": "zh",
-       "k": "zone",
-       "x": 960,
-       "y": 650,
-       "w": 1500,
-       "h": 230,
-       "t": "the harness: everything around the model",
+       "x": 880,
+       "y": 540,
+       "x2": 1560,
+       "y2": 540,
        "c": "blue"
       },
       {
-       "id": "eq",
-       "k": "txt",
-       "x": 960,
-       "y": 650,
-       "t": "Agent = Model + Harness",
-       "size": 64
-      }
-     ],
-     "lines": [
-      {
-       "say": "Here's the same picture, with the real names. The new hire is the model. Claude, G P T, Gemini. [p]",
-       "show": [
-        "bm"
-       ]
-      },
-      {
-       "say": "The phone is a tool. Just a function the model is allowed to call. [p]",
-       "show": [
-        "bt"
-       ]
-      },
-      {
-       "say": "The rules card is the prompt. [p]",
-       "show": [
-        "bp"
-       ]
-      },
-      {
-       "say": "Everything around the model, LangChain calls the harness. [p]",
-       "show": [
-        "zh"
-       ]
-      },
-      {
-       "say": "And this is how its own docs put it. An agent is a model, plus a harness. [p]",
-       "show": [
-        "eq"
-       ]
-      },
-      {
-       "say": "LangChain gives you that harness, for almost any model, with one function. [pp]"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "label": "LangChain, LangGraph, LangSmith",
-   "tag": "THE IDEA",
-   "track": 0,
-   "shots": [
-    {
-     "type": "xflow",
-     "heading": "Where LangChain fits",
-     "els": [
-      {
-       "id": "lc",
-       "k": "block",
-       "x": 400,
-       "y": 400,
-       "w": 420,
-       "h": 130,
-       "t": "LangChain",
-       "sub": "build an agent fast",
-       "c": "teal",
-       "size": 38,
-       "subSize": 26
-      },
-      {
-       "id": "lg",
-       "k": "block",
-       "x": 960,
-       "y": 400,
-       "w": 420,
-       "h": 130,
-       "t": "LangGraph",
-       "sub": "full control of each step",
-       "c": "purple",
-       "size": 38,
-       "subSize": 26
-      },
-      {
-       "id": "ls",
-       "k": "block",
-       "x": 1520,
-       "y": 400,
-       "w": 420,
-       "h": 130,
-       "t": "LangSmith",
-       "sub": "see what happened",
-       "c": "orange",
-       "size": 38,
-       "subSize": 26
-      },
-      {
-       "id": "v1",
-       "k": "txt",
-       "x": 960,
-       "y": 720,
-       "t": "Version 1: langchain 1.7.0, 15 Dec 2026",
-       "size": 44
-      },
-      {
-       "id": "v0",
-       "k": "txt",
-       "x": 960,
-       "y": 810,
-       "t": "Many tutorials still show the old 0.x code",
-       "size": 38,
-       "c": "red"
-      }
-     ],
-     "lines": [
-      {
-       "say": "You'll hear three names. LangChain is where you start. It builds an agent, fast. [p]",
-       "show": [
-        "lc"
-       ]
-      },
-      {
-       "say": "LangGraph sits underneath. It's for when you want to control every single step. That comes later in this course. [p]",
-       "show": [
-        "lg"
-       ]
-      },
-      {
-       "say": "And LangSmith lets you see what your agent did, step by step. [p]",
-       "show": [
-        "ls"
-       ]
-      },
-      {
-       "say": "One warning. LangChain is now on version one. This course uses version one point seven. [p]",
-       "show": [
-        "v1"
-       ]
-      },
-      {
-       "say": "Lots of tutorials out there still show the old code. If it doesn't run for you, that's often why. [pp]",
-       "show": [
-        "v0"
-       ]
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "label": "The agent in a few lines",
-   "tag": "CODE",
-   "track": 1,
-   "shots": [
-    {
-     "type": "xcode",
-     "title": "The whole agent, in ==a few lines==",
-     "editor": {
-      "file": "ep01.py (shortened)",
-      "size": 32,
-      "lines": [
-       {
-        "t": "from langchain.agents import create_agent",
-        "at": 0
-       },
-       {
-        "t": " ",
-        "at": 0
-       },
-       {
-        "t": "def subscription_status(customer_id: str) -> str:",
-        "at": 0
-       },
-       {
-        "t": "    \"\"\"Look up a Sunrise Dairy milk subscription.",
-        "at": 0
-       },
-       {
-        "t": "    customer_id looks like SD-2041.\"\"\"",
-        "at": 0
-       },
-       {
-        "t": "    return SUBSCRIPTIONS.get(customer_id, \"no subscription ...\")",
-        "at": 0
-       },
-       {
-        "t": " ",
-        "at": 0
-       },
-       {
-        "t": "agent = create_agent(",
-        "at": 0
-       },
-       {
-        "t": "    model,",
-        "at": 0
-       },
-       {
-        "t": "    tools=[subscription_status],",
-        "at": 0
-       },
-       {
-        "t": "    system_prompt=\"... Look things up. Never guess.\")",
-        "at": 0
-       }
-      ]
-     },
-     "lines": [
-      {
-       "say": "Now, the code. This is the whole agent. [p]"
-      },
-      {
-       "say": "The tool is a plain Python function. It looks up a subscription. [p]",
-       "hl": [
-        2,
-        2
-       ]
-      },
-      {
-       "say": "And see this text under it? The model reads it, to decide when to call the tool. So write it for a person. [p]",
-       "hl": [
-        3,
-        4
-       ]
-      },
-      {
-       "say": "Here it just reads from a small table of made-up customers. In real life, that's your database. [p]",
-       "hl": [
-        5,
-        5
-       ]
-      },
-      {
-       "say": "Then one function, create agent, puts it together. The model. [p]",
-       "hl": [
-        7,
-        8
-       ]
-      },
-      {
-       "say": "The tools. [p]",
-       "hl": [
-        9,
-        9
-       ]
-      },
-      {
-       "say": "And the rules card. That's it. [pp]",
-       "hl": [
-        10,
-        10
-       ]
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "label": "Model alone vs agent",
-   "tag": "PROOF",
-   "track": 2,
-   "shots": [
-    {
-     "type": "xcode",
-     "title": "First: the model ==alone==",
-     "terminal": {
-      "title": "real output, Claude Haiku 5.5, 17 Dec 2026",
-      "size": 30,
-      "lines": [
-       {
-        "t": "model.invoke(question)",
-        "kind": "cmd",
-        "at": 0,
-        "d": 0
-       },
-       {
-        "t": "I am customer SD-2041. Will my milk come tomorrow, 18 December?",
-        "kind": "dim",
-        "at": 0,
-        "d": 34
-       },
-       {
-        "t": "I can't access customer delivery schedules, so please check your",
-        "kind": "out",
-        "at": 1,
-        "d": 0
-       },
-       {
-        "t": "account or contact your milk provider to confirm whether delivery",
-        "kind": "out",
-        "at": 1,
-        "d": 5
-       },
-       {
-        "t": "is scheduled for 18 December.",
-        "kind": "out",
-        "at": 1,
-        "d": 10
-       },
-       {
-        "t": "tokens: 45 in, 101 out",
-        "kind": "dim",
-        "at": 2,
-        "d": 0
-       }
-      ]
-     },
-     "lines": [
-      {
-       "say": "We ran this for real. First, the same question to the model alone. Will my milk come tomorrow? [p]"
-      },
-      {
-       "say": "It's honest. It says it can't check. Polite, and no help at all. [p]"
-      },
-      {
-       "say": "And it cost about a hundred and fifty tokens. Keep that number in mind. [pp]"
-      }
-     ]
-    },
-    {
-     "type": "xcode",
-     "title": "Now: the ==agent==",
-     "terminal": {
-      "title": "real output, shortened layout",
-      "size": 30,
-      "lines": [
-       {
-        "t": "agent.invoke(question)",
-        "kind": "cmd",
-        "at": 0,
-        "d": 0
-       },
-       {
-        "t": "[ai] wants to call subscription_status({'customer_id': 'SD-2041'})",
-        "kind": "out",
-        "at": 1,
-        "d": 0
-       },
-       {
-        "t": "   tokens: 467 in, 56 out",
-        "kind": "dim",
-        "at": 1,
-        "d": 5
-       },
-       {
-        "t": "[tool] 1 litre toned milk every morning, paused on 18 December,",
-        "kind": "ok",
-        "at": 2,
-        "d": 0
-       },
-       {
-        "t": "       delivery resumes 19 December",
-        "kind": "ok",
-        "at": 2,
-        "d": 5
-       },
-       {
-        "t": "[ai] No, your milk won't come tomorrow, 18 December, because your",
-        "kind": "out",
-        "at": 3,
-        "d": 0
-       },
-       {
-        "t": "     subscription is paused that day and deliveries resume on 19 December.",
-        "kind": "out",
-        "at": 3,
-        "d": 5
-       },
-       {
-        "t": "   tokens: 558 in, 44 out",
-        "kind": "dim",
-        "at": 3,
-        "d": 10
-       },
-       {
-        "t": "tool calls: 1, seconds: 1.3",
-        "kind": "dim",
-        "at": 4,
-        "d": 0
-       }
-      ]
-     },
-     "lines": [
-      {
-       "say": "Now the agent. Same question. [p]"
-      },
-      {
-       "say": "First, the model doesn't answer. It asks to call our tool, with the customer id. [p]"
-      },
-      {
-       "say": "LangChain runs the function. Back comes the record. Paused on the eighteenth. [p]"
-      },
-      {
-       "say": "Then the model reads it, and answers. No, your milk won't come tomorrow. It resumes on the nineteenth. [p]"
-      },
-      {
-       "say": "One tool call. About one second. That loop, ask, look, answer, is an agent. [pp]"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "label": "A customer who doesn't exist",
-   "tag": "PROOF",
-   "track": 2,
-   "shots": [
-    {
-     "type": "xcode",
-     "title": "What if the customer ==doesn't exist?==",
-     "terminal": {
-      "title": "real output, shortened layout",
-      "size": 30,
-      "lines": [
-       {
-        "t": "agent.invoke('I am customer SD-9999. Will my milk come tomorrow?')",
-        "kind": "cmd",
-        "at": 0,
-        "d": 0
-       },
-       {
-        "t": "[ai] wants to call subscription_status({'customer_id': 'SD-9999'})",
-        "kind": "out",
-        "at": 1,
-        "d": 0
-       },
-       {
-        "t": "[tool] no subscription with this customer id",
-        "kind": "err",
-        "at": 1,
-        "d": 5
-       },
-       {
-        "t": "[ai] I couldn't find a subscription under customer ID SD-9999, so I",
-        "kind": "out",
-        "at": 2,
-        "d": 0
-       },
-       {
-        "t": "     can't confirm whether your milk is coming tomorrow; please",
-        "kind": "out",
-        "at": 2,
-        "d": 5
-       },
-       {
-        "t": "     double-check your ID or contact Sunrise Dairy support.",
-        "kind": "out",
-        "at": 2,
-        "d": 10
-       }
-      ]
-     },
-     "lines": [
-      {
-       "say": "Now let's try to break it. A customer id that doesn't exist. [p]"
-      },
-      {
-       "say": "The agent looks it up. The tool says, no such customer. [p]"
-      },
-      {
-       "say": "And it doesn't invent a delivery. It says it couldn't find you, and what to do next. [p]"
-      },
-      {
-       "say": "That's the rule from the prompt doing its job. Never guess. One honest note: model answers change a little on every run. This is the run we saved. [pp]"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "label": "Make the call",
-   "tag": "DECIDE",
-   "track": 3,
-   "shots": [
-    {
-     "type": "xcall",
-     "label": "Sunrise Dairy",
-     "question": "Which job needs an agent?",
-     "facts": [
-      {
-       "t": "180",
-       "sub": "messages before breakfast"
-      },
-      {
-       "t": "4,000",
-       "sub": "homes every morning"
-      }
-     ],
-     "options": [
-      {
-       "t": "Show today's milk price",
-       "proof": "a fixed answer: no AI at all"
-      },
-      {
-       "t": "Translate a Hindi message",
-       "proof": "one model call is enough"
-      },
-      {
-       "t": "Will my milk come tomorrow?",
-       "proof": "the answer is in our records: it must look"
-      }
-     ],
-     "answer": 2,
-     "lesson": "What does your team look up all day?",
-     "lines": [
-      {
-       "say": "Now you make the call. Which of these jobs needs an agent? [p]",
-       "ask": true
-      },
-      {
-       "say": "A. Show today's milk price.",
-       "opts": 1,
-       "fact": 1
-      },
-      {
-       "say": "B. Translate a customer's Hindi message.",
-       "opts": 2,
-       "fact": 2
-      },
-      {
-       "say": "Or C. Will my milk come tomorrow?",
-       "opts": 3
-      },
-      {
-       "say": "Your call. [pp][pp][pp][pp]",
-       "timer": 3,
-       "delay": 0.6
-      },
-      {
-       "say": "Not A. That's a fixed answer. You don't need AI at all. [p]",
-       "rule": 1
-      },
-      {
-       "say": "Not B. One model call does it. No tools, no loop. [p]",
-       "rule": 2
-      },
-      {
-       "say": "It's C. The answer lives in your records, so the model has to look. [p]",
-       "rule": 3
-      },
-      {
-       "say": "So, what does your team look up all day? [pp]",
-       "lesson": true
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "label": "What it costs",
-   "tag": "COST",
-   "track": 4,
-   "shots": [
-    {
-     "type": "xflow",
-     "heading": "What did that cost?",
-     "els": [
-      {
-       "id": "ca",
-       "k": "block",
-       "x": 520,
-       "y": 330,
-       "w": 520,
-       "h": 130,
-       "t": "Model alone",
-       "sub": "45 in, 101 out tokens",
-       "c": "grey",
-       "size": 38,
-       "subSize": 26
-      },
-      {
-       "id": "cb",
-       "k": "block",
-       "x": 1400,
-       "y": 330,
-       "w": 520,
-       "h": 130,
-       "t": "Agent",
-       "sub": "1,025 in, 100 out tokens",
-       "c": "teal",
-       "size": 38,
-       "subSize": 26
-      },
-      {
-       "id": "pr",
-       "k": "txt",
-       "x": 960,
-       "y": 560,
-       "t": "Claude Haiku 5.5: $0.10 per million in, $0.50 per million out",
-       "size": 40
-      },
-      {
-       "id": "pd",
-       "k": "txt",
-       "x": 960,
-       "y": 620,
-       "t": "price page, 17 Dec 2026",
-       "size": 30,
-       "c": "grey"
-      },
-      {
-       "id": "tot",
-       "k": "txt",
-       "x": 960,
-       "y": 760,
-       "t": "about $0.00015 per answer · about 15 cents per 1,000",
-       "size": 50
-      }
-     ],
-     "lines": [
-      {
-       "say": "And the cost. The model alone used about a hundred and fifty tokens. [p]",
-       "show": [
-        "ca"
-       ]
-      },
-      {
-       "say": "The agent used about eleven hundred. Seven times more, because it reads the tool, and talks twice. [p]",
-       "show": [
-        "cb"
-       ]
-      },
-      {
-       "say": "With Claude Haiku five point five, at today's price, [p]",
-       "show": [
-        "pr",
-        "pd"
-       ]
-      },
-      {
-       "say": "that's about fifteen cents for a thousand answers. For a hundred and eighty messages a morning, that's pocket change. [pp]",
-       "show": [
-        "tot"
-       ]
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "label": "Remember",
-   "tag": "CHEAT SHEET",
-   "track": null,
-   "shots": [
-    {
-     "type": "xcheck",
-     "title": "Remember ==three things==",
-     "listTitle": "LANGCHAIN, EPISODE 1",
-     "items": [
-      {
-       "t": "Agent = model + harness",
-       "icon": "1",
-       "color": "purple",
-       "sub": "LangChain builds the harness"
-      },
-      {
-       "t": "A tool is a function",
-       "icon": "2",
-       "color": "orange",
-       "sub": "with a description the model reads"
-      },
-      {
-       "t": "No lookup? No agent",
-       "icon": "3",
-       "color": "teal",
-       "sub": "many jobs need one call, or none"
-      }
-     ],
-     "lines": [
-      {
-       "say": "Remember three things. One. An agent is a model plus a harness, and LangChain builds the harness. [p]",
-       "item": 1
-      },
-      {
-       "say": "Two. A tool is just a function, with a description the model reads. [p]",
-       "item": 2
-      },
-      {
-       "say": "Three. If nothing needs looking up, you don't need an agent. [pp]",
-       "item": 3
-      }
-     ]
-    },
-    {
-     "type": "xstory",
-     "bg": "office",
-     "els": [
-      {
-       "id": "mee",
-       "k": "person",
-       "x": 420,
+       "id": "w4",
+       "k": "wire",
+       "x": 880,
        "y": 600,
-       "s": 0.9,
-       "color": "purple",
-       "hairStyle": "long",
-       "prop": "laptop",
-       "mood": "happy"
+       "x2": 1320,
+       "y2": 770,
+       "c": "green"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So what is LangChain? Here's the whole idea in one picture.",
+       "beats": [
+        [
+         "one picture",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
       },
       {
-       "id": "arj",
-       "k": "person",
-       "x": 820,
-       "y": 620,
-       "s": 0.9,
-       "color": "orange",
-       "mood": "happy"
+       "say": "An AI model, like Claude, GPT or Gemini, is a powerful engine. It understands and writes language.",
+       "beats": [
+        [
+         "AI model",
+         {
+          "show": [
+           "you",
+           "w1",
+           "eng"
+          ]
+         }
+        ]
+       ]
       },
       {
-       "id": "clk",
-       "k": "clock",
-       "x": 420,
-       "y": 330,
-       "t": "6:00 AM",
-       "color": "green"
+       "say": "But an engine alone doesn't take you anywhere. You need a car around it.",
+       "beats": [
+        [
+         "car",
+         {
+          "hide": [
+           "eng"
+          ],
+          "show": [
+           "car"
+          ]
+         }
+        ]
+       ]
       },
       {
-       "id": "n1",
-       "k": "note",
-       "x": 1480,
-       "y": 330,
-       "t": "SD-2041: paused on the 18th",
-       "w": 560,
-       "h": 90,
-       "size": 36,
-       "rot": 0
+       "say": "LangChain is that car. It connects the model to tools, to your own data, and to memory.",
+       "beats": [
+        [
+         "tools",
+         {
+          "show": [
+           "w2",
+           "tl"
+          ]
+         }
+        ],
+        [
+         "data",
+         {
+          "show": [
+           "w3",
+           "dt"
+          ]
+         }
+        ],
+        [
+         "memory",
+         {
+          "show": [
+           "w4",
+           "mm"
+          ]
+         }
+        ]
+       ]
       },
       {
-       "id": "n2",
-       "k": "note",
-       "x": 1480,
-       "y": 470,
-       "t": "Answered in 1 second",
-       "w": 480,
-       "h": 90,
-       "size": 36,
-       "rot": 0
+       "say": "And because it's a car, you can swap the engine for another model, without rebuilding everything.",
+       "beats": [
+        [
+         "swap",
+         {
+          "set": {
+           "car": {
+            "c": "purple"
+           }
+          }
+         }
+        ],
+        [
+         "without",
+         {
+          "set": {
+           "car": {
+            "c": "teal"
+           }
+          }
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "What we'll cover",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 110,
+       "t": "What we'll ==cover==",
+       "size": 64
       },
       {
-       "id": "b1",
-       "k": "bubble",
-       "x": 860,
-       "y": 390,
-       "t": "I had my tea while it was still hot.",
-       "w": 460,
-       "h": 120,
+       "id": "c1",
+       "k": "card",
+       "x": 330,
+       "y": 520,
+       "kicker": "PART 1",
+       "t": "Talking to a model",
+       "items": [
+        "What LangChain is",
+        "Models",
+        "Messages, tokens, cost",
+        "Prompts",
+        "Structured output"
+       ],
+       "c": "blue",
+       "i": "i:message-square",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "c2",
+       "k": "card",
+       "x": 760,
+       "y": 520,
+       "kicker": "PART 2",
+       "t": "Letting AI act",
+       "items": [
+        "Tools",
+        "Agents",
+        "Guardrails",
+        "Memory",
+        "Streaming"
+       ],
+       "c": "orange",
+       "i": "i:bot",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "c3",
+       "k": "card",
+       "x": 1190,
+       "y": 520,
+       "kicker": "PART 3",
+       "t": "Answers from your files",
+       "items": [
+        "Documents and chunks",
+        "RAG",
+        "MCP tools"
+       ],
+       "c": "teal",
+       "i": "i:file-text",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "c4",
+       "k": "card",
+       "x": 1620,
+       "y": 520,
+       "kicker": "PART 4",
+       "t": "LangGraph and LangSmith",
+       "items": [
+        "Step-by-step flows",
+        "Human approval",
+        "Tracing and tests"
+       ],
+       "c": "purple",
+       "i": "i:workflow",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "fin",
+       "k": "pill",
+       "x": 960,
+       "y": 900,
+       "t": "PART 5 · four real business projects",
+       "c": "green",
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's what we'll cover, in five parts.",
+       "beats": [
+        [
+         "five parts",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Part one, the basics. What LangChain is, how to talk to a model, what a token costs, and how to write good instructions.",
+       "beats": [
+        [
+         "Part one",
+         {
+          "show": [
+           "c1"
+          ]
+         }
+        ],
+        [
+         "talk to a model",
+         {
+          "set": {
+           "c1": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "token",
+         {
+          "set": {
+           "c1": {
+            "n": 3
+           }
+          },
+          "d": 12
+         }
+        ],
+        [
+         "instructions",
+         {
+          "set": {
+           "c1": {
+            "n": 5
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Part two, agents. We give the AI tools, so it can look things up and take action, safely.",
+       "beats": [
+        [
+         "Part two",
+         {
+          "show": [
+           "c2"
+          ]
+         }
+        ],
+        [
+         "tools",
+         {
+          "set": {
+           "c2": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "safely",
+         {
+          "set": {
+           "c2": {
+            "n": 5
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Part three, your own data. The AI answers from your documents, instead of guessing.",
+       "beats": [
+        [
+         "Part three",
+         {
+          "show": [
+           "c3"
+          ]
+         }
+        ],
+        [
+         "documents",
+         {
+          "set": {
+           "c3": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Part four, control. With LangGraph you decide every step, and with LangSmith you see what happened.",
+       "beats": [
+        [
+         "Part four",
+         {
+          "show": [
+           "c4"
+          ]
+         }
+        ],
+        [
+         "every step",
+         {
+          "set": {
+           "c4": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "LangSmith",
+         {
+          "set": {
+           "c4": {
+            "n": 3
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And part five brings it all together, in four real business projects.",
+       "beats": [
+        [
+         "part five",
+         {
+          "show": [
+           "fin"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "How every episode works",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 130,
+       "t": "How every episode ==works==",
+       "size": 64
+      },
+      {
+       "id": "s1",
+       "k": "pill",
+       "x": 250,
+       "y": 400,
+       "t": "1 · what it is",
+       "c": "blue",
+       "size": 34
+      },
+      {
+       "id": "s2",
+       "k": "pill",
+       "x": 690,
+       "y": 400,
+       "t": "2 · why you need it",
+       "c": "blue",
+       "size": 34
+      },
+      {
+       "id": "s3",
+       "k": "pill",
+       "x": 1180,
+       "y": 400,
+       "t": "3 · a simple picture",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "s4",
+       "k": "pill",
+       "x": 1650,
+       "y": 400,
+       "t": "4 · the code",
+       "c": "orange",
+       "size": 34
+      },
+      {
+       "id": "code",
+       "k": "term",
+       "x": 760,
+       "y": 720,
+       "w": 980,
+       "size": 30,
+       "t": "example.py",
+       "lines": [
+        [
+         "out",
+         "from langchain.chat_models import init_chat_model"
+        ],
+        [
+         "out",
+         "model = init_chat_model(\"claude-haiku-5-5\")"
+        ],
+        [
+         "out",
+         "print(model.invoke(\"Hello!\").text)"
+        ]
+       ],
+       "n": 3,
+       "hl": []
+      },
+      {
+       "id": "s5",
+       "k": "pill",
+       "x": 1530,
+       "y": 640,
+       "t": "5 · the real result",
+       "c": "green",
+       "size": 34
+      },
+      {
+       "id": "s6",
+       "k": "pill",
+       "x": 1530,
+       "y": 760,
+       "t": "6 · a common mistake",
+       "c": "red",
+       "size": 34
+      },
+      {
+       "id": "s7",
+       "k": "pill",
+       "x": 1530,
+       "y": 880,
+       "t": "7 · three things to remember",
+       "c": "purple",
        "size": 34
       }
      ],
      "lines": [
       {
-       "say": "A week later. Six A M. The messages still come. [p]",
-       "show": [
-        "mee",
-        "arj",
-        "clk",
-        "n1"
+       "say": "Every episode follows the same simple path.",
+       "beats": [
+        [
+         "same simple path",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
        ]
       },
       {
-       "say": "But now each one is answered in about a second, from the real records. [p]",
-       "show": [
-        "n2"
+       "say": "First, what the idea is. Then, why you'd need it. Then a simple picture from everyday life.",
+       "beats": [
+        [
+         "what the idea",
+         {
+          "show": [
+           "s1"
+          ]
+         }
+        ],
+        [
+         "why",
+         {
+          "show": [
+           "s2"
+          ]
+         }
+        ],
+        [
+         "picture",
+         {
+          "show": [
+           "s3"
+          ]
+         }
+        ]
        ]
       },
       {
-       "say": "And Arjun? He had his tea while it was still hot. [pp]",
-       "show": [
-        "b1"
+       "say": "Then the code. And as I explain each line, that line lights up, so you always know where to look.",
+       "beats": [
+        [
+         "the code",
+         {
+          "show": [
+           "s4",
+           "code"
+          ]
+         }
+        ],
+        [
+         "each line",
+         {
+          "set": {
+           "code": {
+            "hl": [
+             0,
+             0
+            ]
+           }
+          }
+         }
+        ],
+        [
+         "lights up",
+         {
+          "set": {
+           "code": {
+            "hl": [
+             1,
+             1
+            ]
+           }
+          }
+         }
+        ],
+        [
+         "where to look",
+         {
+          "set": {
+           "code": {
+            "hl": [
+             2,
+             2
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then the real result, from a real run. A common mistake, so you don't make it. And three things to remember.",
+       "beats": [
+        [
+         "real result",
+         {
+          "show": [
+           "s5"
+          ]
+         }
+        ],
+        [
+         "mistake",
+         {
+          "show": [
+           "s6"
+          ]
+         }
+        ],
+        [
+         "three things",
+         {
+          "show": [
+           "s7"
+          ]
+         }
+        ]
        ]
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "label": "What you need",
+   "shots": [
     {
-     "type": "xstage",
-     "title": "Before you ==go==",
-     "glow": "teal",
-     "notes": [
+     "type": "xmotion",
+     "els": [
       {
-       "id": "q",
-       "kind": "big",
-       "x": 110,
-       "y": 300,
-       "text": "What does your team look up all day?\nThat's your first agent.",
-       "size": 56
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 150,
+       "t": "What you ==need==",
+       "size": 64
       },
       {
-       "id": "c",
-       "kind": "chip",
-       "x": 110,
-       "y": 560,
-       "text": "tell me in the comments"
+       "id": "py",
+       "k": "tile",
+       "i": "i:code",
+       "x": 480,
+       "y": 520,
+       "c": "blue",
+       "size": 170,
+       "t": "a little Python"
       },
       {
-       "id": "s",
-       "kind": "ok",
-       "x": 110,
-       "y": 650,
-       "text": "subscribe for episode 2: models, messages and tokens"
+       "id": "lp",
+       "k": "tile",
+       "i": "i:laptop",
+       "x": 960,
+       "y": 520,
+       "c": "teal",
+       "size": 170,
+       "t": "any computer"
+      },
+      {
+       "id": "ky",
+       "k": "tile",
+       "i": "i:key-round",
+       "x": 1440,
+       "y": 520,
+       "c": "orange",
+       "size": 170,
+       "t": "an API key",
+       "sub": "or a free local model"
       }
      ],
      "lines": [
       {
-       "say": "Before you go. What does your team look up all day? That's probably your first agent. Tell me in the comments. [p]",
-       "show": [
-        "q",
-        "c"
+       "say": "What do you need? Just a little Python. If you can write a function, you're ready.",
+       "beats": [
+        [
+         "little Python",
+         {
+          "show": [
+           "h",
+           "py"
+          ]
+         }
+        ]
        ]
       },
       {
-       "say": "And subscribe. In episode two, we open up the model itself. Messages, tokens, and what every call really costs. [pp]",
-       "show": [
-        "s"
+       "say": "Any computer will do.",
+       "beats": [
+        [
+         "computer",
+         {
+          "show": [
+           "lp"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And a key for an AI model. Or, if you'd rather not pay anything, a free model that runs on your own machine.",
+       "beats": [
+        [
+         "key",
+         {
+          "show": [
+           "ky"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Four business projects",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 130,
+       "t": "At the end: ==four businesses==",
+       "size": 64
+      },
+      {
+       "id": "b1",
+       "k": "card",
+       "x": 330,
+       "y": 540,
+       "kicker": "PROJECT 1",
+       "t": "A dairy",
+       "items": [
+        "Orders on WhatsApp",
+        "Customer questions",
+        "Farmer payments"
+       ],
+       "c": "teal",
+       "i": "i:milk",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "b2",
+       "k": "card",
+       "x": 760,
+       "y": 540,
+       "kicker": "PROJECT 2",
+       "t": "A clinic",
+       "items": [
+        "Appointments",
+        "Policy questions",
+        "Doctor approval"
+       ],
+       "c": "blue",
+       "i": "i:stethoscope",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "b3",
+       "k": "card",
+       "x": 1190,
+       "y": 540,
+       "kicker": "PROJECT 3",
+       "t": "An online shop",
+       "items": [
+        "Order tracking",
+        "Returns and refunds",
+        "Product questions"
+       ],
+       "c": "orange",
+       "i": "i:shopping-cart",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "b4",
+       "k": "card",
+       "x": 1620,
+       "y": 540,
+       "kicker": "PROJECT 4",
+       "t": "A recruitment agency",
+       "items": [
+        "Reading CVs",
+        "Matching jobs",
+        "Morning summary"
+       ],
+       "c": "purple",
+       "i": "i:briefcase",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "And at the end of the course, we take four businesses, and build real AI helpers for each one.",
+       "beats": [
+        [
+         "four businesses",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A dairy that takes milk orders on WhatsApp.",
+       "beats": [
+        [
+         "dairy",
+         {
+          "show": [
+           "b1"
+          ],
+          "set": {
+           "b1": {
+            "n": 3
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A clinic that books appointments.",
+       "beats": [
+        [
+         "clinic",
+         {
+          "show": [
+           "b2"
+          ],
+          "set": {
+           "b2": {
+            "n": 3
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      },
+      {
+       "say": "An online shop that handles returns.",
+       "beats": [
+        [
+         "online shop",
+         {
+          "show": [
+           "b3"
+          ],
+          "set": {
+           "b3": {
+            "n": 3
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And a recruitment agency that reads hundreds of CVs.",
+       "beats": [
+        [
+         "recruitment",
+         {
+          "show": [
+           "b4"
+          ],
+          "set": {
+           "b4": {
+            "n": 3
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Every one of them uses only what you learned in this course. The businesses are made up, but the code and the results are real.",
+       "beats": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Next episode",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 420,
+       "t": "Next: ==What is LangChain?==",
+       "size": 90
+      },
+      {
+       "id": "p",
+       "k": "pill",
+       "x": 960,
+       "y": 600,
+       "t": "episode 2",
+       "c": "teal",
+       "size": 40
+      },
+      {
+       "id": "q",
+       "k": "pill",
+       "x": 960,
+       "y": 760,
+       "t": "which business are you most curious about? tell me in the comments",
+       "c": "orange",
+       "size": 30
+      }
+     ],
+     "lines": [
+      {
+       "say": "In the next episode, we install LangChain, and write our very first program.",
+       "beats": [
+        [
+         "next episode",
+         {
+          "show": [
+           "h",
+           "p"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And tell me in the comments: which of the four businesses are you most curious about? See you there.",
+       "beats": [
+        [
+         "comments",
+         {
+          "show": [
+           "q"
+          ]
+         }
+        ]
        ]
       }
      ]
