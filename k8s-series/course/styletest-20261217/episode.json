@@ -1,0 +1,136 @@
+{
+ "slug": "same-mistake-twice-style-test",
+ "title": "Same Mistake, Twice style test",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.9,
+ "music": "pulse",
+ "calm": true,
+ "chapters": [
+  {
+   "label": "Same Mistake, Twice style test",
+   "shots": [
+    {
+     "type": "xtwice",
+     "noTag": true,
+     "heading": "The same mistake, twice",
+     "max": 60,
+     "unit": "s",
+     "axis": 10,
+     "thing": "payment records",
+     "lanes": [
+      {
+       "t": "First time",
+       "sub": "Argo CD only watches",
+       "ghost": "First time",
+       "total": "It only left a note",
+       "totalC": "red",
+       "events": [
+        {
+         "at": 6,
+         "t": "6 s: it notices",
+         "sub": "OutOfSync"
+        },
+        {
+         "at": 60,
+         "right": true,
+         "c": "red",
+         "t": "The door is still open",
+         "sub": "accepting connections"
+        }
+       ]
+      },
+      {
+       "t": "Second time",
+       "sub": "It may also repair",
+       "ghost": "Second time: same door, same mistake, one thing changed",
+       "closeAt": 2.9,
+       "total": "Slowest of three tries: 2.9 s",
+       "totalC": "green",
+       "events": [
+        {
+         "at": 2.9,
+         "dx": 0,
+         "c": "green",
+         "t": "2.9 s: closed again",
+         "sub": "no response"
+        }
+       ]
+      }
+     ],
+     "fix": [
+      "syncPolicy:",
+      "  automated:",
+      "    selfHeal: true"
+     ],
+     "fixLabel": "What changed: three lines",
+     "ask": "When something changes by mistake at your company, who puts it back?",
+     "lines": [
+      {
+       "say": "Behind this door are the payment records of Kartly, an online shop.",
+       "lane": 1
+      },
+      {
+       "say": "Somebody opens it by hand, and forgets. [p]",
+       "open": 1
+      },
+      {
+       "say": "A tool called Argo C D is watching. After six seconds, it notices.",
+       "run": [
+        1,
+        0,
+        6,
+        3.2
+       ]
+      },
+      {
+       "say": "But it only leaves a note. One minute later, the door is still open. [p]",
+       "run": [
+        1,
+        6,
+        60,
+        4
+       ]
+      },
+      {
+       "say": "Now, the same mistake again. But this time, the tool may repair it.",
+       "lane": 2,
+       "total": 1
+      },
+      {
+       "say": "The door opens. [p]",
+       "open": 2
+      },
+      {
+       "say": "And it's closed. In under three seconds. [p]",
+       "run": [
+        2,
+        0,
+        2.9,
+        1.0
+       ]
+      },
+      {
+       "say": "That was the slowest of three tries.",
+       "total": 2,
+       "run": [
+        2,
+        2.9,
+        60,
+        4
+       ]
+      },
+      {
+       "say": "What changed? Three lines of settings. [p]",
+       "fix": true
+      },
+      {
+       "say": "So, when something changes by mistake at your company, who puts it back? [p]",
+       "ask": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
