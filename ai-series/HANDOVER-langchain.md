@@ -4,7 +4,7 @@ Read this before you work on the series. It holds every instruction Ajay (the ch
 
 ## The rules (from Ajay)
 
-1. **Nothing goes public without his yes.** Episodes 1 to 5 are approved (17 Dec 2026). After that, ask again per episode or batch. "Upload this and go for next" means: publish the one you showed, then start the next.
+1. **Nothing is uploaded without his yes, per episode, after he has seen it.** Always send him the review copy and the thumbnail first, and wait. A general "go ahead" or "all approved" for episodes he has not watched is NOT approval to upload them: show them first (his words, 17 Dec 2026: "I do not upload anything without my approval. Show me first."). On 17 Dec, episodes 3 to 5 were uploaded too early by mistake and set to private within minutes; they stay private until he approves. "Upload this and go for next" means: publish the one you showed, then start the next.
 2. **Never mention or link a repository in the videos or descriptions.** We do not share our code. Showing code on screen is fine; saying "the code is in our repo" is not. This repo will be private.
 3. **Clean up after upload.** When a video is on YouTube, remove what we stored for it on GitHub (release files and the like) so no space is wasted. Note: this session type cannot delete GitHub releases; Ajay deletes them, or runs a cleanup workflow himself.
 4. **Concept first, business last.** Episodes 2 to 16 explain LangChain itself, with no business-problem framing at the start. Business use cases come only at the end (episodes 17 to 20).
@@ -23,10 +23,10 @@ Full layout: https://claude.ai/artifact/CBkDPdhVyv1534Hwep1PZS
 | Ep | Topic | Status |
 |----|-------|--------|
 | 1 | Course introduction (what we cover, cards; ends with the 4 business projects) | Public: https://www.youtube.com/watch?v=r-QDapsmvoE |
-| 2 | What is LangChain, and why it exists | Rendered, approved, upload with 3-5 |
-| 3 | Chat models up close (settings, max_tokens, invoke/batch/stream, choose model at run time) | In progress |
-| 4 | Messages, tokens and cost | In progress |
-| 5 | Prompts and prompt templates | In progress |
+| 2 | What is LangChain, and why it exists | Public: https://www.youtube.com/watch?v=6jcpN37k1VI |
+| 3 | Chat models up close (settings, max_tokens, invoke/batch/stream, choose model at run time) | Private, waiting for his review: ziVPKKTOhiw |
+| 4 | Messages, tokens and cost | Private, waiting for his review: or3wJRcgwGc |
+| 5 | Prompts and prompt templates | Private, waiting for his review: Z8Jxwm2fVAY |
 | 6 | Structured output | |
 | 7 | Tools | |
 | 8 | Agents with create_agent | |
@@ -56,5 +56,5 @@ Every episode: what the idea is, why you need it, an everyday picture, the code 
 4. Render: "ai-video" workflow (input `episode=epNN`) puts mp4, srt, chapters and a contact sheet in release `ai-epNN-video`.
 5. Checks: duration (ffprobe), loudness about -17 dB (`ffmpeg -af volumedetect`), contact sheet, `check_empty.py` prints nothing. Then a 720p review copy for Ajay.
 6. Thumbnail: `python3 ai-series/authoring/thumb_lc.py <ep> "LangChain" "from ==ZERO==" "<white tag>" out.png` (env CARDS to change the four cards). Same template for every episode; only the number, tag and cards change.
-7. Upload (repo ajayyy123/cloudfumes): thumbnail goes on branch `youtube-media` under `thumbs/lc-epNN.png`; spec `youtube/queue/6N-lc-epNN.json` (see `60-lc-ep01.json`), playlist "AI Agents: LangChain from Zero (Full Course)" (Ajay chose the AI name, 17 Dec); run the "Upload to YouTube" workflow with that spec. Specs waiting for a yes stay in `youtube/hold/`. The daily run uploads everything in `queue`. No square or angle brackets in descriptions. `youtube/manage.py playlist-fix` keeps the playlist in episode order.
+7. Upload (repo ajayyy123/cloudfumes): thumbnail goes on branch `youtube-media` under `thumbs/lc-epNN.png`; spec `youtube/queue/6N-lc-epNN.json` (see `60-lc-ep01.json`), playlist "AI Agents: LangChain from Zero (Full Course)" (Ajay chose the AI name, 17 Dec); run the "Upload to YouTube" workflow with that spec. Specs waiting for a yes stay in `youtube/hold/`. The daily run uploads everything in `queue`. No square or angle brackets in descriptions. `youtube/manage.py playlist-fix` keeps the playlist in episode order. To publish a private video after his yes: "YouTube manage" workflow, action `public`, videos = ids. Run uploads one at a time: the upload workflow keeps only one waiting run and cancels the others.
 8. Cleanup after upload (see rule 3).
