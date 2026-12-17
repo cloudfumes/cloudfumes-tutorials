@@ -1,0 +1,669 @@
+{
+ "slug": "langchain-style-sample-v2",
+ "title": "LangChain from Zero: style sample v2",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 1.0,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Why LangChain?",
+   "tag": null,
+   "track": null,
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "ph",
+       "k": "phone",
+       "x": 520,
+       "y": 540,
+       "screen": "msg",
+       "time": "9:41",
+       "msg": "Write a birthday wish for my mom",
+       "who": "You",
+       "in": "up"
+      },
+      {
+       "id": "brain",
+       "k": "tile",
+       "i": "i:brain",
+       "x": 1320,
+       "y": 470,
+       "c": "purple",
+       "size": 230,
+       "t": "the model"
+      },
+      {
+       "id": "web",
+       "k": "tile",
+       "i": "i:globe",
+       "x": 1690,
+       "y": 250,
+       "c": "blue",
+       "size": 120,
+       "t": "the internet"
+      },
+      {
+       "id": "w0",
+       "k": "wire",
+       "x": 1620,
+       "y": 300,
+       "x2": 1440,
+       "y2": 400,
+       "c": "blue"
+      },
+      {
+       "id": "mee",
+       "k": "cast",
+       "x": 330,
+       "y": 560,
+       "c": "purple",
+       "hairStyle": "long",
+       "mood": "neutral",
+       "t": "Meera"
+      },
+      {
+       "id": "dairy",
+       "k": "tile",
+       "i": "i:milk",
+       "x": 860,
+       "y": 420,
+       "c": "teal",
+       "size": 150,
+       "t": "Sunrise Dairy"
+      },
+      {
+       "id": "cnt",
+       "k": "count",
+       "x": 860,
+       "y": 720,
+       "v": 0,
+       "unit": "homes",
+       "c": "teal",
+       "size": 120
+      },
+      {
+       "id": "q",
+       "k": "say",
+       "x": 420,
+       "y": 250,
+       "t": "Will my milk come tomorrow?",
+       "w": 560
+      },
+      {
+       "id": "no",
+       "k": "say",
+       "x": 1320,
+       "y": 160,
+       "t": "Sorry, I can't check that.",
+       "w": 480,
+       "tail": "right"
+      },
+      {
+       "id": "db",
+       "k": "tile",
+       "i": "i:database",
+       "x": 1320,
+       "y": 860,
+       "c": "orange",
+       "size": 130,
+       "t": "Meera's records"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 1320,
+       "y": 620,
+       "x2": 1320,
+       "y2": 770,
+       "c": "orange"
+      },
+      {
+       "id": "rules",
+       "k": "tile",
+       "i": "i:clipboard-list",
+       "x": 1700,
+       "y": 700,
+       "c": "teal",
+       "size": 120,
+       "t": "rules"
+      },
+      {
+       "id": "lc",
+       "k": "word",
+       "x": 960,
+       "y": 540,
+       "t": "This is ==LangChain==",
+       "size": 120
+      }
+     ],
+     "lines": [
+      {
+       "say": "You've used an AI chat app. You type a question, and it answers.",
+       "beats": [
+        [
+         "AI chat app",
+         {
+          "show": [
+           "ph"
+          ]
+         }
+        ],
+        [
+         "answers",
+         {
+          "set": {
+           "ph": {
+            "screen": "msg"
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Behind it sits a model: a brain that has read much of the internet.",
+       "beats": [
+        [
+         "model",
+         {
+          "show": [
+           "brain"
+          ]
+         }
+        ],
+        [
+         "internet",
+         {
+          "show": [
+           "web",
+           "w0"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Now meet Meera. She runs Sunrise Dairy: milk for four thousand homes.",
+       "beats": [
+        [
+         "Meera",
+         {
+          "hide": [
+           "ph",
+           "web",
+           "w0"
+          ],
+          "show": [
+           "mee"
+          ]
+         }
+        ],
+        [
+         "Sunrise",
+         {
+          "show": [
+           "dairy"
+          ]
+         }
+        ],
+        [
+         "four thousand",
+         {
+          "show": [
+           "cnt"
+          ],
+          "set": {
+           "cnt": {
+            "v": 4000
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A customer asks: will my milk come tomorrow? She asks the brain.",
+       "beats": [
+        [
+         "customer",
+         {
+          "hide": [
+           "cnt"
+          ],
+          "show": [
+           "q"
+          ]
+         }
+        ],
+        [
+         "asks the brain",
+         {
+          "set": {
+           "brain": {
+            "c": "yellow"
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "It has no idea. It has never seen Meera's records.",
+       "beats": [
+        [
+         "no idea",
+         {
+          "show": [
+           "no"
+          ],
+          "set": {
+           "brain": {
+            "c": "red"
+           }
+          }
+         }
+        ],
+        [
+         "records",
+         {
+          "show": [
+           "db"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "It needs a way to reach those records, and some rules.",
+       "beats": [
+        [
+         "reach",
+         {
+          "show": [
+           "w1"
+          ]
+         }
+        ],
+        [
+         "rules",
+         {
+          "show": [
+           "rules"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "That connecting is what LangChain does.",
+       "beats": [
+        [
+         "LangChain",
+         {
+          "hide": [
+           "mee",
+           "dairy",
+           "q",
+           "no",
+           "db",
+           "w1",
+           "rules",
+           "brain"
+          ],
+          "show": [
+           "lc"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The code",
+   "tag": null,
+   "track": null,
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "t2",
+       "k": "word",
+       "x": 960,
+       "y": 140,
+       "t": "The whole idea, in ==a few lines==",
+       "size": 64
+      },
+      {
+       "id": "code",
+       "k": "term",
+       "x": 960,
+       "y": 560,
+       "w": 1500,
+       "size": 34,
+       "t": "dairy_agent.py",
+       "lines": [
+        [
+         "out",
+         "def subscription_status(customer_id: str) -> str:"
+        ],
+        [
+         "dim",
+         "    \"\"\"Look up a Sunrise Dairy milk subscription.\"\"\""
+        ],
+        [
+         "out",
+         "    return records.get(customer_id)"
+        ],
+        [
+         "out",
+         " "
+        ],
+        [
+         "out",
+         "agent = create_agent("
+        ],
+        [
+         "out",
+         "    model,"
+        ],
+        [
+         "out",
+         "    tools=[subscription_status],"
+        ],
+        [
+         "out",
+         "    system_prompt=\"Look things up. Never guess.\")"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here it is, in a few lines.",
+       "beats": [
+        [
+         "Here it is",
+         {
+          "show": [
+           "t2",
+           "code"
+          ]
+         }
+        ],
+        [
+         "few lines",
+         {
+          "set": {
+           "code": {
+            "n": 8
+           }
+          },
+          "d": 50
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A normal Python function looks up one customer. That's a tool.",
+       "beats": [
+        [
+         "normal Python function",
+         {
+          "set": {
+           "code": {
+            "hl": [
+             0,
+             0
+            ]
+           }
+          }
+         }
+        ],
+        [
+         "looks up",
+         {
+          "set": {
+           "code": {
+            "hl": [
+             2,
+             2
+            ]
+           }
+          }
+         }
+        ],
+        [
+         "tool",
+         {
+          "set": {
+           "code": {
+            "hl": [
+             0,
+             2
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The model reads this sentence to know when to use it.",
+       "beats": [
+        [
+         "sentence",
+         {
+          "set": {
+           "code": {
+            "hl": [
+             1,
+             1
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then create agent hands the model its tool, and its rules.",
+       "beats": [
+        [
+         "create agent",
+         {
+          "set": {
+           "code": {
+            "hl": [
+             4,
+             4
+            ]
+           }
+          }
+         }
+        ],
+        [
+         "tool",
+         {
+          "set": {
+           "code": {
+            "hl": [
+             6,
+             6
+            ]
+           }
+          }
+         }
+        ],
+        [
+         "rules",
+         {
+          "set": {
+           "code": {
+            "hl": [
+             7,
+             7
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Real output",
+   "tag": null,
+   "track": null,
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "t3",
+       "k": "word",
+       "x": 960,
+       "y": 140,
+       "t": "Same question, ==real output==",
+       "size": 64
+      },
+      {
+       "id": "out",
+       "k": "term",
+       "x": 960,
+       "y": 540,
+       "w": 1640,
+       "size": 30,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "lines": [
+        [
+         "cmd",
+         "agent.invoke('I am SD-2041. Will my milk come tomorrow?')"
+        ],
+        [
+         "key",
+         "[ai]   calls subscription_status('SD-2041')"
+        ],
+        [
+         "ok",
+         "[tool] paused on 18 December, delivery resumes 19 December"
+        ],
+        [
+         "out",
+         "[ai]   No, your milk won't come tomorrow, 18 December, because"
+        ],
+        [
+         "out",
+         "       your subscription is paused that day."
+        ]
+       ],
+       "n": 1,
+       "hl": []
+      },
+      {
+       "id": "yes",
+       "k": "say",
+       "x": 1500,
+       "y": 880,
+       "t": "That's an agent.",
+       "w": 420
+      }
+     ],
+     "lines": [
+      {
+       "say": "Same question again.",
+       "beats": [
+        [
+         "Same question",
+         {
+          "show": [
+           "t3",
+           "out"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "This time it calls the tool. Back comes the record: paused on the eighteenth.",
+       "beats": [
+        [
+         "calls the tool",
+         {
+          "set": {
+           "out": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 14
+         }
+        ],
+        [
+         "record",
+         {
+          "set": {
+           "out": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 14
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So: no milk tomorrow. Look it up, then answer. That's an agent.",
+       "beats": [
+        [
+         "no milk",
+         {
+          "set": {
+           "out": {
+            "n": 5,
+            "hl": [
+             3,
+             4
+            ]
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "agent",
+         {
+          "show": [
+           "yes"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

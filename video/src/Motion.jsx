@@ -81,7 +81,7 @@ const Phone = ({ e, f }) => {
     <div style={{ width: "100%", height: "100%", borderRadius: 43, overflow: "hidden", position: "relative", background: ring ? "linear-gradient(170deg,#7a1f2b,#1a0c1c)" : e.screen === "pay" || e.screen === "fail" ? "#f6f8fc" : "linear-gradient(170deg,#233a78,#101a38)" }}>
       <div style={{ position: "absolute", top: 12, left: "50%", marginLeft: -50, width: 100, height: 27, borderRadius: 14, background: "#05070d" }} />
       {e.screen === "msg" || ring ? <div style={{ position: "absolute", top: 68, width: "100%", textAlign: "center", color: "#fff", fontFamily: FONT }}><div style={{ fontSize: 88, fontWeight: 800, letterSpacing: -3 }}>{e.time}</div></div> : null}
-      {e.screen === "msg" ? <div style={{ position: "absolute", top: 230, width: "100%" }}>{card(C.blue, "i:message-circle", "A customer", e.msg)}</div> : null}
+      {e.screen === "msg" ? <div style={{ position: "absolute", top: 230, width: "100%" }}>{card(C.blue, "i:message-circle", e.who || "A customer", e.msg)}</div> : null}
       {ring ? <><div style={{ position: "absolute", top: 220, width: "100%" }}>{card(C.red, "i:bell-ring", "ShopErrorsHigh", e.msg)}</div>
         {[0, 1, 2].map((i) => { const q = ((g + i * 15) % 45) / 45; return <div key={i} style={{ position: "absolute", left: 177 - 40 - q * 90, top: 580 - 40 - q * 90, width: 80 + q * 180, height: 80 + q * 180, borderRadius: 999, border: `4px solid ${C.green}`, opacity: (1 - q) * 0.8 }} />; })}
         <div style={{ position: "absolute", left: 177 - 46, top: 580 - 46, width: 92, height: 92, borderRadius: 46, background: C.green, display: "flex", alignItems: "center", justifyContent: "center" }}><Glyph i="i:phone-call" size={48} color="#fff" f={f} at={a} /></div></> : null}
