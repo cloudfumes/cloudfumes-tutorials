@@ -76,10 +76,10 @@
       {
        "id": "h1",
        "k": "hand",
-       "x": 1420,
-       "y": 580,
+       "x": 1330,
+       "y": 590,
        "t": "4,000 homes, every morning",
-       "size": 42,
+       "size": 38,
        "c": "orange",
        "rot": 0
       },
@@ -298,7 +298,7 @@
     },
     {
      "type": "xflow",
-     "heading": "The same picture, with the ==real names==",
+     "heading": "The same picture, with the real names",
      "els": [
       {
        "id": "bm",
@@ -403,7 +403,7 @@
    "shots": [
     {
      "type": "xflow",
-     "heading": "Where LangChain ==fits==",
+     "heading": "Where LangChain fits",
      "els": [
       {
        "id": "lc",
@@ -903,7 +903,7 @@
    "shots": [
     {
      "type": "xflow",
-     "heading": "What did that ==cost?==",
+     "heading": "What did that cost?",
      "els": [
       {
        "id": "ca",

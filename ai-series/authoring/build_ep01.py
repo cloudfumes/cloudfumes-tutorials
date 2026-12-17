@@ -8,7 +8,7 @@ from helpers import *
 opening = dict(type="xstory", bg="office", els=[meera("worried"), arjun("worried"), el("clk", "clock", 420, 330, t="6:00 AM", color="orange"),
     el("n1", "note", 1480, 300, t="Will my milk come tomorrow?", w=560, h=90, size=36, rot=0),
     el("n2", "note", 1480, 430, t="180 WhatsApp messages", w=500, h=90, size=36, rot=0),
-    el("h1", "hand", 1420, 580, t="4,000 homes, every morning", size=42, c="orange", rot=0),
+    el("h1", "hand", 1330, 590, t="4,000 homes, every morning", size=38, c="orange", rot=0),
     el("b1", "bubble", 860, 390, t="The chatbot just says: I can't check that.", w=470, h=130, size=34)],
     lines=[show("Six A M at Sunrise Dairy. The milk vans are already out. [p]", "mee", "arj", "clk"),
            show("Sunrise delivers milk to about four thousand homes, every morning. [p]", "h1"),
@@ -33,7 +33,7 @@ idea = dict(type="xflow", heading="A clever new hire on day one", els=[
            show("And a card with the rules. Look things up. Never guess. [p]", "c", "w3", set={"m": {"state": "ready"}}),
            say("Same person. Suddenly, really useful. [pp]")])
 
-names = dict(type="xflow", heading="The same picture, with the ==real names==", els=[
+names = dict(type="xflow", heading="The same picture, with the real names", els=[
     box("bm", 400, 330, "Model", "the new hire", "purple"),
     box("bt", 960, 330, "Tools", "the phone", "orange"),
     box("bp", 1520, 330, "Prompt", "the rules card", "teal"),
@@ -46,7 +46,7 @@ names = dict(type="xflow", heading="The same picture, with the ==real names==", 
            show("And this is how its own docs put it. An agent is a model, plus a harness. [p]", "eq"),
            say("LangChain gives you that harness, for almost any model, with one function. [pp]")])
 
-family = dict(type="xflow", heading="Where LangChain ==fits==", els=[
+family = dict(type="xflow", heading="Where LangChain fits", els=[
     box("lc", 400, 400, "LangChain", "build an agent fast", "teal", w=420),
     box("lg", 960, 400, "LangGraph", "full control of each step", "purple", w=420),
     box("ls", 1520, 400, "LangSmith", "see what happened", "orange", w=420),
@@ -133,7 +133,7 @@ call = dict(type="xcall", label="Sunrise Dairy", question="Which job needs an ag
            say("It's C. The answer lives in your records, so the model has to look. [p]", rule=3),
            say("So, what does your team look up all day? [pp]", lesson=True)])
 
-cost = dict(type="xflow", heading="What did that ==cost?==", els=[
+cost = dict(type="xflow", heading="What did that cost?", els=[
     box("ca", 520, 330, "Model alone", "45 in, 101 out tokens", "grey", w=520),
     box("cb", 1400, 330, "Agent", "1,025 in, 100 out tokens", "teal", w=520),
     text("pr", 960, 560, "Claude Haiku 5.5: $0.10 per million in, $0.50 per million out", 40),
