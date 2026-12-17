@@ -40,4 +40,4 @@ def save(path, slug, title, tracker, chapters):
     json.dump(ep, open(path, "w"), indent=1, ensure_ascii=False)
     n = sum(len(s["lines"]) for c in chapters for s in c["shots"])
     w = sum(len(l["say"].split()) for c in chapters for s in c["shots"] for l in s["lines"])
-    print(f"saved {path}: {n} spoken lines, {w} words, about {w / 125:.1f} minutes")
+    print(f"saved {path}: {n} spoken lines, {w} words, about {w / 150:.1f} minutes")

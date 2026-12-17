@@ -1,4 +1,4 @@
-"""Short example (about 1.5 minutes) that uses each main scene type. Copy it to start a real episode.
+"""Short example (about 1.5 minutes) with the main scene types. Copy it to start a real episode.
 Run from the repository root:  python3 ai-series/authoring/build_example.py"""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
