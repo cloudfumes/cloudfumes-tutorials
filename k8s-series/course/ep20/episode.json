@@ -202,7 +202,7 @@
        ]
       },
       {
-       "say": "And the payments database keeps the names, the addresses, and who paid for what. [p]",
+       "say": "And the payments database keeps the names, the addresses, and who paid for what. That's the one a thief wants. [p]",
        "show": [
         "d"
        ]
@@ -552,8 +552,8 @@
     },
     {
      "type": "xtitle",
-     "text": "The cluster that ==repairs== itself",
-     "size": 112,
+     "text": "Who changed ==my== ==cluster?==",
+     "size": 120,
      "sub": "Kubernetes from zero · Advanced · Episode 20 · GitOps with Argo CD",
      "chips": [
       {
@@ -584,7 +584,7 @@
      ],
      "lines": [
       {
-       "say": "Kubernetes from zero, episode twenty. The cluster that repairs itself. [pp]",
+       "say": "Kubernetes from zero, episode twenty. Who changed my cluster? [pp]",
        "lit": 4
       }
      ]
@@ -712,7 +712,7 @@
        "c": "teal",
        "size": 150,
        "t": "Argo CD",
-       "sub": "compares, all the time"
+       "sub": "compares the two"
       },
       {
        "id": "r",
@@ -722,7 +722,7 @@
        "i": "i:server",
        "c": "orange",
        "size": 150,
-       "t": "the cluster",
+       "t": "the shop",
        "sub": "how it is now"
       },
       {
@@ -776,7 +776,7 @@
      ],
      "lines": [
       {
-       "say": "Now let's do that for our cluster. The room is the cluster. How it is, right now. [p]",
+       "say": "Now let's do that for Kartly. The room is our shop, inside the cluster. How it is, right now. [p]",
        "show": [
         "r"
        ]
@@ -794,7 +794,7 @@
        ]
       },
       {
-       "say": "And the housekeeper is a tool called Argo C D. It compares the two, all the time. [p]",
+       "say": "And the housekeeper is a tool called Argo C D. It compares the two, again and again. [p]",
        "show": [
         "h",
         "w1",
@@ -802,7 +802,7 @@
        ]
       },
       {
-       "say": "This way of working has a name. GitOps. The files decide. Not the person at the keyboard. [pp]",
+       "say": "People call this GitOps. The files decide. But would it have caught Arjun? Let's find out. [pp]",
        "show": [
         "n"
        ]
@@ -859,31 +859,31 @@
      },
      "lines": [
       {
-       "say": "Let's build it. Our photo has five files. One for each app, and this one, for the door. [p]",
-       "hl": [
-        0,
-        7
-       ]
-      },
-      {
-       "say": "It belongs to the payments database. [p]",
+       "say": "First, we need a photo. Ours has five files. One for each app, and this one, for the door. [p]",
        "hl": [
         0,
         1
        ]
       },
       {
-       "say": "And it lets in one app. Checkout. [p]",
+       "say": "These three lines are the guest list. Only checkout is on it. [p]",
        "hl": [
         3,
         5
        ]
       },
       {
-       "say": "Remember these three lines. They're the ones Arjun will remove. [pp]",
+       "say": "And here's the dangerous part. If you take the list away, you'd think nobody gets in. It's the other way round. No list means, everybody may go in. [p]",
        "hl": [
         3,
         5
+       ]
+      },
+      {
+       "say": "One warning. Never put a password in these files. The whole team can open them, and Git remembers it, even after you delete it. [pp]",
+       "hl": [
+        0,
+        7
        ]
       }
      ]
@@ -949,7 +949,7 @@
        ]
       },
       {
-       "say": "And which room is it for? The one called shop. [pp]",
+       "say": "And which room is it for? Our part of the cluster. It's called shop. [pp]",
        "hl": [
         7,
         8
@@ -1110,7 +1110,7 @@
        ]
       },
       {
-       "say": "We remove the three lines. By hand. In the cluster, not in the file. So the door is open. [p]",
+       "say": "We take the guest list away. By hand. In the cluster, not in the file. No list, so everybody may go in. [p]",
        "show": [
         "w1"
        ],
@@ -1234,7 +1234,7 @@
        "say": "And it can tell us what's different. These lines are in the photo, but not in the room. [p]"
       },
       {
-       "say": "So that's our alarm. The one Kartly never had. [pp]"
+       "say": "So now there's a sign that something changed. Kartly never had that. [pp]"
       }
      ]
     },
@@ -1317,7 +1317,7 @@
        ]
       },
       {
-       "say": "Argo C D noticed. But it didn't repair anything. And that's the normal setting. The housekeeper writes a note, and leaves the room as it is. [pp]",
+       "say": "Argo C D noticed. But it didn't repair anything. That's the normal setting. This housekeeper doesn't put the lamp back. Not yet. She only writes a note. [pp]",
        "show": [
         "s"
        ]
@@ -1327,7 +1327,7 @@
    ]
   },
   {
-   "label": "Three weeks become three seconds",
+   "label": "How fast is the repair?",
    "tag": "REPAIR",
    "track": 2,
    "shots": [
@@ -1335,7 +1335,7 @@
      "type": "xcode",
      "title": "Let it ==repair==",
      "editor": {
-      "file": "application.yaml (the part we add)",
+      "file": "application.yaml (we add this under spec)",
       "size": 40,
       "lines": [
        {
@@ -1354,7 +1354,7 @@
      },
      "lines": [
       {
-       "say": "We want her to put things back. That's three lines. [p]",
+       "say": "We want her to put things back. For that, we add three lines to her own settings. [p]",
        "hl": [
         0,
         2
@@ -1432,7 +1432,7 @@
        "k": "txt",
        "x": 960,
        "y": 780,
-       "t": "three weeks became three seconds",
+       "t": "not three weeks: three seconds",
        "size": 52,
        "c": "green"
       }
@@ -1461,7 +1461,7 @@
        ]
       },
       {
-       "say": "At Kartly, that door was open for three weeks. Now, it's three seconds. [pp]",
+       "say": "At Kartly, that door was open for three weeks. In our test, it was never more than three seconds. [pp]",
        "show": [
         "u"
        ]
@@ -1511,7 +1511,7 @@
        "i": "i:server",
        "c": "green",
        "size": 130,
-       "t": "4 pods"
+       "t": "4 copies"
       },
       {
        "id": "w1",
@@ -1554,7 +1554,7 @@
        "w": 760,
        "h": 140,
        "t": "about 4 minutes on our run",
-       "sub": "it looks at Git every few minutes",
+       "sub": "it checks for a new photo every few minutes",
        "c": "orange",
        "size": 38,
        "subSize": 26
@@ -1575,21 +1575,21 @@
        ]
       },
       {
-       "say": "There's a sale this weekend, so we want four copies of the website, not two. We change one number in the file. [p]",
+       "say": "There's a sale this weekend, so we want four copies of the website, not two. We change one number in the file, and push it to Git. [p]",
        "show": [
         "h",
         "w2"
        ]
       },
       {
-       "say": "And Argo C D does the rest. [p]",
+       "say": "Argo C D does the rest. [p]",
        "show": [
         "p",
         "w3"
        ]
       },
       {
-       "say": "That took about four minutes. Because it only looks at Git every few minutes. You can also let Git ring the bell, then it's faster. [pp]",
+       "say": "That took about four minutes. Why so slow? She watches the room all the time. But she only checks for a new photo every few minutes. [pp]",
        "show": [
         "t"
        ]
@@ -1670,7 +1670,7 @@
         "d": 0
        },
        {
-        "t": "git revert HEAD",
+        "t": "git revert HEAD && git push",
         "kind": "cmd",
         "at": 2,
         "d": 5
@@ -1697,16 +1697,16 @@
      },
      "lines": [
       {
-       "say": "And what if the file itself is wrong? Here's a typo. Look at the last word. Alpnie. [p]"
+       "say": "But now the file is the boss. So what if the file is wrong? This line says which version of the website to start. And we misspell it. That version doesn't exist. [p]"
       },
       {
-       "say": "Argo C D does what the file says. So the new pods can't start. The old ones keep the shop open. [p]"
+       "say": "Argo C D does what the file says. So the new copies can't start. The old copies keep the shop open. [p]"
       },
       {
-       "say": "The way back is one command. Git still knows what it was before. We revert, and the shop is healthy again. [p]"
+       "say": "The way back is short. Git still knows what it was before. We revert, and push. Argo C D looks again, and the shop is healthy. [p]"
       },
       {
-       "say": "And the history shows who changed what, and when. That's the answer Kartly couldn't give its customers. [pp]"
+       "say": "And if every change goes through the files, the history shows who did it, and when. [pp]"
       }
      ]
     }
@@ -1878,7 +1878,7 @@
     },
     {
      "type": "xflow",
-     "heading": "The suitcase under the bed",
+     "heading": "Why didn't it see that?",
      "els": [
       {
        "id": "p",
@@ -1981,7 +1981,7 @@
        ]
       },
       {
-       "say": "So for her, the room is perfect. She only checks what's in the photo. Not what else is in the room. [pp]",
+       "say": "So for her, the room is perfect. [pp]",
        "show": [
         "u"
        ]
@@ -1996,7 +1996,7 @@
       "size": 31,
       "lines": [
        {
-        "t": "# one setting: warn me about things that are not in Git",
+        "t": "# in the AppProject, under spec: warn me about extra things",
         "kind": "dim",
         "at": 0,
         "d": 0
@@ -2020,7 +2020,7 @@
         "d": 0
        },
        {
-        "t": "# Argo CD, a few seconds later",
+        "t": "# Argo CD, a little later",
         "kind": "dim",
         "at": 1,
         "d": 5
@@ -2065,16 +2065,16 @@
      },
      "lines": [
       {
-       "say": "You can ask her to look for suitcases, too. It's one setting. And it's off, until you switch it on. [p]"
+       "say": "Can she look for suitcases, too? Yes. It's one setting, in the project, not in the shop's own file. And it's off, until you switch it on. [p]"
       },
       {
        "say": "Now we get a warning. One orphaned resource. That means: something is here that's in no photo. [p]"
       },
       {
-       "say": "And there it is. Just for five minutes. [p]"
+       "say": "And there's its name. It's the rule we added. We called it: just for five minutes. [p]"
       },
       {
-       "say": "She still won't throw it away. But now, you know. And that's what Kartly needed. [pp]"
+       "say": "But careful. The status is still green, and nobody calls you. So look for this warning, or let Argo C D send you a message. [pp]"
       }
      ]
     }
@@ -2101,16 +2101,16 @@
      ],
      "options": [
       {
-       "t": "Open it by hand, close it later",
-       "proof": "closed again after 3 seconds"
+       "t": "Open it by hand, and set an alarm",
+       "proof": "closed in seconds, or open for weeks"
       },
       {
-       "t": "Switch off the repair for tonight",
+       "t": "Switch off the repair for one hour",
        "proof": "who switches it on again?"
       },
       {
        "t": "Change the file, a colleague looks",
-       "proof": "everyone can see it, and undo it"
+       "proof": "slower, but nobody has to remember"
       }
      ],
      "answer": 2,
@@ -2126,15 +2126,15 @@
        "fact": 2
       },
       {
-       "say": "A. Open the door by hand, and close it later.",
+       "say": "A. Open the door by hand. Five minutes. And this time, you set an alarm.",
        "opts": 1
       },
       {
-       "say": "B. Switch off the repair, just for tonight.",
+       "say": "B. Switch off the repair, run the report, and switch it on again.",
        "opts": 2
       },
       {
-       "say": "Or C. Add a rule for the report tool to the file, and let a colleague look at it.",
+       "say": "Or C. Put the report tool on the guest list, in the file. But a colleague has to check it first. And the boss is waiting.",
        "opts": 3
       },
       {
@@ -2143,15 +2143,15 @@
        "delay": 1.6
       },
       {
-       "say": "If you picked A, it's closed again after three seconds. No report. [p]",
+       "say": "If you picked A, and you change the rule, it's closed again in seconds. No report. And if you add a second rule? That one stays open. You saw it. [p]",
        "rule": 1
       },
       {
-       "say": "If you picked B, you have the same problem as before. Who switches it on again? [p]",
+       "say": "If you picked B, somebody has to remember again. That's how all this started. [p]",
        "rule": 2
       },
       {
-       "say": "It's C. It takes a few minutes longer. But the rule lets in one tool, not everybody. And everyone can see it. [pp]",
+       "say": "It's C. The boss waits a few minutes longer. But only one tool gets in, not everybody. And nobody has to remember anything. [pp]",
        "rule": 3,
        "lesson": true
       }
@@ -2190,10 +2190,11 @@
        "code": "orphanedResources: warn: true"
       },
       {
-       "t": "No passwords in Git",
+       "t": "Go back in Git",
        "icon": "4",
        "color": "red",
-       "sub": "Everybody who sees the files can read them"
+       "sub": "It remembers what it was before",
+       "code": "git revert HEAD && git push"
       }
      ],
      "lines": [
@@ -2210,7 +2211,7 @@
        "item": 3
       },
       {
-       "say": "And four. Never put passwords in these files. Everybody who can see the files can read them. [pp]",
+       "say": "And four. If a change goes wrong, go back in Git. It remembers what it was before. [pp]",
        "item": 4
       }
      ]
@@ -2274,7 +2275,7 @@
      ],
      "lines": [
       {
-       "say": "A month later. Friday evening. Arjun types the old command. Just out of habit. [p]",
+       "say": "A month later. Friday evening. Arjun changes the old rule again. Just out of habit. [p]",
        "show": [
         "mee",
         "arj",
@@ -2333,20 +2334,20 @@
      ],
      "lines": [
       {
-       "say": "Which change at your company was only for five minutes? [p] And is it still there? Tell me in the comments. [p]",
+       "say": "Which change at your company was only for five minutes? [p] And, is it still there? Tell me in the comments. [p]",
        "show": [
         "q",
         "c"
        ]
       },
       {
-       "say": "And next time: Kubernetes itself gets old, too. So how do you update it, while customers are shopping? [p]",
+       "say": "And subscribe for the next one. Because Kubernetes itself gets old, too. [p]",
        "show": [
         "n"
        ]
       },
       {
-       "say": "That's episode twenty one. Subscribe, and I'll see you there. [pp]",
+       "say": "So how do you update it, while customers are shopping? [pp]",
        "show": [
         "s"
        ]
