@@ -15,7 +15,8 @@ Read this before you work on the series. It holds every instruction Ajay (the ch
 9. **Uploads with full SEO**: title, description with "You'll learn", chapters, comment question, sources, cloudfumes.com link, "Made with AI tools by the CloudFumes team", 3 hashtags, 12 to 15 tags, captions, playlist.
 10. API keys live only in GitHub Secrets (he types them). Never in chat, code or logs. Never name his employer or clients. Never send messages in his name. Ask before spending money or creating cloud resources.
 11. **Slower, deeper, reviewed.** Ajay (17 Dec): the voice was a little fast; topics must be covered smoothly, simply, with slow examples and depth. So: voice pace 0.9 with 0.7 s between lines (`lc.py` sets this), about 130 words per minute, one idea at a time, and every script passes the review team in `ai-series/review/REVIEW-TEAM.md` (pace, beginner, simplicity, examples, depth and accuracy) before it is rendered. Episodes 1 to 5 are being recreated this way. Episodes 1 and 2 are public on YouTube: ask him before replacing or removing them.
-12. Keep this file up to date, so another assistant can take over without asking him again.
+12. **Crash course instead of a series (17 Dec).** Ajay chose ONE LangChain crash course video (about 55 min, chapters, one business project at the end, short clips later). Outline for his review: https://claude.ai/artifact/VBi8CKE5T9Wio9Bmqd2DUK . The 20-episode plan below is on hold. Do not change episodes 1-5 on YouTube without asking him.
+13. Keep this file up to date, so another assistant can take over without asking him again.
 
 ## Course layout (approved)
 
