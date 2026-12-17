@@ -51,10 +51,10 @@ body{{width:1280px;height:720px;overflow:hidden;position:relative;font-family:In
 .logo{{position:absolute;right:34px;top:30px;overflow:hidden;width:92px;height:92px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px #0008}}
 .logo img{{width:96px;height:96px;object-fit:cover;border-radius:50%}}
 </style></head><body><div class="grid"></div>
-<div class="pill">LANGCHAIN FROM ZERO</div>
+<div class="pill">{os.environ.get("PILL", "LANGCHAIN FROM ZERO")}</div>
 <div class="t1">{accent(l1)}</div><div class="t2">{accent(l2)}</div>
 <div class="tag">{tag}</div>
-<div class="ep"><div class="n">{ep}</div><div class="k">Episode<br><b>{ep} of 20</b></div></div>
+<div class="ep"><div class="n">{ep}</div><div class="k">{os.environ.get("EPK", f"Episode<br><b>{ep} of 20</b>")}</div></div>
 <div class="hub">
  <svg class="wire" width="520" height="520" viewBox="0 0 520 520" fill="none" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round">
   <path d="M260 260 L110 85" stroke="#a78bfa"/><path d="M260 260 L410 100" stroke="#fb923c"/><path d="M260 260 L105 425" stroke="#2dd4bf"/><path d="M260 260 L410 438" stroke="#60a5fa"/></svg>

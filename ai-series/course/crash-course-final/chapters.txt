@@ -1,0 +1,15 @@
+0:00 Welcome
+1:35 1. What is LangChain?
+4:59 2. Setup and first program
+7:46 3. Chat models up close
+11:26 4. Messages, tokens and cost
+14:42 5. Prompts and templates
+18:36 6. Structured output
+21:35 7. Tools
+24:30 8. Agents
+27:50 9. Memory
+30:11 10. Guardrails
+34:59 11. RAG: answers from your documents
+39:36 12. LangGraph and LangSmith
+42:35 13. Project: a dairy's WhatsApp helper
+47:33 14. Wrap-up
