@@ -30,7 +30,7 @@
        "x": 960,
        "y": 450,
        "t": "What is ==LangChain==?",
-       "size": 110
+       "size": 100
       },
       {
        "id": "g",
@@ -38,7 +38,7 @@
        "x": 960,
        "y": 620,
        "t": "and what problem does it solve",
-       "size": 50
+       "size": 46
       }
      ],
      "lines": [
@@ -60,7 +60,7 @@
        "say": "Before we write any LangChain code, let us look at the problem it solves.",
        "beats": [
         [
-         "problem",
+         "Before we",
          {
           "show": [
            "g"
@@ -166,7 +166,7 @@
        ]
       },
       {
-       "say": "On the other side is an AI model. A program, running somewhere else, that reads text and writes text back.",
+       "say": "On the other side is an AI model. A program, running on a company's computers, that reads text and writes text back.",
        "beats": [
         [
          "AI model",
@@ -317,7 +317,7 @@
        ]
       },
       {
-       "say": "Here is Anthropic's library, for Claude. We make a client.",
+       "say": "Here is Anthropic's library, for Claude. We make a client. That is the part that talks to Claude for us.",
        "beats": [
         [
          "make a client",
@@ -337,7 +337,7 @@
        ]
       },
       {
-       "say": "We send our question as a message.",
+       "say": "We send our question, Q, as a message.",
        "beats": [
         [
          "send our question",
@@ -545,7 +545,7 @@
        ]
       },
       {
-       "say": "So if you want to try another model, you rewrite your code. And when your app grows, with tools, memory and documents, you rewrite even more.",
+       "say": "So if you want to try another model, you rewrite your code.",
        "beats": [
         [
          "rewrite your code",
@@ -553,6 +553,21 @@
           "show": [
            "pain"
           ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And as your app grows, with tools, memory and documents, you rewrite even more.",
+       "beats": [
+        [
+         "as your app grows",
+         {
+          "set": {
+           "pain": {
+            "s": 1.06
+           }
+          }
          }
         ]
        ]
@@ -708,7 +723,7 @@
        ]
       },
       {
-       "say": "LangChain is that adapter. Your app talks to LangChain, and LangChain talks to Claude,",
+       "say": "LangChain is that adapter. Your app talks to LangChain, and LangChain talks to Claude.",
        "beats": [
         [
          "Claude",
@@ -722,7 +737,7 @@
        ]
       },
       {
-       "say": "GPT,",
+       "say": "Or to GPT.",
        "beats": [
         [
          "GPT",
@@ -736,7 +751,7 @@
        ]
       },
       {
-       "say": "or Gemini.",
+       "say": "Or to Gemini.",
        "beats": [
         [
          "Gemini",
@@ -779,7 +794,7 @@
        "id": "c",
        "k": "term",
        "x": 960,
-       "y": 380,
+       "y": 360,
        "w": 1500,
        "size": 32,
        "t": "langchain_way.py",
@@ -799,6 +814,10 @@
         [
          "out",
          "print(answer.text)"
+        ],
+        [
+         "out",
+         "print(type(answer).__name__)"
         ]
        ],
        "n": 0,
@@ -808,7 +827,7 @@
        "id": "o",
        "k": "term",
        "x": 960,
-       "y": 760,
+       "y": 770,
        "w": 1500,
        "size": 28,
        "t": "real output",
@@ -823,7 +842,7 @@
         ],
         [
          "dim",
-         "type: AIMessage"
+         "AIMessage"
         ]
        ],
        "n": 0,
@@ -841,10 +860,10 @@
      ],
      "lines": [
       {
-       "say": "Here is the same question, through LangChain. Four short lines.",
+       "say": "Here is the same question, through LangChain.",
        "beats": [
         [
-         "Four short lines",
+         "through LangChain",
          {
           "show": [
            "h",
@@ -852,52 +871,80 @@
           ],
           "set": {
            "c": {
-            "n": 4
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
            }
           },
-          "d": 40
+          "d": 10
          }
         ]
        ]
       },
       {
-       "say": "And this is the important line. init chat model. You name the model as one string: the company, a colon, then the model.",
+       "say": "This is the important line. Init chat model. Init is short for initialise, which means set up. You name the model in one string: the company, a colon, then the model name.",
        "beats": [
         [
          "important line",
          {
           "set": {
            "c": {
+            "n": 2,
             "hl": [
              1,
              1
             ]
            }
-          }
+          },
+          "d": 10
          }
         ]
        ]
       },
       {
-       "say": "Invoke sends the question.",
+       "say": "Invoke is LangChain's word for run it. On a model, invoke sends our question, and waits for the answer.",
        "beats": [
         [
          "Invoke",
          {
           "set": {
            "c": {
+            "n": 3,
             "hl": [
              2,
              2
             ]
            }
-          }
+          },
+          "d": 10
          }
         ]
        ]
       },
       {
-       "say": "Same answer as before. And the answer comes back as an AI message. Remember that name. We meet it again soon.",
+       "say": "Then we print the answer's text, and the type of the answer.",
+       "beats": [
+        [
+         "print",
+         {
+          "set": {
+           "c": {
+            "n": 5,
+            "hl": [
+             3,
+             4
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Same answer as before.",
        "beats": [
         [
          "Same answer",
@@ -913,7 +960,12 @@
           },
           "d": 20
          }
-        ],
+        ]
+       ]
+      },
+      {
+       "say": "And the type is AI message. The answer is not plain text. It is a small package, with the words plus some extra details. Dot text takes out just the words.",
+       "beats": [
         [
          "AI message",
          {
@@ -943,7 +995,7 @@
       {
        "id": "f1",
        "k": "card",
-       "x": 420,
+       "x": 600,
        "y": 540,
        "kicker": "build",
        "t": "LangChain",
@@ -953,85 +1005,37 @@
        ],
        "c": "teal",
        "i": "i:blocks",
-       "w": 470,
+       "w": 520,
        "s": 1.15,
        "n": 0
       },
       {
        "id": "f2",
        "k": "card",
-       "x": 960,
+       "x": 1320,
        "y": 540,
-       "kicker": "control",
-       "t": "LangGraph",
+       "kicker": "later, chapter 12",
+       "t": "LangGraph · LangSmith",
        "items": [
-        "your own step by step flow",
-        "runs under every agent"
+        "run your own steps",
+        "watch every step"
        ],
        "c": "purple",
        "i": "i:workflow",
-       "w": 470,
-       "s": 1.15,
-       "n": 0
-      },
-      {
-       "id": "f3",
-       "k": "card",
-       "x": 1500,
-       "y": 540,
-       "kicker": "watch",
-       "t": "LangSmith",
-       "items": [
-        "see every step",
-        "time and cost"
-       ],
-       "c": "orange",
-       "i": "i:eye",
-       "w": 470,
+       "w": 520,
        "s": 1.15,
        "n": 0
       }
      ],
      "lines": [
       {
-       "say": "You will hear three names. They are one family.",
+       "say": "You will also hear two more names: LangGraph and LangSmith. They belong to the same family.",
        "beats": [
         [
-         "three names",
+         "two more names",
          {
           "show": [
-           "h"
-          ]
-         }
-        ]
-       ]
-      },
-      {
-       "say": "LangChain is where you start. Models, prompts, tools, and agents, in a few lines.",
-       "beats": [
-        [
-         "LangChain is",
-         {
-          "show": [
-           "f1"
-          ],
-          "set": {
-           "f1": {
-            "n": 2
-           }
-          },
-          "d": 20
-         }
-        ]
-       ]
-      },
-      {
-       "say": "LangGraph is the engine underneath. You use it when you want to draw your own flow, step by step.",
-       "beats": [
-        [
-         "LangGraph",
-         {
-          "show": [
+           "h",
            "f2"
           ],
           "set": {
@@ -1045,35 +1049,20 @@
        ]
       },
       {
-       "say": "And LangSmith is a website where you can watch what your app did, step by step, with time and cost.",
+       "say": "We spend almost all of this course in LangChain, and visit the other two in chapter twelve.",
        "beats": [
         [
-         "LangSmith",
+         "almost all",
          {
           "show": [
-           "f3"
+           "f1"
           ],
           "set": {
-           "f3": {
+           "f1": {
             "n": 2
            }
           },
           "d": 20
-         }
-        ]
-       ]
-      },
-      {
-       "say": "In this course, we spend most of our time in LangChain. We visit the other two in chapter twelve.",
-       "beats": [
-        [
-         "most of our time",
-         {
-          "set": {
-           "f1": {
-            "s": 1.08
-           }
-          }
          }
         ]
        ]
@@ -1088,7 +1077,7 @@
        "k": "word",
        "x": 960,
        "y": 120,
-       "t": "Careful with ==old tutorials==",
+       "t": "Common mistake: ==old tutorials==",
        "size": 62
       },
       {

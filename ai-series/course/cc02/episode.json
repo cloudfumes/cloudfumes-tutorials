@@ -38,7 +38,7 @@
        "x": 560,
        "y": 700,
        "kicker": "1",
-       "t": "Python 3.10+",
+       "t": "Python 3.11+",
        "items": [
         "you know basic Python"
        ],
@@ -72,7 +72,7 @@
        "kicker": "3",
        "t": "An API key",
        "items": [
-        "your password for the model"
+        "your pass to the model"
        ],
        "c": "orange",
        "i": "i:key-round",
@@ -97,7 +97,7 @@
        ]
       },
       {
-       "say": "You need three things. Python, version three point ten or newer.",
+       "say": "You need three things. Python, version three point eleven or newer.",
        "beats": [
         [
          "Python",
@@ -170,18 +170,14 @@
        "id": "c",
        "k": "term",
        "x": 960,
-       "y": 430,
-       "w": 1500,
-       "size": 32,
+       "y": 400,
+       "w": 1300,
+       "size": 34,
        "t": "terminal",
        "lines": [
         [
          "cmd",
          "pip install langchain langchain-anthropic"
-        ],
-        [
-         "ok",
-         "Successfully installed langchain-1.7.0 langchain-anthropic-1.9.1 ..."
         ]
        ],
        "n": 0,
@@ -191,7 +187,7 @@
        "id": "p1",
        "k": "card",
        "x": 640,
-       "y": 780,
+       "y": 720,
        "kicker": "the core",
        "t": "langchain",
        "items": [
@@ -207,7 +203,7 @@
        "id": "p2",
        "k": "card",
        "x": 1280,
-       "y": 780,
+       "y": 720,
        "kicker": "one per company",
        "t": "langchain-anthropic",
        "items": [
@@ -253,9 +249,6 @@
           "set": {
            "p1": {
             "n": 1
-           },
-           "c": {
-            "n": 2
            }
           },
           "d": 10
@@ -307,7 +300,7 @@
        "k": "word",
        "x": 960,
        "y": 120,
-       "t": "The ==API key== is a password",
+       "t": "The ==API key== is your pass",
        "size": 62
       },
       {
@@ -315,9 +308,9 @@
        "k": "tile",
        "i": "i:key-round",
        "x": 420,
-       "y": 470,
+       "y": 430,
        "c": "orange",
-       "size": 180,
+       "size": 170,
        "t": "API key"
       },
       {
@@ -325,9 +318,9 @@
        "k": "tile",
        "i": "i:shield-check",
        "x": 960,
-       "y": 470,
+       "y": 430,
        "c": "teal",
-       "size": 180,
+       "size": 170,
        "t": "environment variable"
       },
       {
@@ -335,23 +328,27 @@
        "k": "tile",
        "i": "i:file-x",
        "x": 1500,
-       "y": 470,
+       "y": 430,
        "c": "red",
-       "size": 180,
+       "size": 170,
        "t": "not in your code"
       },
       {
        "id": "c",
        "k": "term",
        "x": 960,
-       "y": 820,
-       "w": 1300,
-       "size": 32,
+       "y": 790,
+       "w": 1600,
+       "size": 30,
        "t": "terminal",
        "lines": [
         [
          "cmd",
-         "export ANTHROPIC_API_KEY=\"your key here\""
+         "export ANTHROPIC_API_KEY=\"your key here\"      # Mac or Linux"
+        ],
+        [
+         "cmd",
+         "setx ANTHROPIC_API_KEY \"your key here\"        # Windows, then open a new terminal"
         ]
        ],
        "n": 0,
@@ -360,13 +357,25 @@
      ],
      "lines": [
       {
-       "say": "The model company needs to know who is calling, and who pays. That is the API key. Think of it as a password.",
+       "say": "First, what is an API? It is the door a company opens so that programs, not people, can use its service.",
        "beats": [
         [
-         "password",
+         "what is an API",
          {
           "show": [
-           "h",
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The API key is your pass through that door. It tells the company who is calling, and who pays.",
+       "beats": [
+        [
+         "your pass",
+         {
+          "show": [
            "k"
           ]
          }
@@ -374,10 +383,10 @@
        ]
       },
       {
-       "say": "You get it from the company's website, in your account.",
+       "say": "You get it from the company's website, in your account. Treat it like a password.",
        "beats": [
         [
-         "account",
+         "like a password",
          {
           "set": {
            "k": {
@@ -395,7 +404,19 @@
          "environment variable",
          {
           "show": [
-           "v",
+           "v"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "On Mac or Linux, you type export.",
+       "beats": [
+        [
+         "export",
+         {
+          "show": [
            "c"
           ],
           "set": {
@@ -403,7 +424,23 @@
             "n": 1
            }
           },
-          "d": 30
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "On Windows, you type set x, and then open a new terminal.",
+       "beats": [
+        [
+         "Windows",
+         {
+          "set": {
+           "c": {
+            "n": 2
+           }
+          },
+          "d": 20
          }
         ]
        ]
@@ -422,7 +459,7 @@
        ]
       },
       {
-       "say": "LangChain finds the key by itself, by its name. You don't write it anywhere else.",
+       "say": "LangChain finds the key by itself, by its name. You do not write it anywhere else.",
        "beats": [
         [
          "by its name",
@@ -519,7 +556,7 @@
      ],
      "lines": [
       {
-       "say": "Now the first program. Line by line.",
+       "say": "Now your first program, line by line.",
        "beats": [
         [
          "Line by line",
@@ -553,7 +590,7 @@
        ]
       },
       {
-       "say": "Then we make a model. This line does not call the AI yet. It just gets the model ready.",
+       "say": "Then we make a model. This line does not call the AI yet. It just sets the model up.",
        "beats": [
         [
          "make a model",
@@ -573,10 +610,10 @@
        ]
       },
       {
-       "say": "Invoke is the call. Our question goes to Claude, and we wait for the answer.",
+       "say": "This is the important line. Invoke is the call. Our question goes to Claude, and we wait for the answer.",
        "beats": [
         [
-         "Invoke",
+         "important line",
          {
           "set": {
            "c": {
@@ -649,14 +686,14 @@
        "id": "c",
        "k": "term",
        "x": 960,
-       "y": 340,
+       "y": 330,
        "w": 1500,
        "size": 32,
        "t": "first.py",
        "lines": [
         [
-         "out",
-         "model = init_chat_model(\"anthropic:claude-haiku-5-5\")"
+         "dim",
+         "# model = init_chat_model(\"anthropic:claude-haiku-5-5\")"
         ],
         [
          "key",
@@ -670,7 +707,7 @@
        "id": "o",
        "k": "term",
        "x": 960,
-       "y": 640,
+       "y": 630,
        "w": 1500,
        "size": 28,
        "t": "real output · Claude Sonnet 5.5",
@@ -686,10 +723,6 @@
         [
          "out",
          "likely to come next."
-        ],
-        [
-         "dim",
-         "tokens: 22 in, 44 out"
         ]
        ],
        "n": 0,
@@ -699,7 +732,7 @@
        "id": "s",
        "k": "say",
        "x": 960,
-       "y": 930,
+       "y": 900,
        "t": "Haiku: small and quick.  Sonnet: bigger and smarter.",
        "w": 1200,
        "size": 34
@@ -752,7 +785,7 @@
           ],
           "set": {
            "o": {
-            "n": 4
+            "n": 3
            }
           },
           "d": 30
@@ -800,6 +833,10 @@
          "python first.py"
         ],
         [
+         "dim",
+         "model created: ChatAnthropic"
+        ],
+        [
          "err",
          "TypeError: Anthropic authentication failed: no API key or"
         ],
@@ -836,7 +873,7 @@
      ],
      "lines": [
       {
-       "say": "The most common first error. Authentication failed: no API key was provided.",
+       "say": "The most common first error. Authentication failed: no API key was provided. Notice it appears when you invoke, not when you make the model.",
        "beats": [
         [
          "Authentication failed",
@@ -848,7 +885,11 @@
           ],
           "set": {
            "o": {
-            "n": 4
+            "n": 5,
+            "hl": [
+             1,
+             1
+            ]
            }
           },
           "d": 30
@@ -857,10 +898,10 @@
        ]
       },
       {
-       "say": "It almost always means the environment variable is set in a different terminal window, or has a typo in its name. Set it in the same terminal, and run again.",
+       "say": "Usually the key was set in a different terminal window. Or its name has a typo. Set it in the same terminal and run again. Or on Windows, after set x, open a new terminal.",
        "beats": [
         [
-         "same terminal",
+         "different terminal",
          {
           "show": [
            "s"

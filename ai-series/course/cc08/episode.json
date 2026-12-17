@@ -100,7 +100,7 @@
        "y": 400,
        "c": "teal",
        "size": 150,
-       "t": "use a tool"
+       "t": "ask for a tool"
       },
       {
        "id": "t3",
@@ -161,10 +161,10 @@
      ],
      "lines": [
       {
-       "say": "Think of a good assistant at a counter. A customer asks something.",
+       "say": "Remember our shop assistant? They still only ask. But now a helper stands next to them, and makes every call they ask for, as many as they need. That helper is the agent.",
        "beats": [
         [
-         "good assistant",
+         "shop assistant",
          {
           "show": [
            "h"
@@ -174,10 +174,10 @@
        ]
       },
       {
-       "say": "They think. Do I need to look something up?",
+       "say": "A customer asks something. The assistant thinks. Do I need to look something up?",
        "beats": [
         [
-         "They think",
+         "assistant thinks",
          {
           "show": [
            "t1"
@@ -187,10 +187,10 @@
        ]
       },
       {
-       "say": "They use a tool. Check the stock.",
+       "say": "They ask for a tool, and the helper makes the call. Check the stock.",
        "beats": [
         [
-         "use a tool",
+         "ask for a tool",
          {
           "show": [
            "t2",
@@ -228,7 +228,7 @@
        ]
       },
       {
-       "say": "When they have everything, they answer. That loop is an agent.",
+       "say": "When they have everything, they answer. The helper running that loop for you is the agent.",
        "beats": [
         [
          "they answer",
@@ -298,10 +298,10 @@
      ],
      "lines": [
       {
-       "say": "In LangChain, the loop is one function. Create agent.",
+       "say": "In LangChain, the whole loop is one function. This is the important line. Create agent.",
        "beats": [
         [
-         "Create agent",
+         "important line",
          {
           "show": [
            "h",
@@ -309,10 +309,10 @@
           ],
           "set": {
            "c": {
-            "n": 1,
+            "n": 3,
             "hl": [
-             0,
-             0
+             2,
+             2
             ]
            }
           },
@@ -329,14 +329,12 @@
          {
           "set": {
            "c": {
-            "n": 3,
             "hl": [
              2,
              2
             ]
            }
-          },
-          "d": 10
+          }
          }
         ]
        ]
@@ -382,10 +380,10 @@
        ]
       },
       {
-       "say": "Then we invoke it with a list of messages. Here, one message from the user.",
+       "say": "Then we invoke it. An agent takes a dictionary with one label: messages. Inside is our list.",
        "beats": [
         [
-         "list of messages",
+         "invoke it",
          {
           "set": {
            "c": {
@@ -397,6 +395,24 @@
            }
           },
           "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Each message is written as a small dictionary. Role user means a human message, and content is the text. It is the same human message from chapter four, written another way.",
+       "beats": [
+        [
+         "Role user",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             6,
+             6
+            ]
+           }
+          }
          }
         ]
        ]
@@ -421,7 +437,7 @@
        "y": 470,
        "w": 1500,
        "size": 32,
-       "t": "real output",
+       "t": "real output · every message in out[\"messages\"], printed short",
        "lines": [
         [
          "out",
@@ -455,7 +471,7 @@
      ],
      "lines": [
       {
-       "say": "Here is everything that happened inside that one call.",
+       "say": "Here is everything that happened inside that one call. And good news: we restocked, so now there is paneer.",
        "beats": [
         [
          "inside that one call",
@@ -657,10 +673,10 @@
        ]
       },
       {
-       "say": "And did the maths. Three times a hundred and twenty is three hundred and sixty rupees. We never told it to multiply. It worked that out.",
+       "say": "And answered. Three packs cost three hundred and sixty rupees. Correct here. But for real money, do the maths in code, like in chapter six. We do that in the project.",
        "beats": [
         [
-         "did the maths",
+         "And answered",
          {
           "show": [
            "real"
@@ -703,7 +719,7 @@
         ],
         [
          "out",
-         "    print(step)"
+         "    print(step)            # shortened below"
         ]
        ],
        "n": 0,
@@ -728,7 +744,7 @@
         ],
         [
          "ok",
-         "step 'model': Curd costs 60 rupees per unit."
+         "step 'model': Curd costs ₹60 per unit."
         ]
        ],
        "n": 0,
@@ -737,10 +753,10 @@
      ],
      "lines": [
       {
-       "say": "Remember stream from chapter three? Agents can stream too. But now you see each step, not each word.",
+       "say": "Remember stream from chapter three? Agents can stream too. Here, question is a variable that holds the same messages dictionary as before.",
        "beats": [
         [
-         "each step",
+         "Agents can stream",
          {
           "show": [
            "h",
@@ -748,10 +764,30 @@
           ],
           "set": {
            "c": {
-            "n": 2
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
            }
           },
           "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Stream mode updates means: give me one piece after each step, not each word. We print a short version of each step.",
+       "beats": [
+        [
+         "Stream mode updates",
+         {
+          "set": {
+           "c": {
+            "n": 2
+           }
+          },
+          "d": 10
          }
         ]
        ]
@@ -875,7 +911,7 @@
      ],
      "lines": [
       {
-       "say": "Agents are great. But they are not free. Our two tool question used about thirteen hundred tokens.",
+       "say": "Agents are useful. But they are not free. Our two tool question used about thirteen hundred tokens.",
        "beats": [
         [
          "not free",
@@ -895,7 +931,7 @@
        ]
       },
       {
-       "say": "A plain call used sixty two. The loop calls the model more than once, and sends the tool list every time.",
+       "say": "A plain one sentence call used sixty two. The loop calls the model more than once, and sends the tool list every time.",
        "beats": [
         [
          "sixty two",
@@ -967,7 +1003,7 @@
        "k": "say",
        "x": 960,
        "y": 520,
-       "t": "create_agent runs the loop of think, use a tool, read, and answer; use it when the model must choose the steps.",
+       "t": "Create agent runs the loop for you: the model thinks and asks, the agent runs the tool, and the model reads the result and answers. Use it when the model must choose the steps.",
        "w": 1300,
        "size": 44
       },
@@ -982,7 +1018,7 @@
      ],
      "lines": [
       {
-       "say": "Quick recap. create_agent runs the loop of think, use a tool, read, and answer; use it when the model must choose the steps.",
+       "say": "Quick recap. Create agent runs the loop for you: the model thinks and asks, the agent runs the tool, and the model reads the result and answers. Use it when the model must choose the steps.",
        "beats": [
         [
          "Quick recap",

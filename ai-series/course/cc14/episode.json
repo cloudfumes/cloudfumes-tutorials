@@ -168,7 +168,7 @@
        "x": 960,
        "y": 480,
        "w": 1500,
-       "size": 32,
+       "size": 31,
        "t": "the path",
        "lines": [
         [
@@ -193,11 +193,15 @@
         ],
         [
          "ok",
-         "safety     middleware: a human says yes"
+         "safety     middleware: a human says yes; rules in code"
         ],
         [
          "ok",
          "knowledge  RAG from your own documents"
+        ],
+        [
+         "ok",
+         "grow into  LangGraph and LangSmith"
         ]
        ],
        "n": 0,
@@ -226,14 +230,14 @@
        ]
       },
       {
-       "say": "Clean data. Tools, agents, and memory. Guardrails. And answers from your own documents.",
+       "say": "Clean data. Tools, agents, and memory. Guardrails, with the rules in code. Answers from your own documents. And two more names to grow into.",
        "beats": [
         [
          "Clean data",
          {
           "set": {
            "o": {
-            "n": 7
+            "n": 8
            }
           },
           "d": 60

@@ -30,14 +30,14 @@
        "x": 960,
        "y": 450,
        "t": "Chat models ==up close==",
-       "size": 110
+       "size": 100
       },
       {
        "id": "g",
        "k": "word",
        "x": 960,
        "y": 620,
-       "t": "settings · answers that vary · three ways to call",
+       "t": "settings, answers that vary, three ways to call",
        "size": 46
       }
      ],
@@ -57,10 +57,10 @@
        ]
       },
       {
-       "say": "We look at the settings, why answers change, and three ways to call a model.",
+       "say": "We look at settings, why answers change, and three ways to call a model.",
        "beats": [
         [
-         "settings",
+         "We look",
          {
           "show": [
            "g"
@@ -86,7 +86,7 @@
        "id": "c",
        "k": "term",
        "x": 960,
-       "y": 330,
+       "y": 300,
        "w": 1600,
        "size": 32,
        "t": "settings.py",
@@ -107,7 +107,7 @@
        "id": "s1",
        "k": "card",
        "x": 420,
-       "y": 700,
+       "y": 620,
        "kicker": "how long",
        "t": "max_tokens",
        "items": [
@@ -123,7 +123,7 @@
        "id": "s2",
        "k": "card",
        "x": 960,
-       "y": 700,
+       "y": 620,
        "kicker": "how patient",
        "t": "timeout",
        "items": [
@@ -139,7 +139,7 @@
        "id": "s3",
        "k": "card",
        "x": 1500,
-       "y": 700,
+       "y": 620,
        "kicker": "try again",
        "t": "max_retries",
        "items": [
@@ -150,6 +150,27 @@
        "w": 440,
        "s": 1.15,
        "n": 0
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 900,
+       "w": 1600,
+       "size": 26,
+       "t": "real output · class and settings, printed short",
+       "lines": [
+        [
+         "out",
+         "class: ChatAnthropic"
+        ],
+        [
+         "out",
+         "model: claude-haiku-5-5 | max_tokens: 300 | timeout: 30.0 | max_retries: 2"
+        ]
+       ],
+       "n": 0,
+       "hl": []
       }
      ],
      "lines": [
@@ -174,7 +195,7 @@
        ]
       },
       {
-       "say": "Max tokens. The longest answer you allow. We come back to tokens in the next chapter. For now, think of a token as a piece of a word.",
+       "say": "Max tokens. The longest answer you allow. We look at tokens properly in the next chapter. For now, a token is a piece of a word.",
        "beats": [
         [
          "Max tokens",
@@ -229,6 +250,25 @@
          }
         ]
        ]
+      },
+      {
+       "say": "When we look inside the model, we see LangChain picked the right Claude piece for us, called Chat Anthropic, with our three settings.",
+       "beats": [
+        [
+         "look inside the model",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
       }
      ]
     },
@@ -249,7 +289,7 @@
        "x": 960,
        "y": 330,
        "w": 1600,
-       "size": 30,
+       "size": 29,
        "t": "short.py",
        "lines": [
         [
@@ -262,7 +302,11 @@
         ],
         [
          "out",
-         "print(answer.response_metadata[\"stop_reason\"])"
+         "print(answer.text)"
+        ],
+        [
+         "out",
+         "print(\"stop_reason:\", answer.response_metadata[\"stop_reason\"])"
         ]
        ],
        "n": 0,
@@ -272,7 +316,7 @@
        "id": "o",
        "k": "term",
        "x": 960,
-       "y": 700,
+       "y": 720,
        "w": 1600,
        "size": 32,
        "t": "real output",
@@ -283,7 +327,7 @@
         ],
         [
          "warn",
-         "stop_reason: max_tokens | output tokens: 12"
+         "stop_reason: max_tokens"
         ]
        ],
        "n": 0,
@@ -332,10 +376,10 @@
          {
           "set": {
            "c": {
-            "n": 2,
+            "n": 3,
             "hl": [
              1,
-             1
+             2
             ]
            }
           },
@@ -365,19 +409,32 @@
        ]
       },
       {
-       "say": "The model tells you why. Stop reason: max tokens. It ran out of room.",
+       "say": "So we print the stop reason. It lives in response metadata. That is extra information that comes with the answer, like a receipt.",
        "beats": [
         [
-         "Stop reason",
+         "stop reason",
          {
           "set": {
            "c": {
-            "n": 3,
+            "n": 4,
             "hl": [
-             2,
-             2
+             3,
+             3
             ]
-           },
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Response metadata is a dictionary. A Python collection of labels and values. The square brackets read one label: stop reason.",
+       "beats": [
+        [
+         "dictionary",
+         {
+          "set": {
            "o": {
             "n": 2
            }
@@ -388,10 +445,10 @@
        ]
       },
       {
-       "say": "So if your answers look cut short, check the stop reason first.",
+       "say": "Here it says max tokens. The model ran out of room. So if your answers look cut short, check the stop reason first.",
        "beats": [
         [
-         "check the stop reason",
+         "ran out of room",
          {
           "set": {
            "o": {
@@ -422,7 +479,7 @@
        "id": "o",
        "k": "term",
        "x": 960,
-       "y": 450,
+       "y": 420,
        "w": 1500,
        "size": 34,
        "t": "real output · 'Give me one name for a small dairy shop.'",
@@ -447,10 +504,27 @@
        "id": "s",
        "k": "say",
        "x": 960,
-       "y": 760,
+       "y": 700,
        "t": "A model picks each next word with a bit of chance.",
        "w": 1100,
        "size": 38
+      },
+      {
+       "id": "t",
+       "k": "term",
+       "x": 960,
+       "y": 900,
+       "w": 1500,
+       "size": 26,
+       "t": "real output · old setting",
+       "lines": [
+        [
+         "err",
+         "temperature=0  ->  400 `temperature` is deprecated for this model."
+        ]
+       ],
+       "n": 0,
+       "hl": []
       }
      ],
      "lines": [
@@ -518,113 +592,22 @@
          }
         ]
        ]
-      }
-     ]
-    },
-    {
-     "type": "xmotion",
-     "els": [
-      {
-       "id": "h",
-       "k": "word",
-       "x": 960,
-       "y": 120,
-       "t": "Old setting: ==temperature==",
-       "size": 62
       },
       {
-       "id": "c",
-       "k": "term",
-       "x": 960,
-       "y": 330,
-       "w": 1600,
-       "size": 30,
-       "t": "old.py",
-       "lines": [
-        [
-         "out",
-         "init_chat_model(\"anthropic:claude-haiku-5-5\", temperature=0).invoke(\"Hi\")"
-        ]
-       ],
-       "n": 0,
-       "hl": []
-      },
-      {
-       "id": "o",
-       "k": "term",
-       "x": 960,
-       "y": 560,
-       "w": 1600,
-       "size": 28,
-       "t": "real output",
-       "lines": [
-        [
-         "err",
-         "AnthropicInvalidRequestError: 400 `temperature` is deprecated for this model."
-        ]
-       ],
-       "n": 0,
-       "hl": []
-      },
-      {
-       "id": "s",
-       "k": "say",
-       "x": 960,
-       "y": 820,
-       "t": "Newer Claude models choose this themselves. Leave it out.",
-       "w": 1150,
-       "size": 38
-      }
-     ],
-     "lines": [
-      {
-       "say": "Old tutorials control that chance with a setting called temperature.",
+       "say": "Old tutorials control that chance with a setting called temperature. If we set it, the company sends back error four hundred: temperature is deprecated. That means this model no longer accepts it. So just remove temperature.",
        "beats": [
         [
          "temperature",
          {
           "show": [
-           "h",
-           "c"
+           "t"
           ],
           "set": {
-           "c": {
+           "t": {
             "n": 1
            }
           },
           "d": 10
-         }
-        ]
-       ]
-      },
-      {
-       "say": "Newer Claude models do not accept it. The model is created fine, but the moment we call it, the company's server refuses.",
-       "beats": [
-        [
-         "server refuses",
-         {
-          "show": [
-           "o"
-          ],
-          "set": {
-           "o": {
-            "n": 1
-           }
-          },
-          "d": 10
-         }
-        ]
-       ]
-      },
-      {
-       "say": "So if you see this error, just remove temperature from your code.",
-       "beats": [
-        [
-         "remove temperature",
-         {
-          "show": [
-           "s"
-          ]
          }
         ]
        ]
@@ -647,7 +630,7 @@
        "k": "card",
        "x": 420,
        "y": 470,
-       "kicker": "one",
+       "kicker": "one order",
        "t": "invoke",
        "items": [
         "one question, one answer",
@@ -664,10 +647,10 @@
        "k": "card",
        "x": 960,
        "y": 470,
-       "kicker": "many",
+       "kicker": "the whole table",
        "t": "batch",
        "items": [
-        "three questions together",
+        "several questions together",
         "Tokyo · Nairobi · Lima  (0.7 s)"
        ],
        "c": "teal",
@@ -681,11 +664,11 @@
        "k": "card",
        "x": 1500,
        "y": 470,
-       "kicker": "live",
+       "kicker": "dish by dish",
        "t": "stream",
        "items": [
-        "the answer in pieces",
-        "7 pieces, word by word"
+        "one answer, in pieces",
+        "word by word"
        ],
        "c": "purple",
        "i": "i:audio-waveform",
@@ -705,7 +688,7 @@
      ],
      "lines": [
       {
-       "say": "There are three ways to call a model. Think of a restaurant.",
+       "say": "So far: settings shape the answer, and the answer can vary. Now, three ways to send a question. Think of a restaurant.",
        "beats": [
         [
          "restaurant",
@@ -748,7 +731,7 @@
        ]
       },
       {
-       "say": "Batch is a table ordering together. Three questions, sent at the same time.",
+       "say": "Batch is the whole table ordering at once. Several questions, sent together.",
        "beats": [
         [
          "Batch",
@@ -767,26 +750,7 @@
        ]
       },
       {
-       "say": "Three answers came back in under a second, because they ran side by side.",
-       "beats": [
-        [
-         "side by side",
-         {
-          "show": [
-           "real"
-          ],
-          "set": {
-           "b": {
-            "n": 2
-           }
-          },
-          "d": 10
-         }
-        ]
-       ]
-      },
-      {
-       "say": "And stream is the kitchen sending each dish as soon as it is ready. The answer arrives in small pieces.",
+       "say": "And stream is one meal served dish by dish, as each is ready, instead of all at the end. One answer, arriving in pieces.",
        "beats": [
         [
          "stream",
@@ -805,14 +769,192 @@
        ]
       },
       {
-       "say": "That is why chat apps show the text typing out. People see something at once, instead of waiting.",
+       "say": "Let us see batch and stream in code.",
        "beats": [
         [
-         "typing out",
+         "in code",
+         {
+          "show": [
+           "real"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "==batch==: a list in, a list out",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 330,
+       "w": 1650,
+       "size": 29,
+       "t": "batch.py",
+       "lines": [
+        [
+         "out",
+         "questions = [\"Capital of Japan? One word.\", \"Capital of Kenya? One word.\","
+        ],
+        [
+         "out",
+         "             \"Capital of Peru? One word.\"]"
+        ],
+        [
+         "out",
+         "answers = model.batch(questions)"
+        ],
+        [
+         "out",
+         "for q, a in zip(questions, answers):"
+        ],
+        [
+         "out",
+         "    print(q, \"->\", a.text)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 730,
+       "w": 1650,
+       "size": 29,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "Capital of Japan? One word. -> Tokyo"
+        ],
+        [
+         "out",
+         "Capital of Kenya? One word. -> Nairobi"
+        ],
+        [
+         "out",
+         "Capital of Peru? One word. -> Lima"
+        ],
+        [
+         "dim",
+         "three answers in 0.7s"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Batch takes a list of questions.",
+       "beats": [
+        [
+         "list of questions",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             0,
+             1
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And gives back a list of answers, in the same order.",
+       "beats": [
+        [
+         "list of answers",
          {
           "set": {
-           "s": {
-            "n": 2
+           "c": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We loop over both lists together, and print each pair.",
+       "beats": [
+        [
+         "loop",
+         {
+          "set": {
+           "c": {
+            "n": 5,
+            "hl": [
+             3,
+             4
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Tokyo. Nairobi. Lima. All three came back in under a second, because they ran side by side.",
+       "beats": [
+        [
+         "Tokyo",
+         {
+          "show": [
+           "o",
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ],
+        [
+         "side by side",
+         {
+          "set": {
+           "o": {
+            "n": 4
            }
           },
           "d": 10
@@ -830,7 +972,7 @@
        "k": "word",
        "x": 960,
        "y": 120,
-       "t": "Stream: ==see it arrive==",
+       "t": "==stream==: see it arrive",
        "size": 62
       },
       {
@@ -839,7 +981,7 @@
        "x": 960,
        "y": 320,
        "w": 1700,
-       "size": 30,
+       "size": 29,
        "t": "stream.py",
        "lines": [
         [
@@ -848,7 +990,7 @@
         ],
         [
          "out",
-         "    print(piece.text, end=\"\")"
+         "    print(repr(piece.text))"
         ]
        ],
        "n": 0,
@@ -858,7 +1000,7 @@
        "id": "o",
        "k": "term",
        "x": 960,
-       "y": 640,
+       "y": 620,
        "w": 1700,
        "size": 30,
        "t": "real output · the first pieces",
@@ -882,11 +1024,20 @@
        ],
        "n": 0,
        "hl": []
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 900,
+       "t": "Chat apps print the pieces side by side, so the text types out.",
+       "w": 1300,
+       "size": 34
       }
      ],
      "lines": [
       {
-       "say": "Here is stream in code. A for loop.",
+       "say": "Stream is a for loop.",
        "beats": [
         [
          "for loop",
@@ -910,7 +1061,7 @@
        ]
       },
       {
-       "say": "Each time round the loop, we get the next piece, and print it straight away.",
+       "say": "Each time round the loop, we get the next piece. Here we print each piece in quotes, on its own line, so you can see where the cuts are.",
        "beats": [
         [
          "next piece",
@@ -930,10 +1081,10 @@
        ]
       },
       {
-       "say": "And these are the real pieces. Welcome to. Our family. Not always whole words. Your program just adds them together.",
+       "say": "Welcome to. Our family. Not always whole words.",
        "beats": [
         [
-         "real pieces",
+         "Welcome to",
          {
           "show": [
            "o"
@@ -958,6 +1109,19 @@
          }
         ]
        ]
+      },
+      {
+       "say": "A chat app prints the pieces one after another, so the answer seems to type out. People see something at once, instead of waiting.",
+       "beats": [
+        [
+         "type out",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
       }
      ]
     },
@@ -978,7 +1142,7 @@
        "k": "say",
        "x": 960,
        "y": 520,
-       "t": "Settings control length, waiting and retries; answers vary; and you can invoke, batch or stream.",
+       "t": "Settings control length, waiting and retries. Answers vary. And you can invoke, batch or stream.",
        "w": 1300,
        "size": 44
       },
@@ -993,7 +1157,7 @@
      ],
      "lines": [
       {
-       "say": "Quick recap. Settings control length, waiting and retries; answers vary; and you can invoke, batch or stream.",
+       "say": "Quick recap. Settings control length, waiting and retries. Answers vary. And you can invoke, batch or stream.",
        "beats": [
         [
          "Quick recap",

@@ -37,7 +37,7 @@
        "k": "word",
        "x": 960,
        "y": 620,
-       "t": "draw your own flow, and watch every step",
+       "t": "draw your own steps, and watch every step",
        "size": 46
       }
      ],
@@ -57,10 +57,10 @@
        ]
       },
       {
-       "say": "Two tools you will grow into. We look at each one for a few minutes.",
+       "say": "Two more members of the LangChain family that you will grow into. We spend about a minute on each.",
        "beats": [
         [
-         "Two tools",
+         "Two more",
          {
           "show": [
            "g"
@@ -79,7 +79,7 @@
        "k": "word",
        "x": 960,
        "y": 120,
-       "t": "LangGraph: ==you draw the flow==",
+       "t": "LangGraph: ==you draw the steps==",
        "size": 62
       },
       {
@@ -193,10 +193,10 @@
        ]
       },
       {
-       "say": "You draw a flow, like a map. A start.",
+       "say": "You draw the steps as a flowchart, boxes joined by arrows. A start.",
        "beats": [
         [
-         "A start",
+         "flowchart",
          {
           "show": [
            "st"
@@ -272,16 +272,16 @@
        "k": "word",
        "x": 960,
        "y": 120,
-       "t": "The same flow ==in code==",
+       "t": "The same flowchart ==in code==",
        "size": 62
       },
       {
        "id": "c",
        "k": "term",
        "x": 960,
-       "y": 400,
-       "w": 1500,
-       "size": 28,
+       "y": 430,
+       "w": 1600,
+       "size": 27,
        "t": "flow.py",
        "lines": [
         [
@@ -305,33 +305,224 @@
          "g.add_edge(START, \"sort\")"
         ],
         [
-         "out",
+         "key",
          "g.add_conditional_edges(\"sort\", lambda s: s[\"kind\"],"
         ],
         [
-         "out",
+         "key",
          "    {\"order\": \"take_order\", \"complaint\": \"handle_complaint\"})"
         ],
         [
          "out",
+         "g.add_edge(\"take_order\", END); g.add_edge(\"handle_complaint\", END)"
+        ],
+        [
+         "out",
          "app = g.compile()"
+        ],
+        [
+         "out",
+         "out = app.invoke({\"message\": \"The milk this morning was sour again.\"})   # prints path and reply"
         ]
        ],
        "n": 0,
        "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "We start a graph, and tell it what to carry from step to step. That is the state, a class defined just above. A small dictionary that every step can read and add to. Here: the message, its kind, and the reply.",
+       "beats": [
+        [
+         "start a graph",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Add node: each box is called a node. Sort, take order, and handle complaint. Each is a normal Python function. Sort asks the model whether the message is an order or a complaint, and writes the kind into the state.",
+       "beats": [
+        [
+         "Add node",
+         {
+          "set": {
+           "c": {
+            "n": 4,
+            "hl": [
+             1,
+             3
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The arrows are called edges. Start goes to sort. Start is the built in starting point.",
+       "beats": [
+        [
+         "arrows",
+         {
+          "set": {
+           "c": {
+            "n": 5,
+            "hl": [
+             4,
+             4
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "This is the important line. A conditional edge: an arrow that picks the path.",
+       "beats": [
+        [
+         "important line",
+         {
+          "set": {
+           "c": {
+            "n": 6,
+            "hl": [
+             5,
+             5
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Lambda is a tiny one line function. This one reads the kind from the state. If it says order, go to take order. If it says complaint, go to handle complaint.",
+       "beats": [
+        [
+         "Lambda",
+         {
+          "set": {
+           "c": {
+            "n": 7,
+            "hl": [
+             5,
+             6
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Both steps then go to the end.",
+       "beats": [
+        [
+         "go to the end",
+         {
+          "set": {
+           "c": {
+            "n": 8,
+            "hl": [
+             7,
+             7
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Compile checks the drawing, and turns it into something you can invoke. Then we run it.",
+       "beats": [
+        [
+         "Compile",
+         {
+          "set": {
+           "c": {
+            "n": 10,
+            "hl": [
+             8,
+             9
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Two messages, ==two paths==",
+       "size": 62
       },
       {
        "id": "o",
        "k": "term",
        "x": 960,
-       "y": 860,
-       "w": 1500,
-       "size": 28,
+       "y": 480,
+       "w": 1600,
+       "size": 29,
        "t": "real output",
        "lines": [
         [
          "out",
-         "The milk this morning was sour again.  ->  path: sort -> handle_complaint"
+         "Please send 1 kg curd tomorrow."
+        ],
+        [
+         "ok",
+         "  path: sort -> take_order"
+        ],
+        [
+         "ok",
+         "  reply: Order noted. It will arrive tomorrow morning."
+        ],
+        [
+         "out",
+         "The milk this morning was sour again."
+        ],
+        [
+         "warn",
+         "  path: sort -> handle_complaint"
+        ],
+        [
+         "ok",
+         "  reply: I'm so sorry the milk was sour again this morning, and I'll personally"
+        ],
+        [
+         "ok",
+         "         call you back today to make this right."
         ]
        ],
        "n": 0,
@@ -349,85 +540,56 @@
      ],
      "lines": [
       {
-       "say": "In code, each step is a node. A normal Python function.",
+       "say": "An order for curd went to take order.",
        "beats": [
         [
-         "each step is a node",
+         "order for curd",
          {
           "show": [
            "h",
-           "c"
+           "o"
           ],
           "set": {
-           "c": {
-            "n": 4,
-            "hl": [
-             1,
-             3
-            ]
+           "o": {
+            "n": 3
            }
           },
-          "d": 20
+          "d": 30
          }
         ]
        ]
       },
       {
-       "say": "Edges connect them. And a conditional edge picks the path, based on what the sort step decided.",
+       "say": "A complaint about sour milk went down the complaint path, and got a kind reply.",
        "beats": [
         [
-         "conditional edge",
-         {
-          "set": {
-           "c": {
-            "n": 7,
-            "hl": [
-             4,
-             6
-            ]
-           }
-          },
-          "d": 20
-         }
-        ]
-       ]
-      },
-      {
-       "say": "Compile, and it runs. A complaint went down the complaint path. You decide the steps, and the model only helps inside them.",
-       "beats": [
-        [
-         "Compile",
+         "complaint about",
          {
           "show": [
-           "o",
            "real"
           ],
           "set": {
-           "c": {
-            "n": 8,
-            "hl": [
-             7,
-             7
-            ]
-           },
            "o": {
-            "n": 1
+            "n": 7
            }
           },
-          "d": 10
+          "d": 40
          }
         ]
        ]
       },
       {
-       "say": "And remember, create agent is built on LangGraph too. You have been using it all along.",
+       "say": "You decide the steps, and the model only helps inside them. A common mistake is forgetting the edges to the end, or invoking before you compile. And create agent is built on LangGraph too. You have been using it all along.",
        "beats": [
         [
-         "built on LangGraph",
+         "You decide",
          {
           "set": {
-           "c": {
-            "hl": []
+           "o": {
+            "hl": [
+             4,
+             4
+            ]
            }
           }
          }
@@ -451,8 +613,8 @@
        "id": "r",
        "k": "card",
        "x": 960,
-       "y": 520,
-       "kicker": "a trace",
+       "y": 450,
+       "kicker": "illustration of a trace",
        "t": "customer: 3 packs of paneer?",
        "items": [
         "model  ·  asks check_stock, get_price",
@@ -468,13 +630,25 @@
        "n": 0
       },
       {
-       "id": "s",
-       "k": "say",
+       "id": "e",
+       "k": "term",
        "x": 960,
-       "y": 900,
-       "t": "Turn it on with a free key in two environment variables.",
-       "w": 1100,
-       "size": 36
+       "y": 860,
+       "w": 1200,
+       "size": 28,
+       "t": "terminal",
+       "lines": [
+        [
+         "cmd",
+         "export LANGSMITH_TRACING=true"
+        ],
+        [
+         "cmd",
+         "export LANGSMITH_API_KEY=\"your key here\"      # Windows: setx"
+        ]
+       ],
+       "n": 0,
+       "hl": []
       }
      ],
      "lines": [
@@ -493,7 +667,7 @@
        ]
       },
       {
-       "say": "Here is the shape of a trace for our two tool question from chapter eight. The model asks for tools.",
+       "say": "Here is a drawing of what a trace shows, for our two tool question from chapter eight. The model asks for tools.",
        "beats": [
         [
          "The model asks",
@@ -544,24 +718,30 @@
        "say": "When an agent gives a strange answer, this is where you find out why. You turn it on with a free account and two environment variables. No code changes.",
        "beats": [
         [
-         "strange answer",
+         "two environment variables",
          {
           "show": [
-           "s"
-          ]
+           "e"
+          ],
+          "set": {
+           "e": {
+            "n": 2
+           }
+          },
+          "d": 20
          }
         ]
        ]
       },
       {
-       "say": "And one more name you may hear: MCP. It is a standard way to plug ready made tools into agents. It deserves its own video.",
+       "say": "One privacy note. Traces send your prompts and your customers' messages to LangSmith's servers. Think about that before you turn it on for real customers.",
        "beats": [
         [
-         "MCP",
+         "privacy note",
          {
           "set": {
-           "s": {
-            "s": 1.03
+           "r": {
+            "s": 1.02
            }
           }
          }
@@ -587,7 +767,7 @@
        "k": "say",
        "x": 960,
        "y": 520,
-       "t": "LangGraph lets you draw the steps yourself; LangSmith shows every step, with time and cost.",
+       "t": "LangGraph lets you draw the steps yourself. LangSmith shows every step, with time and cost.",
        "w": 1300,
        "size": 44
       },
@@ -602,7 +782,7 @@
      ],
      "lines": [
       {
-       "say": "Quick recap. LangGraph lets you draw the steps yourself; LangSmith shows every step, with time and cost.",
+       "say": "Quick recap. LangGraph lets you draw the steps yourself. LangSmith shows every step, with time and cost.",
        "beats": [
         [
          "Quick recap",

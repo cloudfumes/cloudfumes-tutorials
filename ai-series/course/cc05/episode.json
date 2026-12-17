@@ -193,7 +193,7 @@
        ]
       },
       {
-       "say": "And we got a message ready to send to customers.",
+       "say": "And we got a message ready to send. Good morning, friends! Our fresh A2 milk arrives every day at six.",
        "beats": [
         [
          "ready to send",
@@ -402,6 +402,10 @@
        "t": "template.py",
        "lines": [
         [
+         "dim",
+         "from langchain_core.prompts import ChatPromptTemplate"
+        ],
+        [
          "out",
          "prompt = ChatPromptTemplate.from_messages(["
         ],
@@ -415,6 +419,10 @@
         ],
         [
          "out",
+         "print(prompt.input_variables)"
+        ],
+        [
+         "out",
          "prompt.invoke({\"shop\": \"Sunrise Dairy\", \"news\": \"paneer is back in stock\"})"
         ]
        ],
@@ -425,14 +433,14 @@
        "id": "o",
        "k": "term",
        "x": 960,
-       "y": 720,
+       "y": 740,
        "w": 1700,
        "size": 28,
        "t": "real output",
        "lines": [
         [
          "dim",
-         "variables: ['news', 'shop']"
+         "['news', 'shop']"
         ],
         [
          "out",
@@ -449,7 +457,7 @@
      ],
      "lines": [
       {
-       "say": "Once a prompt works, you do not want to rewrite it every time. So you turn it into a template. Like a form with blanks.",
+       "say": "Once a brief works, you do not want to rewrite it every time. So you turn it into a template. The same brief, with blanks for the parts that change.",
        "beats": [
         [
          "template",
@@ -460,7 +468,7 @@
           ],
           "set": {
            "c": {
-            "n": 3
+            "n": 4
            }
           },
           "d": 30
@@ -469,7 +477,7 @@
        ]
       },
       {
-       "say": "Chat prompt template, from messages. Here, a system message and a human message.",
+       "say": "We import chat prompt template. Then from messages: here, a system message and a human message.",
        "beats": [
         [
          "from messages",
@@ -478,7 +486,7 @@
            "c": {
             "hl": [
              0,
-             0
+             1
             ]
            }
           }
@@ -495,8 +503,8 @@
           "set": {
            "c": {
             "hl": [
-             1,
-             2
+             2,
+             3
             ]
            }
           }
@@ -505,35 +513,22 @@
        ]
       },
       {
-       "say": "We fill the blanks by calling invoke, with a dictionary of values.",
+       "say": "LangChain finds both blanks by itself.",
        "beats": [
         [
-         "fill the blanks",
-         {
-          "set": {
-           "c": {
-            "n": 4,
-            "hl": [
-             3,
-             3
-            ]
-           }
-          },
-          "d": 12
-         }
-        ]
-       ]
-      },
-      {
-       "say": "LangChain found both blanks.",
-       "beats": [
-        [
-         "both blanks",
+         "finds both blanks",
          {
           "show": [
            "o"
           ],
           "set": {
+           "c": {
+            "n": 5,
+            "hl": [
+             4,
+             4
+            ]
+           },
            "o": {
             "n": 1
            }
@@ -544,10 +539,30 @@
        ]
       },
       {
-       "say": "And it built two ready messages, with our values filled in. No AI was called yet. This is just text.",
+       "say": "We fill the blanks with invoke, and a dictionary of values. Labels and values, like we saw in chapter three.",
        "beats": [
         [
-         "two ready messages",
+         "fill the blanks",
+         {
+          "set": {
+           "c": {
+            "n": 6,
+            "hl": [
+             5,
+             5
+            ]
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Invoke works on every LangChain piece, and it always means run this piece. On a model, it calls the AI. On a template, it only fills the blanks.",
+       "beats": [
+        [
+         "every LangChain piece",
          {
           "set": {
            "o": {
@@ -555,6 +570,24 @@
            }
           },
           "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So here, no AI was called yet. We just got two ready messages.",
+       "beats": [
+        [
+         "no AI was called",
+         {
+          "set": {
+           "o": {
+            "hl": [
+             1,
+             2
+            ]
+           }
+          }
          }
         ]
        ]
@@ -577,9 +610,9 @@
        "k": "tile",
        "i": "i:file-text",
        "x": 560,
-       "y": 330,
+       "y": 250,
        "c": "purple",
-       "size": 150,
+       "size": 130,
        "t": "template"
       },
       {
@@ -587,52 +620,69 @@
        "k": "tile",
        "i": "i:brain",
        "x": 1360,
-       "y": 330,
+       "y": 250,
        "c": "teal",
-       "size": 150,
+       "size": 130,
        "t": "model"
       },
       {
        "id": "w",
        "k": "wire",
-       "x": 660,
-       "y": 330,
-       "x2": 1250,
-       "y2": 330,
+       "x": 650,
+       "y": 250,
+       "x2": 1270,
+       "y2": 250,
        "c": "teal"
       },
       {
-       "id": "code",
-       "k": "word",
+       "id": "c",
+       "k": "term",
        "x": 960,
-       "y": 520,
-       "t": "chain = prompt ==|== model",
-       "size": 64
+       "y": 500,
+       "w": 1700,
+       "size": 29,
+       "t": "chain.py",
+       "lines": [
+        [
+         "out",
+         "chain = prompt | model"
+        ],
+        [
+         "out",
+         "msg = chain.invoke({\"shop\": \"Sunrise Dairy\", \"news\": \"paneer is back in stock\"})"
+        ],
+        [
+         "out",
+         "print(msg.text)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
       },
       {
        "id": "o",
        "k": "term",
        "x": 960,
-       "y": 790,
+       "y": 830,
        "w": 1700,
        "size": 26,
        "t": "real output",
        "lines": [
         [
-         "out",
-         "paneer is back in stock -> Hi! Good news from Sunrise Dairy: our paneer is back"
+         "ok",
+         "Hi! Good news from Sunrise Dairy: our paneer is back in stock. Fresh batches"
         ],
         [
-         "out",
-         "    in stock. Fresh batches are available now ..."
+         "ok",
+         "are available now ..."
         ],
         [
-         "out",
-         "we are closed on Sunday -> Hi there! Just a quick note from Sunrise Dairy:"
+         "dim",
+         "news = 'we are closed on Sunday'  ->  Hi there! Just a quick note from Sunrise Dairy:"
         ],
         [
-         "out",
-         "    we'll be closed this Sunday. We'll be back ... on Monday."
+         "dim",
+         "we'll be closed this Sunday. We'll be back ... on Monday."
         ]
        ],
        "n": 0,
@@ -641,7 +691,7 @@
      ],
      "lines": [
       {
-       "say": "Now we connect the template to the model, with a pipe. The straight line character on your keyboard.",
+       "say": "Now we connect the template to the model, with a pipe. That is the upright line key, usually just above Enter.",
        "beats": [
         [
          "Now we connect",
@@ -658,8 +708,18 @@
          {
           "show": [
            "w",
-           "code"
-          ]
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
          }
         ]
        ]
@@ -671,8 +731,11 @@
          "important line",
          {
           "set": {
-           "code": {
-            "s": 1.08
+           "c": {
+            "hl": [
+             0,
+             0
+            ]
            }
           }
          }
@@ -680,10 +743,30 @@
        ]
       },
       {
-       "say": "Now one call does both. Paneer is back.",
+       "say": "Now one invoke does both. We pass in: paneer is back in stock.",
        "beats": [
         [
-         "Paneer is back",
+         "one invoke",
+         {
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             1,
+             2
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And out comes a finished message. Hi! Good news from Sunrise Dairy: our paneer is back in stock.",
+       "beats": [
+        [
+         "finished message",
          {
           "show": [
            "o"
@@ -699,10 +782,10 @@
        ]
       },
       {
-       "say": "We are closed on Sunday. One template, any news, a finished message every time.",
+       "say": "Same chain, new news: we are closed on Sunday. Out comes: we will be closed this Sunday, back on Monday.",
        "beats": [
         [
-         "closed on Sunday",
+         "new news",
          {
           "set": {
            "o": {
@@ -710,6 +793,24 @@
            }
           },
           "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So a chain is just this. The template fills the blanks, and the model writes the message.",
+       "beats": [
+        [
+         "So a chain",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             0,
+             0
+            ]
+           }
+          }
          }
         ]
        ]
@@ -733,12 +834,16 @@
        "x": 520,
        "y": 500,
        "w": 820,
-       "size": 27,
+       "size": 26,
        "t": "few_shot prompt",
        "lines": [
         [
          "dim",
-         "system: Answer with the category only."
+         "system: Turn a customer message into a category."
+        ],
+        [
+         "dim",
+         "        Answer with the category only."
         ],
         [
          "out",
@@ -770,7 +875,7 @@
        "x": 1400,
        "y": 500,
        "w": 820,
-       "size": 27,
+       "size": 26,
        "t": "real output",
        "lines": [
         [
@@ -824,7 +929,7 @@
           ],
           "set": {
            "c": {
-            "n": 1
+            "n": 2
            }
           },
           "d": 10
@@ -833,33 +938,55 @@
        ]
       },
       {
-       "say": "We show two customer messages, each with the category we want.",
+       "say": "The system line says: answer with the category only.",
        "beats": [
         [
-         "two customer messages",
+         "category only",
          {
           "set": {
            "c": {
-            "n": 5
+            "hl": [
+             0,
+             1
+            ]
            }
-          },
-          "d": 40
+          }
          }
         ]
        ]
       },
       {
-       "say": "Then the real message goes in the blank.",
+       "say": "Then two examples. We write the model's answers ourselves, as if it had already said them. My milk did not come: delivery. I was charged twice: billing.",
        "beats": [
         [
-         "real message",
+         "two examples",
          {
           "set": {
            "c": {
             "n": 6,
             "hl": [
-             5,
+             2,
              5
+            ]
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then the blank, where the real message goes.",
+       "beats": [
+        [
+         "the blank",
+         {
+          "set": {
+           "c": {
+            "n": 7,
+            "hl": [
+             6,
+             6
             ]
            }
           },
@@ -869,13 +996,14 @@
        ]
       },
       {
-       "say": "Can I pause my order? Subscription. The yogurt tasted sour? Quality.",
+       "say": "Can I pause my order? Subscription. The yogurt tasted sour? Quality. Why is my bill higher? Billing.",
        "beats": [
         [
          "pause my order",
          {
           "show": [
-           "o"
+           "o",
+           "real"
           ],
           "set": {
            "o": {
@@ -895,24 +1023,34 @@
           },
           "d": 10
          }
-        ]
-       ]
-      },
-      {
-       "say": "Why is my bill higher? Billing. Short, clean labels, in the same style as our examples.",
-       "beats": [
+        ],
         [
          "my bill",
          {
-          "show": [
-           "real"
-          ],
           "set": {
            "o": {
             "n": 6
            }
           },
           "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Short, clean labels, in the same style. But notice: subscription and quality were not in our examples. The model invented them. If you need a fixed list, write the allowed categories in the system message.",
+       "beats": [
+        [
+         "But notice",
+         {
+          "set": {
+           "o": {
+            "hl": [
+             0,
+             3
+            ]
+           }
+          }
          }
         ]
        ]
@@ -945,7 +1083,11 @@
         ],
         [
          "err",
-         "KeyError: \"Input to ChatPromptTemplate is missing variables {'news'}. ...\""
+         "KeyError: \"Input to ChatPromptTemplate is missing variables {'news'}."
+        ],
+        [
+         "err",
+         "  Expected: ['news', 'shop'] Received: ['shop'] ...\""
         ]
        ],
        "n": 0,
@@ -955,7 +1097,7 @@
        "id": "s",
        "k": "say",
        "x": 960,
-       "y": 740,
+       "y": 760,
        "t": "Every blank in curly brackets needs a value.",
        "w": 1000,
        "size": 40
@@ -1002,10 +1144,10 @@
           ],
           "set": {
            "o": {
-            "n": 2,
+            "n": 3,
             "hl": [
              1,
-             1
+             2
             ]
            }
           },
@@ -1046,7 +1188,7 @@
        "k": "say",
        "x": 960,
        "y": 520,
-       "t": "A clear prompt has a role, task, audience and format; a template makes it reusable, and a pipe joins it to the model.",
+       "t": "A clear prompt has a role, task, audience and format. A template makes it reusable. And a pipe joins it to the model.",
        "w": 1300,
        "size": 44
       },
@@ -1061,7 +1203,7 @@
      ],
      "lines": [
       {
-       "say": "Quick recap. A clear prompt has a role, task, audience and format; a template makes it reusable, and a pipe joins it to the model.",
+       "say": "Quick recap. A clear prompt has a role, task, audience and format. A template makes it reusable. And a pipe joins it to the model.",
        "beats": [
         [
          "Quick recap",

@@ -227,7 +227,7 @@
         ],
         [
          "out",
-         "    day: Optional[str] = Field(default=None, description=\"Delivery day if they said one\")"
+         "    day: str | None = Field(default=None, description=\"Delivery day if they said one\")"
         ]
        ],
        "n": 0,
@@ -236,7 +236,7 @@
      ],
      "lines": [
       {
-       "say": "So we describe the shape we want. Like a form with labelled boxes.",
+       "say": "So we describe the shape we want. Like a paper form with labelled boxes.",
        "beats": [
         [
          "labelled boxes",
@@ -256,10 +256,29 @@
        ]
       },
       {
-       "say": "We use Pydantic. It is a popular Python library for describing data, and LangChain installs it for you.",
+       "say": "We use Pydantic, a popular Python library for describing data. LangChain installs it for you.",
        "beats": [
         [
          "Pydantic",
+         {
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A class describes a new kind of thing. Here, an Order: our form. Base model in brackets means it is a Pydantic form.",
+       "beats": [
+        [
+         "new kind of thing",
          {
           "set": {
            "c": {
@@ -276,10 +295,10 @@
        ]
       },
       {
-       "say": "Each line is one box. A name for the customer, which is text.",
+       "say": "Each line inside is one box: its name, a colon, then its type. The customer's name is S T R, short for string, which means text.",
        "beats": [
         [
-         "customer",
+         "one box",
          {
           "set": {
            "c": {
@@ -296,7 +315,7 @@
        ]
       },
       {
-       "say": "The item.",
+       "say": "The item, also text.",
        "beats": [
         [
          "item",
@@ -316,7 +335,7 @@
        ]
       },
       {
-       "say": "The quantity. And here we say int. A whole number, not text.",
+       "say": "The quantity is int, short for integer. A whole number, not text.",
        "beats": [
         [
          "quantity",
@@ -336,21 +355,41 @@
        ]
       },
       {
-       "say": "The unit, and the day. Optional, because a customer may not say a day.",
+       "say": "The unit: litre, pack or kilogram.",
        "beats": [
         [
          "unit",
          {
           "set": {
            "c": {
-            "n": 8,
+            "n": 7,
             "hl": [
              6,
+             6
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And the day. Here the upright line means or: the day is text, or None. None is Python for empty, because a customer may not say a day. This is plain Python, not a chain.",
+       "beats": [
+        [
+         "the day",
+         {
+          "set": {
+           "c": {
+            "n": 8,
+            "hl": [
+             7,
              7
             ]
            }
           },
-          "d": 20
+          "d": 10
          }
         ]
        ]
@@ -402,6 +441,10 @@
         [
          "out",
          "order = structured.invoke(\"Hi, this is Ravi. Please send 2 litres of A2 milk tomorrow morning.\")"
+        ],
+        [
+         "out",
+         "print(type(order).__name__); print(order)"
         ]
        ],
        "n": 0,
@@ -418,7 +461,7 @@
        "lines": [
         [
          "dim",
-         "type: Order"
+         "Order"
         ],
         [
          "ok",
@@ -471,10 +514,10 @@
          {
           "set": {
            "c": {
-            "n": 2,
+            "n": 3,
             "hl": [
              1,
-             1
+             2
             ]
            }
           },
@@ -484,7 +527,7 @@
        ]
       },
       {
-       "say": "What comes back is not text. It is an Order object.",
+       "say": "What comes back is not text. It is an Order object. An object is one filled in copy of the form. One actual order.",
        "beats": [
         [
          "not text",
@@ -537,8 +580,8 @@
        "k": "term",
        "x": 960,
        "y": 340,
-       "w": 1400,
-       "size": 32,
+       "w": 1600,
+       "size": 29,
        "t": "bill.py",
        "lines": [
         [
@@ -551,7 +594,11 @@
         ],
         [
          "out",
-         "print(order.quantity * each)"
+         "print(\"quantity type:\", type(order.quantity).__name__)"
+        ],
+        [
+         "out",
+         "print(f\"bill: {order.quantity} x {each} = {order.quantity * each} rupees\")"
         ]
        ],
        "n": 0,
@@ -561,8 +608,8 @@
        "id": "o",
        "k": "term",
        "x": 960,
-       "y": 660,
-       "w": 1400,
+       "y": 690,
+       "w": 1600,
        "size": 34,
        "t": "real output",
        "lines": [
@@ -581,7 +628,7 @@
      ],
      "lines": [
       {
-       "say": "And because it is an object, we use it straight away.",
+       "say": "Because it is an object, we use it straight away. Order dot item, order dot quantity. One dot name for each box.",
        "beats": [
         [
          "straight away",
@@ -621,27 +668,27 @@
        ]
       },
       {
-       "say": "Multiply by the quantity.",
+       "say": "Check the type of the quantity. And work out the bill.",
        "beats": [
         [
-         "Multiply",
+         "Check the type",
          {
           "set": {
            "c": {
-            "n": 3,
+            "n": 4,
             "hl": [
              2,
-             2
+             3
             ]
            }
           },
-          "d": 10
+          "d": 20
          }
         ]
        ]
       },
       {
-       "say": "The quantity really is a number, so the maths just works. Two times eighty, a hundred and sixty rupees.",
+       "say": "The quantity really is a number, so the maths just works. Two times eighty, a hundred and sixty rupees. And your code did the maths, not the model.",
        "beats": [
         [
          "really is a number",
@@ -676,9 +723,9 @@
        "id": "a",
        "k": "term",
        "x": 960,
-       "y": 330,
-       "w": 1700,
-       "size": 28,
+       "y": 230,
+       "w": 1750,
+       "size": 27,
        "t": "real output · 'Meena here, one pack of paneer please.'",
        "lines": [
         [
@@ -690,13 +737,38 @@
        "hl": []
       },
       {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 480,
+       "w": 1750,
+       "size": 28,
+       "t": "orders.py",
+       "lines": [
+        [
+         "out",
+         "class Orders(BaseModel):"
+        ],
+        [
+         "out",
+         "    orders: list[Order]"
+        ],
+        [
+         "out",
+         "many = model.with_structured_output(Orders).invoke(message)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
        "id": "b",
        "k": "term",
        "x": 960,
-       "y": 640,
-       "w": 1700,
-       "size": 28,
-       "t": "real output · a list of orders",
+       "y": 800,
+       "w": 1750,
+       "size": 27,
+       "t": "real output · 'Ravi: 2 litres of A2 milk tomorrow. Also 1 kg curd on Friday, and a pack of paneer.'",
        "lines": [
         [
          "out",
@@ -726,7 +798,7 @@
      ],
      "lines": [
       {
-       "say": "Two more things. Meena did not say a day. So day is None, which is Python for empty. The model did not invent one.",
+       "say": "Two more things. Meena did not say a day. So day is None. The model did not invent one.",
        "beats": [
         [
          "did not say a day",
@@ -746,10 +818,49 @@
        ]
       },
       {
-       "say": "And one message can hold several orders. We wrap Order in a list, and get three clean orders back.",
+       "say": "And one message can hold several orders. So we make a second class, Orders, that holds a list of Order.",
        "beats": [
         [
          "several orders",
+         {
+          "show": [
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We ask for Orders instead.",
+       "beats": [
+        [
+         "ask for Orders",
+         {
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Ravi asked for milk tomorrow, curd on Friday, and paneer with no day. Three clean orders, from one message.",
+       "beats": [
+        [
+         "Three clean orders",
          {
           "show": [
            "b",
@@ -760,7 +871,7 @@
             "n": 3
            }
           },
-          "d": 40
+          "d": 30
          }
         ]
        ]
@@ -784,7 +895,7 @@
        "k": "say",
        "x": 960,
        "y": 520,
-       "t": "Describe the data with a Pydantic class, and with_structured_output gives you an object instead of text.",
+       "t": "Describe the data with a Pydantic class. Then the method with structured output gives you an object, not text.",
        "w": 1300,
        "size": 44
       },
@@ -799,7 +910,7 @@
      ],
      "lines": [
       {
-       "say": "Quick recap. Describe the data with a Pydantic class, and with_structured_output gives you an object instead of text.",
+       "say": "Quick recap. Describe the data with a Pydantic class. Then the method with structured output gives you an object, not text.",
        "beats": [
         [
          "Quick recap",

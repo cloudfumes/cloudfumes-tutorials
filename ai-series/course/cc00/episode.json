@@ -28,7 +28,7 @@
        "id": "u1",
        "k": "say",
        "x": 640,
-       "y": 250,
+       "y": 230,
        "t": "Hi! How much is paneer?",
        "w": 640,
        "size": 32
@@ -37,17 +37,17 @@
        "id": "a1",
        "k": "say",
        "x": 1280,
-       "y": 390,
-       "t": "Fresh paneer is 120 rupees for a 200 gram pack. Would you like to place an order?",
+       "y": 350,
+       "t": "Fresh paneer is 120 rupees for a 200 gram pack. Would you like to place an order ...?",
        "w": 760,
-       "size": 32,
+       "size": 28,
        "tail": "right"
       },
       {
        "id": "u2",
        "k": "say",
        "x": 640,
-       "y": 550,
+       "y": 490,
        "t": "Great, send 2 packs tomorrow please.",
        "w": 640,
        "size": 32
@@ -56,18 +56,18 @@
        "id": "a2",
        "k": "say",
        "x": 1280,
-       "y": 690,
-       "t": "Your order is placed! Order SD-2050: 2 packs of fresh paneer for 240 rupees, arriving tomorrow between 5:30 and 7 am.",
+       "y": 610,
+       "t": "Your order is placed: 2 packs of paneer (order SD-2050), total 240 rupees, arriving tomorrow ...",
        "w": 760,
-       "size": 32,
+       "size": 28,
        "tail": "right"
       },
       {
        "id": "u3",
        "k": "say",
        "x": 640,
-       "y": 860,
-       "t": "Today's milk from order SD-2041 was sour. I have a photo. Can I get my money back?",
+       "y": 760,
+       "t": "(photo attached) Here it is. A refund please.",
        "w": 640,
        "size": 28
       },
@@ -75,10 +75,20 @@
        "id": "ow",
        "k": "pill",
        "x": 1280,
-       "y": 860,
-       "t": "owner's phone: approve refund of 160 rupees?  yes",
+       "y": 760,
+       "t": "owner's phone: approve issue_refund(SD-2041)?  yes",
        "c": "orange",
-       "size": 26
+       "size": 24
+      },
+      {
+       "id": "a3",
+       "k": "say",
+       "x": 1280,
+       "y": 890,
+       "t": "Your refund of 160 rupees for order SD-2041 is done. ...",
+       "w": 760,
+       "size": 28,
+       "tail": "right"
       },
       {
        "id": "real",
@@ -119,10 +129,10 @@
        ]
       },
       {
-       "say": "Send two packs tomorrow. It places the order, and does the maths.",
+       "say": "The customer says: send two packs tomorrow. The helper places the order, and the total comes from code, not a guess.",
        "beats": [
         [
-         "Send two packs",
+         "send two packs",
          {
           "show": [
            "u2"
@@ -155,6 +165,7 @@
          {
           "show": [
            "ow",
+           "a3",
            "real"
           ]
          }
@@ -249,6 +260,21 @@
           "show": [
            "t2"
           ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "That helper is an AI agent. An AI that can do things, like look up a price or place an order, not just chat.",
+       "beats": [
+        [
+         "AI agent",
+         {
+          "set": {
+           "t2": {
+            "s": 1.04
+           }
+          }
          }
         ]
        ]
@@ -457,7 +483,7 @@
        ]
       },
       {
-       "say": "Then the real world. Keeping an agent safe, and answering from your own documents.",
+       "say": "Then the real world. Keeping an agent safe, answering from your own documents, and a short look at LangGraph and LangSmith.",
        "beats": [
         [
          "real world",
@@ -476,7 +502,7 @@
        ]
       },
       {
-       "say": "And finally, the project. If you already know a part, use the chapters below the video to skip ahead.",
+       "say": "And finally, the project, and how the same pieces fit other businesses. If you already know a part, use the chapters below the video to skip ahead.",
        "beats": [
         [
          "the project",

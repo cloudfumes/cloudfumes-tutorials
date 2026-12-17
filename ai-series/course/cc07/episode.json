@@ -79,7 +79,7 @@
        "k": "word",
        "x": 960,
        "y": 120,
-       "t": "A tool is a ==phone number on the wall==",
+       "t": "A tool is a ==number on the wall==",
        "size": 62
       },
       {
@@ -90,7 +90,7 @@
        "y": 470,
        "c": "purple",
        "size": 180,
-       "t": "model"
+       "t": "the assistant (model)"
       },
       {
        "id": "t",
@@ -100,7 +100,7 @@
        "y": 470,
        "c": "teal",
        "size": 180,
-       "t": "check_stock"
+       "t": "check stock"
       },
       {
        "id": "w",
@@ -116,34 +116,34 @@
        "k": "say",
        "x": 960,
        "y": 800,
-       "t": "The model cannot open the stock room. It can ask you to call.",
-       "w": 1200,
+       "t": "The model only asks. Your program makes the call.",
+       "w": 1100,
        "size": 40
       }
      ],
      "lines": [
       {
-       "say": "Picture a new shop assistant. They cannot see the stock room. But there is a number on the wall: call this to check stock.",
+       "say": "Picture a new shop assistant. They cannot see the stock room, and they are not allowed to use the phone.",
        "beats": [
         [
-         "number on the wall",
+         "new shop assistant",
          {
           "show": [
            "h",
-           "m",
-           "t"
+           "m"
           ]
          }
         ]
        ]
       },
       {
-       "say": "A tool is that number. A Python function the model is allowed to ask for.",
+       "say": "But there is a number on the wall: check stock. So they say: please call this number for me.",
        "beats": [
         [
-         "A tool is",
+         "number on the wall",
          {
           "show": [
+           "t",
            "w"
           ]
          }
@@ -151,10 +151,25 @@
        ]
       },
       {
-       "say": "And here is the key idea. The model never runs your code. It only asks. Your program does the call.",
+       "say": "You make the call, and tell them the answer.",
        "beats": [
         [
-         "never runs your code",
+         "You make the call",
+         {
+          "set": {
+           "t": {
+            "s": 1.06
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A tool is that number. A Python function the model is allowed to ask for. The model only asks. Your program makes the call.",
+       "beats": [
+        [
+         "A tool is",
          {
           "show": [
            "s"
@@ -191,7 +206,7 @@
         ],
         [
          "out",
-         ""
+         "STOCK = {\"a2 milk\": 40, \"paneer\": 0, \"curd\": 12}"
         ],
         [
          "out",
@@ -224,7 +239,7 @@
        "y": 820,
        "w": 1700,
        "size": 26,
-       "t": "real output",
+       "t": "real output · the tool's name, description and args, printed short",
        "lines": [
         [
          "out",
@@ -245,15 +260,35 @@
      ],
      "lines": [
       {
-       "say": "Making a tool takes one line. The at tool decorator, on top of a normal function.",
+       "say": "STOCK is a small dictionary of what we have today. Notice: no paneer.",
        "beats": [
         [
-         "one line",
+         "small dictionary",
          {
           "show": [
            "h",
            "c"
           ],
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Making a tool takes one line. Above a normal function, we write the word tool with an at sign in front. Python calls this a decorator. It turns the function into a tool.",
+       "beats": [
+        [
+         "one line",
+         {
           "set": {
            "c": {
             "n": 3,
@@ -269,21 +304,21 @@
        ]
       },
       {
-       "say": "The function takes the item name and returns how many we have. Plain Python.",
+       "say": "Colon S T R says the input is text. The arrow S T R says it returns text.",
        "beats": [
         [
-         "Plain Python",
+         "input is text",
          {
           "set": {
            "c": {
-            "n": 7,
+            "n": 4,
             "hl": [
              3,
-             6
+             3
             ]
            }
           },
-          "d": 30
+          "d": 10
          }
         ]
        ]
@@ -296,12 +331,34 @@
          {
           "set": {
            "c": {
+            "n": 5,
             "hl": [
              4,
              4
             ]
            }
-          }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then plain Python. The get method looks up the item, in lower case. If there is a number, we say how many. Otherwise, out of stock.",
+       "beats": [
+        [
+         "plain Python",
+         {
+          "set": {
+           "c": {
+            "n": 7,
+            "hl": [
+             5,
+             6
+            ]
+           }
+          },
+          "d": 20
          }
         ]
        ]
@@ -353,11 +410,15 @@
         ],
         [
          "out",
-         "answer = with_tools.invoke(\"Do you have paneer today?\")"
+         "question = HumanMessage(\"Do you have paneer today?\")"
         ],
         [
          "out",
-         "print(answer.tool_calls)"
+         "answer = with_tools.invoke([question])"
+        ],
+        [
+         "out",
+         "print(repr(answer.text)); print(answer.tool_calls)"
         ]
        ],
        "n": 0,
@@ -367,18 +428,18 @@
        "id": "o",
        "k": "term",
        "x": 960,
-       "y": 620,
+       "y": 660,
        "w": 1600,
        "size": 30,
        "t": "real output",
        "lines": [
         [
          "dim",
-         "text: ''"
+         "''"
         ],
         [
          "ok",
-         "tool_calls: [{'name': 'check_stock', 'args': {'item': 'paneer'}, ...}]"
+         "[{'name': 'check_stock', 'args': {'item': 'paneer'}, 'id': 'toolu_01HX...', ...}]"
         ]
        ],
        "n": 0,
@@ -420,7 +481,7 @@
        ]
       },
       {
-       "say": "Then we ask: do you have paneer today?",
+       "say": "Then we ask, as a human message: do you have paneer today?",
        "beats": [
         [
          "paneer today",
@@ -435,6 +496,26 @@
            }
           },
           "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We print the text, and the tool calls.",
+       "beats": [
+        [
+         "print the text",
+         {
+          "set": {
+           "c": {
+            "n": 4,
+            "hl": [
+             3,
+             3
+            ]
+           }
+          },
+          "d": 10
          }
         ]
        ]
@@ -524,7 +605,7 @@
        "lines": [
         [
          "out",
-         "tool message: ToolMessage -> paneer: out of stock"
+         "ToolMessage -> paneer: out of stock"
         ],
         [
          "ok",
@@ -546,7 +627,7 @@
      ],
      "lines": [
       {
-       "say": "Now our program runs the tool, with the model's arguments.",
+       "say": "Now our program runs the tool. Tool calls is a list, and square brackets zero take the first one.",
        "beats": [
         [
          "runs the tool",
@@ -570,10 +651,10 @@
        ]
       },
       {
-       "say": "The result comes back as a tool message. Paneer, out of stock.",
+       "say": "The result is a fourth kind of message: a tool message. The answer from a tool. Paneer, out of stock.",
        "beats": [
         [
-         "tool message",
+         "fourth kind",
          {
           "show": [
            "o"
@@ -589,10 +670,10 @@
        ]
       },
       {
-       "say": "Then we send everything back to the model. The question, its tool call, and the result.",
+       "say": "Then we send all three back to the model. Our question, its tool request, and the tool's result.",
        "beats": [
         [
-         "send everything back",
+         "all three back",
          {
           "set": {
            "c": {
@@ -623,6 +704,24 @@
            }
           },
           "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So that is the round trip. The model asks, our code runs the tool, the result goes back, and the model answers.",
+       "beats": [
+        [
+         "round trip",
+         {
+          "set": {
+           "o": {
+            "hl": [
+             0,
+             1
+            ]
+           }
+          }
          }
         ]
        ]
@@ -738,7 +837,7 @@
        "k": "say",
        "x": 960,
        "y": 520,
-       "t": "A tool is a function the model can ask for; the model asks, your code runs it, and the result goes back.",
+       "t": "A tool is a function the model can ask for. The model asks, your code runs it, and the result goes back.",
        "w": 1300,
        "size": 44
       },
@@ -753,7 +852,7 @@
      ],
      "lines": [
       {
-       "say": "Quick recap. A tool is a function the model can ask for; the model asks, your code runs it, and the result goes back.",
+       "say": "Quick recap. A tool is a function the model can ask for. The model asks, your code runs it, and the result goes back.",
        "beats": [
         [
          "Quick recap",

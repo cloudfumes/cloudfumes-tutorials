@@ -138,7 +138,7 @@
        ]
       },
       {
-       "say": "The model says, honestly, I don't have that information. It cannot know. Our price list was never in its training.",
+       "say": "The model says, honestly, it does not have that information. It cannot know. Our price list was never in its training.",
        "beats": [
         [
          "honestly",
@@ -339,6 +339,106 @@
        "k": "word",
        "x": 960,
        "y": 120,
+       "t": "Three more ==packages==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 380,
+       "w": 1700,
+       "size": 30,
+       "t": "terminal",
+       "lines": [
+        [
+         "cmd",
+         "pip install langchain-text-splitters langchain-huggingface sentence-transformers"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "i",
+       "k": "term",
+       "x": 960,
+       "y": 650,
+       "w": 1700,
+       "size": 28,
+       "t": "rag.py",
+       "lines": [
+        [
+         "out",
+         "from langchain_core.documents import Document"
+        ],
+        [
+         "out",
+         "from langchain_text_splitters import RecursiveCharacterTextSplitter"
+        ],
+        [
+         "out",
+         "from langchain_huggingface import HuggingFaceEmbeddings"
+        ],
+        [
+         "out",
+         "from langchain_core.vectorstores import InMemoryVectorStore"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "RAG needs three more packages. One to split text, and two for a small free model from Hugging Face. Hugging Face is a free website of shared AI models. The last package is a big download, so give it time.",
+       "beats": [
+        [
+         "more packages",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And four imports. A document, a splitter, an embedding model, and a store. We meet each one in the next four steps.",
+       "beats": [
+        [
+         "four imports",
+         {
+          "show": [
+           "i"
+          ],
+          "set": {
+           "i": {
+            "n": 4
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
        "t": "Step 1: ==load and split==",
        "size": 62
       },
@@ -386,7 +486,7 @@
         ],
         [
          "out",
-         "[policy.txt] We deliver every morning between 5:30 and 7 am. ..."
+         "[policy.txt] Sunrise Dairy delivery and refund policy. We deliver every morning ..."
         ]
        ],
        "n": 0,
@@ -395,7 +495,7 @@
      ],
      "lines": [
       {
-       "say": "We have two small documents. A price list, and a delivery and refund policy. Each one remembers its source, the file name.",
+       "say": "We have two small documents, held in plain Python strings. A price list, and a delivery and refund policy. Each one remembers its source, the file name.",
        "beats": [
         [
          "two small documents",
@@ -434,6 +534,24 @@
            }
           },
           "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Each chunk is at most a hundred and sixty characters, and neighbours share up to twenty, so a little context carries across each cut.",
+       "beats": [
+        [
+         "at most",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             2,
+             2
+            ]
+           }
+          }
          }
         ]
        ]
@@ -548,7 +666,7 @@
        ]
       },
       {
-       "say": "We use a small, free embedding model that runs on our own computer. No account, no cost.",
+       "say": "We use a small, free embedding model that runs on your own computer. It is a different kind of model from Claude. It never writes text. It only turns text into numbers. The first run downloads it once. You may see a warning about a Hugging Face token. You do not need one here, so you can ignore it.",
        "beats": [
         [
          "free",
@@ -566,7 +684,7 @@
        ]
       },
       {
-       "say": "The words, price of paneer, become three hundred and eighty four numbers.",
+       "say": "The words, price of paneer, become three hundred and eighty four numbers. A list of numbers like this is called a vector.",
        "beats": [
         [
          "three hundred",
@@ -592,7 +710,7 @@
        ]
       },
       {
-       "say": "You never read these numbers. What matters is this. Texts that mean similar things get similar numbers. Like addresses on a map, where similar ideas live close together.",
+       "say": "You never read these numbers. What matters is this. Texts that mean similar things get similar numbers. Like places on a map: each text gets a spot, and texts with similar meaning sit close together.",
        "beats": [
         [
          "similar numbers",
@@ -662,7 +780,7 @@
      ],
      "lines": [
       {
-       "say": "We put all the chunks in a vector store. That is a place that keeps chunks with their numbers, and can search them.",
+       "say": "So far: our documents are small chunks, and each chunk can become a vector. Now we put all the chunks in a vector store. A store that keeps each chunk next to its vector, and can search by it.",
        "beats": [
         [
          "vector store",
@@ -725,10 +843,10 @@
        ]
       },
       {
-       "say": "And look. The customer said went bad. The document says sour. Different words, same meaning, and the search still found it. That is the power of embeddings.",
+       "say": "The number in front is how close the meaning is. Higher is closer. Point seven one for the refund rule. Only point three five for the price list.",
        "beats": [
         [
-         "Different words",
+         "how close",
          {
           "set": {
            "o": {
@@ -736,6 +854,24 @@
            }
           },
           "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And look. The customer said went bad. The document says sour. Different words, same meaning, and the search still found it. That is what embeddings are for.",
+       "beats": [
+        [
+         "Different words",
+         {
+          "set": {
+           "o": {
+            "hl": [
+             0,
+             0
+            ]
+           }
+          }
          }
         ]
        ]
@@ -758,8 +894,8 @@
        "k": "term",
        "x": 960,
        "y": 280,
-       "w": 1780,
-       "size": 26,
+       "w": 1800,
+       "size": 25,
        "t": "rag.py",
        "lines": [
         [
@@ -768,7 +904,19 @@
         ],
         [
          "out",
-         "prompt = \"Answer using ONLY the text below. Name the source. If it is not there, say you don't know.\""
+         "context = \"\\n\".join(f\"[{d.metadata['source']}] {d.page_content}\" for d in found)"
+        ],
+        [
+         "out",
+         "prompt = (\"Answer using ONLY the text below. Name the source file in brackets. \""
+        ],
+        [
+         "out",
+         "          \"If the answer is not there, say you don't know.\\n\\n\" + context + \"\\n\\nQuestion: \" + question)"
+        ],
+        [
+         "out",
+         "print(model.invoke(prompt).text)"
         ]
        ],
        "n": 0,
@@ -778,8 +926,8 @@
        "id": "o",
        "k": "term",
        "x": 960,
-       "y": 580,
-       "w": 1780,
+       "y": 650,
+       "w": 1800,
        "size": 27,
        "t": "real output",
        "lines": [
@@ -803,8 +951,8 @@
        "id": "n",
        "k": "term",
        "x": 960,
-       "y": 860,
-       "w": 1780,
+       "y": 900,
+       "w": 1800,
        "size": 27,
        "t": "real output · 'Do you sell cheese slices?'",
        "lines": [
@@ -828,10 +976,10 @@
      ],
      "lines": [
       {
-       "say": "Last step. We find the best chunks for the question.",
+       "say": "Last step. We find the best three chunks for the question.",
        "beats": [
         [
-         "best chunks",
+         "best three chunks",
          {
           "show": [
            "h",
@@ -852,10 +1000,10 @@
        ]
       },
       {
-       "say": "And this is the important line. The prompt says: answer using only this text, name the source, and if it is not there, say you don't know.",
+       "say": "For each chunk we found, page content is its text, and metadata source is its file name. Join glues them into one block, one chunk per line.",
        "beats": [
         [
-         "important line",
+         "Join glues",
          {
           "set": {
            "c": {
@@ -863,6 +1011,46 @@
             "hl": [
              1,
              1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And this is the important line. The prompt says: answer using only this text, name the source, and if it is not there, say you don't know.",
+       "beats": [
+        [
+         "important line",
+         {
+          "set": {
+           "c": {
+            "n": 4,
+            "hl": [
+             2,
+             3
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then we invoke the model, like in chapter two.",
+       "beats": [
+        [
+         "invoke the model",
+         {
+          "set": {
+           "c": {
+            "n": 5,
+            "hl": [
+             4,
+             4
             ]
            }
           },
@@ -908,7 +1096,7 @@
        ]
       },
       {
-       "say": "And when we ask about cheese slices, which are not in our documents, it says, I don't know. It does not guess.",
+       "say": "And when we ask about cheese slices, which are not in our documents, it says it does not know. It does not guess.",
        "beats": [
         [
          "cheese slices",
@@ -922,6 +1110,24 @@
            }
           },
           "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The common mistake is leaving out that only this text rule. Then the model fills the gaps with guesses.",
+       "beats": [
+        [
+         "common mistake",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             2,
+             3
+            ]
+           }
+          }
          }
         ]
        ]

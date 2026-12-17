@@ -60,7 +60,7 @@
        "say": "This chapter explains how a chat really works, and what each call costs.",
        "beats": [
         [
-         "really works",
+         "This chapter",
          {
           "show": [
            "g"
@@ -187,7 +187,7 @@
        ]
       },
       {
-       "say": "And an AI message is what the model said back. That is the AI message we saw in chapter one.",
+       "say": "And an AI message is what the model said back. The same package we met in chapter one.",
        "beats": [
         [
          "AI message",
@@ -215,7 +215,7 @@
        "k": "word",
        "x": 960,
        "y": 120,
-       "t": "The model ==forgets==",
+       "t": "Common surprise: ==the model forgets==",
        "size": 62
       },
       {
@@ -292,7 +292,7 @@
          }
         ],
         [
-         "hi, Priya",
+         "says hi",
          {
           "show": [
            "a1"
@@ -315,10 +315,10 @@
        ]
       },
       {
-       "say": "And the model says, I don't know your name.",
+       "say": "And the model says it does not know.",
        "beats": [
         [
-         "And the model says",
+         "does not know",
          {
           "show": [
            "a2",
@@ -362,9 +362,13 @@
        "x": 960,
        "y": 380,
        "w": 1500,
-       "size": 32,
+       "size": 30,
        "t": "history.py",
        "lines": [
+        [
+         "dim",
+         "from langchain.messages import HumanMessage, SystemMessage"
+        ],
         [
          "out",
          "chat = [HumanMessage(\"My name is Priya.\")]"
@@ -380,6 +384,10 @@
         [
          "out",
          "second = model.invoke(chat)"
+        ],
+        [
+         "out",
+         "print(\"messages sent:\", len(chat)); print(second.text)"
         ]
        ],
        "n": 0,
@@ -389,7 +397,7 @@
        "id": "o",
        "k": "term",
        "x": 960,
-       "y": 760,
+       "y": 780,
        "w": 1500,
        "size": 30,
        "t": "real output",
@@ -433,10 +441,10 @@
        ]
       },
       {
-       "say": "We keep a list. We call the model with it.",
+       "say": "First we import the message kinds, from LangChain's messages module.",
        "beats": [
         [
-         "keep a list",
+         "import the message kinds",
          {
           "set": {
            "c": {
@@ -453,10 +461,10 @@
        ]
       },
       {
-       "say": "Then we add the model's answer, and the new question, to the same list. This is the important line.",
+       "say": "We keep a Python list. We call the model with it. Invoke also accepts a list of messages, not only a string.",
        "beats": [
         [
-         "important line",
+         "keep a Python list",
          {
           "set": {
            "c": {
@@ -473,10 +481,10 @@
        ]
       },
       {
-       "say": "And we call again, with all three messages.",
+       "say": "Then we add the model's answer, and the new question, to the same list. This is the important line.",
        "beats": [
         [
-         "call again",
+         "important line",
          {
           "set": {
            "c": {
@@ -484,6 +492,26 @@
             "hl": [
              3,
              3
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And we call again, with all three messages.",
+       "beats": [
+        [
+         "call again",
+         {
+          "set": {
+           "c": {
+            "n": 6,
+            "hl": [
+             4,
+             5
             ]
            }
           },
@@ -525,12 +553,29 @@
        "size": 62
       },
       {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 250,
+       "w": 1700,
+       "size": 28,
+       "t": "rules.py",
+       "lines": [
+        [
+         "out",
+         "model.invoke([SystemMessage(rules), HumanMessage(\"What is a refund?\")])"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
        "id": "a",
        "k": "term",
        "x": 520,
-       "y": 520,
+       "y": 610,
        "w": 820,
-       "size": 26,
+       "size": 25,
        "t": "system: You are a helpful assistant.",
        "lines": [
         [
@@ -557,10 +602,10 @@
        "id": "b",
        "k": "term",
        "x": 1400,
-       "y": 520,
+       "y": 610,
        "w": 820,
-       "size": 26,
-       "t": "system: one short sentence, for a 10-year-old",
+       "size": 25,
+       "t": "system: You answer in exactly one short sentence, like talking to a 10-year-old.",
        "lines": [
         [
          "ok",
@@ -586,20 +631,27 @@
      ],
      "lines": [
       {
-       "say": "The system message changes everything about the answer. Same question, what is a refund, with two different rules.",
+       "say": "The system message goes first in the list. Same question, what is a refund, with two different rules.",
        "beats": [
         [
-         "two different rules",
+         "goes first",
          {
           "show": [
-           "h"
-          ]
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1
+           }
+          },
+          "d": 10
          }
         ]
        ]
       },
       {
-       "say": "With a general rule, we get a long answer with headings and lists.",
+       "say": "With a general rule, you are a helpful assistant, we get a long answer with headings and lists.",
        "beats": [
         [
          "general rule",
@@ -667,6 +719,15 @@
        "size": 70
       },
       {
+       "id": "ill",
+       "k": "pill",
+       "x": 960,
+       "y": 600,
+       "t": "illustration · real splits depend on the model",
+       "c": "grey",
+       "size": 24
+      },
+      {
        "id": "s",
        "k": "say",
        "x": 960,
@@ -678,13 +739,25 @@
      ],
      "lines": [
       {
-       "say": "Now, tokens. Models do not read whole words. They read small pieces called tokens.",
+       "say": "So far: a chat is a list of messages, and the system message sets the rules. Now, what it all costs.",
+       "beats": [
+        [
+         "what it all costs",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Models do not read whole words. They read small pieces called tokens. A short, common word is often one token.",
        "beats": [
         [
          "tokens",
          {
           "show": [
-           "h",
            "w"
           ]
          }
@@ -692,13 +765,14 @@
        ]
       },
       {
-       "say": "A short, common word is often one token. A long word can be two or three.",
+       "say": "A long word may be split into pieces. For example, unbelievable might become three.",
        "beats": [
         [
-         "long word",
+         "For example",
          {
           "show": [
-           "w2"
+           "w2",
+           "ill"
           ]
          }
         ]
@@ -766,7 +840,7 @@
         ],
         [
          "ok",
-         "cost: $0.0000325   (Haiku 5.5: $0.10 per million in, $0.50 per million out)"
+         "cost: $0.0000325   (tokens x Haiku 5.5 prices: $0.10 per million in, $0.50 per million out)"
         ],
         [
          "ok",
@@ -831,10 +905,10 @@
        ]
       },
       {
-       "say": "With Haiku's prices, that call cost a tiny fraction of a cent.",
+       "say": "Multiply the tokens by Haiku's prices, and that call cost about three thousandths of a cent.",
        "beats": [
         [
-         "tiny fraction",
+         "three thousandths",
          {
           "set": {
            "o": {
@@ -979,7 +1053,7 @@
        ]
       },
       {
-       "say": "Why? Because, as we just learned, every turn sends the whole history again. Long chats cost more with every message. Keep that in mind when we build memory later.",
+       "say": "Why? Because every turn sends the whole history again. Long chats cost more with every message. Keep that in mind when we build memory later.",
        "beats": [
         [
          "whole history",
@@ -1010,7 +1084,7 @@
        "k": "say",
        "x": 960,
        "y": 520,
-       "t": "A chat is a list of messages you send every time; you pay per token, and long chats cost more.",
+       "t": "A chat is a list of messages you send every time. You pay per token, and long chats cost more.",
        "w": 1300,
        "size": 44
       },
@@ -1025,7 +1099,7 @@
      ],
      "lines": [
       {
-       "say": "Quick recap. A chat is a list of messages you send every time; you pay per token, and long chats cost more.",
+       "say": "Quick recap. A chat is a list of messages you send every time. You pay per token, and long chats cost more.",
        "beats": [
         [
          "Quick recap",
