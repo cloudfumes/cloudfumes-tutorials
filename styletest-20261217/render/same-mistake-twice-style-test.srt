@@ -1,0 +1,39 @@
+1
+00:00:00,500 --> 00:00:04,545
+Behind this door are the payment records of Kartly, an online shop.
+
+2
+00:00:04,645 --> 00:00:07,442
+Somebody opens it by hand, and forgets.
+
+3
+00:00:07,542 --> 00:00:12,928
+A tool called Argo C D is watching. After six seconds, it notices.
+
+4
+00:00:13,028 --> 00:00:17,339
+But it only leaves a note. One minute later, the door is still open.
+
+5
+00:00:17,439 --> 00:00:21,945
+Now, the same mistake again. But this time, the tool may repair it.
+
+6
+00:00:22,045 --> 00:00:23,215
+The door opens.
+
+7
+00:00:23,315 --> 00:00:26,298
+And it's closed. In under three seconds.
+
+8
+00:00:26,398 --> 00:00:28,607
+That was the slowest of three tries.
+
+9
+00:00:28,707 --> 00:00:31,368
+What changed? Three lines of settings.
+
+10
+00:00:31,468 --> 00:00:36,234
+So, when something changes by mistake at your company, who puts it back?
