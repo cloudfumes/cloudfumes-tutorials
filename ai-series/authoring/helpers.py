@@ -19,7 +19,7 @@ def term(rows, size=30, title="real output"):
     for at, kind, t in rows:
         step = d.get(at, 0); out.append(dict(t=t, kind=kind, at=at, d=step)); d[at] = step + (34 if kind == "cmd" else 5)
     return dict(title=title, size=size, lines=out)
-def code(file, lines, size=32): return dict(file=file, size=size, lines=[dict(t=t, at=0) for t in lines])
+def code(file, lines, size=32): return dict(file=file, size=size, lines=[dict(t=t or " ", at=0) for t in lines])  # a blank line needs a space
 meera = lambda mood="neutral": el("mee", "person", 420, 600, s=.9, color="purple", hairStyle="long", prop="laptop", mood=mood)
 arjun = lambda mood="neutral": el("arj", "person", 820, 620, s=.9, color="orange", mood=mood)
 def chapter(label, tag, track, *shots): return dict(label=label, tag=tag, track=track, shots=list(shots))

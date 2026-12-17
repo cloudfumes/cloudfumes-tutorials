@@ -10,7 +10,7 @@ opening = dict(type="xstory", bg="office", els=[meera("worried"), arjun("worried
     lines=[show("Nine A M. Kartly's customers are asking one question. Where is my order? [p]", "mee", "arj", "clk", "n1"),
            show("Again, and again. [p]", "n2"),
            show("They have a chatbot. But it can only talk. It can't look anything up. [pp]", "b1")])
-title = dict(type="xtitle", text="What is an ==AI agent?==", size=130, sub="AI Agents from zero · Basic · Example",
+title = dict(type="xtitle", text="What is an ==AI== ==agent?==", size=130, sub="AI Agents from zero · Basic · Example",
     chips=[dict(t="Idea", icon="1", color="blue"), dict(t="Loop", icon="2", color="teal"), dict(t="Code", icon="3", color="orange")],
     lines=[say("AI agents, from zero. [p]", lit=-1), say("What is an AI agent? [pp]", lit=2)])
 loop = dict(type="xflow", heading="An agent: a model, tools, and a loop", els=[

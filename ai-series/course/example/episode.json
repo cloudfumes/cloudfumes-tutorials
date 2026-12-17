@@ -108,7 +108,7 @@
     },
     {
      "type": "xtitle",
-     "text": "What is an ==AI agent?==",
+     "text": "What is an ==AI== ==agent?==",
      "size": 130,
      "sub": "AI Agents from zero · Basic · Example",
      "chips": [
@@ -280,7 +280,7 @@
         "at": 0
        },
        {
-        "t": "",
+        "t": " ",
         "at": 0
        },
        {
@@ -296,7 +296,7 @@
         "at": 0
        },
        {
-        "t": "",
+        "t": " ",
         "at": 0
        },
        {
