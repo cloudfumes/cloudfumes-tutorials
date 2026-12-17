@@ -1,0 +1,1393 @@
+{
+ "slug": "langchain-ep05",
+ "title": "LangChain from Zero #5: Prompts and prompt templates",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 1.0,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Introduction",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "ep",
+       "k": "pill",
+       "x": 960,
+       "y": 330,
+       "t": "LangChain from Zero · episode 5",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 480,
+       "t": "Prompts and ==templates==",
+       "size": 120
+      },
+      {
+       "id": "t2",
+       "k": "word",
+       "x": 960,
+       "y": 640,
+       "t": "write it once, reuse it everywhere",
+       "size": 52
+      }
+     ],
+     "lines": [
+      {
+       "say": "Welcome back to LangChain from Zero. Episode five.",
+       "beats": [
+        [
+         "Welcome back",
+         {
+          "show": [
+           "ep",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Today: how to write a prompt that works, and how to turn it into a template you can reuse.",
+       "beats": [
+        [
+         "template",
+         {
+          "show": [
+           "t2"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Vague vs clear prompts",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A vague prompt vs a ==clear prompt==",
+       "size": 62
+      },
+      {
+       "id": "a",
+       "k": "term",
+       "x": 520,
+       "y": 520,
+       "w": 820,
+       "size": 26,
+       "t": "prompt: Write about our milk.",
+       "lines": [
+        [
+         "out",
+         "I don't know your dairy's details yet,"
+        ],
+        [
+         "out",
+         "so here's a flexible draft you can adapt."
+        ],
+        [
+         "out",
+         "Fill in the bracketed parts ..."
+        ],
+        [
+         "dim",
+         "At (Farm/Dairy Name), every glass of ..."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "b",
+       "k": "term",
+       "x": 1400,
+       "y": 520,
+       "w": 820,
+       "size": 26,
+       "t": "prompt: role · task · audience · format",
+       "lines": [
+        [
+         "ok",
+         "Good morning, friends! Our fresh A2 milk"
+        ],
+        [
+         "ok",
+         "arrives every day at 6 a.m., so come by"
+        ],
+        [
+         "ok",
+         "early for the best selection."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 880,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "A prompt is simply the text you send to the model. And the way you write it changes everything.",
+       "beats": [
+        [
+         "changes everything",
+         {
+          "show": [
+           "h",
+           "n"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We asked: write about our milk. The model didn't know what we wanted, so it gave us a template with blanks to fill in.",
+       "beats": [
+        [
+         "write about our milk",
+         {
+          "show": [
+           "a"
+          ],
+          "set": {
+           "a": {
+            "n": 4
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then we were clear. Who we are, what to write, for whom, and in what format.",
+       "beats": [
+        [
+         "we were clear",
+         {
+          "show": [
+           "b"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And we got a message ready to send.",
+       "beats": [
+        [
+         "ready to send",
+         {
+          "set": {
+           "b": {
+            "n": 3,
+            "hl": [
+             0,
+             2
+            ]
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A prompt is a brief",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A prompt is a ==brief for a new colleague==",
+       "size": 62
+      },
+      {
+       "id": "c1",
+       "k": "card",
+       "x": 300,
+       "y": 520,
+       "kicker": "1",
+       "t": "Role",
+       "items": [
+        "You write for a dairy shop"
+       ],
+       "c": "purple",
+       "i": "i:user-round",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "c2",
+       "k": "card",
+       "x": 740,
+       "y": 520,
+       "kicker": "2",
+       "t": "Task",
+       "items": [
+        "One WhatsApp sentence"
+       ],
+       "c": "blue",
+       "i": "i:clipboard-list",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "c3",
+       "k": "card",
+       "x": 1180,
+       "y": 520,
+       "kicker": "3",
+       "t": "Audience",
+       "items": [
+        "Regular customers"
+       ],
+       "c": "teal",
+       "i": "i:message-circle",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "c4",
+       "k": "card",
+       "x": 1620,
+       "y": 520,
+       "kicker": "4",
+       "t": "Format",
+       "items": [
+        "Friendly, no emojis"
+       ],
+       "c": "orange",
+       "i": "i:list-checks",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of a prompt as a brief for a smart new colleague, on their first day.",
+       "beats": [
+        [
+         "brief",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Tell them their role.",
+       "beats": [
+        [
+         "role",
+         {
+          "show": [
+           "c1"
+          ],
+          "set": {
+           "c1": {
+            "n": 1
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The task.",
+       "beats": [
+        [
+         "task",
+         {
+          "show": [
+           "c2"
+          ],
+          "set": {
+           "c2": {
+            "n": 1
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Who it's for.",
+       "beats": [
+        [
+         "for",
+         {
+          "show": [
+           "c3"
+          ],
+          "set": {
+           "c3": {
+            "n": 1
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And the format you want back. Four parts, and most prompts get much better.",
+       "beats": [
+        [
+         "format",
+         {
+          "show": [
+           "c4"
+          ],
+          "set": {
+           "c4": {
+            "n": 1
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Prompt templates",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A prompt ==template==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 330,
+       "w": 1700,
+       "size": 28,
+       "t": "template.py",
+       "lines": [
+        [
+         "out",
+         "prompt = ChatPromptTemplate.from_messages(["
+        ],
+        [
+         "out",
+         "    (\"system\", \"You write short, friendly WhatsApp messages for {shop}. No emojis.\"),"
+        ],
+        [
+         "out",
+         "    (\"human\", \"Tell customers about: {news}\")])"
+        ],
+        [
+         "out",
+         "prompt.invoke({\"shop\": \"Sunrise Dairy\", \"news\": \"paneer is back in stock\"})"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 720,
+       "w": 1700,
+       "size": 28,
+       "t": "real output",
+       "lines": [
+        [
+         "dim",
+         "variables: ['news', 'shop']"
+        ],
+        [
+         "out",
+         "system: You write short, friendly WhatsApp messages for Sunrise Dairy. No emojis."
+        ],
+        [
+         "out",
+         "human: Tell customers about: paneer is back in stock"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Once a prompt works, you don't want to rewrite it every time. So you make it a template.",
+       "beats": [
+        [
+         "template",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Chat prompt template, from messages. A system message and a human message.",
+       "beats": [
+        [
+         "from messages",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             0,
+             0
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The parts in curly brackets are blanks. Shop, and news.",
+       "beats": [
+        [
+         "curly brackets",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             1,
+             2
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Fill the blanks with invoke.",
+       "beats": [
+        [
+         "Fill the blanks",
+         {
+          "set": {
+           "c": {
+            "n": 4,
+            "hl": [
+             3,
+             3
+            ]
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "LangChain found both blanks, and built two ready messages.",
+       "beats": [
+        [
+         "both blanks",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ],
+        [
+         "two ready messages",
+         {
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Your first chain",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Template ==|== model: your first chain",
+       "size": 62
+      },
+      {
+       "id": "p",
+       "k": "tile",
+       "i": "i:file-text",
+       "x": 560,
+       "y": 360,
+       "c": "purple",
+       "size": 160,
+       "t": "template"
+      },
+      {
+       "id": "m",
+       "k": "tile",
+       "i": "i:cpu",
+       "x": 1360,
+       "y": 360,
+       "c": "teal",
+       "size": 160,
+       "t": "model"
+      },
+      {
+       "id": "w",
+       "k": "wire",
+       "x": 660,
+       "y": 360,
+       "x2": 1250,
+       "y2": 360,
+       "c": "teal"
+      },
+      {
+       "id": "code",
+       "k": "word",
+       "x": 960,
+       "y": 560,
+       "t": "chain = prompt ==|== model",
+       "size": 64
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 820,
+       "w": 1700,
+       "size": 26,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "paneer is back in stock -> Hi! Good news from Sunrise Dairy: our paneer is back"
+        ],
+        [
+         "out",
+         "    in stock. Fresh batches are available now, ..."
+        ],
+        [
+         "out",
+         "we are closed on Sunday -> Hi there! Just a quick note from Sunrise Dairy:"
+        ],
+        [
+         "out",
+         "    we'll be closed this Sunday. We'll be back ... on Monday."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the fun part. Connect the template to the model with a pipe.",
+       "beats": [
+        [
+         "Connect",
+         {
+          "show": [
+           "h",
+           "p",
+           "m"
+          ]
+         }
+        ],
+        [
+         "pipe",
+         {
+          "show": [
+           "w",
+           "code"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "That's a chain. Whatever comes out of the template flows into the model.",
+       "beats": [
+        [
+         "flows into",
+         {
+          "set": {
+           "code": {
+            "s": 1.08
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "One template, any news. Paneer is back. We're closed on Sunday. Each one comes out as a finished message.",
+       "beats": [
+        [
+         "Paneer",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "Sunday",
+         {
+          "set": {
+           "o": {
+            "n": 4
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Subscribe",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "bell",
+       "k": "tile",
+       "i": "i:bell-ring",
+       "x": 960,
+       "y": 380,
+       "c": "red",
+       "size": 230
+      },
+      {
+       "id": "sub",
+       "k": "pill",
+       "x": 960,
+       "y": 600,
+       "t": "Subscribe · new episode every week",
+       "c": "red",
+       "size": 34
+      },
+      {
+       "id": "q",
+       "k": "say",
+       "x": 960,
+       "y": 800,
+       "t": "What would you build first with one reusable prompt?",
+       "w": 1100,
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick pause. If this is helping you, hit subscribe, so you don't miss the next episode.",
+       "beats": [
+        [
+         "Quick pause",
+         {
+          "show": [
+           "bell"
+          ]
+         }
+        ],
+        [
+         "subscribe",
+         {
+          "show": [
+           "sub"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And tell me in the comments: What would you build first with one reusable prompt?",
+       "beats": [
+        [
+         "tell me",
+         {
+          "show": [
+           "q"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Few-shot examples",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Show ==examples==, get the same style",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 520,
+       "y": 500,
+       "w": 880,
+       "size": 26,
+       "t": "few_shot.py",
+       "lines": [
+        [
+         "out",
+         "(\"system\", \"Turn a message into a category.\")"
+        ],
+        [
+         "key",
+         "(\"human\", \"My milk didn't come today\"),"
+        ],
+        [
+         "key",
+         "(\"ai\", \"DELIVERY\"),"
+        ],
+        [
+         "key",
+         "(\"human\", \"I was charged twice\"),"
+        ],
+        [
+         "key",
+         "(\"ai\", \"BILLING\"),"
+        ],
+        [
+         "out",
+         "(\"human\", \"{msg}\")"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 1420,
+       "y": 500,
+       "w": 820,
+       "size": 27,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "Can I pause my order? -> SUBSCRIPTION"
+        ],
+        [
+         "out",
+         "The yogurt tasted sour -> QUALITY"
+        ],
+        [
+         "ok",
+         "Why is my bill higher? -> BILLING"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Sometimes describing what you want isn't enough. Show it instead. That's called few-shot prompting.",
+       "beats": [
+        [
+         "Show it instead",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 6
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We give two example questions, each with the answer we expect.",
+       "beats": [
+        [
+         "two example",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             1,
+             4
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then the real message goes in the blank at the end.",
+       "beats": [
+        [
+         "real message",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             5,
+             5
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And the model copies the style. One word, in capitals.",
+       "beats": [
+        [
+         "copies the style",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A blank for the chat history",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A blank for the ==whole chat==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 330,
+       "w": 1600,
+       "size": 28,
+       "t": "chat_prompt.py",
+       "lines": [
+        [
+         "out",
+         "ChatPromptTemplate.from_messages(["
+        ],
+        [
+         "out",
+         "    (\"system\", \"You are Sunrise Dairy's assistant. Keep answers short.\"),"
+        ],
+        [
+         "key",
+         "    MessagesPlaceholder(\"history\"),"
+        ],
+        [
+         "out",
+         "    (\"human\", \"{question}\")])"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 700,
+       "w": 1600,
+       "size": 28,
+       "t": "real output",
+       "lines": [
+        [
+         "dim",
+         "history: I'm Ravi, order SD-2041. / Hi Ravi! How can I help ...?"
+        ],
+        [
+         "out",
+         "question: What's my order number?"
+        ],
+        [
+         "ok",
+         "ai: Your order number is SD-2041."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Remember last episode? A chat needs its history. Templates have a special blank for that.",
+       "beats": [
+        [
+         "special blank",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 4
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Messages placeholder. It drops the whole conversation so far into the prompt.",
+       "beats": [
+        [
+         "Messages placeholder",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             2,
+             2
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We passed in an earlier chat, and asked for the order number.",
+       "beats": [
+        [
+         "earlier chat",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "It answered from the history. S D two zero four one.",
+       "beats": [
+        [
+         "answered",
+         {
+          "set": {
+           "o": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A common mistake",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A common mistake: ==examples are not rules==",
+       "size": 62
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 400,
+       "w": 1400,
+       "size": 32,
+       "t": "real output · our examples: DELIVERY, BILLING",
+       "lines": [
+        [
+         "err",
+         "Can I pause my order next week? -> SUBSCRIPTION"
+        ],
+        [
+         "err",
+         "The yogurt tasted sour -> QUALITY"
+        ],
+        [
+         "ok",
+         "Why is my bill higher this month? -> BILLING"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "v",
+       "k": "pill",
+       "x": 960,
+       "y": 700,
+       "t": "the model invented two new categories",
+       "c": "orange",
+       "size": 30
+      },
+      {
+       "id": "f",
+       "k": "pill",
+       "x": 960,
+       "y": 820,
+       "t": "need a fixed list? write the list: Answer only DELIVERY, BILLING or OTHER",
+       "c": "green",
+       "size": 28
+      }
+     ],
+     "lines": [
+      {
+       "say": "Look closely at that few-shot result. Our examples only used delivery and billing.",
+       "beats": [
+        [
+         "Look closely",
+         {
+          "show": [
+           "h",
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "But the model invented two new categories. Subscription, and quality.",
+       "beats": [
+        [
+         "invented",
+         {
+          "show": [
+           "v"
+          ],
+          "set": {
+           "o": {
+            "hl": [
+             0,
+             1
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Examples show a style. They are not rules. If your app needs a fixed list, write the list in the prompt.",
+       "beats": [
+        [
+         "fixed list",
+         {
+          "show": [
+           "f"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Remember",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Remember ==three things==",
+       "size": 62
+      },
+      {
+       "id": "r1",
+       "k": "card",
+       "x": 380,
+       "y": 520,
+       "kicker": "1",
+       "t": "Write a brief",
+       "items": [
+        "Role, task,",
+        "audience, format"
+       ],
+       "c": "purple",
+       "i": "i:clipboard-list",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "r2",
+       "k": "card",
+       "x": 960,
+       "y": 520,
+       "kicker": "2",
+       "t": "Template | model",
+       "items": [
+        "Blanks in {curly}",
+        "Reuse everywhere"
+       ],
+       "c": "teal",
+       "i": "i:file-text",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "r3",
+       "k": "card",
+       "x": 1540,
+       "y": 520,
+       "kicker": "3",
+       "t": "Examples ≠ rules",
+       "items": [
+        "Show style",
+        "State the list"
+       ],
+       "c": "orange",
+       "i": "i:list-checks",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 900,
+       "t": "Next: ==structured output==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Remember three things.",
+       "beats": [
+        [
+         "three things",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "One. Write a prompt like a brief. Role, task, audience, format.",
+       "beats": [
+        [
+         "One",
+         {
+          "show": [
+           "r1"
+          ],
+          "set": {
+           "r1": {
+            "n": 2
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Two. Turn it into a template, and pipe it into the model.",
+       "beats": [
+        [
+         "Two",
+         {
+          "show": [
+           "r2"
+          ],
+          "set": {
+           "r2": {
+            "n": 2
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Three. Examples show a style. If you need fixed answers, say so.",
+       "beats": [
+        [
+         "Three",
+         {
+          "show": [
+           "r3"
+          ],
+          "set": {
+           "r3": {
+            "n": 2
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next time: how to get answers back as clean data, not just text. See you there.",
+       "beats": [
+        [
+         "Next time",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
