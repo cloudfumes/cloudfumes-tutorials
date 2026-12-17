@@ -1,0 +1,1608 @@
+{
+ "slug": "langchain-ep03",
+ "title": "LangChain from Zero #3: Chat models, up close",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 1.0,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Introduction",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "ep",
+       "k": "pill",
+       "x": 960,
+       "y": 330,
+       "t": "LangChain from Zero · episode 3",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 480,
+       "t": "Chat models, ==up close==",
+       "size": 120
+      },
+      {
+       "id": "t2",
+       "k": "word",
+       "x": 960,
+       "y": 640,
+       "t": "settings · limits · three ways to call",
+       "size": 52
+      }
+     ],
+     "lines": [
+      {
+       "say": "Welcome back to LangChain from Zero. Episode three.",
+       "beats": [
+        [
+         "Welcome back",
+         {
+          "show": [
+           "ep",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Last time we called a model with four lines. Today we open it up. Its settings, its limits, and three different ways to call it.",
+       "beats": [
+        [
+         "settings",
+         {
+          "show": [
+           "t2"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A machine with dials",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A model is a ==machine with dials==",
+       "size": 62
+      },
+      {
+       "id": "m",
+       "k": "tile",
+       "i": "i:coffee",
+       "x": 960,
+       "y": 470,
+       "c": "orange",
+       "size": 220,
+       "t": "the model",
+       "sub": "like a coffee machine"
+      },
+      {
+       "id": "d1",
+       "k": "card",
+       "x": 340,
+       "y": 440,
+       "kicker": "DIAL",
+       "t": "Which model",
+       "items": [
+        "Haiku, Sonnet, ..."
+       ],
+       "c": "purple",
+       "i": "i:cpu",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "d2",
+       "k": "card",
+       "x": 1590,
+       "y": 380,
+       "kicker": "DIAL",
+       "t": "Max length",
+       "items": [
+        "max_tokens"
+       ],
+       "c": "teal",
+       "i": "i:ruler",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "d3",
+       "k": "card",
+       "x": 1590,
+       "y": 760,
+       "kicker": "DIAL",
+       "t": "How long to wait",
+       "items": [
+        "timeout"
+       ],
+       "c": "blue",
+       "i": "i:timer",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "d4",
+       "k": "card",
+       "x": 340,
+       "y": 780,
+       "kicker": "DIAL",
+       "t": "Try again",
+       "items": [
+        "max_retries"
+       ],
+       "c": "green",
+       "i": "i:rotate-ccw",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of a model as a coffee machine.",
+       "beats": [
+        [
+         "coffee machine",
+         {
+          "show": [
+           "h",
+           "m"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "First you choose the machine. That's the model name.",
+       "beats": [
+        [
+         "choose the machine",
+         {
+          "show": [
+           "d1"
+          ],
+          "set": {
+           "d1": {
+            "n": 1
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then you set a few dials. How big the cup is, that's max tokens.",
+       "beats": [
+        [
+         "How big",
+         {
+          "show": [
+           "d2"
+          ],
+          "set": {
+           "d2": {
+            "n": 1
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "How long you're willing to wait, that's the timeout.",
+       "beats": [
+        [
+         "wait",
+         {
+          "show": [
+           "d3"
+          ],
+          "set": {
+           "d3": {
+            "n": 1
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And how many times to try again if something goes wrong. Max retries.",
+       "beats": [
+        [
+         "try again",
+         {
+          "show": [
+           "d4"
+          ],
+          "set": {
+           "d4": {
+            "n": 1
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Settings in code",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Setting the ==dials== in code",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 380,
+       "w": 1400,
+       "size": 34,
+       "t": "models.py",
+       "lines": [
+        [
+         "out",
+         "from langchain.chat_models import init_chat_model"
+        ],
+        [
+         "out",
+         "model = init_chat_model("
+        ],
+        [
+         "out",
+         "    \"anthropic:claude-haiku-5-5\","
+        ],
+        [
+         "out",
+         "    max_tokens=300, timeout=30, max_retries=2)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 800,
+       "w": 1400,
+       "size": 28,
+       "t": "real output · 17 Dec 2026",
+       "lines": [
+        [
+         "out",
+         "class: ChatAnthropic"
+        ],
+        [
+         "out",
+         "model: claude-haiku-5-5 | max_tokens: 300 | timeout: 30.0 | max_retries: 2"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's how that looks in code.",
+       "beats": [
+        [
+         "in code",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 4
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The same init chat model function from last time.",
+       "beats": [
+        [
+         "init chat model",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             0,
+             1
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "First, the model name.",
+       "beats": [
+        [
+         "model name",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             2,
+             2
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then the dials. At most three hundred tokens, wait thirty seconds, and retry twice.",
+       "beats": [
+        [
+         "dials",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             3,
+             3
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We print it, and LangChain tells us it built a Chat Anthropic object, with exactly our settings.",
+       "beats": [
+        [
+         "We print it",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Same question, different answers",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Same question, ==different answers==",
+       "size": 62
+      },
+      {
+       "id": "q",
+       "k": "say",
+       "x": 960,
+       "y": 300,
+       "t": "Give me one name for a small dairy shop.",
+       "w": 1100,
+       "size": 40
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 640,
+       "w": 1000,
+       "size": 36,
+       "t": "real output · three runs",
+       "lines": [
+        [
+         "out",
+         "run 1: Creamery Corner"
+        ],
+        [
+         "out",
+         "run 2: Creamery Corner"
+        ],
+        [
+         "key",
+         "run 3: Crescent Creamery"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 930,
+       "t": "a model picks likely words, not fixed words",
+       "c": "purple",
+       "size": 30
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now something that surprises people. We asked the same question three times.",
+       "beats": [
+        [
+         "same question",
+         {
+          "show": [
+           "h",
+           "q"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Twice we got Creamery Corner. The third time, Crescent Creamery.",
+       "beats": [
+        [
+         "Twice",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "third time",
+         {
+          "set": {
+           "o": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "That's normal. A model chooses likely words, not fixed words. So for tests, never expect the exact same sentence twice.",
+       "beats": [
+        [
+         "likely words",
+         {
+          "show": [
+           "n"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "max_tokens is a hard stop",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "max_tokens is a ==hard stop==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 300,
+       "w": 1500,
+       "size": 30,
+       "t": "models.py",
+       "lines": [
+        [
+         "out",
+         "short = init_chat_model(\"anthropic:claude-haiku-5-5\", max_tokens=12)"
+        ],
+        [
+         "out",
+         "r = short.invoke(\"Explain what an API is in three sentences.\")"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 620,
+       "w": 1500,
+       "size": 32,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "An API (Application Programming Interface)"
+        ],
+        [
+         "err",
+         "stop_reason: max_tokens | output tokens: 12"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 880,
+       "t": "check stop_reason: max_tokens means the answer was cut",
+       "c": "orange",
+       "size": 30
+      }
+     ],
+     "lines": [
+      {
+       "say": "Next, max tokens. It's a hard stop, and it doesn't care if the sentence is finished.",
+       "beats": [
+        [
+         "hard stop",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We allowed just twelve tokens, and asked for three sentences.",
+       "beats": [
+        [
+         "twelve tokens",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             0,
+             0
+            ]
+           }
+          }
+         }
+        ],
+        [
+         "three sentences",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             1,
+             1
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The answer stops in the middle. And the reply tells us why. Stop reason, max tokens.",
+       "beats": [
+        [
+         "stops",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 12
+         }
+        ],
+        [
+         "Stop reason",
+         {
+          "set": {
+           "o": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So if an answer looks cut off, check the stop reason first.",
+       "beats": [
+        [
+         "check",
+         {
+          "show": [
+           "n"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Subscribe",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "bell",
+       "k": "tile",
+       "i": "i:bell-ring",
+       "x": 960,
+       "y": 380,
+       "c": "red",
+       "size": 230
+      },
+      {
+       "id": "sub",
+       "k": "pill",
+       "x": 960,
+       "y": 600,
+       "t": "Subscribe · new episode every week",
+       "c": "red",
+       "size": 34
+      },
+      {
+       "id": "q",
+       "k": "say",
+       "x": 960,
+       "y": 800,
+       "t": "Which of the three, invoke, batch or stream, will you use first?",
+       "w": 1100,
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick pause. If this is helping you, hit subscribe, so you don't miss the next episode.",
+       "beats": [
+        [
+         "Quick pause",
+         {
+          "show": [
+           "bell"
+          ]
+         }
+        ],
+        [
+         "subscribe",
+         {
+          "show": [
+           "sub"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And tell me in the comments: Which of the three, invoke, batch or stream, will you use first?",
+       "beats": [
+        [
+         "tell me",
+         {
+          "show": [
+           "q"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "invoke, batch and stream",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Three ways to ==call a model==",
+       "size": 62
+      },
+      {
+       "id": "a",
+       "k": "tile",
+       "i": "i:send",
+       "x": 380,
+       "y": 400,
+       "c": "blue",
+       "size": 170,
+       "t": "invoke",
+       "sub": "one question, one answer"
+      },
+      {
+       "id": "b",
+       "k": "tile",
+       "i": "i:layers",
+       "x": 960,
+       "y": 400,
+       "c": "purple",
+       "size": 170,
+       "t": "batch",
+       "sub": "many questions at once"
+      },
+      {
+       "id": "s",
+       "k": "tile",
+       "i": "i:audio-waveform",
+       "x": 1540,
+       "y": 400,
+       "c": "teal",
+       "size": 170,
+       "t": "stream",
+       "sub": "the answer in pieces"
+      },
+      {
+       "id": "oa",
+       "k": "term",
+       "x": 380,
+       "y": 780,
+       "w": 520,
+       "size": 30,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "Paris (0.5s)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "ob",
+       "k": "term",
+       "x": 960,
+       "y": 780,
+       "w": 520,
+       "size": 30,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "Tokyo · Nairobi · Lima"
+        ],
+        [
+         "dim",
+         "three answers in 0.7s"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "os",
+       "k": "term",
+       "x": 1540,
+       "y": 780,
+       "w": 520,
+       "size": 28,
+       "t": "real output · 7 pieces",
+       "lines": [
+        [
+         "out",
+         "'Welcome to'"
+        ],
+        [
+         "out",
+         "' our family'"
+        ],
+        [
+         "out",
+         "\"! We're so glad you ch\""
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "There are three ways to call a model.",
+       "beats": [
+        [
+         "three ways",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Invoke. One question, one answer. Paris, in half a second.",
+       "beats": [
+        [
+         "Invoke",
+         {
+          "show": [
+           "a"
+          ]
+         }
+        ],
+        [
+         "Paris",
+         {
+          "show": [
+           "oa"
+          ],
+          "set": {
+           "oa": {
+            "n": 1
+           }
+          },
+          "d": 8
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Batch. Many questions at once. Three capitals came back in under a second, because they run side by side.",
+       "beats": [
+        [
+         "Batch",
+         {
+          "show": [
+           "b"
+          ]
+         }
+        ],
+        [
+         "Three capitals",
+         {
+          "show": [
+           "ob"
+          ],
+          "set": {
+           "ob": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And stream. The answer arrives in small pieces, as it's written. That's why chat apps seem to type.",
+       "beats": [
+        [
+         "stream",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ],
+        [
+         "small pieces",
+         {
+          "show": [
+           "os"
+          ],
+          "set": {
+           "os": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Streaming in ==two lines==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 340,
+       "w": 1600,
+       "size": 30,
+       "t": "stream.py",
+       "lines": [
+        [
+         "out",
+         "for chunk in model.stream(\"Write one friendly sentence welcoming a new customer.\"):"
+        ],
+        [
+         "out",
+         "    print(chunk.text, end=\"\")"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 640,
+       "w": 1600,
+       "size": 30,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "Welcome to our family! We're so glad you chose us, and we can't wait"
+        ],
+        [
+         "out",
+         "to help you find exactly what you need."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 870,
+       "t": "users see words in about a second, not after the whole answer",
+       "c": "teal",
+       "size": 30
+      }
+     ],
+     "lines": [
+      {
+       "say": "Streaming takes almost no code. Loop over model dot stream, and print each piece as it comes.",
+       "beats": [
+        [
+         "almost no code",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "Loop",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             0,
+             0
+            ]
+           }
+          }
+         }
+        ],
+        [
+         "print each piece",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             1,
+             1
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The pieces join into the full sentence.",
+       "beats": [
+        [
+         "full sentence",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Your users see the first words in about a second, instead of waiting for the whole answer.",
+       "beats": [
+        [
+         "first words",
+         {
+          "show": [
+           "n"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Choose the model at run time",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Choose the model ==when the app runs==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 330,
+       "w": 1500,
+       "size": 30,
+       "t": "pick.py",
+       "lines": [
+        [
+         "out",
+         "flexible = init_chat_model(max_tokens=60)   # no model yet"
+        ],
+        [
+         "out",
+         "flexible.invoke(\"Say hello in five words.\","
+        ],
+        [
+         "out",
+         "    config={\"configurable\": {\"model\": \"anthropic:claude-sonnet-5-5\"}})"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 700,
+       "w": 1500,
+       "size": 30,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "haiku:  Hello there, friend! How are you?"
+        ],
+        [
+         "dim",
+         "        Wait, that's six words. Here's one in exactly five: ..."
+        ],
+        [
+         "out",
+         "sonnet: Hello, it's nice to meet you!"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "One more trick. You can leave the model name out, and pick it when the app runs.",
+       "beats": [
+        [
+         "leave the model name out",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then each call says which model to use, in its config.",
+       "beats": [
+        [
+         "each call",
+         {
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             1,
+             2
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "That's handy for letting users choose, or for sending easy questions to a cheap model.",
+       "beats": [
+        [
+         "cheap model",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And yes, Haiku counted its own words, and corrected itself. Sonnet got it right the first time.",
+       "beats": [
+        [
+         "corrected itself",
+         {
+          "set": {
+           "o": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ],
+        [
+         "Sonnet",
+         {
+          "set": {
+           "o": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A common mistake",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A common mistake: ==old settings==",
+       "size": 62
+      },
+      {
+       "id": "e",
+       "k": "term",
+       "x": 960,
+       "y": 380,
+       "w": 1500,
+       "size": 32,
+       "t": "real output · 17 Dec 2026",
+       "lines": [
+        [
+         "cmd",
+         "init_chat_model(\"anthropic:claude-haiku-5-5\", temperature=0)"
+        ],
+        [
+         "err",
+         "AnthropicInvalidRequestError: 400 `temperature` is deprecated"
+        ],
+        [
+         "err",
+         "for this model."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "v",
+       "k": "pill",
+       "x": 960,
+       "y": 700,
+       "t": "newer models drop some settings · read the error, then remove it",
+       "c": "orange",
+       "size": 28
+      },
+      {
+       "id": "f",
+       "k": "pill",
+       "x": 960,
+       "y": 820,
+       "t": "this course: no temperature for Claude Haiku 5.5",
+       "c": "green",
+       "size": 28
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now a mistake you'll almost certainly see. Many tutorials set temperature, a dial for how creative the answer is.",
+       "beats": [
+        [
+         "mistake",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ],
+        [
+         "temperature",
+         {
+          "show": [
+           "e"
+          ],
+          "set": {
+           "e": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "On today's Claude Haiku, that fails. Temperature is deprecated for this model.",
+       "beats": [
+        [
+         "fails",
+         {
+          "set": {
+           "e": {
+            "n": 3,
+            "hl": [
+             1,
+             2
+            ]
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Newer models sometimes drop settings. When you see an error like this, read it, and remove the setting.",
+       "beats": [
+        [
+         "Newer models",
+         {
+          "show": [
+           "v"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "In this course, we simply leave temperature out.",
+       "beats": [
+        [
+         "leave temperature out",
+         {
+          "show": [
+           "f"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Remember",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Remember ==three things==",
+       "size": 62
+      },
+      {
+       "id": "r1",
+       "k": "card",
+       "x": 380,
+       "y": 520,
+       "kicker": "1",
+       "t": "Model = machine + dials",
+       "items": [
+        "Name, max_tokens,",
+        "timeout, retries"
+       ],
+       "c": "purple",
+       "i": "i:sliders-horizontal",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "r2",
+       "k": "card",
+       "x": 960,
+       "y": 520,
+       "kicker": "2",
+       "t": "Watch stop_reason",
+       "items": [
+        "max_tokens = cut off"
+       ],
+       "c": "orange",
+       "i": "i:scissors",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "r3",
+       "k": "card",
+       "x": 1540,
+       "y": 520,
+       "kicker": "3",
+       "t": "invoke · batch · stream",
+       "items": [
+        "One, many, in pieces"
+       ],
+       "c": "teal",
+       "i": "i:audio-waveform",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 900,
+       "t": "Next: ==messages, tokens and cost==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Remember three things.",
+       "beats": [
+        [
+         "three things",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "One. A model is a machine with dials. Name, max tokens, timeout, retries.",
+       "beats": [
+        [
+         "One",
+         {
+          "show": [
+           "r1"
+          ],
+          "set": {
+           "r1": {
+            "n": 2
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Two. If an answer looks cut off, check the stop reason.",
+       "beats": [
+        [
+         "Two",
+         {
+          "show": [
+           "r2"
+          ],
+          "set": {
+           "r2": {
+            "n": 1
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Three. Invoke for one, batch for many, stream to show words as they come.",
+       "beats": [
+        [
+         "Three",
+         {
+          "show": [
+           "r3"
+          ],
+          "set": {
+           "r3": {
+            "n": 1
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next time: messages, tokens, and what every call really costs. See you there.",
+       "beats": [
+        [
+         "Next time",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
