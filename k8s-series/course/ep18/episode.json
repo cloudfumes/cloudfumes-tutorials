@@ -3,567 +3,167 @@
  "title": "Kubernetes from zero, episode 18: Kubernetes on AWS (EKS)",
  "format": "explainer",
  "voice": "en-US-AndrewNeural",
- "pace": 0.95,
+ "pace": 0.9,
  "music": "pulse",
- "tracker": [],
+ "calm": true,
+ "tracker": [
+  "IDEA",
+  "BUILD",
+  "SCALE",
+  "SECURE",
+  "COST"
+ ],
  "chapters": [
   {
-   "label": "2 AM, and the brain is dead",
+   "label": "2 AM, and the brain is down",
+   "tag": "THE PROBLEM",
+   "track": null,
    "shots": [
     {
-     "type": "xmotion",
+     "type": "xstory",
+     "bg": "office",
      "els": [
       {
-       "id": "dial",
-       "k": "dial",
-       "x": 380,
-       "y": 470,
-       "h": 1.5,
-       "r": 190,
-       "c": "purple"
-      },
-      {
-       "id": "moon",
-       "k": "tile",
-       "i": "i:moon",
-       "x": 170,
-       "y": 210,
-       "c": "purple",
-       "size": 110
-      },
-      {
-       "id": "m1",
-       "k": "tile",
-       "i": "node",
-       "x": 880,
-       "y": 330,
-       "c": "blue",
-       "size": 170,
-       "t": "machine 1"
-      },
-      {
-       "id": "m2",
-       "k": "tile",
-       "i": "node",
-       "x": 1240,
-       "y": 330,
-       "c": "blue",
-       "size": 170,
-       "t": "machine 2"
-      },
-      {
-       "id": "m3",
-       "k": "tile",
-       "i": "node",
-       "x": 1600,
-       "y": 330,
-       "c": "blue",
-       "size": 170,
-       "t": "machine 3"
-      },
-      {
-       "id": "p1",
-       "k": "tile",
-       "x": 880,
-       "y": 620,
-       "i": "pod",
-       "c": "blue",
-       "size": 110
-      },
-      {
-       "id": "br",
-       "k": "tile",
-       "i": "i:brain-circuit",
-       "x": 1240,
-       "y": 860,
-       "c": "green",
-       "size": 190,
-       "t": "control plane: the brain"
-      },
-      {
-       "id": "w1",
-       "k": "wire",
-       "x": 1170,
-       "y": 800,
-       "x2": 900,
-       "y2": 450,
-       "c": "green",
-       "speed": 26
-      },
-      {
-       "id": "w2",
-       "k": "wire",
-       "x": 1240,
-       "y": 770,
-       "x2": 1240,
-       "y2": 450,
-       "c": "green",
-       "speed": 26
-      },
-      {
-       "id": "w3",
-       "k": "wire",
-       "x": 1310,
-       "y": 800,
-       "x2": 1580,
-       "y2": 450,
-       "c": "green",
-       "speed": 26
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "worried"
       },
       {
        "id": "arj",
-       "k": "cast",
-       "x": 400,
-       "y": 760,
-       "c": "teal",
-       "t": "Arjun",
-       "mood": "sleep"
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
       },
       {
-       "id": "q",
-       "k": "say",
-       "x": 500,
-       "y": 480,
-       "t": "Why is it always me?",
-       "w": 330
-      },
-      {
-       "id": "j1",
-       "k": "tile",
-       "i": "i:archive",
-       "x": 860,
+       "id": "clk",
+       "k": "clock",
+       "x": 420,
        "y": 330,
-       "c": "yellow",
-       "t": "Backups"
+       "t": "2:00 AM",
+       "color": "orange"
       },
       {
-       "id": "j2",
-       "k": "tile",
-       "i": "i:file-key",
-       "x": 1160,
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
        "y": 330,
-       "c": "orange",
-       "t": "Certificates"
+       "t": "A machine crashed",
+       "w": 430,
+       "h": 90,
+       "size": 38,
+       "rot": 0
       },
       {
-       "id": "j3",
-       "k": "tile",
-       "i": "i:circle-fading-arrow-up",
-       "x": 1460,
-       "y": 330,
-       "c": "purple",
-       "t": "Upgrades"
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "The control plane is down",
+       "w": 560,
+       "h": 90,
+       "size": 38,
+       "rot": 0
       },
       {
-       "id": "j4",
-       "k": "tile",
-       "i": "i:wrench",
-       "x": 1160,
-       "y": 640,
+       "id": "h1",
+       "k": "hand",
+       "x": 1390,
+       "y": 600,
+       "t": "nobody replaces the pods",
+       "size": 46,
        "c": "red",
-       "size": 180,
-       "t": "Repairs"
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 860,
+       "y": 390,
+       "t": "Why is it always me?",
+       "w": 420,
+       "h": 110,
+       "size": 38
       }
      ],
      "lines": [
       {
-       "say": "Two A M. One of Kartly's machines crashes. Normally, Kubernetes starts its pods somewhere else.",
-       "beats": [
-        [
-         "two",
-         {
-          "show": [
-           "dial",
-           "moon"
-          ],
-          "set": {
-           "dial": {
-            "h": 2
-           }
-          },
-          "cam": [
-           420.0,
-           480.0,
-           1.3
-          ]
-         }
-        ],
-        [
-         "one",
-         {
-          "show": [
-           "m1",
-           "m2",
-           "m3"
-          ],
-          "cam": [
-           960.0,
-           540.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "machines",
-         {
-          "set": {
-           "m1": {
-            "i": "i:server-crash",
-            "c": "red"
-           }
-          },
-          "hit": [
-           "m1"
-          ],
-          "sfx": "pop",
-          "mood": 0.6
-         }
-        ],
-        [
-         "kubernetes",
-         {
-          "show": [
-           "br",
-           "w1",
-           "w2",
-           "w3"
-          ],
-          "cam": [
-           1150.0,
-           600.0,
-           1.1
-          ]
-         }
-        ],
-        [
-         "pods",
-         {
-          "show": [
-           "p1"
-          ],
-          "hit": [
-           "p1"
-          ]
-         }
-        ],
-        [
-         "somewhere",
-         {
-          "set": {
-           "p1": {
-            "x": 1600
-           }
-          },
-          "d": 24
-         }
-        ]
+       "say": "Two A M. One of Kartly's machines crashes. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "n1"
        ]
       },
       {
-       "say": "Tonight, nothing moves. Because the brain of the cluster, the control plane, is dead too. And Kartly runs that brain itself. [p]",
-       "beats": [
-        [
-         "nothing",
-         {
-          "hide": [
-           "p1"
-          ],
-          "cam": [
-           1150.0,
-           560.0,
-           1.05
-          ]
-         }
-        ],
-        [
-         "moves",
-         {
-          "hit": [
-           "m2",
-           "m3"
-          ]
-         }
-        ],
-        [
-         "brain",
-         {
-          "cam": [
-           1240.0,
-           800.0,
-           1.5
-          ],
-          "hit": [
-           "br"
-          ]
-         }
-        ],
-        [
-         "control",
-         {
-          "set": {
-           "br": {
-            "c": "red",
-            "i": "i:skull"
-           }
-          },
-          "hide": [
-           "w1",
-           "w2",
-           "w3"
-          ],
-          "mood": 1.0,
-          "sfx": "pop"
-         }
-        ],
-        [
-         "dead",
-         {
-          "hit": [
-           "br"
-          ]
-         }
-        ],
-        [
-         "brain",
-         {
-          "cam": [
-           1100.0,
-           640.0,
-           1.15
-          ]
-         }
-        ],
-        [
-         "itself",
-         {
-          "hit": [
-           "br"
-          ]
-         }
-        ]
+       "say": "Normally, Kubernetes starts its pods somewhere else. Tonight, it doesn't. [p]",
+       "show": [
+        "h1"
        ]
       },
       {
-       "say": "So Arjun is awake. Backups. Certificates. Upgrades. Repairs. All his job. [p]",
-       "beats": [
-        [
-         "arjun",
-         {
-          "hide": [
-           "m1",
-           "m2",
-           "m3",
-           "br",
-           "dial",
-           "moon"
-          ],
-          "show": [
-           "arj"
-          ],
-          "cam": [
-           500.0,
-           700.0,
-           1.4
-          ],
-          "mood": 0.3
-         }
-        ],
-        [
-         "awake",
-         {
-          "set": {
-           "arj": {
-            "mood": "shock"
-           }
-          },
-          "hit": [
-           "arj"
-          ]
-         }
-        ],
-        [
-         "backups",
-         {
-          "show": [
-           "j1"
-          ],
-          "cam": [
-           900.0,
-           540.0,
-           1.02
-          ]
-         }
-        ],
-        [
-         "certificates",
-         {
-          "show": [
-           "j2"
-          ]
-         }
-        ],
-        [
-         "upgrades",
-         {
-          "show": [
-           "j3"
-          ]
-         }
-        ],
-        [
-         "repairs",
-         {
-          "show": [
-           "j4"
-          ]
-         }
-        ],
-        [
-         "all",
-         {
-          "show": [
-           "q"
-          ],
-          "set": {
-           "arj": {
-            "mood": "worried"
-           }
-          }
-         }
-        ],
-        [
-         "job",
-         {
-          "hit": [
-           "j1",
-           "j2",
-           "j3",
-           "j4"
-          ]
-         }
-        ]
+       "say": "Because the brain of the cluster, the control plane, is down too. And Kartly runs that brain itself. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "So Arjun gets up. Backups, certificates, upgrades, repairs. It's all his job. [pp]",
+       "show": [
+        "b1"
        ]
       }
      ]
     },
     {
-     "type": "xmotion",
-     "els": [
+     "type": "xtitle",
+     "text": "Kubernetes on ==AWS==",
+     "size": 130,
+     "sub": "Kubernetes from zero · Advanced · Episode 18",
+     "chips": [
       {
-       "id": "a",
-       "k": "word",
-       "x": 960,
-       "y": 330,
-       "t": "Kubernetes ==from zero==",
-       "size": 100
+       "t": "The idea",
+       "icon": "1",
+       "color": "blue"
       },
       {
-       "id": "b",
-       "k": "word",
-       "x": 960,
-       "y": 540,
-       "t": "Kubernetes on ==AWS==",
-       "size": 170
+       "t": "Build",
+       "icon": "2",
+       "color": "teal"
       },
       {
-       "id": "c",
-       "k": "pill",
-       "x": 960,
-       "y": 800,
-       "t": "EPISODE 18 · ADVANCED",
-       "c": "orange"
+       "t": "Scale",
+       "icon": "3",
+       "color": "orange"
       },
       {
-       "id": "br",
-       "k": "tile",
-       "i": "i:brain-circuit",
-       "x": 520,
-       "y": 790,
-       "c": "green",
-       "size": 170
+       "t": "Secure",
+       "icon": "4",
+       "color": "red"
       },
       {
-       "id": "hd",
-       "k": "tile",
-       "i": "i:shield-check",
-       "x": 1400,
-       "y": 790,
-       "c": "teal",
-       "size": 170
+       "t": "Cost",
+       "icon": "5",
+       "color": "purple"
       }
      ],
      "lines": [
       {
-       "say": "Kubernetes, from zero. Episode eighteen. [p] Kubernetes on AWS. Where somebody else looks after the brain. [pp]",
-       "beats": [
-        [
-         "kubernetes",
-         {
-          "show": [
-           "a"
-          ],
-          "cam": [
-           960.0,
-           420.0,
-           1.25
-          ]
-         }
-        ],
-        [
-         "episode",
-         {
-          "show": [
-           "c"
-          ],
-          "cam": [
-           960.0,
-           560.0,
-           1.05
-          ]
-         }
-        ],
-        [
-         "kubernetes",
-         {
-          "show": [
-           "b"
-          ],
-          "sfx": "chime"
-         }
-        ],
-        [
-         "aws",
-         {
-          "hit": [
-           "c"
-          ]
-         }
-        ],
-        [
-         "somebody",
-         {
-          "show": [
-           "br"
-          ]
-         }
-        ],
-        [
-         "looks",
-         {
-          "show": [
-           "hd"
-          ]
-         }
-        ],
-        [
-         "brain",
-         {
-          "hit": [
-           "br"
-          ]
-         }
-        ]
-       ]
+       "say": "Kubernetes, from zero. [p] Episode eighteen. [p]",
+       "lit": -1
+      },
+      {
+       "say": "Kubernetes on AWS. Where somebody else looks after the brain. [pp]",
+       "lit": 4
       }
      ]
     }
@@ -571,757 +171,472 @@
   },
   {
    "label": "The generator and the grid",
+   "tag": "THE IDEA",
+   "track": 0,
    "shots": [
     {
-     "type": "xmotion",
+     "type": "xflow",
+     "heading": "Your own generator, or the grid?",
      "els": [
       {
-       "id": "gen",
-       "k": "tile",
-       "i": "i:fuel",
-       "x": 500,
-       "y": 420,
-       "c": "yellow",
-       "size": 230,
-       "ts": 46,
-       "t": "Your own generator"
-      },
-      {
-       "id": "fu",
-       "k": "tile",
-       "i": "i:droplets",
-       "x": 220,
-       "y": 800,
+       "id": "g",
+       "k": "block",
+       "x": 520,
+       "y": 270,
+       "w": 560,
+       "h": 130,
+       "t": "Your own generator",
+       "sub": "",
        "c": "orange",
-       "size": 130,
-       "t": "buy the fuel"
+       "size": 38,
+       "subSize": 26
       },
       {
-       "id": "wr",
-       "k": "tile",
-       "i": "i:wrench",
-       "x": 500,
-       "y": 800,
-       "c": "red",
-       "size": 130,
-       "t": "fix the engine"
+       "id": "g1",
+       "k": "block",
+       "x": 520,
+       "y": 440,
+       "w": 440,
+       "h": 90,
+       "t": "buy the fuel",
+       "sub": "",
+       "c": "grey",
+       "size": 32,
+       "subSize": 26
       },
       {
-       "id": "ear",
-       "k": "tile",
-       "i": "i:volume-2",
-       "x": 780,
-       "y": 800,
-       "c": "purple",
-       "size": 130,
-       "t": "all night"
+       "id": "g2",
+       "k": "block",
+       "x": 520,
+       "y": 560,
+       "w": 440,
+       "h": 90,
+       "t": "fix the engine",
+       "sub": "",
+       "c": "grey",
+       "size": 32,
+       "subSize": 26
       },
       {
-       "id": "grid",
-       "k": "tile",
-       "i": "i:utility-pole",
-       "x": 1420,
-       "y": 420,
-       "c": "green",
-       "size": 230,
-       "ts": 46,
-       "t": "The grid"
+       "id": "g3",
+       "k": "block",
+       "x": 520,
+       "y": 680,
+       "w": 440,
+       "h": 90,
+       "t": "listen to it all night",
+       "sub": "",
+       "c": "grey",
+       "size": 32,
+       "subSize": 26
       },
       {
-       "id": "pl",
-       "k": "tile",
-       "i": "i:plug-zap",
-       "x": 1180,
-       "y": 800,
-       "c": "green",
-       "size": 130,
-       "t": "plug in"
-      },
-      {
-       "id": "coin",
-       "k": "tile",
-       "i": "i:receipt",
-       "x": 1600,
-       "y": 800,
+       "id": "e",
+       "k": "block",
+       "x": 1400,
+       "y": 270,
+       "w": 560,
+       "h": 130,
+       "t": "The power grid",
+       "sub": "",
        "c": "teal",
-       "size": 130,
-       "t": "pay for use"
-      },
-      {
-       "id": "eks",
-       "k": "tile",
-       "i": "i:cloud-cog",
-       "x": 960,
-       "y": 380,
-       "c": "orange",
-       "size": 260,
-       "ts": 58,
-       "t": "Amazon EKS"
-      },
-      {
-       "id": "z1",
-       "k": "tile",
-       "i": "i:brain-circuit",
-       "x": 560,
-       "y": 800,
-       "c": "green",
-       "size": 150,
-       "t": "data center 1"
-      },
-      {
-       "id": "z2",
-       "k": "tile",
-       "i": "i:brain-circuit",
-       "x": 960,
-       "y": 800,
-       "c": "green",
-       "size": 150,
-       "t": "data center 2"
-      },
-      {
-       "id": "z3",
-       "k": "tile",
-       "i": "i:brain-circuit",
-       "x": 1360,
-       "y": 800,
-       "c": "green",
-       "size": 150,
-       "t": "data center 3"
+       "size": 38,
+       "subSize": 26
       },
       {
        "id": "e1",
-       "k": "wire",
-       "x": 860,
-       "y": 585,
-       "x2": 560,
-       "y2": 715,
-       "c": "green"
+       "k": "block",
+       "x": 1400,
+       "y": 440,
+       "w": 440,
+       "h": 90,
+       "t": "plug in",
+       "sub": "",
+       "c": "grey",
+       "size": 32,
+       "subSize": 26
       },
       {
        "id": "e2",
-       "k": "wire",
-       "x": 960,
-       "y": 595,
-       "x2": 960,
-       "y2": 715,
-       "c": "green"
+       "k": "block",
+       "x": 1400,
+       "y": 560,
+       "w": 440,
+       "h": 90,
+       "t": "pay for what you use",
+       "sub": "",
+       "c": "grey",
+       "size": 32,
+       "subSize": 26
       },
       {
-       "id": "e3",
-       "k": "wire",
-       "x": 1060,
-       "y": 585,
-       "x2": 1360,
-       "y2": 715,
-       "c": "green"
-      },
-      {
-       "id": "k1",
-       "k": "tile",
-       "i": "pod",
+       "id": "t1",
+       "k": "txt",
        "x": 520,
        "y": 820,
-       "c": "blue",
-       "size": 170,
-       "t": "Same pods"
+       "t": "= running Kubernetes yourself",
+       "size": 36
       },
       {
-       "id": "k2",
-       "k": "page",
-       "x": 960,
+       "id": "t2",
+       "k": "txt",
+       "x": 1400,
        "y": 820,
-       "c": "blue",
-       "t": "shop.yaml",
-       "code": "kind: Deployment"
-      },
-      {
-       "id": "k3",
-       "k": "page",
-       "x": 1420,
-       "y": 820,
-       "c": "teal",
-       "t": "terminal",
-       "code": "kubectl apply"
+       "t": "= Amazon EKS",
+       "size": 36
       }
      ],
      "lines": [
       {
-       "say": "You can run your own generator. Buy the fuel. Fix the engine. Listen to it all night. [p]",
-       "beats": [
-        [
-         "run",
-         {
-          "show": [
-           "gen"
-          ],
-          "cam": [
-           500.0,
-           500.0,
-           1.3
-          ]
-         }
-        ],
-        [
-         "generator",
-         {
-          "hit": [
-           "gen"
-          ]
-         }
-        ],
-        [
-         "buy",
-         {
-          "show": [
-           "fu"
-          ]
-         }
-        ],
-        [
-         "fix",
-         {
-          "show": [
-           "wr"
-          ]
-         }
-        ],
-        [
-         "listen",
-         {
-          "show": [
-           "ear"
-          ]
-         }
-        ],
-        [
-         "all",
-         {
-          "hit": [
-           "gen",
-           "ear"
-          ]
-         }
-        ]
+       "say": "You can run your own power generator.",
+       "show": [
+        "g"
        ]
       },
       {
-       "say": "Or you plug into the grid, and pay for what you use. [p]",
-       "beats": [
-        [
-         "plug",
-         {
-          "hide": [
-           "gen",
-           "fu",
-           "wr",
-           "ear"
-          ],
-          "show": [
-           "grid"
-          ],
-          "cam": [
-           1420.0,
-           520.0,
-           1.2
-          ]
-         }
-        ],
-        [
-         "grid",
-         {
-          "show": [
-           "pl"
-          ],
-          "sfx": "click"
-         }
-        ],
-        [
-         "pay",
-         {
-          "show": [
-           "coin"
-          ]
-         }
-        ],
-        [
-         "use",
-         {
-          "hit": [
-           "coin"
-          ]
-         }
-        ]
+       "say": "You buy the fuel.",
+       "show": [
+        "g1"
        ]
       },
       {
-       "say": "Amazon E K S is the grid. AWS runs the control plane, across several data centers. If one part fails, AWS replaces it. [p]",
-       "beats": [
-        [
-         "amazon",
-         {
-          "hide": [
-           "grid",
-           "pl",
-           "coin"
-          ],
-          "show": [
-           "eks"
-          ],
-          "cam": [
-           960.0,
-           480.0,
-           1.2
-          ],
-          "sfx": "whoosh"
-         }
-        ],
-        [
-         "grid",
-         {
-          "hit": [
-           "eks"
-          ]
-         }
-        ],
-        [
-         "runs",
-         {
-          "show": [
-           "z1",
-           "e1"
-          ],
-          "cam": [
-           960.0,
-           580.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "control",
-         {
-          "show": [
-           "z2",
-           "e2"
-          ]
-         }
-        ],
-        [
-         "several",
-         {
-          "show": [
-           "z3",
-           "e3"
-          ]
-         }
-        ],
-        [
-         "fails",
-         {
-          "set": {
-           "z2": {
-            "c": "red",
-            "i": "i:skull"
-           }
-          },
-          "sfx": "pop"
-         }
-        ],
-        [
-         "replaces",
-         {
-          "set": {
-           "z2": {
-            "c": "green",
-            "i": "i:brain-circuit"
-           }
-          },
-          "hit": [
-           "z2"
-          ],
-          "sfx": "chime"
-         }
-        ]
+       "say": "You fix the engine.",
+       "show": [
+        "g2"
        ]
       },
       {
-       "say": "You still bring your apps. Same pods. Same files. Same commands. [p]",
-       "beats": [
-        [
-         "bring",
-         {
-          "hide": [
-           "z1",
-           "z2",
-           "z3",
-           "e1",
-           "e2",
-           "e3"
-          ],
-          "cam": [
-           960.0,
-           560.0,
-           1.05
-          ]
-         }
-        ],
-        [
-         "same",
-         {
-          "show": [
-           "k1"
-          ]
-         }
-        ],
-        [
-         "same",
-         {
-          "show": [
-           "k2"
-          ]
-         }
-        ],
-        [
-         "same",
-         {
-          "show": [
-           "k3"
-          ]
-         }
-        ],
-        [
-         "commands",
-         {
-          "hit": [
-           "k3"
-          ]
-         }
-        ]
+       "say": "And you listen to it, all night. [p]",
+       "show": [
+        "g3"
+       ]
+      },
+      {
+       "say": "Or, you use the power grid.",
+       "show": [
+        "e"
+       ]
+      },
+      {
+       "say": "You plug in.",
+       "show": [
+        "e1"
+       ]
+      },
+      {
+       "say": "And you pay for what you use. [p]",
+       "show": [
+        "e2"
+       ]
+      },
+      {
+       "say": "Running Kubernetes yourself is the generator.",
+       "show": [
+        "t1"
+       ]
+      },
+      {
+       "say": "Amazon E K S is the grid. [pp]",
+       "show": [
+        "t2"
        ]
       }
      ]
     },
     {
-     "type": "xmotion",
+     "type": "xflow",
+     "heading": "Amazon EKS: AWS runs the control plane",
      "els": [
       {
-       "id": "aws",
-       "k": "tile",
-       "i": "i:cloud-cog",
-       "x": 520,
-       "y": 230,
-       "c": "orange",
-       "size": 170,
-       "ts": 52,
-       "t": "AWS does"
-      },
-      {
-       "id": "you",
-       "k": "tile",
-       "i": "i:user-round",
-       "x": 1400,
-       "y": 230,
-       "c": "teal",
-       "size": 170,
-       "ts": 52,
-       "t": "You do"
-      },
-      {
-       "id": "a1",
-       "k": "tile",
-       "i": "i:brain-circuit",
+       "id": "z",
+       "k": "zone",
        "x": 960,
-       "y": 620,
-       "c": "green",
-       "size": 180,
-       "ts": 44,
-       "t": "The brain"
-      },
-      {
-       "id": "a2",
-       "k": "tile",
-       "i": "i:archive",
-       "x": 960,
-       "y": 620,
-       "c": "yellow",
-       "size": 180,
-       "ts": 44,
-       "t": "Its backups"
-      },
-      {
-       "id": "a3",
-       "k": "tile",
-       "i": "i:server",
-       "x": 960,
-       "y": 620,
-       "c": "blue",
-       "size": 180,
-       "ts": 44,
-       "t": "The machines"
-      },
-      {
-       "id": "y1",
-       "k": "tile",
-       "i": "i:app-window",
-       "x": 1400,
-       "y": 850,
-       "c": "purple",
-       "size": 180,
-       "ts": 44,
-       "t": "Your apps"
-      },
-      {
-       "id": "y2",
-       "k": "tile",
-       "i": "i:database",
-       "x": 1400,
-       "y": 850,
-       "c": "blue",
-       "size": 180,
-       "ts": 44,
-       "t": "Your data"
-      },
-      {
-       "id": "y3",
-       "k": "tile",
-       "i": "i:key-round",
-       "x": 1400,
-       "y": 850,
-       "c": "red",
-       "size": 180,
-       "ts": 44,
-       "t": "Who gets in"
-      },
-      {
-       "id": "am",
-       "k": "pill",
-       "x": 960,
-       "y": 900,
-       "t": "EKS Auto Mode",
+       "y": 330,
+       "w": 1500,
+       "h": 330,
+       "t": "run by AWS",
        "c": "orange"
+      },
+      {
+       "id": "a",
+       "k": "icon",
+       "x": 500,
+       "y": 320,
+       "icon": "c-m",
+       "size": 130,
+       "t": "data center 1"
+      },
+      {
+       "id": "b",
+       "k": "icon",
+       "x": 960,
+       "y": 320,
+       "icon": "c-m",
+       "size": 130,
+       "t": "data center 2"
+      },
+      {
+       "id": "c",
+       "k": "icon",
+       "x": 1420,
+       "y": 320,
+       "icon": "c-m",
+       "size": 130,
+       "t": "data center 3"
+      },
+      {
+       "id": "y",
+       "k": "zone",
+       "x": 960,
+       "y": 740,
+       "w": 1500,
+       "h": 290,
+       "t": "yours",
+       "c": "blue"
+      },
+      {
+       "id": "p",
+       "k": "icon",
+       "x": 500,
+       "y": 730,
+       "icon": "pod",
+       "size": 120,
+       "t": "same pods"
+      },
+      {
+       "id": "d",
+       "k": "icon",
+       "x": 960,
+       "y": 730,
+       "icon": "deploy",
+       "size": 120,
+       "t": "same files"
+      },
+      {
+       "id": "u",
+       "k": "icon",
+       "x": 1420,
+       "y": 730,
+       "icon": "user",
+       "size": 120,
+       "t": "same kubectl"
+      },
+      {
+       "id": "w",
+       "k": "wire",
+       "x": 960,
+       "y": 595,
+       "x2": 960,
+       "y2": 505,
+       "on": true,
+       "c": "blue"
       }
      ],
      "lines": [
       {
-       "say": "So, who does what? The brain. AWS. Its backups. AWS. [p]",
-       "beats": [
-        [
-         "who",
-         {
-          "show": [
-           "aws"
-          ],
-          "cam": [
-           700.0,
-           400.0,
-           1.2
-          ]
-         }
-        ],
-        [
-         "what",
-         {
-          "show": [
-           "you"
-          ],
-          "cam": [
-           960.0,
-           500.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "brain",
-         {
-          "show": [
-           "a1"
-          ]
-         }
-        ],
-        [
-         "aws",
-         {
-          "set": {
-           "a1": {
-            "x": 230,
-            "y": 620,
-            "s": 0.8
-           }
-          },
-          "hit": [
-           "aws"
-          ],
-          "d": 20,
-          "sfx": "whoosh"
-         }
-        ],
-        [
-         "backups",
-         {
-          "show": [
-           "a2"
-          ]
-         }
-        ],
-        [
-         "aws",
-         {
-          "set": {
-           "a2": {
-            "x": 520,
-            "s": 0.8
-           }
-          },
-          "hit": [
-           "aws"
-          ],
-          "d": 20,
-          "sfx": "whoosh"
-         }
-        ]
+       "say": "With E K S, AWS runs the control plane for you.",
+       "show": [
+        "z",
+        "b"
        ]
       },
       {
-       "say": "The machines? With Auto Mode, AWS starts them, patches them, and removes them. [p]",
-       "beats": [
-        [
-         "machines",
-         {
-          "show": [
-           "a3"
-          ],
-          "cam": [
-           960.0,
-           560.0,
-           1.1
-          ]
-         }
-        ],
-        [
-         "auto",
-         {
-          "show": [
-           "am"
-          ]
-         }
-        ],
-        [
-         "starts",
-         {
-          "set": {
-           "a3": {
-            "x": 810,
-            "s": 0.8
-           }
-          },
-          "hit": [
-           "aws"
-          ],
-          "d": 20,
-          "sfx": "whoosh"
-         }
-        ],
-        [
-         "patches",
-         {
-          "set": {
-           "a3": {
-            "i": "i:bandage"
-           }
-          }
-         }
-        ],
-        [
-         "removes",
-         {
-          "set": {
-           "a3": {
-            "i": "i:trash"
-           }
-          }
-         }
-        ]
+       "say": "It runs in more than one data center. [p]",
+       "show": [
+        "a",
+        "c"
        ]
       },
       {
-       "say": "Your apps, your data, and who gets access. Still you. [pp]",
-       "beats": [
-        [
-         "apps",
-         {
-          "hide": [
-           "am"
-          ],
-          "show": [
-           "y1"
-          ],
-          "set": {
-           "a3": {
-            "i": "i:server"
-           }
-          },
-          "cam": [
-           1060.0,
-           540.0,
-           1.05
-          ]
-         }
-        ],
-        [
-         "your",
-         {
-          "set": {
-           "y1": {
-            "y": 620,
-            "x": 1120,
-            "s": 0.8
-           }
-          },
-          "show": [
-           "y2"
-          ],
-          "d": 16
-         }
-        ],
-        [
-         "and",
-         {
-          "set": {
-           "y2": {
-            "y": 620,
-            "x": 1400,
-            "s": 0.8
-           }
-          },
-          "show": [
-           "y3"
-          ],
-          "d": 16
-         }
-        ],
-        [
-         "access",
-         {
-          "set": {
-           "y3": {
-            "y": 620,
-            "x": 1690,
-            "s": 0.8
-           }
-          },
-          "d": 16
-         }
-        ],
-        [
-         "you",
-         {
-          "hit": [
-           "you"
-          ],
-          "sfx": "chime"
-         }
-        ]
+       "say": "If one part fails, AWS replaces it. [p]",
+       "set": {
+        "b": {
+         "state": "fail",
+         "badge": "down"
+        }
+       }
+      },
+      {
+       "say": "You don't have to get up. [p]",
+       "set": {
+        "b": {
+         "state": "ready",
+         "badge": "new"
+        }
+       }
+      },
+      {
+       "say": "What you bring stays the same.",
+       "show": [
+        "y",
+        "w"
+       ]
+      },
+      {
+       "say": "The same pods.",
+       "show": [
+        "p"
+       ]
+      },
+      {
+       "say": "The same files.",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "And the same commands. [pp]",
+       "show": [
+        "u"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "Who does what?",
+     "els": [
+      {
+       "id": "z1",
+       "k": "zone",
+       "x": 500,
+       "y": 540,
+       "w": 760,
+       "h": 720,
+       "t": "AWS",
+       "c": "orange"
+      },
+      {
+       "id": "z2",
+       "k": "zone",
+       "x": 1420,
+       "y": 540,
+       "w": 760,
+       "h": 720,
+       "t": "You",
+       "c": "blue"
+      },
+      {
+       "id": "a1",
+       "k": "block",
+       "x": 500,
+       "y": 320,
+       "w": 560,
+       "h": 130,
+       "t": "the control plane",
+       "sub": "the brain",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "a2",
+       "k": "block",
+       "x": 500,
+       "y": 500,
+       "w": 560,
+       "h": 110,
+       "t": "its backups",
+       "sub": "",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "a3",
+       "k": "block",
+       "x": 500,
+       "y": 700,
+       "w": 620,
+       "h": 140,
+       "t": "the machines",
+       "sub": "start, patch, remove (Auto Mode)",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "y1",
+       "k": "block",
+       "x": 1420,
+       "y": 320,
+       "w": 560,
+       "h": 110,
+       "t": "your apps",
+       "sub": "",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "y2",
+       "k": "block",
+       "x": 1420,
+       "y": 500,
+       "w": 560,
+       "h": 110,
+       "t": "your data",
+       "sub": "",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "y3",
+       "k": "block",
+       "x": 1420,
+       "y": 680,
+       "w": 560,
+       "h": 110,
+       "t": "who gets access",
+       "sub": "",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "So who does what? [p]",
+       "show": [
+        "z1",
+        "z2"
+       ]
+      },
+      {
+       "say": "The brain. That's AWS.",
+       "show": [
+        "a1"
+       ]
+      },
+      {
+       "say": "Its backups. Also AWS. [p]",
+       "show": [
+        "a2"
+       ]
+      },
+      {
+       "say": "The machines? There's an option called Auto Mode. With it, AWS starts them, patches them, and removes them. [p]",
+       "show": [
+        "a3"
+       ]
+      },
+      {
+       "say": "Your apps are still yours.",
+       "show": [
+        "y1"
+       ]
+      },
+      {
+       "say": "So is your data.",
+       "show": [
+        "y2"
+       ]
+      },
+      {
+       "say": "And you decide who gets access. [pp]",
+       "show": [
+        "y3"
        ]
       }
      ]
@@ -1330,602 +645,235 @@
   },
   {
    "label": "Building a real cluster",
+   "tag": "BUILD",
+   "track": 1,
    "shots": [
     {
-     "type": "xmotion",
-     "els": [
-      {
-       "id": "f",
-       "k": "term",
-       "x": 960,
-       "y": 540,
-       "t": "cluster.yaml (two IAM role lines left out)",
-       "lines": [
-        [
-         "key",
-         "apiVersion: eksctl.io/v1alpha5"
-        ],
-        [
-         "key",
-         "kind: ClusterConfig"
-        ],
-        [
-         "out",
-         "metadata:"
-        ],
-        [
-         "out",
-         "  name: kartly"
-        ],
-        [
-         "out",
-         "  region: us-east-1"
-        ],
-        [
-         "out",
-         "  version: \"1.37\""
-        ],
-        [
-         "key",
-         "autoModeConfig:"
-        ],
-        [
-         "out",
-         "  enabled: true"
-        ],
-        [
-         "out",
-         "  nodePools: [general-purpose, system]"
-        ]
-       ],
-       "n": 0,
-       "size": 36,
-       "w": 1150,
-       "hl": [],
-       "c": "teal"
-      },
-      {
-       "id": "o",
-       "k": "term",
-       "x": 960,
-       "y": 330,
-       "t": "real output, shortened",
-       "lines": [
-        [
-         "cmd",
-         "eksctl create cluster -f cluster.yaml"
-        ],
-        [
-         "out",
-         "07:05:15  creating EKS cluster \"kartly\" in \"us-east-1\""
-        ],
-        [
-         "out",
-         "07:05:15  deploying stack \"eksctl-kartly-cluster\""
-        ],
-        [
-         "dim",
-         "07:06:15  waiting for CloudFormation stack ..."
-        ],
-        [
-         "dim",
-         "07:10:15  waiting for CloudFormation stack ..."
-        ],
-        [
-         "dim",
-         "07:16:16  waiting for CloudFormation stack ..."
-        ],
-        [
-         "ok",
-         "07:18:19  EKS cluster \"kartly\" is ready"
-        ]
-       ],
-       "n": 0,
-       "size": 29,
-       "w": 1260,
-       "hl": [],
-       "c": "orange"
-      },
-      {
-       "id": "net",
-       "k": "tile",
-       "i": "i:network",
-       "x": 420,
-       "y": 830,
-       "c": "blue",
-       "size": 160,
-       "t": "private network"
-      },
-      {
-       "id": "br",
-       "k": "tile",
-       "i": "i:brain-circuit",
-       "x": 960,
-       "y": 830,
-       "c": "green",
-       "size": 160,
-       "t": "control plane"
-      },
-      {
-       "id": "lk",
-       "k": "tile",
-       "i": "i:link",
-       "x": 1500,
-       "y": 830,
-       "c": "teal",
-       "size": 160,
-       "t": "connected"
-      },
-      {
-       "id": "w1",
-       "k": "wire",
-       "x": 520,
-       "y": 830,
-       "x2": 860,
-       "y2": 830,
-       "c": "blue"
-      },
-      {
-       "id": "w2",
-       "k": "wire",
-       "x": 1060,
-       "y": 830,
-       "x2": 1400,
-       "y2": 830,
-       "c": "green"
-      },
-      {
-       "id": "rg",
-       "k": "ring",
-       "x": 960,
-       "y": 820,
-       "v": 0,
-       "max": 13,
-       "unit": " min",
-       "c": "yellow",
-       "r": 150
-      },
-      {
-       "id": "cup",
-       "k": "tile",
-       "i": "i:coffee",
-       "x": 1400,
-       "y": 820,
-       "c": "orange",
-       "size": 170,
-       "t": "coffee?"
-      },
-      {
-       "id": "nn",
-       "k": "term",
-       "x": 960,
-       "y": 480,
-       "t": "real output",
-       "lines": [
-        [
-         "cmd",
-         "kubectl get nodes"
-        ],
-        [
-         "warn",
-         "No resources found"
-        ],
-        [
-         "cmd",
-         "kubectl get nodepools"
-        ],
-        [
-         "dim",
-         "NAME              NODECLASS   NODES   READY"
-        ],
-        [
-         "out",
-         "general-purpose   default     0       True"
-        ],
-        [
-         "out",
-         "system            default     0       True"
-        ]
-       ],
-       "n": 0,
-       "size": 36,
-       "w": 1150,
-       "hl": [],
-       "c": "orange"
-      },
-      {
-       "id": "zero",
-       "k": "count",
-       "x": 520,
-       "y": 880,
-       "v": 13,
-       "unit": "machines",
-       "c": "yellow",
-       "size": 150
-      },
-      {
-       "id": "okz",
-       "k": "tile",
-       "i": "i:badge-check",
-       "x": 1400,
-       "y": 860,
-       "c": "green",
-       "size": 170,
-       "t": "by design"
-      }
-     ],
+     "type": "xcode",
+     "title": "One ==short file==",
+     "editor": {
+      "file": "cluster.yaml (two IAM role lines left out)",
+      "size": 36,
+      "lines": [
+       {
+        "t": "apiVersion: eksctl.io/v1alpha5",
+        "at": 0
+       },
+       {
+        "t": "kind: ClusterConfig",
+        "at": 0
+       },
+       {
+        "t": "metadata:",
+        "at": 0
+       },
+       {
+        "t": "  name: kartly",
+        "at": 0
+       },
+       {
+        "t": "  region: us-east-1",
+        "at": 0
+       },
+       {
+        "t": "  version: \"1.37\"",
+        "at": 0
+       },
+       {
+        "t": "autoModeConfig:",
+        "at": 0
+       },
+       {
+        "t": "  enabled: true",
+        "at": 0
+       },
+       {
+        "t": "  nodePools: [general-purpose, system]",
+        "at": 0
+       }
+      ]
+     },
      "lines": [
       {
-       "say": "Let's build it, for real. This is the whole file. A name. A region. A version. And Auto Mode, switched on. [p]",
-       "beats": [
-        [
-         "build",
-         {
-          "show": [
-           "f"
-          ],
-          "set": {
-           "f": {
-            "n": 2
-           }
-          },
-          "cam": [
-           960.0,
-           480.0,
-           1.15
-          ],
-          "d": 20
-         }
-        ],
-        [
-         "the",
-         {
-          "set": {
-           "f": {
-            "n": 9
-           }
-          },
-          "d": 30,
-          "cam": [
-           960.0,
-           540.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "name",
-         {
-          "set": {
-           "f": {
-            "hl": [
-             3,
-             3
-            ]
-           }
-          },
-          "cam": [
-           800.0,
-           480.0,
-           1.35
-          ]
-         }
-        ],
-        [
-         "region",
-         {
-          "set": {
-           "f": {
-            "hl": [
-             4,
-             4
-            ]
-           }
-          }
-         }
-        ],
-        [
-         "version",
-         {
-          "set": {
-           "f": {
-            "hl": [
-             5,
-             5
-            ]
-           }
-          }
-         }
-        ],
-        [
-         "auto",
-         {
-          "set": {
-           "f": {
-            "hl": [
-             6,
-             7
-            ]
-           }
-          },
-          "cam": [
-           800.0,
-           640.0,
-           1.4
-          ],
-          "hit": [
-           "f"
-          ]
-         }
-        ]
+       "say": "Let's build it, for real. We use a tool called E K S C T L. This is the whole file. [p]"
+      },
+      {
+       "say": "The cluster gets a name.",
+       "hl": [
+        3,
+        3
        ]
       },
       {
-       "say": "One command. [p] Behind it, AWS builds a private network. Then the control plane. Then it connects them. [p]",
-       "beats": [
-        [
-         "one",
-         {
-          "hide": [
-           "f"
-          ],
-          "show": [
-           "o"
-          ],
-          "set": {
-           "o": {
-            "n": 1
-           }
-          },
-          "d": 34,
-          "cam": [
-           960.0,
-           360.0,
-           1.3
-          ],
-          "sfx": "whoosh"
-         }
-        ],
-        [
-         "builds",
-         {
-          "set": {
-           "o": {
-            "n": 3
-           }
-          },
-          "d": 20,
-          "show": [
-           "net"
-          ],
-          "cam": [
-           960.0,
-           560.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "control",
-         {
-          "show": [
-           "w1",
-           "br"
-          ]
-         }
-        ],
-        [
-         "connects",
-         {
-          "show": [
-           "w2",
-           "lk"
-          ]
-         }
-        ]
+       "say": "A region, so AWS knows where to build it.",
+       "hl": [
+        4,
+        4
        ]
       },
       {
-       "say": "And then, you wait. Thirteen minutes, on our run. [p] Ready. [p]",
-       "beats": [
-        [
-         "you",
-         {
-          "hide": [
-           "net",
-           "br",
-           "lk",
-           "w1",
-           "w2"
-          ],
-          "show": [
-           "rg"
-          ],
-          "set": {
-           "o": {
-            "n": 5
-           }
-          },
-          "d": 20,
-          "sfx": "click"
-         }
-        ],
-        [
-         "thirteen",
-         {
-          "set": {
-           "rg": {
-            "v": 13
-           },
-           "o": {
-            "n": 6
-           }
-          },
-          "d": 60,
-          "cam": [
-           960.0,
-           700.0,
-           1.25
-          ]
-         }
-        ],
-        [
-         "our",
-         {
-          "show": [
-           "cup"
-          ]
-         }
-        ],
-        [
-         "ready",
-         {
-          "set": {
-           "o": {
-            "n": 7,
-            "hl": [
-             6,
-             6
-            ]
-           },
-           "rg": {
-            "c": "green"
-           }
-          },
-          "d": 14,
-          "cam": [
-           960.0,
-           540.0,
-           1.0
-          ],
-          "sfx": "chime"
-         }
-        ]
+       "say": "And a Kubernetes version. [p]",
+       "hl": [
+        5,
+        5
        ]
       },
       {
-       "say": "Now look at this. No machines. Zero. That's not a mistake. With Auto Mode, a machine appears only when a pod needs one. Nothing running, no machines to pay for. [pp]",
-       "beats": [
-        [
-         "look",
-         {
-          "hide": [
-           "o",
-           "rg",
-           "cup"
-          ],
-          "show": [
-           "nn"
-          ],
-          "set": {
-           "nn": {
-            "n": 1
-           }
-          },
-          "d": 16,
-          "cam": [
-           960.0,
-           460.0,
-           1.15
-          ]
-         }
-        ],
-        [
-         "no",
-         {
-          "set": {
-           "nn": {
-            "n": 2,
-            "hl": [
-             1,
-             1
-            ]
-           }
-          },
-          "d": 8,
-          "cam": [
-           760.0,
-           400.0,
-           1.45
-          ]
-         }
-        ],
-        [
-         "zero",
-         {
-          "show": [
-           "zero"
-          ],
-          "set": {
-           "nn": {
-            "n": 6,
-            "hl": [
-             4,
-             5
-            ]
-           },
-           "zero": {
-            "v": 0
-           }
-          },
-          "d": 26,
-          "cam": [
-           960.0,
-           560.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "mistake",
-         {
-          "show": [
-           "okz"
-          ]
-         }
-        ],
-        [
-         "appears",
-         {
-          "hit": [
-           "okz"
-          ]
-         }
-        ],
-        [
-         "pod",
-         {
-          "set": {
-           "nn": {
-            "hl": []
-           }
-          },
-          "cam": [
-           960.0,
-           540.0,
-           1.08
-          ]
-         }
-        ],
-        [
-         "nothing",
-         {
-          "hit": [
-           "zero"
-          ]
-         }
-        ],
-        [
-         "machines",
-         {
-          "set": {
-           "zero": {
-            "c": "green"
-           }
-          }
-         }
-        ]
+       "say": "Then we switch on Auto Mode. So AWS looks after the machines. [pp]",
+       "hl": [
+        6,
+        8
        ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "One command, ==thirteen minutes==",
+     "terminal": {
+      "title": "real output",
+      "size": 32,
+      "lines": [
+       {
+        "t": "eksctl create cluster -f cluster.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "07:05:15  creating EKS cluster \"kartly\" in \"us-east-1\" region",
+        "kind": "out",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "07:05:15  deploying stack \"eksctl-kartly-cluster\"",
+        "kind": "out",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "07:06:15  waiting for CloudFormation stack ...",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "07:16:16  waiting for CloudFormation stack ...",
+        "kind": "dim",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "07:18:19  EKS cluster \"kartly\" in \"us-east-1\" region is ready",
+        "kind": "ok",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 5
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Then, one command. [p]"
+      },
+      {
+       "say": "AWS builds a private network. And inside it, the control plane. [p]"
+      },
+      {
+       "say": "This takes a while. On our run, thirteen minutes. [p]"
+      },
+      {
+       "say": "And the cluster is ready. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "No machines? ==That's fine==",
+     "terminal": {
+      "title": "real output",
+      "size": 34,
+      "lines": [
+       {
+        "t": "kubectl get nodes",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "No resources found",
+        "kind": "out",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "kubectl get nodepools",
+        "kind": "cmd",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "NAME              NODECLASS   NODES   READY",
+        "kind": "out",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "general-purpose   default     0       True",
+        "kind": "out",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "system            default     0       True",
+        "kind": "out",
+        "at": 2,
+        "d": 49
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "a machine starts only when a pod needs one",
+        "kind": "ok",
+        "at": 3,
+        "d": 5
+       },
+       {
+        "t": "# real output; the green line is our note",
+        "kind": "dim",
+        "at": 3,
+        "d": 10
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now let's look at the machines. [p]"
+      },
+      {
+       "say": "There are none. Zero. [p]"
+      },
+      {
+       "say": "That's not a mistake. The cluster is ready, and waiting. [p]"
+      },
+      {
+       "say": "With Auto Mode, a machine starts only when a pod needs one. So right now, there are no machines to pay for. [pp]"
       }
      ]
     }
@@ -1933,698 +881,233 @@
   },
   {
    "label": "The shop goes online",
+   "tag": "BUILD",
+   "track": 1,
    "shots": [
     {
-     "type": "xmotion",
+     "type": "xflow",
+     "heading": "The first two pods",
      "els": [
       {
-       "id": "t",
-       "k": "term",
-       "x": 700,
-       "y": 430,
-       "t": "measured on our run, seconds since apply",
-       "lines": [
-        [
-         "cmd",
-         "kubectl apply -f shop.yaml"
-        ],
-        [
-         "out",
-         "deployment.apps/kartly-web created"
-        ],
-        [
-         "out",
-         "service/kartly-web created"
-        ],
-        [
-         "warn",
-         "+1s    2 Pending            no machines"
-        ],
-        [
-         "warn",
-         "+15s   2 Pending            no machines"
-        ],
-        [
-         "out",
-         "+22s   2 ContainerCreating  2 machines Ready"
-        ],
-        [
-         "ok",
-         "+30s   2 Running            2 machines Ready"
-        ]
-       ],
-       "n": 0,
-       "size": 28,
-       "w": 1060,
-       "hl": [],
-       "c": "orange"
+       "id": "cmd",
+       "k": "txt",
+       "x": 960,
+       "y": 190,
+       "t": "kubectl apply -f shop.yaml",
+       "size": 40,
+       "mono": true
       },
       {
        "id": "p1",
-       "k": "tile",
-       "i": "pod",
-       "x": 1420,
-       "y": 300,
-       "c": "yellow",
+       "k": "icon",
+       "x": 700,
+       "y": 380,
+       "icon": "pod",
        "size": 140,
-       "s": 1,
-       "t": "Pending"
+       "t": "Pending",
+       "state": "warming"
       },
       {
        "id": "p2",
-       "k": "tile",
-       "i": "pod",
-       "x": 1700,
-       "y": 300,
-       "c": "yellow",
+       "k": "icon",
+       "x": 1220,
+       "y": 380,
+       "icon": "pod",
        "size": 140,
-       "s": 1,
-       "t": "Pending"
+       "t": "Pending",
+       "state": "warming"
       },
       {
-       "id": "mc",
-       "k": "tile",
-       "i": "i:server",
-       "x": 1560,
-       "y": 700,
-       "c": "blue",
-       "size": 220,
-       "sub": "chosen by AWS",
-       "t": "c6a.large"
+       "id": "z",
+       "k": "zone",
+       "x": 960,
+       "y": 690,
+       "w": 1100,
+       "h": 330,
+       "t": "c6a.large, chosen by AWS",
+       "c": "blue"
       },
       {
-       "id": "ms",
-       "k": "tile",
-       "i": "i:server-cog",
-       "x": 1110,
-       "y": 880,
-       "c": "purple",
-       "size": 130,
-       "t": "system's own"
+       "id": "n",
+       "k": "icon",
+       "x": 960,
+       "y": 690,
+       "icon": "node",
+       "size": 150,
+       "t": "new machine"
       },
       {
-       "id": "sec",
-       "k": "count",
-       "x": 520,
-       "y": 870,
-       "v": 0,
-       "unit": "seconds",
-       "c": "green",
-       "size": 170
+       "id": "s",
+       "k": "txt",
+       "x": 960,
+       "y": 912,
+       "t": "31 seconds from our order to running pods",
+       "size": 42,
+       "c": "green"
       }
      ],
      "lines": [
       {
-       "say": "So let's give it something to run. Kartly's shop. The same kind of file as always. [p]",
-       "beats": [
-        [
-         "give",
-         {
-          "show": [
-           "t"
-          ],
-          "cam": [
-           700.0,
-           430.0,
-           1.3
-          ]
-         }
-        ],
-        [
-         "something",
-         {
-          "set": {
-           "t": {
-            "n": 1
-           }
-          },
-          "d": 20
-         }
-        ],
-        [
-         "shop",
-         {
-          "set": {
-           "t": {
-            "n": 3
-           }
-          },
-          "d": 14
-         }
-        ],
-        [
-         "file",
-         {
-          "hit": [
-           "t"
-          ]
-         }
-        ]
+       "say": "So let's give it something to run. Kartly's shop. [p]",
+       "show": [
+        "cmd"
        ]
       },
       {
-       "say": "Two pods. Pending. There is nowhere to put them. [p] AWS sees that, and starts a machine for the shop. And a small one, for the system itself. [p]",
-       "beats": [
-        [
-         "two",
-         {
-          "show": [
-           "p1"
-          ],
-          "set": {
-           "t": {
-            "n": 4,
-            "hl": [
-             3,
-             3
-            ]
-           }
-          },
-          "d": 8,
-          "cam": [
-           1100.0,
-           480.0,
-           1.1
-          ]
-         }
-        ],
-        [
-         "pods",
-         {
-          "show": [
-           "p2"
-          ]
-         }
-        ],
-        [
-         "pending",
-         {
-          "hit": [
-           "p1",
-           "p2"
-          ]
-         }
-        ],
-        [
-         "nowhere",
-         {
-          "set": {
-           "t": {
-            "n": 5,
-            "hl": [
-             3,
-             4
-            ]
-           }
-          },
-          "cam": [
-           1500.0,
-           360.0,
-           1.3
-          ]
-         }
-        ],
-        [
-         "sees",
-         {
-          "cam": [
-           1400.0,
-           560.0,
-           1.15
-          ]
-         }
-        ],
-        [
-         "starts",
-         {
-          "show": [
-           "mc"
-          ],
-          "sfx": "whoosh"
-         }
-        ],
-        [
-         "for",
-         {
-          "set": {
-           "t": {
-            "n": 6,
-            "hl": [
-             5,
-             5
-            ]
-           }
-          },
-          "hit": [
-           "mc"
-          ]
-         }
-        ],
-        [
-         "a",
-         {
-          "show": [
-           "ms"
-          ],
-          "cam": [
-           1200.0,
-           600.0,
-           1.05
-          ]
-         }
-        ],
-        [
-         "the",
-         {
-          "hit": [
-           "ms"
-          ]
-         }
-        ]
+       "say": "We ask for two pods. They are pending. There's no machine to run them. [p]",
+       "show": [
+        "p1",
+        "p2"
        ]
       },
       {
-       "say": "Thirty one seconds after our order, both pods are running. On a machine that didn't exist a minute ago. [p] We never chose the size. AWS did. [pp]",
-       "beats": [
-        [
-         "thirty",
-         {
-          "show": [
-           "sec"
-          ],
-          "set": {
-           "sec": {
-            "v": 31
-           },
-           "t": {
-            "n": 7,
-            "hl": [
-             6,
-             6
-            ]
-           }
-          },
-          "d": 24,
-          "cam": [
-           960.0,
-           600.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "after",
-         {
-          "set": {
-           "p1": {
-            "y": 700,
-            "x": 1370,
-            "s": 0.75,
-            "t": "Running",
-            "c": "green"
-           }
-          },
-          "d": 20
-         }
-        ],
-        [
-         "pods",
-         {
-          "set": {
-           "p2": {
-            "y": 700,
-            "x": 1750,
-            "s": 0.75,
-            "t": "Running",
-            "c": "green"
-           }
-          },
-          "hit": [
-           "mc"
-          ],
-          "d": 20,
-          "sfx": "chime"
-         }
-        ],
-        [
-         "machine",
-         {
-          "cam": [
-           1480.0,
-           680.0,
-           1.35
-          ]
-         }
-        ],
-        [
-         "exist",
-         {
-          "hit": [
-           "mc"
-          ]
-         }
-        ],
-        [
-         "chose",
-         {
-          "cam": [
-           1500.0,
-           700.0,
-           1.5
-          ]
-         }
-        ],
-        [
-         "did",
-         {
-          "hit": [
-           "mc"
-          ]
-         }
-        ]
+       "say": "AWS sees that. And it starts a machine. [p]",
+       "show": [
+        "z",
+        "n"
+       ]
+      },
+      {
+       "say": "The pods move in, and start. [p]",
+       "set": {
+        "p1": {
+         "y": 680,
+         "t": "Running",
+         "state": "ready"
+        },
+        "p2": {
+         "y": 680,
+         "t": "Running",
+         "state": "ready"
+        }
+       }
+      },
+      {
+       "say": "All of that took thirty one seconds. And we never chose a size. AWS did. [pp]",
+       "show": [
+        "s"
        ]
       }
      ]
     },
     {
-     "type": "xmotion",
+     "type": "xflow",
+     "heading": "The front door: a load balancer",
      "els": [
       {
-       "id": "cu",
-       "k": "tile",
-       "i": "i:users-round",
-       "x": 250,
-       "y": 540,
-       "c": "teal",
-       "size": 190,
-       "t": "customers"
-      },
-      {
-       "id": "gl",
-       "k": "tile",
-       "i": "i:globe",
-       "x": 620,
-       "y": 540,
-       "c": "blue",
-       "size": 170,
-       "t": "internet"
-      },
-      {
-       "id": "lb",
-       "k": "tile",
-       "i": "i:split",
-       "x": 1040,
-       "y": 540,
-       "c": "orange",
-       "size": 210,
-       "sub": "made by AWS",
-       "t": "load balancer"
-      },
-      {
        "id": "p1",
-       "k": "tile",
-       "i": "pod",
-       "x": 1560,
+       "k": "icon",
+       "x": 1600,
        "y": 360,
-       "c": "green",
-       "size": 150,
-       "t": "shop"
+       "icon": "pod",
+       "size": 130,
+       "t": "shop",
+       "state": "ready"
       },
       {
        "id": "p2",
-       "k": "tile",
-       "i": "pod",
-       "x": 1560,
-       "y": 740,
-       "c": "green",
+       "k": "icon",
+       "x": 1600,
+       "y": 700,
+       "icon": "pod",
+       "size": 130,
+       "t": "shop",
+       "state": "ready"
+      },
+      {
+       "id": "u",
+       "k": "icon",
+       "x": 300,
+       "y": 530,
+       "icon": "user",
        "size": 150,
-       "t": "shop"
+       "t": "customers"
       },
       {
-       "id": "a",
-       "k": "wire",
-       "x": 350,
-       "y": 540,
-       "x2": 530,
-       "y2": 540,
-       "c": "teal"
+       "id": "lb",
+       "k": "block",
+       "x": 950,
+       "y": 530,
+       "w": 420,
+       "h": 150,
+       "t": "load balancer",
+       "sub": "type: LoadBalancer",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
       },
       {
-       "id": "b",
+       "id": "w0",
        "k": "wire",
-       "x": 710,
-       "y": 540,
-       "x2": 930,
-       "y2": 540,
+       "x": 400,
+       "y": 530,
+       "x2": 725,
+       "y2": 530,
+       "on": true,
        "c": "blue"
       },
       {
-       "id": "c",
+       "id": "w1",
        "k": "wire",
-       "x": 1150,
-       "y": 540,
-       "x2": 1480,
-       "y2": 360,
+       "x": 1175,
+       "y": 500,
+       "x2": 1490,
+       "y2": 380,
+       "on": true,
        "c": "green"
       },
       {
-       "id": "d",
+       "id": "w2",
        "k": "wire",
-       "x": 1150,
-       "y": 540,
-       "x2": 1480,
-       "y2": 740,
+       "x": 1175,
+       "y": 560,
+       "x2": 1490,
+       "y2": 680,
+       "on": true,
        "c": "green"
       },
       {
-       "id": "y",
-       "k": "page",
-       "x": 1040,
-       "y": 200,
-       "c": "orange",
-       "t": "shop.yaml",
-       "code": "type: LoadBalancer"
-      },
-      {
-       "id": "sec",
-       "k": "count",
-       "x": 420,
-       "y": 880,
-       "v": 0,
-       "unit": "seconds",
-       "c": "yellow",
-       "size": 130
-      },
-      {
-       "id": "t",
-       "k": "term",
-       "x": 1060,
-       "y": 900,
-       "t": "real output",
-       "lines": [
-        [
-         "cmd",
-         "curl http://k8s-default-kartlywe-...elb.us-east-1.amazonaws.com"
-        ],
-        [
-         "ok",
-         "<h1>Kartly is open, on AWS</h1>"
-        ]
-       ],
-       "n": 0,
-       "size": 28,
-       "w": 1180,
-       "hl": [],
-       "c": "green",
-       "z": 4
+       "id": "s",
+       "k": "txt",
+       "x": 950,
+       "y": 820,
+       "t": "open to the world after 154 seconds",
+       "size": 42,
+       "c": "green"
       }
      ],
      "lines": [
       {
-       "say": "But customers can't reach it yet. It needs a front door. Our file asks for a load balancer, so AWS builds one. It knows the pods. And it has a public address. [p]",
-       "beats": [
-        [
-         "customers",
-         {
-          "show": [
-           "p1",
-           "p2"
-          ],
-          "cam": [
-           1400.0,
-           540.0,
-           1.25
-          ]
-         }
-        ],
-        [
-         "reach",
-         {
-          "show": [
-           "cu"
-          ]
-         }
-        ],
-        [
-         "a",
-         {
-          "cam": [
-           960.0,
-           540.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "asks",
-         {
-          "show": [
-           "y"
-          ],
-          "cam": [
-           1040.0,
-           360.0,
-           1.3
-          ]
-         }
-        ],
-        [
-         "load",
-         {
-          "hit": [
-           "y"
-          ]
-         }
-        ],
-        [
-         "aws",
-         {
-          "show": [
-           "lb"
-          ],
-          "sfx": "whoosh"
-         }
-        ],
-        [
-         "it",
-         {
-          "show": [
-           "c",
-           "d"
-          ],
-          "cam": [
-           1300.0,
-           540.0,
-           1.15
-          ]
-         }
-        ],
-        [
-         "it",
-         {
-          "show": [
-           "gl",
-           "b"
-          ],
-          "cam": [
-           900.0,
-           540.0,
-           1.05
-          ]
-         }
-        ],
-        [
-         "address",
-         {
-          "show": [
-           "a"
-          ]
-         }
-        ]
+       "say": "But customers can't reach the shop yet. [p]",
+       "show": [
+        "p1",
+        "p2",
+        "u"
        ]
       },
       {
-       "say": "After about two and a half minutes, the shop answers. From anywhere in the world. [pp]",
-       "beats": [
-        [
-         "about",
-         {
-          "show": [
-           "sec"
-          ],
-          "set": {
-           "sec": {
-            "v": 154
-           }
-          },
-          "d": 40,
-          "cam": [
-           960.0,
-           620.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "the",
-         {
-          "show": [
-           "t"
-          ],
-          "set": {
-           "t": {
-            "n": 1
-           }
-          },
-          "d": 24,
-          "hide": [
-           "y",
-           "sec"
-          ],
-          "cam": [
-           1040.0,
-           760.0,
-           1.25
-          ]
-         }
-        ],
-        [
-         "answers",
-         {
-          "set": {
-           "t": {
-            "n": 2,
-            "hl": [
-             1,
-             1
-            ]
-           }
-          },
-          "d": 6,
-          "sfx": "chime"
-         }
-        ],
-        [
-         "from",
-         {
-          "cam": [
-           960.0,
-           560.0,
-           1.0
-          ],
-          "hit": [
-           "cu"
-          ]
-         }
-        ],
-        [
-         "in",
-         {
-          "hit": [
-           "lb"
-          ]
-         }
-        ]
+       "say": "So our file also asks for a load balancer. That's the front door. AWS builds it. [p]",
+       "show": [
+        "lb"
+       ]
+      },
+      {
+       "say": "It knows where the pods are.",
+       "show": [
+        "w1",
+        "w2"
+       ]
+      },
+      {
+       "say": "And it has a public address. [p]",
+       "show": [
+        "w0"
+       ]
+      },
+      {
+       "say": "After about two and a half minutes, the shop is open. [pp]",
+       "show": [
+        "s"
        ]
       }
      ]
@@ -2633,1107 +1116,656 @@
   },
   {
    "label": "A sale starts",
+   "tag": "SCALE",
+   "track": 2,
    "shots": [
     {
-     "type": "xmotion",
+     "type": "xflow",
+     "heading": "A sale starts: 2 pods become 12",
      "els": [
       {
-       "id": "fl",
-       "k": "fleet",
-       "x": 960,
-       "y": 560,
-       "want": 2,
-       "placed": 2,
-       "up": 1,
-       "still": true,
-       "machines": [
-        {
-         "x": 60,
-         "cap": 3,
-         "cols": 3,
-         "t": "c6a.large",
-         "sub": "2 CPUs",
-         "c": "blue"
-        },
-        {
-         "x": 640,
-         "cap": 9,
-         "cols": 5,
-         "t": "c6a.2xlarge",
-         "sub": "8 CPUs, added by AWS",
-         "c": "green"
-        }
-       ]
+       "id": "z1",
+       "k": "zone",
+       "x": 362,
+       "y": 490,
+       "w": 440,
+       "h": 240,
+       "t": "c6a.large, 2 CPUs",
+       "c": "blue"
       },
       {
-       "id": "sl",
-       "k": "word",
-       "x": 960,
-       "y": 130,
-       "t": "The ==sale== starts",
-       "size": 100
+       "id": "a0",
+       "k": "icon",
+       "x": 250,
+       "y": 525,
+       "icon": "pod",
+       "size": 84,
+       "state": "ready"
+      },
+      {
+       "id": "a1",
+       "k": "icon",
+       "x": 362,
+       "y": 525,
+       "icon": "pod",
+       "size": 84,
+       "state": "ready"
+      },
+      {
+       "id": "a2",
+       "k": "icon",
+       "x": 474,
+       "y": 525,
+       "icon": "pod",
+       "size": 84,
+       "state": "ready"
+      },
+      {
+       "id": "q0",
+       "k": "icon",
+       "x": 560,
+       "y": 230,
+       "icon": "pod",
+       "size": 84,
+       "state": "warming"
+      },
+      {
+       "id": "q1",
+       "k": "icon",
+       "x": 672,
+       "y": 230,
+       "icon": "pod",
+       "size": 84,
+       "state": "warming"
+      },
+      {
+       "id": "q2",
+       "k": "icon",
+       "x": 784,
+       "y": 230,
+       "icon": "pod",
+       "size": 84,
+       "state": "warming"
+      },
+      {
+       "id": "q3",
+       "k": "icon",
+       "x": 896,
+       "y": 230,
+       "icon": "pod",
+       "size": 84,
+       "state": "warming"
+      },
+      {
+       "id": "q4",
+       "k": "icon",
+       "x": 1008,
+       "y": 230,
+       "icon": "pod",
+       "size": 84,
+       "state": "warming"
+      },
+      {
+       "id": "q5",
+       "k": "icon",
+       "x": 1120,
+       "y": 230,
+       "icon": "pod",
+       "size": 84,
+       "state": "warming"
+      },
+      {
+       "id": "q6",
+       "k": "icon",
+       "x": 1232,
+       "y": 230,
+       "icon": "pod",
+       "size": 84,
+       "state": "warming"
+      },
+      {
+       "id": "q7",
+       "k": "icon",
+       "x": 1344,
+       "y": 230,
+       "icon": "pod",
+       "size": 84,
+       "state": "warming"
+      },
+      {
+       "id": "q8",
+       "k": "icon",
+       "x": 1456,
+       "y": 230,
+       "icon": "pod",
+       "size": 84,
+       "state": "warming"
       },
       {
        "id": "w",
-       "k": "pill",
-       "x": 1640,
-       "y": 170,
-       "t": "9 PENDING",
-       "c": "yellow",
-       "size": 50
-      },
-      {
-       "id": "t",
-       "k": "term",
-       "x": 960,
-       "y": 900,
-       "t": "real output",
-       "lines": [
-        [
-         "cmd",
-         "kubectl scale deploy kartly-web --replicas=12"
-        ]
-       ],
-       "n": 0,
-       "size": 32,
-       "w": 1120,
+       "k": "txt",
+       "x": 1480,
+       "y": 330,
+       "t": "9 pods are waiting",
+       "size": 40,
        "c": "orange"
       },
       {
-       "id": "sec",
-       "k": "count",
-       "x": 1430,
-       "y": 900,
-       "v": 0,
-       "unit": "seconds",
-       "c": "green",
-       "size": 140
-      },
-      {
-       "id": "cpu",
-       "k": "tile",
-       "i": "i:cpu",
-       "x": 470,
-       "y": 880,
-       "c": "red",
-       "size": 130,
-       "t": "Insufficient cpu"
-      },
-      {
-       "id": "ha",
-       "k": "tile",
-       "i": "i:gauge",
-       "x": 960,
-       "y": 900,
-       "c": "teal",
-       "size": 150,
-       "t": "HPA: episode 13"
-      },
-      {
-       "id": "cr",
-       "k": "tile",
-       "i": "i:receipt",
-       "x": 1500,
+       "id": "z2",
+       "k": "zone",
+       "x": 1250,
        "y": 620,
-       "c": "green",
-       "size": 180,
-       "t": "not paying"
+       "w": 1180,
+       "h": 300,
+       "t": "c6a.2xlarge, 8 CPUs, added by AWS",
+       "c": "green"
+      },
+      {
+       "id": "s",
+       "k": "txt",
+       "x": 960,
+       "y": 870,
+       "t": "all 12 running after 39 seconds",
+       "size": 42,
+       "c": "green"
+      },
+      {
+       "id": "e",
+       "k": "txt",
+       "x": 960,
+       "y": 870,
+       "t": "sale over: the big machine is gone after 80 seconds",
+       "size": 42,
+       "c": "blue"
       }
      ],
      "lines": [
       {
-       "say": "Now, the sale starts. From two pods, to twelve. One more fits on the machine we have. Nine don't. Not enough CPU. [p]",
-       "beats": [
-        [
-         "the",
-         {
-          "show": [
-           "fl",
-           "sl"
-          ],
-          "cam": [
-           960.0,
-           400.0,
-           1.1
-          ]
-         }
-        ],
-        [
-         "two",
-         {
-          "show": [
-           "t"
-          ],
-          "hide": [
-           "sl"
-          ],
-          "set": {
-           "t": {
-            "n": 1
-           }
-          },
-          "d": 30,
-          "cam": [
-           620.0,
-           560.0,
-           1.2
-          ]
-         }
-        ],
-        [
-         "to",
-         {
-          "set": {
-           "fl": {
-            "want": 12
-           }
-          },
-          "d": 20,
-          "cam": [
-           960.0,
-           540.0,
-           1.0
-          ],
-          "sfx": "pop"
-         }
-        ],
-        [
-         "one",
-         {
-          "set": {
-           "fl": {
-            "placed": 3
-           }
-          },
-          "d": 14,
-          "cam": [
-           400.0,
-           500.0,
-           1.25
-          ]
-         }
-        ],
-        [
-         "we",
-         {
-          "hit": [
-           "t"
-          ]
-         }
-        ],
-        [
-         "nine",
-         {
-          "hide": [
-           "t"
-          ],
-          "show": [
-           "w"
-          ],
-          "cam": [
-           960.0,
-           440.0,
-           1.08
-          ],
-          "mood": 0.4
-         }
-        ],
-        [
-         "not",
-         {
-          "show": [
-           "cpu"
-          ],
-          "cam": [
-           480.0,
-           620.0,
-           1.2
-          ]
-         }
-        ]
+       "say": "Now, a sale starts. The shop has two pods. [p]",
+       "show": [
+        "z1",
+        "a0",
+        "a1"
        ]
       },
       {
-       "say": "So AWS looks at what's waiting, and starts a bigger machine. Eight CPUs. [p] Thirty nine seconds after the order, all twelve are running. [p]",
-       "beats": [
-        [
-         "looks",
-         {
-          "hide": [
-           "cpu"
-          ],
-          "cam": [
-           1100.0,
-           540.0,
-           1.05
-          ],
-          "mood": 0.0
-         }
-        ],
-        [
-         "whats",
-         {
-          "hit": [
-           "w"
-          ]
-         }
-        ],
-        [
-         "starts",
-         {
-          "set": {
-           "fl": {
-            "up": 2
-           }
-          },
-          "d": 24,
-          "sfx": "whoosh"
-         }
-        ],
-        [
-         "eight",
-         {
-          "hit": [
-           "w"
-          ],
-          "cam": [
-           1200.0,
-           560.0,
-           1.2
-          ]
-         }
-        ],
-        [
-         "thirty",
-         {
-          "hide": [
-           "w"
-          ],
-          "show": [
-           "sec"
-          ],
-          "set": {
-           "sec": {
-            "v": 39
-           },
-           "fl": {
-            "placed": 12
-           }
-          },
-          "d": 40,
-          "cam": [
-           960.0,
-           560.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "twelve",
-         {
-          "hit": [
-           "sec"
-          ],
-          "sfx": "chime"
-         }
-        ]
+       "say": "We ask for twelve. One more fits on the machine we have. [p]",
+       "show": [
+        "a2"
        ]
       },
       {
-       "say": "We typed that number ourselves. In real life, the autoscaler from episode thirteen does it. [p]",
-       "beats": [
-        [
-         "typed",
-         {
-          "hide": [
-           "sec"
-          ],
-          "show": [
-           "ha"
-          ],
-          "cam": [
-           960.0,
-           700.0,
-           1.15
-          ]
-         }
-        ],
-        [
-         "autoscaler",
-         {
-          "hit": [
-           "ha"
-          ]
-         }
-        ],
-        [
-         "does",
-         {
-          "cam": [
-           960.0,
-           620.0,
-           1.05
-          ]
-         }
-        ]
+       "say": "The other nine don't fit. They have to wait. [p]",
+       "show": [
+        "w",
+        "q0",
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8"
        ]
       },
       {
-       "say": "And when the sale ends? We go back to two. Eighty seconds later, the big machine is gone. You stop paying for it. [pp]",
-       "beats": [
-        [
-         "the",
-         {
-          "hide": [
-           "ha"
-          ],
-          "set": {
-           "fl": {
-            "want": 3,
-            "placed": 3
-           }
-          },
-          "d": 20,
-          "cam": [
-           960.0,
-           540.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "back",
-         {
-          "set": {
-           "fl": {
-            "want": 2,
-            "placed": 2
-           }
-          },
-          "d": 12
-         }
-        ],
-        [
-         "eighty",
-         {
-          "show": [
-           "sec"
-          ],
-          "set": {
-           "sec": {
-            "v": 80,
-            "c": "yellow"
-           }
-          },
-          "d": 30
-         }
-        ],
-        [
-         "big",
-         {
-          "set": {
-           "fl": {
-            "up": 1
-           }
-          },
-          "d": 24,
-          "sfx": "whoosh",
-          "cam": [
-           1150.0,
-           560.0,
-           1.1
-          ]
-         }
-        ],
-        [
-         "you",
-         {
-          "show": [
-           "cr"
-          ],
-          "hide": [
-           "sec"
-          ]
-         }
-        ],
-        [
-         "paying",
-         {
-          "hit": [
-           "cr"
-          ],
-          "sfx": "chime"
-         }
-        ]
+       "say": "AWS counts what's waiting. And it starts a bigger machine. [p]",
+       "show": [
+        "z2"
        ]
+      },
+      {
+       "say": "Thirty nine seconds after we asked, all twelve are running. [p]",
+       "show": [
+        "s"
+       ],
+       "set": {
+        "w": {
+         "gone": true
+        },
+        "q0": {
+         "x": 800,
+         "y": 655,
+         "state": "ready"
+        },
+        "q1": {
+         "x": 912,
+         "y": 655,
+         "state": "ready"
+        },
+        "q2": {
+         "x": 1024,
+         "y": 655,
+         "state": "ready"
+        },
+        "q3": {
+         "x": 1136,
+         "y": 655,
+         "state": "ready"
+        },
+        "q4": {
+         "x": 1248,
+         "y": 655,
+         "state": "ready"
+        },
+        "q5": {
+         "x": 1360,
+         "y": 655,
+         "state": "ready"
+        },
+        "q6": {
+         "x": 1472,
+         "y": 655,
+         "state": "ready"
+        },
+        "q7": {
+         "x": 1584,
+         "y": 655,
+         "state": "ready"
+        },
+        "q8": {
+         "x": 1696,
+         "y": 655,
+         "state": "ready"
+        }
+       }
+      },
+      {
+       "say": "Here, we typed the number ourselves. In real life, the autoscaler from episode thirteen does that. [p]"
+      },
+      {
+       "say": "And when the sale is over, we go back to two pods. Eighty seconds later, the big machine is gone. You stop paying for it. [pp]",
+       "show": [
+        "e"
+       ],
+       "set": {
+        "a2": {
+         "gone": true
+        },
+        "z2": {
+         "gone": true
+        },
+        "s": {
+         "gone": true
+        },
+        "q0": {
+         "gone": true
+        },
+        "q1": {
+         "gone": true
+        },
+        "q2": {
+         "gone": true
+        },
+        "q3": {
+         "gone": true
+        },
+        "q4": {
+         "gone": true
+        },
+        "q5": {
+         "gone": true
+        },
+        "q6": {
+         "gone": true
+        },
+        "q7": {
+         "gone": true
+        },
+        "q8": {
+         "gone": true
+        }
+       }
       }
      ]
     }
    ]
   },
   {
-   "label": "Badges, not keys",
+   "label": "A badge, not a key",
+   "tag": "SECURE",
+   "track": 3,
    "shots": [
     {
-     "type": "xmotion",
+     "type": "xflow",
+     "heading": "The app needs a file from S3",
      "els": [
       {
-       "id": "app",
-       "k": "tile",
-       "i": "pod",
-       "x": 330,
-       "y": 420,
-       "c": "blue",
-       "size": 210,
-       "ts": 46,
-       "z": 2,
+       "id": "p",
+       "k": "icon",
+       "x": 380,
+       "y": 360,
+       "icon": "pod",
+       "size": 160,
        "t": "catalog app"
       },
       {
-       "id": "s3",
-       "k": "tile",
-       "i": "i:folder-lock",
-       "x": 1590,
-       "y": 420,
+       "id": "s",
+       "k": "block",
+       "x": 1520,
+       "y": 360,
+       "w": 400,
+       "h": 150,
+       "t": "prices.json",
+       "sub": "in Amazon S3",
        "c": "green",
-       "size": 210,
-       "ts": 46,
-       "t": "prices, in S3"
+       "size": 38,
+       "subSize": 26
       },
       {
        "id": "w",
        "k": "wire",
-       "x": 450,
-       "y": 420,
-       "x2": 1470,
-       "y2": 420,
+       "x": 500,
+       "y": 360,
+       "x2": 1290,
+       "y2": 360,
+       "on": true,
        "c": "red",
-       "speed": 34
+       "n": 1
       },
       {
-       "id": "no",
-       "k": "tile",
-       "i": "i:shield-x",
-       "x": 960,
-       "y": 420,
-       "c": "red",
-       "size": 170,
-       "t": "Refused"
-      },
-      {
-       "id": "r1",
-       "k": "term",
-       "x": 960,
-       "y": 840,
-       "t": "real output, names shortened",
-       "lines": [
-        [
-         "cmd",
-         "aws s3 cp s3://kartly-catalog/prices.json -"
-        ],
-        [
-         "err",
-         "download failed: Unable to locate credentials"
-        ]
-       ],
-       "n": 0,
-       "size": 32,
-       "w": 1180,
-       "hl": [],
+       "id": "r",
+       "k": "txt",
+       "x": 900,
+       "y": 290,
+       "t": "refused: no credentials",
+       "size": 38,
        "c": "red"
       },
       {
-       "id": "key",
-       "k": "tile",
-       "i": "i:key-round",
-       "x": 330,
-       "y": 180,
-       "c": "yellow",
-       "size": 120,
-       "z": 4
+       "id": "k",
+       "k": "block",
+       "x": 960,
+       "y": 600,
+       "w": 720,
+       "h": 110,
+       "t": "copy an access key into the app?",
+       "sub": "",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "k1",
+       "k": "block",
+       "x": 560,
+       "y": 780,
+       "w": 420,
+       "h": 90,
+       "t": "it ends up in code",
+       "sub": "",
+       "c": "grey",
+       "size": 32,
+       "subSize": 26
       },
       {
        "id": "k2",
-       "k": "tile",
-       "i": "i:code-xml",
-       "x": 700,
-       "y": 760,
-       "c": "yellow",
-       "size": 150,
-       "t": "in the code"
+       "k": "block",
+       "x": 1010,
+       "y": 780,
+       "w": 360,
+       "h": 90,
+       "t": "and in chats",
+       "sub": "",
+       "c": "grey",
+       "size": 32,
+       "subSize": 26
       },
       {
        "id": "k3",
-       "k": "tile",
-       "i": "i:message-circle",
-       "x": 1060,
-       "y": 760,
-       "c": "yellow",
-       "size": 150,
-       "t": "in a chat"
-      },
-      {
-       "id": "k4",
-       "k": "tile",
-       "i": "i:venetian-mask",
-       "x": 1420,
-       "y": 760,
-       "c": "red",
-       "size": 150,
-       "t": "in their hands"
-      },
-      {
-       "id": "pl",
-       "k": "pill",
-       "x": 960,
-       "y": 170,
-       "t": "PLEASE DON'T",
-       "c": "red",
-       "size": 58
-      },
-      {
-       "id": "ro",
-       "k": "tile",
-       "i": "i:id-card",
-       "x": 960,
-       "y": 420,
-       "c": "orange",
-       "size": 200,
-       "ts": 42,
-       "t": "role: read prices"
-      },
-      {
-       "id": "po",
-       "k": "page",
-       "x": 960,
-       "y": 740,
-       "c": "orange",
-       "t": "the role may do one thing",
-       "code": "Action: s3:GetObject"
-      },
-      {
-       "id": "r2",
-       "k": "term",
-       "x": 960,
-       "y": 840,
-       "t": "real output, names shortened",
-       "lines": [
-        [
-         "cmd",
-         "aws s3 cp s3://kartly-catalog/prices.json -"
-        ],
-        [
-         "ok",
-         "{\"blue shirt\": 799, \"headphones\": 1499}"
-        ]
-       ],
-       "n": 0,
+       "k": "block",
+       "x": 1450,
+       "y": 780,
+       "w": 420,
+       "h": 90,
+       "t": "anyone can use it",
+       "sub": "",
+       "c": "grey",
        "size": 32,
-       "w": 1180,
-       "hl": [],
-       "c": "green"
-      },
-      {
-       "id": "r3",
-       "k": "term",
-       "x": 960,
-       "y": 840,
-       "t": "real output, shortened",
-       "lines": [
-        [
-         "cmd",
-         "aws s3 rm s3://kartly-catalog/prices.json"
-        ],
-        [
-         "err",
-         "delete failed: AccessDenied"
-        ],
-        [
-         "err",
-         "not authorized to perform: s3:DeleteObject"
-        ]
-       ],
-       "n": 0,
-       "size": 32,
-       "w": 1180,
-       "hl": [],
-       "c": "red"
-      },
-      {
-       "id": "tm",
-       "k": "tile",
-       "i": "i:timer-reset",
-       "x": 650,
-       "y": 200,
-       "c": "teal",
-       "size": 130,
-       "t": "temporary"
-      },
-      {
-       "id": "bin",
-       "k": "tile",
-       "i": "i:trash",
-       "x": 960,
-       "y": 200,
-       "c": "red",
-       "size": 130,
-       "t": "delete?"
+       "subSize": 26
       }
      ],
      "lines": [
       {
-       "say": "One more thing. The catalog app needs its prices. They're in a file, in S three. [p] We try. Refused. The app has no identity. [p]",
-       "beats": [
-        [
-         "thing",
-         {
-          "show": [
-           "app"
-          ],
-          "cam": [
-           400.0,
-           440.0,
-           1.4
-          ]
-         }
-        ],
-        [
-         "needs",
-         {
-          "hit": [
-           "app"
-          ]
-         }
-        ],
-        [
-         "file",
-         {
-          "show": [
-           "s3"
-          ],
-          "cam": [
-           960.0,
-           440.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "we",
-         {
-          "show": [
-           "r1",
-           "w"
-          ],
-          "set": {
-           "r1": {
-            "n": 1
-           }
-          },
-          "d": 24,
-          "cam": [
-           960.0,
-           640.0,
-           1.1
-          ]
-         }
-        ],
-        [
-         "refused",
-         {
-          "show": [
-           "no"
-          ],
-          "set": {
-           "r1": {
-            "n": 2,
-            "hl": [
-             1,
-             1
-            ]
-           }
-          },
-          "d": 6,
-          "mood": 0.8,
-          "sfx": "pop"
-         }
-        ],
-        [
-         "has",
-         {
-          "hit": [
-           "app"
-          ],
-          "cam": [
-           600.0,
-           500.0,
-           1.2
-          ]
-         }
-        ]
+       "say": "One more thing. The catalog app needs its prices. [p]",
+       "show": [
+        "p"
        ]
       },
       {
-       "say": "The tempting fix? Paste an access key into the app. Please don't. Keys leak. They end up in code, in chats, and they work for anyone who finds them. [p]",
-       "beats": [
-        [
-         "fix",
-         {
-          "hide": [
-           "r1",
-           "no",
-           "w"
-          ],
-          "show": [
-           "key"
-          ],
-          "mood": 0.2,
-          "cam": [
-           420.0,
-           360.0,
-           1.3
-          ]
-         }
-        ],
-        [
-         "access",
-         {
-          "set": {
-           "key": {
-            "y": 500,
-            "x": 430
-           }
-          },
-          "d": 16,
-          "hit": [
-           "app"
-          ]
-         }
-        ],
-        [
-         "please",
-         {
-          "show": [
-           "pl"
-          ],
-          "cam": [
-           700.0,
-           360.0,
-           1.1
-          ],
-          "mood": 1.0,
-          "sfx": "pop"
-         }
-        ],
-        [
-         "leak",
-         {
-          "cam": [
-           960.0,
-           540.0,
-           1.0
-          ],
-          "hit": [
-           "key"
-          ]
-         }
-        ],
-        [
-         "code",
-         {
-          "show": [
-           "k2"
-          ]
-         }
-        ],
-        [
-         "chats",
-         {
-          "show": [
-           "k3"
-          ]
-         }
-        ],
-        [
-         "work",
-         {
-          "show": [
-           "k4"
-          ]
-         }
-        ],
-        [
-         "finds",
-         {
-          "hit": [
-           "k4"
-          ]
-         }
-        ]
+       "say": "They are in a file, in S three. [p]",
+       "show": [
+        "s"
        ]
       },
       {
-       "say": "The better way is called Pod Identity. We make a role. It can read this one file store, and nothing else. [p] Then we say: this app wears this badge. [p]",
-       "beats": [
-        [
-         "is",
-         {
-          "hide": [
-           "key",
-           "k2",
-           "k3",
-           "k4",
-           "pl"
-          ],
-          "mood": 0.0,
-          "cam": [
-           960.0,
-           480.0,
-           1.1
-          ],
-          "sfx": "whoosh"
-         }
-        ],
-        [
-         "pod",
-         {
-          "show": [
-           "ro"
-          ]
-         }
-        ],
-        [
-         "a",
-         {
-          "hit": [
-           "ro"
-          ]
-         }
-        ],
-        [
-         "read",
-         {
-          "show": [
-           "po"
-          ],
-          "cam": [
-           960.0,
-           600.0,
-           1.25
-          ]
-         }
-        ],
-        [
-         "nothing",
-         {
-          "hit": [
-           "po"
-          ]
-         }
-        ],
-        [
-         "this",
-         {
-          "hide": [
-           "po"
-          ],
-          "cam": [
-           700.0,
-           420.0,
-           1.2
-          ]
-         }
-        ],
-        [
-         "wears",
-         {
-          "set": {
-           "ro": {
-            "x": 330,
-            "y": 220,
-            "s": 0.6,
-            "t": ""
-           }
-          },
-          "d": 24,
-          "sfx": "whoosh"
-         }
-        ]
+       "say": "We try to read it. And we are refused. The app has no identity. [p]",
+       "show": [
+        "w",
+        "r"
        ]
       },
       {
-       "say": "Restart the pod. Try again. And it works. [p] No key to steal. AWS hands the app a temporary one, and keeps changing it. [p]",
-       "beats": [
-        [
-         "restart",
-         {
-          "hit": [
-           "app"
-          ],
-          "cam": [
-           500.0,
-           420.0,
-           1.3
-          ]
-         }
-        ],
-        [
-         "try",
-         {
-          "show": [
-           "r2",
-           "w"
-          ],
-          "set": {
-           "r2": {
-            "n": 1
-           },
-           "w": {
-            "c": "green"
-           }
-          },
-          "d": 20,
-          "cam": [
-           960.0,
-           600.0,
-           1.05
-          ]
-         }
-        ],
-        [
-         "and",
-         {
-          "set": {
-           "r2": {
-            "n": 2,
-            "hl": [
-             1,
-             1
-            ]
-           }
-          },
-          "d": 6,
-          "sfx": "chime",
-          "hit": [
-           "s3"
-          ]
-         }
-        ],
-        [
-         "key",
-         {
-          "show": [
-           "tm"
-          ],
-          "cam": [
-           600.0,
-           340.0,
-           1.35
-          ]
-         }
-        ],
-        [
-         "a",
-         {
-          "hit": [
-           "tm"
-          ]
-         }
-        ],
-        [
-         "changing",
-         {
-          "hit": [
-           "tm"
-          ]
-         }
-        ]
+       "say": "It's tempting to copy an access key into the app. Please don't. [p]",
+       "show": [
+        "k"
        ]
       },
       {
-       "say": "Now let's be greedy, and try to delete the file. Access denied. It can read. It can't destroy. [pp]",
-       "beats": [
-        [
-         "greedy",
-         {
-          "hide": [
-           "r2",
-           "tm"
-          ],
-          "show": [
-           "bin"
-          ],
-          "cam": [
-           960.0,
-           480.0,
-           1.1
-          ]
-         }
-        ],
-        [
-         "try",
-         {
-          "show": [
-           "r3"
-          ],
-          "set": {
-           "r3": {
-            "n": 1
-           }
-          },
-          "d": 20
-         }
-        ],
-        [
-         "access",
-         {
-          "set": {
-           "r3": {
-            "n": 3,
-            "hl": [
-             1,
-             2
-            ]
-           },
-           "w": {
-            "c": "red"
-           }
-          },
-          "d": 8,
-          "mood": 0.8,
-          "sfx": "pop"
-         }
-        ],
-        [
-         "it",
-         {
-          "hide": [
-           "r3"
-          ],
-          "cam": [
-           960.0,
-           420.0,
-           1.15
-          ],
-          "mood": 0.0,
-          "set": {
-           "w": {
-            "c": "green"
-           }
-          },
-          "d": 10
-         }
-        ],
-        [
-         "it",
-         {
-          "hit": [
-           "s3"
-          ],
-          "sfx": "chime"
-         }
-        ]
+       "say": "Keys end up in code.",
+       "show": [
+        "k1"
        ]
+      },
+      {
+       "say": "They end up in chats.",
+       "show": [
+        "k2"
+       ]
+      },
+      {
+       "say": "And they work for anyone who finds them. [pp]",
+       "show": [
+        "k3"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "Pod Identity: a badge, not a key",
+     "els": [
+      {
+       "id": "p",
+       "k": "icon",
+       "x": 380,
+       "y": 360,
+       "icon": "pod",
+       "size": 160,
+       "t": "catalog app"
+      },
+      {
+       "id": "s",
+       "k": "block",
+       "x": 1520,
+       "y": 360,
+       "w": 400,
+       "h": 150,
+       "t": "prices.json",
+       "sub": "in Amazon S3",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "ro",
+       "k": "icon",
+       "x": 960,
+       "y": 640,
+       "icon": "role",
+       "size": 150,
+       "t": "role: may read prices",
+       "sub": "s3:GetObject"
+      },
+      {
+       "id": "a",
+       "k": "wire",
+       "x": 860,
+       "y": 600,
+       "x2": 470,
+       "y2": 450,
+       "on": true,
+       "c": "orange",
+       "n": 1
+      },
+      {
+       "id": "w",
+       "k": "wire",
+       "x": 500,
+       "y": 360,
+       "x2": 1290,
+       "y2": 360,
+       "on": true,
+       "c": "green",
+       "n": 1
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 892,
+       "t": "AWS gives the app short-lived credentials, and renews them",
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "The better way is called Pod Identity. [p]",
+       "show": [
+        "p",
+        "s"
+       ]
+      },
+      {
+       "say": "We make a role. It may read this one file store. Nothing else. [p]",
+       "show": [
+        "ro"
+       ]
+      },
+      {
+       "say": "Then we connect the role to the app. Like a badge. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Now the app can read its prices. [p]",
+       "show": [
+        "w"
+       ]
+      },
+      {
+       "say": "There's no key to steal. AWS gives the app short lived credentials, and keeps renewing them. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Refused, allowed, ==refused==",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "# 1. without a role",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "aws s3 cp s3://kartly-catalog/prices.json -",
+        "kind": "cmd",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "download failed: Unable to locate credentials",
+        "kind": "err",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "# 2. with Pod Identity",
+        "kind": "dim",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "aws s3 cp s3://kartly-catalog/prices.json -",
+        "kind": "cmd",
+        "at": 1,
+        "d": 10
+       },
+       {
+        "t": "{\"blue shirt\": 799, \"headphones\": 1499}",
+        "kind": "ok",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "# 3. and if it tries to delete the file?",
+        "kind": "dim",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "aws s3 rm s3://kartly-catalog/prices.json",
+        "kind": "cmd",
+        "at": 2,
+        "d": 10
+       },
+       {
+        "t": "delete failed: AccessDenied, not authorized to perform: s3:DeleteObject",
+        "kind": "err",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "# real output, shortened; bucket name simplified",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here's the proof, from our cluster. Without a role, refused. [p]"
+      },
+      {
+       "say": "With Pod Identity, there are the prices. [p]"
+      },
+      {
+       "say": "And if the app tries to delete the file? Denied. [p]"
+      },
+      {
+       "say": "It can read. It can't destroy. [pp]"
       }
      ]
     }
@@ -3741,380 +1773,84 @@
   },
   {
    "label": "Make the call",
+   "tag": "DECIDE",
+   "track": null,
    "shots": [
     {
-     "type": "xmotion",
-     "els": [
+     "type": "xcall",
+     "label": "Kartly today",
+     "question": "How should Kartly run Kubernetes?",
+     "facts": [
       {
-       "id": "mee",
-       "k": "cast",
-       "x": 260,
-       "y": 640,
-       "c": "purple",
-       "hairStyle": "long",
-       "t": "Meera",
-       "mood": "neutral"
+       "t": "2",
+       "sub": "engineers"
       },
       {
-       "id": "q",
-       "k": "say",
-       "x": 620,
-       "y": 330,
-       "t": "Two engineers. No night shift. What should Kartly choose?",
-       "w": 640,
-       "size": 44
-      },
-      {
-       "id": "a",
-       "k": "tile",
-       "i": "i:hard-hat",
-       "x": 800,
-       "y": 620,
-       "c": "yellow",
-       "size": 190,
-       "ts": 34,
-       "t": "A. Run it all yourself"
-      },
-      {
-       "id": "b",
-       "k": "tile",
-       "i": "i:server-cog",
-       "x": 1210,
-       "y": 620,
-       "c": "blue",
-       "size": 190,
-       "ts": 34,
-       "t": "B. EKS, own machines"
-      },
-      {
-       "id": "c",
-       "k": "tile",
-       "i": "i:cloud-cog",
-       "x": 1620,
-       "y": 620,
-       "c": "orange",
-       "size": 190,
-       "ts": 34,
-       "t": "C. EKS Auto Mode"
-      },
-      {
-       "id": "rg",
-       "k": "ring",
-       "x": 1500,
-       "y": 270,
-       "v": 3,
-       "max": 3,
-       "unit": "",
-       "c": "orange",
-       "r": 110
-      },
-      {
-       "id": "xa",
-       "k": "tile",
-       "i": "i:phone-call",
-       "x": 800,
-       "y": 880,
-       "c": "red",
-       "size": 110
-      },
-      {
-       "id": "xb",
-       "k": "tile",
-       "i": "i:bandage",
-       "x": 1210,
-       "y": 880,
-       "c": "red",
-       "size": 110
-      },
-      {
-       "id": "xc",
-       "k": "tile",
-       "i": "i:check",
-       "x": 1620,
-       "y": 880,
-       "c": "green",
-       "size": 130
-      },
-      {
-       "id": "bb",
-       "k": "pill",
-       "x": 1210,
-       "y": 900,
-       "t": "right for special cases",
-       "c": "blue",
-       "size": 34
+       "t": "0",
+       "sub": "people on the night shift"
       }
      ],
+     "options": [
+      {
+       "t": "Run it all ourselves",
+       "proof": "the 2 AM phone call comes back"
+      },
+      {
+       "t": "EKS, our own machines",
+       "proof": "works, but patching is on us"
+      },
+      {
+       "t": "EKS with Auto Mode",
+       "proof": "AWS runs the brain and the machines"
+      }
+     ],
+     "answer": 2,
+     "lesson": "Who should look after the machines at your company?",
      "lines": [
       {
-       "say": "So, you make the call. Kartly has two engineers, and no night shift. [p]",
-       "beats": [
-        [
-         "you",
-         {
-          "show": [
-           "mee"
-          ],
-          "cam": [
-           420.0,
-           600.0,
-           1.35
-          ]
-         }
-        ],
-        [
-         "two",
-         {
-          "show": [
-           "q"
-          ],
-          "cam": [
-           560.0,
-           520.0,
-           1.15
-          ]
-         }
-        ],
-        [
-         "no",
-         {
-          "hit": [
-           "q"
-          ]
-         }
-        ]
-       ]
+       "say": "Now, you make the call. How should Kartly run Kubernetes? [p]",
+       "ask": true
       },
       {
-       "say": "A. Run Kubernetes yourselves. B. E K S, and look after the machines yourselves. Or C. E K S, with Auto Mode. [p] Your call. [pp][pp][pp]",
-       "beats": [
-        [
-         "a",
-         {
-          "show": [
-           "a"
-          ],
-          "cam": [
-           960.0,
-           560.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "yourselves",
-         {
-          "hit": [
-           "a"
-          ]
-         }
-        ],
-        [
-         "b",
-         {
-          "show": [
-           "b"
-          ]
-         }
-        ],
-        [
-         "machines",
-         {
-          "hit": [
-           "b"
-          ]
-         }
-        ],
-        [
-         "or",
-         {
-          "show": [
-           "c"
-          ]
-         }
-        ],
-        [
-         "auto",
-         {
-          "hit": [
-           "c"
-          ]
-         }
-        ],
-        [
-         "your",
-         {
-          "show": [
-           "rg"
-          ],
-          "sfx": "click",
-          "cam": [
-           1300.0,
-           480.0,
-           1.1
-          ]
-         }
-        ],
-        [
-         "call",
-         {
-          "set": {
-           "rg": {
-            "v": 0
-           }
-          },
-          "d": 85
-         }
-        ]
-       ]
+       "say": "They have two engineers.",
+       "fact": 1
       },
       {
-       "say": "Not A. The two A M phone call comes back. [p] Not B. It works. But patching is still on you. [p]",
-       "beats": [
-        [
-         "a",
-         {
-          "hide": [
-           "rg",
-           "q"
-          ],
-          "set": {
-           "a": {
-            "op": 0.35,
-            "c": "red"
-           }
-          },
-          "show": [
-           "xa"
-          ],
-          "cam": [
-           900.0,
-           600.0,
-           1.2
-          ],
-          "sfx": "pop"
-         }
-        ],
-        [
-         "phone",
-         {
-          "hit": [
-           "xa"
-          ]
-         }
-        ],
-        [
-         "b",
-         {
-          "set": {
-           "b": {
-            "op": 0.35
-           }
-          },
-          "show": [
-           "xb"
-          ],
-          "cam": [
-           1210.0,
-           620.0,
-           1.2
-          ],
-          "sfx": "pop"
-         }
-        ],
-        [
-         "patching",
-         {
-          "hit": [
-           "xb"
-          ]
-         }
-        ]
-       ]
+       "say": "And no night shift. [p]",
+       "fact": 2
       },
       {
-       "say": "C. Two people should build the shop, not babysit machines. [p] But it isn't always C. If you need your own machine images, or full control, B is right. [pp]",
-       "beats": [
-        [
-         "c",
-         {
-          "show": [
-           "xc"
-          ],
-          "hit": [
-           "c"
-          ],
-          "set": {
-           "c": {
-            "c": "green"
-           }
-          },
-          "cam": [
-           1500.0,
-           620.0,
-           1.25
-          ],
-          "sfx": "chime"
-         }
-        ],
-        [
-         "build",
-         {
-          "set": {
-           "mee": {
-            "mood": "happy"
-           }
-          },
-          "cam": [
-           960.0,
-           560.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "babysit",
-         {
-          "hit": [
-           "c"
-          ]
-         }
-        ],
-        [
-         "always",
-         {
-          "set": {
-           "b": {
-            "op": 1
-           }
-          },
-          "hide": [
-           "xb"
-          ],
-          "cam": [
-           1210.0,
-           640.0,
-           1.2
-          ]
-         }
-        ],
-        [
-         "own",
-         {
-          "show": [
-           "bb"
-          ]
-         }
-        ],
-        [
-         "full",
-         {
-          "hit": [
-           "b"
-          ]
-         }
-        ]
-       ]
+       "say": "A. Run everything themselves.",
+       "opts": 1
+      },
+      {
+       "say": "B. Use E K S, but look after the machines themselves.",
+       "opts": 2
+      },
+      {
+       "say": "Or C. E K S, with Auto Mode.",
+       "opts": 3
+      },
+      {
+       "say": "Your call. [pp][pp][pp][pp]",
+       "timer": 3,
+       "delay": 0.6
+      },
+      {
+       "say": "Not A. The two A M phone call comes back. [p]",
+       "rule": 1
+      },
+      {
+       "say": "Not B. It works. But patching the machines is still their job. [p]",
+       "rule": 2
+      },
+      {
+       "say": "It's C. Two people should build the shop, not look after machines. [p]",
+       "rule": 3
+      },
+      {
+       "say": "But it isn't always C. If you need your own machine images, or full control, B is the right answer. [pp]",
+       "lesson": true
       }
      ]
     }
@@ -4122,590 +1858,233 @@
   },
   {
    "label": "The bill, and the expensive mistake",
+   "tag": "COST",
+   "track": 4,
    "shots": [
     {
-     "type": "xmotion",
+     "type": "xflow",
+     "heading": "What does it cost?",
      "els": [
       {
-       "id": "cl",
-       "k": "tile",
-       "i": "i:brain-circuit",
-       "x": 420,
-       "y": 360,
+       "id": "c",
+       "k": "block",
+       "x": 400,
+       "y": 320,
+       "w": 480,
+       "h": 150,
+       "t": "the cluster",
+       "sub": "$0.10 an hour",
        "c": "green",
-       "size": 180,
-       "ts": 42,
-       "t": "cluster"
+       "size": 38,
+       "subSize": 26
       },
       {
-       "id": "c1",
-       "k": "word",
-       "x": 420,
-       "y": 620,
-       "t": "$0.10 an hour",
-       "c": "green",
-       "size": 58
+       "id": "m",
+       "k": "txt",
+       "x": 400,
+       "y": 460,
+       "t": "about $73 a month",
+       "size": 36
       },
       {
-       "id": "mo",
-       "k": "count",
-       "x": 420,
-       "y": 790,
-       "v": 0,
-       "pre": "$",
-       "unit": "a month",
-       "c": "green",
-       "size": 110
-      },
-      {
-       "id": "ma",
-       "k": "tile",
-       "i": "i:server",
-       "x": 900,
-       "y": 360,
+       "id": "n",
+       "k": "block",
+       "x": 960,
+       "y": 320,
+       "w": 480,
+       "h": 150,
+       "t": "the machines",
+       "sub": "by size and hours",
        "c": "blue",
-       "size": 180,
-       "ts": 42,
-       "t": "machines"
+       "size": 38,
+       "subSize": 26
       },
       {
-       "id": "am",
-       "k": "tile",
-       "i": "i:wand-sparkles",
-       "x": 1280,
-       "y": 360,
+       "id": "a",
+       "k": "block",
+       "x": 1520,
+       "y": 320,
+       "w": 480,
+       "h": 150,
+       "t": "Auto Mode fee",
+       "sub": "a little on top",
        "c": "orange",
-       "size": 180,
-       "ts": 42,
-       "t": "Auto Mode fee"
+       "size": 38,
+       "subSize": 26
       },
       {
-       "id": "nw",
-       "k": "tile",
-       "i": "i:split",
-       "x": 1660,
-       "y": 360,
+       "id": "l",
+       "k": "block",
+       "x": 960,
+       "y": 530,
+       "w": 620,
+       "h": 110,
+       "t": "network and load balancer",
+       "sub": "",
        "c": "purple",
-       "size": 180,
-       "ts": 42,
-       "t": "network"
+       "size": 38,
+       "subSize": 26
       },
       {
-       "id": "rg",
-       "k": "ring",
-       "x": 1280,
-       "y": 760,
-       "v": 0,
-       "max": 60,
-       "unit": " min",
-       "c": "teal",
-       "r": 130
-      },
-      {
-       "id": "un",
-       "k": "word",
-       "x": 1640,
-       "y": 760,
-       "t": "under ==$1==",
-       "c": "green",
-       "size": 76
-      },
-      {
-       "id": "cal",
-       "k": "tile",
-       "i": "i:calendar-x-2",
+       "id": "t",
+       "k": "txt",
        "x": 960,
-       "y": 420,
-       "c": "red",
-       "size": 230,
-       "ts": 46,
-       "t": "forgotten for a month"
-      },
-      {
-       "id": "bg",
-       "k": "pill",
-       "x": 960,
-       "y": 820,
-       "t": "THE EXPENSIVE MISTAKE",
-       "c": "red",
-       "size": 54
-      },
-      {
-       "id": "d",
-       "k": "term",
-       "x": 960,
-       "y": 300,
-       "t": "real output, shortened",
-       "lines": [
-        [
-         "cmd",
-         "eksctl delete cluster --name kartly --wait"
-        ],
-        [
-         "ok",
-         "all cluster resources were deleted"
-        ]
-       ],
-       "n": 0,
-       "size": 34,
-       "w": 1150,
-       "hl": [],
+       "y": 700,
+       "t": "our whole test: 33 minutes, well under $1 at list prices",
+       "size": 40,
        "c": "green"
       },
       {
-       "id": "z0",
-       "k": "tile",
-       "i": "i:server",
-       "x": 360,
-       "y": 720,
-       "c": "red",
-       "size": 150,
-       "t": "machines"
-      },
-      {
-       "id": "z1",
-       "k": "tile",
-       "i": "i:split",
-       "x": 760,
-       "y": 720,
-       "c": "red",
-       "size": 150,
-       "t": "load balancers"
-      },
-      {
-       "id": "z2",
-       "k": "tile",
-       "i": "i:hard-drive",
-       "x": 1160,
-       "y": 720,
-       "c": "red",
-       "size": 150,
-       "t": "disks"
-      },
-      {
-       "id": "z3",
-       "k": "tile",
-       "i": "i:network",
-       "x": 1560,
-       "y": 720,
-       "c": "red",
-       "size": 150,
-       "t": "networks"
-      },
-      {
-       "id": "v",
-       "k": "word",
+       "id": "x",
+       "k": "txt",
        "x": 960,
-       "y": 260,
-       "t": "Old version?",
-       "size": 96,
-       "c": "red"
-      },
-      {
-       "id": "p1",
-       "k": "count",
-       "x": 560,
-       "y": 600,
-       "v": 10,
-       "unit": "cents",
-       "c": "green",
-       "size": 200
-      },
-      {
-       "id": "ar",
-       "k": "tile",
-       "i": "i:arrow-right",
-       "x": 960,
-       "y": 600,
-       "c": "orange",
-       "size": 130
-      },
-      {
-       "id": "p2",
-       "k": "count",
-       "x": 1370,
-       "y": 600,
-       "v": 10,
-       "unit": "cents",
-       "c": "red",
-       "size": 200
-      },
-      {
-       "id": "x6",
-       "k": "pill",
-       "x": 960,
-       "y": 850,
-       "t": "6x THE PRICE, SAME CLUSTER",
+       "y": 830,
+       "t": "the expensive mistake: forgetting to delete it",
+       "size": 44,
        "c": "red"
       }
      ],
      "lines": [
       {
-       "say": "What does this cost? The cluster, ten cents an hour. About seventy three dollars a month. [p] Plus the machines. Plus a small fee for Auto Mode. And the network around it. [p]",
-       "beats": [
-        [
-         "this",
-         {
-          "show": [
-           "cl"
-          ],
-          "cam": [
-           500.0,
-           440.0,
-           1.3
-          ]
-         }
-        ],
-        [
-         "ten",
-         {
-          "show": [
-           "c1"
-          ]
-         }
-        ],
-        [
-         "seventy",
-         {
-          "show": [
-           "mo"
-          ],
-          "set": {
-           "mo": {
-            "v": 73
-           }
-          },
-          "d": 24,
-          "cam": [
-           440.0,
-           620.0,
-           1.3
-          ]
-         }
-        ],
-        [
-         "machines",
-         {
-          "show": [
-           "ma"
-          ],
-          "cam": [
-           960.0,
-           480.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "small",
-         {
-          "show": [
-           "am"
-          ]
-         }
-        ],
-        [
-         "network",
-         {
-          "show": [
-           "nw"
-          ]
-         }
-        ]
+       "say": "What does it cost? The cluster is ten cents an hour.",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "That's about seventy three dollars a month. [p]",
+       "show": [
+        "m"
+       ]
+      },
+      {
+       "say": "Then the machines.",
+       "show": [
+        "n"
+       ]
+      },
+      {
+       "say": "A small fee for Auto Mode.",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "And the network around it. [p]",
+       "show": [
+        "l"
        ]
       },
       {
        "say": "Our whole test took thirty three minutes. By list prices, that's well under a dollar. [p]",
-       "beats": [
-        [
-         "whole",
-         {
-          "show": [
-           "rg"
-          ],
-          "set": {
-           "rg": {
-            "v": 33
-           }
-          },
-          "d": 30,
-          "cam": [
-           1280.0,
-           660.0,
-           1.2
-          ]
-         }
-        ],
-        [
-         "list",
-         {
-          "show": [
-           "un"
-          ],
-          "sfx": "chime"
-         }
-        ],
-        [
-         "under",
-         {
-          "hit": [
-           "un"
-          ]
-         }
-        ]
+       "show": [
+        "t"
        ]
       },
       {
-       "say": "The expensive mistake is different. You finish testing, and forget it. [p] So delete it. One command. Then check. Machines, load balancers, disks, networks. All gone. [p]",
-       "beats": [
-        [
-         "expensive",
-         {
-          "hide": [
-           "cl",
-           "c1",
-           "mo",
-           "ma",
-           "am",
-           "nw",
-           "rg",
-           "un"
-          ],
-          "show": [
-           "bg"
-          ],
-          "mood": 1.0,
-          "cam": [
-           960.0,
-           640.0,
-           1.2
-          ],
-          "sfx": "pop"
-         }
-        ],
-        [
-         "finish",
-         {
-          "show": [
-           "cal"
-          ],
-          "cam": [
-           960.0,
-           520.0,
-           1.1
-          ]
-         }
-        ],
-        [
-         "forget",
-         {
-          "hit": [
-           "cal"
-          ]
-         }
-        ],
-        [
-         "delete",
-         {
-          "hide": [
-           "cal",
-           "bg"
-          ],
-          "show": [
-           "d"
-          ],
-          "set": {
-           "d": {
-            "n": 1
-           }
-          },
-          "d": 26,
-          "mood": 0.0,
-          "cam": [
-           960.0,
-           380.0,
-           1.15
-          ]
-         }
-        ],
-        [
-         "command",
-         {
-          "hit": [
-           "d"
-          ]
-         }
-        ],
-        [
-         "then",
-         {
-          "set": {
-           "d": {
-            "n": 2,
-            "hl": [
-             1,
-             1
-            ]
-           }
-          },
-          "d": 8,
-          "sfx": "chime"
-         }
-        ],
-        [
-         "machines",
-         {
-          "show": [
-           "z0"
-          ],
-          "cam": [
-           960.0,
-           560.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "load",
-         {
-          "show": [
-           "z1"
-          ]
-         }
-        ],
-        [
-         "disks",
-         {
-          "show": [
-           "z2"
-          ]
-         }
-        ],
-        [
-         "networks",
-         {
-          "show": [
-           "z3"
-          ]
-         }
-        ],
-        [
-         "all",
-         {
-          "set": {
-           "z0": {
-            "c": "green",
-            "i": "i:check"
-           },
-           "z1": {
-            "c": "green",
-            "i": "i:check"
-           },
-           "z2": {
-            "c": "green",
-            "i": "i:check"
-           },
-           "z3": {
-            "c": "green",
-            "i": "i:check"
-           }
-          },
-          "sfx": "chime"
-         }
-        ]
+       "say": "The expensive mistake is different. You finish testing, and you forget about it. [pp]",
+       "show": [
+        "x"
        ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "So ==delete it==, and check",
+     "terminal": {
+      "title": "real output, and AWS prices",
+      "size": 29,
+      "lines": [
+       {
+        "t": "eksctl delete cluster --name kartly --wait",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "all cluster resources were deleted",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "# then check that nothing is left",
+        "kind": "dim",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "instances:       none",
+        "kind": "out",
+        "at": 1,
+        "d": 10
+       },
+       {
+        "t": "load balancers:  none",
+        "kind": "out",
+        "at": 1,
+        "d": 15
+       },
+       {
+        "t": "NAT gateways:    none",
+        "kind": "out",
+        "at": 1,
+        "d": 20
+       },
+       {
+        "t": "volumes:         none",
+        "kind": "out",
+        "at": 1,
+        "d": 25
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "# the same cluster, per hour",
+        "kind": "dim",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "supported version (first 14 months):  $0.10",
+        "kind": "ok",
+        "at": 2,
+        "d": 10
+       },
+       {
+        "t": "old version (extended support):       $0.60",
+        "kind": "err",
+        "at": 2,
+        "d": 15
+       },
+       {
+        "t": "# real output, shortened; prices: AWS, December 2026",
+        "kind": "dim",
+        "at": 2,
+        "d": 20
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "So delete it. It's one command. [p]"
       },
       {
-       "say": "And keep your version fresh. On E K S, a version gets fourteen months of normal support. After that, the same cluster costs sixty cents an hour. Six times more. [pp]",
-       "beats": [
-        [
-         "keep",
-         {
-          "hide": [
-           "d",
-           "z0",
-           "z1",
-           "z2",
-           "z3"
-          ],
-          "show": [
-           "v"
-          ],
-          "cam": [
-           960.0,
-           420.0,
-           1.15
-          ]
-         }
-        ],
-        [
-         "fresh",
-         {
-          "hit": [
-           "v"
-          ]
-         }
-        ],
-        [
-         "e",
-         {
-          "show": [
-           "p1"
-          ],
-          "cam": [
-           760.0,
-           520.0,
-           1.1
-          ]
-         }
-        ],
-        [
-         "months",
-         {
-          "hit": [
-           "p1"
-          ]
-         }
-        ],
-        [
-         "after",
-         {
-          "show": [
-           "ar",
-           "p2"
-          ],
-          "set": {
-           "p2": {
-            "v": 60
-           }
-          },
-          "d": 26,
-          "mood": 0.6,
-          "cam": [
-           960.0,
-           560.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "sixty",
-         {
-          "hit": [
-           "p2"
-          ]
-         }
-        ],
-        [
-         "six",
-         {
-          "show": [
-           "x6"
-          ],
-          "sfx": "pop"
-         }
-        ]
-       ]
+       "say": "Then check. Machines, load balancers, network, disks. Nothing left. [p]"
+      },
+      {
+       "say": "And keep your version fresh. After fourteen months, the same cluster costs sixty cents an hour. Six times more. [pp]"
       }
      ]
     }
@@ -4713,436 +2092,188 @@
   },
   {
    "label": "Four things, and what's next",
+   "tag": "CHEAT SHEET",
+   "track": null,
    "shots": [
     {
-     "type": "xmotion",
-     "els": [
+     "type": "xcheck",
+     "title": "Four things to ==remember==",
+     "listTitle": "EKS CHECKLIST",
+     "items": [
       {
-       "id": "h",
-       "k": "word",
-       "x": 960,
-       "y": 170,
-       "t": "Remember ==four things==",
-       "size": 100
+       "t": "AWS runs the brain",
+       "icon": "1",
+       "color": "orange",
+       "sub": "You run your apps and decide who gets in"
       },
       {
-       "id": "r0",
-       "k": "tile",
-       "i": "i:brain-circuit",
-       "x": 960,
-       "y": 580,
-       "c": "green",
-       "size": 260,
-       "ts": 56,
-       "t": "AWS runs the brain"
+       "t": "Machines follow pods",
+       "icon": "2",
+       "color": "blue",
+       "sub": "Auto Mode adds and removes them"
       },
       {
-       "id": "r1",
-       "k": "tile",
-       "i": "i:server",
-       "x": 960,
-       "y": 580,
-       "c": "blue",
-       "size": 260,
-       "ts": 56,
-       "t": "Machines follow pods"
+       "t": "Badges, not keys",
+       "icon": "3",
+       "color": "teal",
+       "sub": "Use Pod Identity for access to AWS"
       },
       {
-       "id": "r2",
-       "k": "tile",
-       "i": "i:id-card",
-       "x": 960,
-       "y": 580,
-       "c": "orange",
-       "size": 260,
-       "ts": 56,
-       "t": "Badges, not keys"
-      },
-      {
-       "id": "r3",
-       "k": "tile",
-       "i": "i:trash",
-       "x": 960,
-       "y": 580,
-       "c": "red",
-       "size": 260,
-       "ts": 56,
-       "t": "Delete what you test"
+       "t": "Delete what you test",
+       "icon": "4",
+       "color": "red",
+       "sub": "And check that nothing is left",
+       "code": "eksctl delete cluster --name kartly --wait"
       }
      ],
      "lines": [
       {
-       "say": "Four things to remember. One. AWS runs the brain. Two. Machines follow your pods. Three. Give apps badges, not keys. And four. Delete what you test. [pp]",
-       "beats": [
-        [
-         "four",
-         {
-          "show": [
-           "h"
-          ],
-          "cam": [
-           960.0,
-           320.0,
-           1.2
-          ]
-         }
-        ],
-        [
-         "one",
-         {
-          "show": [
-           "r0"
-          ],
-          "cam": [
-           960.0,
-           540.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "aws",
-         {
-          "hit": [
-           "r0"
-          ]
-         }
-        ],
-        [
-         "two",
-         {
-          "set": {
-           "r0": {
-            "x": 330,
-            "y": 880,
-            "s": 0.4
-           }
-          },
-          "show": [
-           "r1"
-          ],
-          "d": 16,
-          "sfx": "whoosh"
-         }
-        ],
-        [
-         "machines",
-         {
-          "hit": [
-           "r1"
-          ]
-         }
-        ],
-        [
-         "three",
-         {
-          "set": {
-           "r1": {
-            "x": 750,
-            "y": 880,
-            "s": 0.4
-           }
-          },
-          "show": [
-           "r2"
-          ],
-          "d": 16,
-          "sfx": "whoosh"
-         }
-        ],
-        [
-         "badges",
-         {
-          "hit": [
-           "r2"
-          ]
-         }
-        ],
-        [
-         "and",
-         {
-          "set": {
-           "r2": {
-            "x": 1170,
-            "y": 880,
-            "s": 0.4
-           }
-          },
-          "show": [
-           "r3"
-          ],
-          "d": 16,
-          "sfx": "whoosh"
-         }
-        ],
-        [
-         "delete",
-         {
-          "hit": [
-           "r3"
-          ]
-         }
-        ]
+       "say": "Four things to remember. One. AWS runs the brain. You run your apps. [p]",
+       "item": 1
+      },
+      {
+       "say": "Two. Machines follow your pods. [p]",
+       "item": 2
+      },
+      {
+       "say": "Three. Give your apps badges, not keys. [p]",
+       "item": 3
+      },
+      {
+       "say": "And four. Delete what you test. [pp]",
+       "item": 4
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 420,
+       "y": 330,
+       "t": "9:00 AM",
+       "color": "green"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "2 AM: a machine failed",
+       "w": 500,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "2 AM: a new one started",
+       "w": 520,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 860,
+       "y": 390,
+       "t": "I slept all night.",
+       "w": 400,
+       "h": 110,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "A week later. In the night, a machine failed. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "n1"
+       ]
+      },
+      {
+       "say": "AWS started a new one. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "And Arjun? He slept. [pp]",
+       "show": [
+        "b1"
        ]
       }
      ]
     },
     {
-     "type": "xmotion",
-     "els": [
+     "type": "xstage",
+     "title": "Before you ==go==",
+     "glow": "orange",
+     "notes": [
       {
-       "id": "dial",
-       "k": "dial",
-       "x": 380,
-       "y": 400,
-       "h": 1.4,
-       "r": 180,
-       "c": "purple"
-      },
-      {
-       "id": "m1",
-       "k": "tile",
-       "i": "i:server",
-       "x": 1060,
-       "y": 360,
-       "c": "blue",
-       "size": 180,
-       "t": "machine"
-      },
-      {
-       "id": "m2",
-       "k": "tile",
-       "i": "i:server",
-       "x": 1500,
-       "y": 360,
-       "c": "green",
-       "size": 180,
-       "t": "new machine"
-      },
-      {
-       "id": "arj",
-       "k": "cast",
-       "x": 1280,
-       "y": 760,
-       "c": "teal",
-       "t": "Arjun",
-       "mood": "sleep"
-      },
-      {
-       "id": "sh",
-       "k": "tile",
-       "i": "i:shield-check",
-       "x": 960,
-       "y": 420,
-       "c": "teal",
-       "size": 240,
-       "ts": 52,
-       "t": "Next: cluster security"
-      },
-      {
-       "id": "q1",
-       "k": "say",
-       "x": 960,
+       "id": "q",
+       "kind": "big",
+       "x": 110,
        "y": 300,
-       "t": "Would you let AWS run the brain of your cluster? Or keep it yourself, and why?",
-       "w": 1100,
-       "size": 54
+       "text": "Would you let AWS run the brain of your cluster?\nOr keep it yourself? And why?",
+       "size": 56
       },
       {
-       "id": "cm",
-       "k": "tile",
-       "i": "i:message-circle",
-       "x": 660,
-       "y": 720,
-       "c": "blue",
-       "size": 180,
-       "t": "Comment"
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 560,
+       "text": "tell me in the comments"
       },
       {
-       "id": "su",
-       "k": "tile",
-       "i": "i:bell-ring",
-       "x": 1260,
-       "y": 720,
-       "c": "orange",
-       "size": 180,
-       "t": "Subscribe: episode 19"
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 650,
+       "text": "subscribe for episode 19: security inside your cluster"
       }
      ],
      "lines": [
       {
-       "say": "A week later. Two A M. A machine dies. AWS starts a new one. And Arjun? Asleep. [pp]",
-       "beats": [
-        [
-         "later",
-         {
-          "show": [
-           "dial"
-          ],
-          "set": {
-           "dial": {
-            "h": 2
-           }
-          },
-          "cam": [
-           480.0,
-           440.0,
-           1.3
-          ]
-         }
-        ],
-        [
-         "a machine",
-         {
-          "show": [
-           "m1"
-          ],
-          "cam": [
-           960.0,
-           500.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "dies",
-         {
-          "set": {
-           "m1": {
-            "i": "i:server-crash",
-            "c": "red"
-           }
-          },
-          "mood": 0.5,
-          "sfx": "pop"
-         }
-        ],
-        [
-         "starts",
-         {
-          "show": [
-           "m2"
-          ],
-          "mood": 0.0,
-          "sfx": "chime"
-         }
-        ],
-        [
-         "arjun",
-         {
-          "show": [
-           "arj"
-          ],
-          "cam": [
-           1200.0,
-           680.0,
-           1.35
-          ]
-         }
-        ],
-        [
-         "asleep",
-         {
-          "hit": [
-           "arj"
-          ]
-         }
-        ]
+       "say": "Before you go. Would you let AWS run the brain of your cluster? Or keep it yourself, and why? [p] Tell me in the comments. [p]",
+       "show": [
+        "q",
+        "c"
        ]
       },
       {
-       "say": "Next time: security. Who may talk to whom, inside your cluster. [p] Would you let AWS run the brain of your cluster? Or keep it yourself, and why? Tell me in the comments. And subscribe, for episode nineteen. [pp]",
-       "beats": [
-        [
-         "time",
-         {
-          "hide": [
-           "dial",
-           "m1",
-           "m2",
-           "arj"
-          ],
-          "show": [
-           "sh"
-          ],
-          "cam": [
-           960.0,
-           480.0,
-           1.15
-          ],
-          "sfx": "whoosh"
-         }
-        ],
-        [
-         "talk",
-         {
-          "hit": [
-           "sh"
-          ]
-         }
-        ],
-        [
-         "would",
-         {
-          "hide": [
-           "sh"
-          ],
-          "show": [
-           "q1"
-          ],
-          "cam": [
-           960.0,
-           420.0,
-           1.15
-          ]
-         }
-        ],
-        [
-         "brain",
-         {
-          "hit": [
-           "q1"
-          ]
-         }
-        ],
-        [
-         "keep",
-         {
-          "hit": [
-           "q1"
-          ]
-         }
-        ],
-        [
-         "tell",
-         {
-          "show": [
-           "cm"
-          ],
-          "cam": [
-           960.0,
-           540.0,
-           1.0
-          ]
-         }
-        ],
-        [
-         "subscribe",
-         {
-          "show": [
-           "su"
-          ],
-          "sfx": "chime"
-         }
-        ],
-        [
-         "episode",
-         {
-          "hit": [
-           "su"
-          ]
-         }
-        ]
+       "say": "And subscribe. In episode nineteen, we look at security. Who may talk to whom, inside your cluster. [pp]",
+       "show": [
+        "s"
        ]
       }
      ]

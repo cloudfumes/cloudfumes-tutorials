@@ -70,6 +70,14 @@ const Measured = ({ s, f }) => {
   );
 };
 
+// Left panel with two plain facts: facts [{ t, sub }] (cue fact 1|2).
+const Facts = ({ s, f }) => (
+  <div style={{ position: "absolute", left: 0, top: 0, width: 820, height: 1080, background: INK, color: "#fff", fontFamily: FONT }}>
+    <div style={{ position: "absolute", left: 80, top: 70, fontSize: 34, fontWeight: 800, color: AMBER }}>{s.label}</div>
+    {s.facts.map((x, i) => <div key={i} style={{ position: "absolute", left: 80, top: 210 + i * 330, width: 660, opacity: seen(f, when(s, "fact", i + 1), 18) }}><div style={{ fontSize: 150, fontWeight: 800, letterSpacing: -6, lineHeight: 1 }}>{x.t}</div><div style={{ fontSize: 44, color: MUTE, marginTop: 14, lineHeight: 1.2 }}>{x.sub}</div></div>)}
+  </div>
+);
+
 const Option = ({ o, i, s, f }) => {
   const inAt = when(s, "opts", i + 1), judged = when(s, "rule", i + 1), right = i === s.answer;
   const k = seen(f, inAt), j = seen(f, judged), allDone = seen(f, when(s, "rule", s.options.length));
@@ -105,7 +113,7 @@ export const XCall = ({ s }) => {
   const q = seen(f, when(s, "ask")), l = seen(f, when(s, "lesson"), 14);
   return (
     <AbsoluteFill style={{ background: CREAM, fontFamily: FONT }}>
-      {s.series ? <Measured s={s} f={f} /> : <Situation s={s} f={f} />}
+      {s.facts ? <Facts s={s} f={f} /> : s.series ? <Measured s={s} f={f} /> : <Situation s={s} f={f} />}
       <div style={{ position: "absolute", left: 900, top: 64, width: 960, fontSize: 68, lineHeight: 1.08, fontWeight: 800, letterSpacing: -2, color: INK, opacity: q }}>{s.question}</div>
       <div style={{ position: "absolute", left: 900, top: 250, width: 940, height: 780 }}>
         {s.options.map((o, i) => <Option key={i} o={o} i={i} s={s} f={f} />)}

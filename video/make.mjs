@@ -276,7 +276,7 @@ async function main(specPath) {
     for (const [si, st] of shotTimes.entries()) {
       const from = Math.round((chStart + (si === 0 ? 0 : st.start - 0.15)) * FPS);
       const endSec = si + 1 < shotTimes.length ? chStart + shotTimes[si + 1].start - 0.15 : chStart + total;
-      const shot = { tag: ch.tag ?? null, track: ch.track ?? null, ...st.s, from, frames: Math.max(20, Math.round(endSec * FPS) - from) };
+      const shot = { calm: !!spec.calm, tag: ch.tag ?? null, track: ch.track ?? null, ...st.s, from, frames: Math.max(20, Math.round(endSec * FPS) - from) };
       delete shot.lines;
       shot.cues = st.lineTimes.map((lt) => {
         const { say, _phrases, pace, ...cue } = lt.line;
@@ -350,6 +350,7 @@ async function main(specPath) {
     }
     if (s.type === "diagram") s.nodes.forEach((n, k) => sfx.push({ at: s.from + 6 + k * 10, name: "marker", vol: 0.1 }));
   }
+  if (spec.calm) sfx.length = 0; // calm: no sound effects, gentle fades, steady camera (Ajay, 17 Dec 2026)
   const props = { total: Math.round(at * FPS), chapters, shots, callouts, sfx, caps, capStyle: spec.captions || "mark", tracker: spec.tracker || [], music: spec.music ? `${spec.music}.mp3` : null };
   const COMP = spec.format === "vertical" ? "Short" : spec.format === "explainer" ? "Explainer" : "Tutorial";
   fs.writeFileSync(path.join(OUT, `${slug}.props.json`), JSON.stringify(props, null, 1));

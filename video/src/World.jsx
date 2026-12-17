@@ -612,7 +612,7 @@ const World = ({ s, look }) => {
   const paper = look === "diagram" || look === "flow";
   const bg = s.bg || (look === "flow" ? "flow" : paper ? "paper" : "night");
   const cam = camAt(s, f);
-  const drift = paper ? 1 : 1 + 0.025 * (f / Math.max(1, s.frames));
+  const drift = paper || s.calm ? 1 : 1 + 0.025 * (f / Math.max(1, s.frames));
   const z = cam.z * drift;
   const dark = (() => { let d = s.dark ? 1 : 0; for (const q of s.cues || []) if (q.dark !== undefined && f >= q.at) d = q.dark ? p(f - q.at, 0, 10) : 1 - p(f - q.at, 0, 20); return d; })();
   return (
@@ -627,16 +627,16 @@ const World = ({ s, look }) => {
               const e = propsAt(s, el, f);
               const Kind = KINDS[e.k];
               if (!Kind) return null;
-              const k = el.k === "arrow" || el.k === "wire" || el.k === "zone" ? 1 : spring({ frame: f - at, fps, config: { damping: 14, mass: 0.7 } });
+              const k = el.k === "arrow" || el.k === "wire" || el.k === "zone" ? 1 : s.calm ? p(f - at, 0, 18) : spring({ frame: f - at, fps, config: { damping: 14, mass: 0.7 } });
               const gone = e.gone ? 1 - p(e._since ?? 0, 0, 12) : 1;
               if (gone <= 0) return null;
               const sh = e.shake ? Math.sin(f * 2.1) * 7 : 0;
               const hot = e.hot ? 1 + 0.04 * Math.sin(f / 4) : 1;
-              const sc = (e.s || 1) * (0.6 + 0.4 * k) * hot;
+              const sc = (e.s || 1) * (s.calm ? 1 : 0.6 + 0.4 * k) * hot;
               return (
                 <g key={el.id} opacity={Math.min(1, k * 1.3) * gone * (e.dim ? 0.3 : 1)} transform={`translate(${e.x + sh} ${e.y}) scale(${sc}) rotate(${e.k === "note" || e.k === "hand" ? 0 : e.rot || 0})`}>
                   {e.hot && e.hotR !== 0 ? <circle r={e.hotR ?? 150} fill="rgba(250,204,21,.18)" /> : null}
-                  <Kind e={e.k === "arrow" ? { ...e, x: e.x, y: e.y } : e} f={f} at={at} />
+                  <Kind e={s.calm && e.k === "wire" ? { ...e, speed: (e.speed || 40) * 2.4, n: e.n || 1 } : e} f={f} at={at} />
                 </g>
               );
             })}
