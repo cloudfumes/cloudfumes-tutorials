@@ -1,0 +1,1858 @@
+{
+ "slug": "langchain-ep02",
+ "title": "LangChain from Zero #2: What is LangChain, and why does it exist?",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 1.0,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Introduction",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "ep",
+       "k": "pill",
+       "x": 960,
+       "y": 330,
+       "t": "LangChain from Zero · episode 2",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 480,
+       "t": "What is ==LangChain?==",
+       "size": 130
+      },
+      {
+       "id": "t2",
+       "k": "word",
+       "x": 960,
+       "y": 640,
+       "t": "and why does it exist?",
+       "size": 60
+      }
+     ],
+     "lines": [
+      {
+       "say": "Welcome back to LangChain from Zero. Episode two.",
+       "beats": [
+        [
+         "Episode two",
+         {
+          "show": [
+           "ep"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "What is LangChain? And why does it exist at all?",
+       "beats": [
+        [
+         "What is",
+         {
+          "show": [
+           "t"
+          ]
+         }
+        ],
+        [
+         "why",
+         {
+          "show": [
+           "t2"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "An app and a model",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "First: an app and a ==model==",
+       "size": 62
+      },
+      {
+       "id": "you",
+       "k": "tile",
+       "i": "i:user-round",
+       "x": 260,
+       "y": 560,
+       "c": "grey",
+       "size": 140,
+       "t": "you"
+      },
+      {
+       "id": "app",
+       "k": "tile",
+       "i": "i:message-square",
+       "x": 760,
+       "y": 560,
+       "c": "blue",
+       "size": 170,
+       "t": "the chat app",
+       "sub": "what you see"
+      },
+      {
+       "id": "llm",
+       "k": "tile",
+       "i": "i:cpu",
+       "x": 1340,
+       "y": 560,
+       "c": "purple",
+       "size": 210,
+       "t": "the model (LLM)",
+       "sub": "what does the thinking"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 350,
+       "y": 560,
+       "x2": 650,
+       "y2": 560,
+       "c": "grey"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 870,
+       "y": 560,
+       "x2": 1210,
+       "y2": 560,
+       "c": "purple"
+      },
+      {
+       "id": "def",
+       "k": "pill",
+       "x": 1340,
+       "y": 860,
+       "t": "trained on huge amounts of text",
+       "c": "purple",
+       "size": 30
+      },
+      {
+       "id": "api",
+       "k": "pill",
+       "x": 1030,
+       "y": 420,
+       "t": "API",
+       "c": "orange",
+       "size": 30
+      }
+     ],
+     "lines": [
+      {
+       "say": "Let's start with something you already know. A chat app. You type a question, and it answers.",
+       "beats": [
+        [
+         "chat app",
+         {
+          "show": [
+           "h",
+           "you",
+           "app",
+           "w1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "But the app itself isn't the clever part. Behind it sits a model. A large language model, or L L M.",
+       "beats": [
+        [
+         "Behind it",
+         {
+          "show": [
+           "w2",
+           "llm"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "It's a program that was trained on huge amounts of text, so it can understand and write language.",
+       "beats": [
+        [
+         "trained",
+         {
+          "show": [
+           "def"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The app talks to the model through an A P I. Think of it as a phone line to the model.",
+       "beats": [
+        [
+         "A P I",
+         {
+          "show": [
+           "api"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Why not call the model directly?",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "So why not just ==call the model?==",
+       "size": 62
+      },
+      {
+       "id": "p1",
+       "k": "card",
+       "x": 380,
+       "y": 560,
+       "kicker": "PROBLEM 1",
+       "t": "Every model is different",
+       "items": [
+        "Different code",
+        "Different formats",
+        "Hard to switch"
+       ],
+       "c": "orange",
+       "i": "i:plug",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "p2",
+       "k": "card",
+       "x": 960,
+       "y": 560,
+       "kicker": "PROBLEM 2",
+       "t": "It can't see your world",
+       "items": [
+        "No access to your data",
+        "Can't take actions",
+        "Forgets the last chat"
+       ],
+       "c": "red",
+       "i": "i:lock",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "p3",
+       "k": "card",
+       "x": 1540,
+       "y": 560,
+       "kicker": "PROBLEM 3",
+       "t": "A lot of plumbing",
+       "items": [
+        "Tools",
+        "Memory",
+        "Documents",
+        "Safety checks"
+       ],
+       "c": "purple",
+       "i": "i:wrench",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "So if you want to build your own AI app, why not just call the model directly? You can. But you'll quickly hit three problems.",
+       "beats": [
+        [
+         "three problems",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "One. Every model company has its own way of talking. Different code, different formats. Switching from one model to another means rewriting your app.",
+       "beats": [
+        [
+         "One",
+         {
+          "show": [
+           "p1"
+          ]
+         }
+        ],
+        [
+         "Different code",
+         {
+          "set": {
+           "p1": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "Switching",
+         {
+          "set": {
+           "p1": {
+            "n": 3
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Two. The model can't see your world. Not your data, not your systems. And it forgets the last conversation.",
+       "beats": [
+        [
+         "Two",
+         {
+          "show": [
+           "p2"
+          ]
+         }
+        ],
+        [
+         "Not your data",
+         {
+          "set": {
+           "p2": {
+            "n": 1
+           }
+          },
+          "d": 12
+         }
+        ],
+        [
+         "systems",
+         {
+          "set": {
+           "p2": {
+            "n": 2
+           }
+          },
+          "d": 12
+         }
+        ],
+        [
+         "forgets",
+         {
+          "set": {
+           "p2": {
+            "n": 3
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Three. To fix that, you'd write a lot of plumbing yourself. Tools, memory, documents, safety checks.",
+       "beats": [
+        [
+         "Three",
+         {
+          "show": [
+           "p3"
+          ]
+         }
+        ],
+        [
+         "Tools",
+         {
+          "set": {
+           "p3": {
+            "n": 1
+           }
+          },
+          "d": 8
+         }
+        ],
+        [
+         "memory",
+         {
+          "set": {
+           "p3": {
+            "n": 2
+           }
+          },
+          "d": 8
+         }
+        ],
+        [
+         "documents",
+         {
+          "set": {
+           "p3": {
+            "n": 3
+           }
+          },
+          "d": 8
+         }
+        ],
+        [
+         "safety",
+         {
+          "set": {
+           "p3": {
+            "n": 4
+           }
+          },
+          "d": 8
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "LangChain, the adapter",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "LangChain is the ==adapter, and the toolbox==",
+       "size": 62
+      },
+      {
+       "id": "ad",
+       "k": "tile",
+       "i": "i:plug-zap",
+       "x": 960,
+       "y": 470,
+       "c": "teal",
+       "size": 220,
+       "t": "LangChain",
+       "sub": "one plug for every model"
+      },
+      {
+       "id": "m1",
+       "k": "pill",
+       "x": 380,
+       "y": 250,
+       "t": "Claude",
+       "c": "purple",
+       "size": 34
+      },
+      {
+       "id": "m2",
+       "k": "pill",
+       "x": 380,
+       "y": 470,
+       "t": "GPT",
+       "c": "green",
+       "size": 34
+      },
+      {
+       "id": "m3",
+       "k": "pill",
+       "x": 380,
+       "y": 690,
+       "t": "Gemini",
+       "c": "blue",
+       "size": 34
+      },
+      {
+       "id": "m4",
+       "k": "pill",
+       "x": 380,
+       "y": 880,
+       "t": "free local model",
+       "c": "grey",
+       "size": 30
+      },
+      {
+       "id": "a1",
+       "k": "wire",
+       "x": 500,
+       "y": 250,
+       "x2": 830,
+       "y2": 430,
+       "c": "purple"
+      },
+      {
+       "id": "a2",
+       "k": "wire",
+       "x": 470,
+       "y": 470,
+       "x2": 830,
+       "y2": 470,
+       "c": "green"
+      },
+      {
+       "id": "a3",
+       "k": "wire",
+       "x": 500,
+       "y": 690,
+       "x2": 830,
+       "y2": 510,
+       "c": "blue"
+      },
+      {
+       "id": "o1",
+       "k": "tile",
+       "i": "i:wrench",
+       "x": 1560,
+       "y": 280,
+       "c": "orange",
+       "size": 120,
+       "t": "tools"
+      },
+      {
+       "id": "o2",
+       "k": "tile",
+       "i": "i:database",
+       "x": 1680,
+       "y": 520,
+       "c": "blue",
+       "size": 120,
+       "t": "your data"
+      },
+      {
+       "id": "o3",
+       "k": "tile",
+       "i": "i:brain",
+       "x": 1560,
+       "y": 760,
+       "c": "green",
+       "size": 120,
+       "t": "memory"
+      },
+      {
+       "id": "b1",
+       "k": "wire",
+       "x": 1090,
+       "y": 430,
+       "x2": 1470,
+       "y2": 300,
+       "c": "orange"
+      },
+      {
+       "id": "b2",
+       "k": "wire",
+       "x": 1090,
+       "y": 470,
+       "x2": 1590,
+       "y2": 520,
+       "c": "blue"
+      },
+      {
+       "id": "b3",
+       "k": "wire",
+       "x": 1090,
+       "y": 510,
+       "x2": 1470,
+       "y2": 740,
+       "c": "green"
+      }
+     ],
+     "lines": [
+      {
+       "say": "LangChain solves all three. Think of the travel adapter you carry abroad. One plug that fits every socket.",
+       "beats": [
+        [
+         "travel adapter",
+         {
+          "show": [
+           "h",
+           "ad"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "In the same way, your code talks to LangChain, and LangChain talks to Claude, to G P T, to Gemini, or to a free model on your own computer.",
+       "beats": [
+        [
+         "Claude",
+         {
+          "show": [
+           "m1",
+           "a1"
+          ]
+         }
+        ],
+        [
+         "G P T",
+         {
+          "show": [
+           "m2",
+           "a2"
+          ]
+         }
+        ],
+        [
+         "Gemini",
+         {
+          "show": [
+           "m3",
+           "a3"
+          ]
+         }
+        ],
+        [
+         "free model",
+         {
+          "show": [
+           "m4"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And on the other side, it gives the model what it was missing. Tools, your data, and memory.",
+       "beats": [
+        [
+         "Tools",
+         {
+          "show": [
+           "o1",
+           "b1"
+          ]
+         }
+        ],
+        [
+         "your data",
+         {
+          "show": [
+           "o2",
+           "b2"
+          ]
+         }
+        ],
+        [
+         "memory",
+         {
+          "show": [
+           "o3",
+           "b3"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "LangChain in one sentence",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "LangChain in ==one sentence==",
+       "size": 62
+      },
+      {
+       "id": "def",
+       "k": "word",
+       "x": 960,
+       "y": 330,
+       "t": "A free, open-source framework",
+       "size": 66
+      },
+      {
+       "id": "def2",
+       "k": "word",
+       "x": 960,
+       "y": 420,
+       "t": "for building apps on top of ==language models==",
+       "size": 58
+      },
+      {
+       "id": "py",
+       "k": "pill",
+       "x": 760,
+       "y": 540,
+       "t": "Python",
+       "c": "blue",
+       "size": 32
+      },
+      {
+       "id": "js",
+       "k": "pill",
+       "x": 1160,
+       "y": 540,
+       "t": "JavaScript",
+       "c": "yellow",
+       "size": 32
+      },
+      {
+       "id": "f1",
+       "k": "card",
+       "x": 430,
+       "y": 790,
+       "kicker": "START HERE",
+       "t": "LangChain",
+       "items": [
+        "Models, tools, agents"
+       ],
+       "c": "teal",
+       "i": "i:link",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "f2",
+       "k": "card",
+       "x": 960,
+       "y": 790,
+       "kicker": "LATER",
+       "t": "LangGraph",
+       "items": [
+        "Control every step"
+       ],
+       "c": "purple",
+       "i": "i:workflow",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "f3",
+       "k": "card",
+       "x": 1490,
+       "y": 790,
+       "kicker": "LATER",
+       "t": "LangSmith",
+       "items": [
+        "See what happened"
+       ],
+       "c": "orange",
+       "i": "i:eye",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "So here it is in one sentence. LangChain is a free, open-source framework for building apps on top of language models.",
+       "beats": [
+        [
+         "one sentence",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ],
+        [
+         "free",
+         {
+          "show": [
+           "def"
+          ]
+         }
+        ],
+        [
+         "building apps",
+         {
+          "show": [
+           "def2"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "It works in Python and in JavaScript. In this course, we use Python.",
+       "beats": [
+        [
+         "Python",
+         {
+          "show": [
+           "py"
+          ]
+         }
+        ],
+        [
+         "JavaScript",
+         {
+          "show": [
+           "js"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "You'll also hear two sister names. LangChain is where we start.",
+       "beats": [
+        [
+         "LangChain is where",
+         {
+          "show": [
+           "f1"
+          ],
+          "set": {
+           "f1": {
+            "n": 1
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "LangGraph is for when you want to control every single step. And LangSmith shows you what your app did. Both come later in the course.",
+       "beats": [
+        [
+         "LangGraph",
+         {
+          "show": [
+           "f2"
+          ],
+          "set": {
+           "f2": {
+            "n": 1
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "LangSmith",
+         {
+          "show": [
+           "f3"
+          ],
+          "set": {
+           "f3": {
+            "n": 1
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Install",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Let's ==install it==",
+       "size": 62
+      },
+      {
+       "id": "t",
+       "k": "term",
+       "x": 960,
+       "y": 440,
+       "w": 1500,
+       "size": 32,
+       "t": "terminal",
+       "lines": [
+        [
+         "cmd",
+         "pip install langchain langchain-anthropic"
+        ],
+        [
+         "dim",
+         "Successfully installed langchain-1.7.0 langchain-anthropic-1.9.1 ..."
+        ],
+        [
+         "cmd",
+         "export ANTHROPIC_API_KEY=your-key-here"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "k",
+       "k": "pill",
+       "x": 960,
+       "y": 760,
+       "t": "keep the key out of your code",
+       "c": "red",
+       "size": 32
+      }
+     ],
+     "lines": [
+      {
+       "say": "Enough talk. Let's install it. One line in the terminal: pip install langchain, and the package for the model we want. Here, Claude.",
+       "beats": [
+        [
+         "install",
+         {
+          "show": [
+           "h",
+           "t"
+          ]
+         }
+        ],
+        [
+         "pip install",
+         {
+          "set": {
+           "t": {
+            "n": 2
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then you give it your key for the model, as a setting on your computer. Never paste the key into your code.",
+       "beats": [
+        [
+         "key",
+         {
+          "set": {
+           "t": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ],
+        [
+         "Never",
+         {
+          "show": [
+           "k"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Without LangChain",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Without LangChain: the ==model's own code==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 400,
+       "w": 1400,
+       "size": 32,
+       "t": "direct.py (shortened)",
+       "lines": [
+        [
+         "out",
+         "import anthropic"
+        ],
+        [
+         "out",
+         "client = anthropic.Anthropic()"
+        ],
+        [
+         "out",
+         "msg = client.messages.create("
+        ],
+        [
+         "out",
+         "    model=\"claude-haiku-5-5\", max_tokens=200,"
+        ],
+        [
+         "out",
+         "    messages=[{\"role\": \"user\", \"content\": question}])"
+        ],
+        [
+         "out",
+         "print(msg.content[0].text)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 860,
+       "w": 1400,
+       "size": 28,
+       "t": "real output · 17 Dec 2026",
+       "lines": [
+        [
+         "out",
+         "A large language model is an AI system trained on vast amounts"
+        ],
+        [
+         "out",
+         "of text to understand and generate human-like language."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "First, let's see life without LangChain. This is how you'd call Claude using its own code.",
+       "beats": [
+        [
+         "without LangChain",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 6
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      },
+      {
+       "say": "You import that company's library, and create a client.",
+       "beats": [
+        [
+         "import",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             0,
+             1
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then you build the request in exactly the shape this company expects.",
+       "beats": [
+        [
+         "request",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             2,
+             4
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And you dig the answer out of its reply. We asked, what is a large language model? And it works.",
+       "beats": [
+        [
+         "dig",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             5,
+             5
+            ]
+           }
+          }
+         }
+        ],
+        [
+         "it works",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "But every line here belongs to one company. Switch to another model, and you rewrite all of it.",
+       "beats": [
+        [
+         "every line",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             0,
+             5
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "With LangChain",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "With LangChain: ==four lines==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 380,
+       "w": 1400,
+       "size": 34,
+       "t": "with_langchain.py (shortened)",
+       "lines": [
+        [
+         "out",
+         "from langchain.chat_models import init_chat_model"
+        ],
+        [
+         "out",
+         "model = init_chat_model(\"anthropic:claude-haiku-5-5\")"
+        ],
+        [
+         "out",
+         "reply = model.invoke(question)"
+        ],
+        [
+         "out",
+         "print(reply.text)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 790,
+       "w": 1400,
+       "size": 28,
+       "t": "real output · 17 Dec 2026",
+       "lines": [
+        [
+         "out",
+         "A large language model is an AI system trained on vast amounts"
+        ],
+        [
+         "out",
+         "of text to understand and generate human-like language."
+        ],
+        [
+         "dim",
+         "type: AIMessage   tokens: 22 in, 32 out"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the same thing with LangChain. Four lines.",
+       "beats": [
+        [
+         "LangChain",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 4
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Line one brings in one function, init chat model.",
+       "beats": [
+        [
+         "Line one",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             0,
+             0
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Line two picks the model, written as company, colon, model name.",
+       "beats": [
+        [
+         "Line two",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             1,
+             1
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Line three asks the question. Invoke just means, run it.",
+       "beats": [
+        [
+         "Line three",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             2,
+             2
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And line four prints the reply.",
+       "beats": [
+        [
+         "line four",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             3,
+             3
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Same answer. And the reply comes back as a standard message object, with the token count attached. Every model returns that same shape.",
+       "beats": [
+        [
+         "Same answer",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "token count",
+         {
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Switch the model",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Switch the model: ==change one string==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 330,
+       "w": 1400,
+       "size": 34,
+       "t": "with_langchain.py",
+       "lines": [
+        [
+         "out",
+         "model = init_chat_model(\"anthropic:claude-haiku-5-5\")"
+        ],
+        [
+         "key",
+         "model = init_chat_model(\"anthropic:claude-sonnet-5-5\")"
+        ]
+       ],
+       "n": 0,
+       "hl": [],
+       "rows": 2
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 650,
+       "w": 1400,
+       "size": 28,
+       "t": "real output · Claude Sonnet 5.5",
+       "lines": [
+        [
+         "out",
+         "A large language model is an AI system trained on vast amounts of text"
+        ],
+        [
+         "out",
+         "to understand and generate human-like language by predicting what"
+        ],
+        [
+         "out",
+         "words are likely to come next."
+        ],
+        [
+         "dim",
+         "tokens: 22 in, 44 out"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 930,
+       "t": "another company? install its package, add its key, change the string",
+       "c": "teal",
+       "size": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the magic trick. Want a different model? Change one string.",
+       "beats": [
+        [
+         "one string",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Here we swap the small, fast Haiku for the bigger Sonnet. Nothing else changes.",
+       "beats": [
+        [
+         "swap",
+         {
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And it answers, a little more fully this time.",
+       "beats": [
+        [
+         "answers",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 4
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Moving to another company works the same way. Install its package, add its key, and change that one string.",
+       "beats": [
+        [
+         "another company",
+         {
+          "show": [
+           "n"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A common mistake",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A common mistake: ==old tutorials==",
+       "size": 62
+      },
+      {
+       "id": "e",
+       "k": "term",
+       "x": 960,
+       "y": 420,
+       "w": 1400,
+       "size": 32,
+       "t": "real output · langchain 1.7.0",
+       "lines": [
+        [
+         "cmd",
+         "from langchain.chains import LLMChain"
+        ],
+        [
+         "err",
+         "ModuleNotFoundError: No module named 'langchain.chains'"
+        ],
+        [
+         "cmd",
+         "from langchain.llms import OpenAI"
+        ],
+        [
+         "err",
+         "ModuleNotFoundError: No module named 'langchain.llms'"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "v",
+       "k": "pill",
+       "x": 960,
+       "y": 730,
+       "t": "LangChain 1.0 cleaned house: old code moved to langchain-classic",
+       "c": "orange",
+       "size": 28
+      },
+      {
+       "id": "f",
+       "k": "pill",
+       "x": 960,
+       "y": 850,
+       "t": "check the date on any tutorial · this course uses 1.7",
+       "c": "green",
+       "size": 28
+      }
+     ],
+     "lines": [
+      {
+       "say": "Before we finish, a mistake almost every beginner makes.",
+       "beats": [
+        [
+         "mistake",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "You find a popular tutorial, copy its code, and it breaks. We tried two famous lines from older tutorials on today's LangChain.",
+       "beats": [
+        [
+         "breaks",
+         {
+          "show": [
+           "e"
+          ],
+          "set": {
+           "e": {
+            "n": 2
+           }
+          },
+          "d": 30
+         }
+        ],
+        [
+         "two famous lines",
+         {
+          "set": {
+           "e": {
+            "n": 4
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Both fail. Module not found.",
+       "beats": [
+        [
+         "Both fail",
+         {
+          "set": {
+           "e": {
+            "hl": [
+             1,
+             1
+            ]
+           }
+          }
+         }
+        ],
+        [
+         "not found",
+         {
+          "set": {
+           "e": {
+            "hl": [
+             3,
+             3
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "That's because LangChain version one cleaned house. The old pieces moved to a separate package, called LangChain classic.",
+       "beats": [
+        [
+         "cleaned house",
+         {
+          "show": [
+           "v"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So always check the date on a tutorial. Everything in this course runs on version one point seven.",
+       "beats": [
+        [
+         "check the date",
+         {
+          "show": [
+           "f"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Remember",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Remember ==three things==",
+       "size": 62
+      },
+      {
+       "id": "r1",
+       "k": "card",
+       "x": 380,
+       "y": 520,
+       "kicker": "1",
+       "t": "Model vs app",
+       "items": [
+        "The model thinks",
+        "The app is the screen"
+       ],
+       "c": "purple",
+       "i": "i:cpu",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "r2",
+       "k": "card",
+       "x": 960,
+       "y": 520,
+       "kicker": "2",
+       "t": "LangChain = adapter",
+       "items": [
+        "One plug for any model",
+        "Plus tools, data, memory"
+       ],
+       "c": "teal",
+       "i": "i:plug-zap",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "r3",
+       "k": "card",
+       "x": 1540,
+       "y": 520,
+       "kicker": "3",
+       "t": "Check the version",
+       "items": [
+        "This course: 1.7",
+        "Old code: classic"
+       ],
+       "c": "orange",
+       "i": "i:refresh-cw",
+       "w": 420,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 900,
+       "t": "Next: ==models, up close==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Remember three things.",
+       "beats": [
+        [
+         "three things",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "One. The app is the screen. The model does the thinking.",
+       "beats": [
+        [
+         "One",
+         {
+          "show": [
+           "r1"
+          ],
+          "set": {
+           "r1": {
+            "n": 2
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Two. LangChain is the adapter. One plug for any model, plus tools, data and memory.",
+       "beats": [
+        [
+         "Two",
+         {
+          "show": [
+           "r2"
+          ],
+          "set": {
+           "r2": {
+            "n": 2
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Three. Check the version. Old tutorial code may not run anymore.",
+       "beats": [
+        [
+         "Three",
+         {
+          "show": [
+           "r3"
+          ],
+          "set": {
+           "r3": {
+            "n": 2
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next time, we open up the model itself. How to choose one, and how to control its answers. Which model do you use today? Tell me in the comments. See you there.",
+       "beats": [
+        [
+         "Next time",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

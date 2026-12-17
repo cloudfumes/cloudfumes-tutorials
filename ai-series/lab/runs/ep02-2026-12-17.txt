@@ -1,0 +1,28 @@
+# 2026-12-17 · anthropic:claude-haiku-5-5
+langchain==1.7.0
+langchain-anthropic==1.9.1
+langchain-core==1.9.5
+langchain-protocol==0.0.22
+langgraph==1.3.4
+langgraph-checkpoint==4.4.1
+langgraph-prebuilt==1.1.3
+langgraph-sdk==0.4.17
+
+## 1. Calling the model's own SDK directly
+A large language model is an AI system trained on vast amounts of text to understand and generate human-like language.
+tokens: 22 in, 32 out
+
+## 2. The same question through LangChain
+A large language model is an AI system trained on vast amounts of text to understand and generate human-like language.
+type: AIMessage
+tokens: 22 in, 32 out
+
+## 3. Swap the model: change one string
+A large language model is an AI system trained on vast amounts of text to understand and generate human-like language by predicting what words are likely to come next.
+tokens: 22 in, 44 out
+
+## 4. Old tutorial code (LangChain 0.x) in LangChain 1.x
+$ from langchain.chains import LLMChain
+ModuleNotFoundError: No module named 'langchain.chains'
+$ from langchain.llms import OpenAI
+ModuleNotFoundError: No module named 'langchain.llms'
