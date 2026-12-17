@@ -115,281 +115,281 @@ First, we need a photo. Ours has five files. One for each app, and this one, for
 These three lines are the guest list. Only checkout is on it.
 
 30
-00:02:37,900 --> 00:02:47,242
+00:02:37,900 --> 00:02:47,241
 And here's the dangerous part. If you take the list away, you'd think nobody gets in. It's the other way round. No list means, everybody may go in.
 
 31
-00:02:47,342 --> 00:02:55,987
-One warning. Never put a password in these files. The whole team can open them, and Git remembers it, even after you delete it.
+00:02:47,341 --> 00:02:52,451
+So one missing list, and the door is open. Would Argo C D see that?
 
 32
-00:02:56,087 --> 00:02:58,610
-Now we tell Argo C D two things.
+00:02:52,551 --> 00:02:54,895
+To find out, we tell it two things.
 
 33
-00:02:58,710 --> 00:03:00,568
+00:02:54,995 --> 00:02:56,854
 Where is the photo? Here.
 
 34
-00:03:00,668 --> 00:03:05,352
+00:02:56,954 --> 00:03:01,637
 And which room is it for? Our part of the cluster. It's called shop.
 
 35
-00:03:05,452 --> 00:03:13,060
+00:03:01,737 --> 00:03:09,345
 It looks, and it says: out of sync. The room doesn't match the photo. Of course. There's nothing in it yet.
 
 36
-00:03:13,160 --> 00:03:15,174
+00:03:09,445 --> 00:03:11,460
 So we say: make it match.
 
 37
-00:03:15,274 --> 00:03:21,426
+00:03:11,560 --> 00:03:17,711
 Seven seconds later, the whole shop is running. Synced means, the room matches the photo.
 
 38
-00:03:21,526 --> 00:03:25,636
+00:03:17,811 --> 00:03:21,922
 We never typed a command for a single app. The files did it.
 
 39
-00:03:26,636 --> 00:03:28,308
+00:03:22,922 --> 00:03:24,593
 Now, we do what Arjun did.
 
 40
-00:03:28,408 --> 00:03:35,819
+00:03:24,693 --> 00:03:32,104
 We take the guest list away. By hand. In the cluster, not in the file. No list, so everybody may go in.
 
 41
-00:03:35,919 --> 00:03:39,241
+00:03:32,204 --> 00:03:35,527
 Will Argo C D notice? What do you think?
 
 42
-00:03:39,341 --> 00:03:45,619
+00:03:35,627 --> 00:03:41,905
 First, the bad news. Even the reviews app can reach the payments. The door really is open.
 
 43
-00:03:45,719 --> 00:03:50,430
+00:03:42,005 --> 00:03:46,716
 But look. Out of sync. Argo C D saw it within seconds.
 
 44
-00:03:50,530 --> 00:03:55,301
+00:03:46,816 --> 00:03:51,587
 And it can tell us what's different. These lines are in the photo, but not in the room.
 
 45
-00:03:55,401 --> 00:03:59,681
+00:03:51,687 --> 00:03:55,967
 So now there's a sign that something changed. Kartly never had that.
 
 46
-00:03:59,781 --> 00:04:03,391
+00:03:56,067 --> 00:03:59,677
 So we wait. One minute. And we try the door again.
 
 47
-00:04:03,491 --> 00:04:04,549
+00:03:59,777 --> 00:04:00,834
 It's still open.
 
 48
-00:04:04,649 --> 00:04:15,254
+00:04:00,934 --> 00:04:11,540
 Argo C D noticed. But it didn't repair anything. That's the normal setting. This housekeeper doesn't put the lamp back. Not yet. She only writes a note.
 
 49
-00:04:16,254 --> 00:04:21,547
-We want her to put things back. For that, we add three lines to her own settings.
+00:04:12,540 --> 00:04:21,611
+We want her to put things back. For that, we add three lines to her own settings. But look at the differences first. She'll undo all of them.
 
 50
-00:04:21,647 --> 00:04:23,808
+00:04:21,711 --> 00:04:23,871
 Automated. Don't wait for us.
 
 51
-00:04:23,908 --> 00:04:29,298
+00:04:23,971 --> 00:04:29,362
 And self heal. If somebody changes the room, make it match the photo again.
 
 52
-00:04:29,398 --> 00:04:33,466
+00:04:29,462 --> 00:04:33,529
 Now we open the door again. By hand. And we take the time.
 
 53
-00:04:33,566 --> 00:04:37,508
+00:04:33,629 --> 00:04:37,572
 The first time, it was closed again after less than one second.
 
 54
-00:04:37,608 --> 00:04:39,957
+00:04:37,672 --> 00:04:40,021
 The second time, even faster.
 
 55
-00:04:40,057 --> 00:04:43,789
+00:04:40,121 --> 00:04:43,852
 The third time took the longest. Almost three seconds.
 
 56
-00:04:43,889 --> 00:04:51,047
+00:04:43,952 --> 00:04:51,110
 At Kartly, that door was open for three weeks. In our test, it was never more than three seconds.
 
 57
-00:04:51,147 --> 00:04:55,940
+00:04:51,210 --> 00:04:56,004
 But wait. If she always puts everything back, how do you change anything?
 
 58
-00:04:56,040 --> 00:04:57,329
+00:04:56,104 --> 00:04:57,393
 You change the photo.
 
 59
-00:04:57,429 --> 00:05:05,580
-There's a sale this weekend, so we want four copies of the website, not two. We change one number in the file, and push it to Git.
+00:04:57,493 --> 00:05:08,286
+It's sale weekend, and more customers come. So we want four copies of the website, not two. We change one number in the file, and send it to Git. That's called a push.
 
 60
-00:05:05,680 --> 00:05:07,875
-Argo C D does the rest.
+00:05:08,386 --> 00:05:17,529
+And then, nothing happens. One minute. Two minutes. Is it broken? No. After about four minutes, there are four copies.
 
 61
-00:05:07,975 --> 00:05:17,204
-That took about four minutes. Why so slow? She watches the room all the time. But she only checks for a new photo every few minutes.
+00:05:17,629 --> 00:05:23,792
+She watches the room all the time. But she only checks for a new photo every few minutes.
 
 62
-00:05:17,304 --> 00:05:27,574
+00:05:23,892 --> 00:05:34,163
 But now the file is the boss. So what if the file is wrong? This line says which version of the website to start. And we misspell it. That version doesn't exist.
 
 63
-00:05:27,674 --> 00:05:34,535
+00:05:34,263 --> 00:05:41,124
 Argo C D does what the file says. So the new copies can't start. The old copies keep the shop open.
 
 64
-00:05:34,635 --> 00:05:43,455
-The way back is short. Git still knows what it was before. We revert, and push. Argo C D looks again, and the shop is healthy.
+00:05:41,224 --> 00:05:52,863
+The way back is short. Git still knows what it was before. We go one step back, that's called a revert, and push. We ask Argo C D to look right away, and the shop is healthy.
 
 65
-00:05:43,555 --> 00:05:49,241
-And if every change goes through the files, the history shows who did it, and when.
+00:05:52,963 --> 00:06:00,708
+But Git remembers everything. So never put a password in these files. Even if you delete it, it's still in the history.
 
 66
-00:05:50,241 --> 00:05:53,873
-Now, let's trick it. This time, we don't touch the rule.
+00:06:01,708 --> 00:06:11,660
+So now she repairs the room, and we can always go back. It looks safe. But remember the blind spot? Let's trick it. This time, we don't touch the rule.
 
 67
-00:05:53,973 --> 00:05:58,530
+00:06:11,760 --> 00:06:16,317
 We add a second one, next to it. It says: everybody may go in.
 
 68
-00:05:58,630 --> 00:06:04,444
+00:06:16,417 --> 00:06:22,231
 In Kubernetes, these rules add up. If one of them opens the door, the door is open.
 
 69
-00:06:04,544 --> 00:06:08,228
+00:06:22,331 --> 00:06:26,015
 So, will Argo C D close it? Make your guess.
 
 70
-00:06:08,328 --> 00:06:13,068
+00:06:26,115 --> 00:06:30,855
 We add the rule. We wait almost a minute. And we ask Argo C D.
 
 71
-00:06:13,168 --> 00:06:16,247
+00:06:30,955 --> 00:06:34,034
 Synced. Healthy. Everything is green.
 
 72
-00:06:16,347 --> 00:06:18,561
+00:06:34,134 --> 00:06:36,349
 And the payments door is wide open.
 
 73
-00:06:18,661 --> 00:06:22,735
+00:06:36,449 --> 00:06:40,522
 No alarm. No repair. So why didn't it see that?
 
 74
-00:06:22,835 --> 00:06:29,750
+00:06:40,622 --> 00:06:47,537
 Think of the housekeeper again. She checks everything that's in the photo. The lamp. The bed. The chair.
 
 75
-00:06:29,850 --> 00:06:33,403
+00:06:47,637 --> 00:06:51,191
 But there's a suitcase under the bed. It isn't in the photo.
 
 76
-00:06:33,503 --> 00:06:36,402
+00:06:51,291 --> 00:06:54,189
 So for her, the room is perfect.
 
 77
-00:06:36,502 --> 00:06:46,177
-Can she look for suitcases, too? Yes. It's one setting, in the project, not in the shop's own file. And it's off, until you switch it on.
+00:06:54,289 --> 00:07:02,833
+Can she look for suitcases, too? Yes. It's one setting in Argo C D itself. But it's off, until you switch it on.
 
 78
-00:06:46,277 --> 00:06:52,288
+00:07:02,933 --> 00:07:08,944
 Now we get a warning. One orphaned resource. That means: something is here that's in no photo.
 
 79
-00:06:52,388 --> 00:06:57,624
+00:07:09,044 --> 00:07:14,280
 And there's its name. It's the rule we added. We called it: just for five minutes.
 
 80
-00:06:57,724 --> 00:07:06,870
-But careful. The status is still green, and nobody calls you. So look for this warning, or let Argo C D send you a message.
+00:07:14,380 --> 00:07:27,496
+But careful. It's only a warning. The door stays open, until you delete that rule. And the status is still green. So look for it yourself, or set up a message. It doesn't come by itself.
 
 81
-00:07:07,870 --> 00:07:11,950
+00:07:28,496 --> 00:07:32,576
 Now, you make the call. It's the next Friday, six P M.
 
 82
-00:07:12,050 --> 00:07:18,006
+00:07:32,676 --> 00:07:38,631
 And the report needs the database again. Last time, that door stayed open for three weeks.
 
 83
-00:07:18,106 --> 00:07:23,822
+00:07:38,731 --> 00:07:44,447
 A. Open the door by hand. Five minutes. And this time, you set an alarm.
 
 84
-00:07:23,922 --> 00:07:28,272
+00:07:44,547 --> 00:07:48,896
 B. Switch off the repair, run the report, and switch it on again.
 
 85
-00:07:28,372 --> 00:07:36,217
+00:07:48,996 --> 00:07:56,842
 Or C. Put the report tool on the guest list, in the file. But a colleague has to check it first. And the boss is waiting.
 
 86
-00:07:36,317 --> 00:07:42,891
+00:07:56,942 --> 00:08:03,516
 A, B, or C? Pick one, before I tell you.
 
 87
-00:07:42,991 --> 00:07:52,671
-If you picked A, and you change the rule, it's closed again in seconds. No report. And if you add a second rule? That one stays open. You saw it.
+00:08:03,616 --> 00:08:18,870
+If you picked A, and you change the rule, it's closed again in seconds. No report. And if you add a second rule? That one stays open, until you close it. Yes, you set an alarm. But then your phone rings. Just like last time.
 
 88
-00:07:52,771 --> 00:07:57,306
+00:08:18,970 --> 00:08:23,505
 If you picked B, somebody has to remember again. That's how all this started.
 
 89
-00:07:57,406 --> 00:08:06,277
-It's C. The boss waits a few minutes longer. But only one tool gets in, not everybody. And nobody has to remember anything.
+00:08:23,605 --> 00:08:33,677
+It's C. The boss waits a few minutes longer. But only one tool gets in, not everybody. And it's written in the file, where everyone can see it.
 
 90
-00:08:07,277 --> 00:08:11,813
+00:08:34,677 --> 00:08:39,213
 Four things to remember. One. Change the file, not the cluster.
 
 91
-00:08:11,913 --> 00:08:17,264
+00:08:39,313 --> 00:08:44,664
 Two. Switch on the repair. By default, Argo C D only reports.
 
 92
-00:08:17,364 --> 00:08:23,239
+00:08:44,764 --> 00:08:50,639
 Three. Ask for the extra things, too. Synced doesn't mean there's nothing else in the room.
 
 93
-00:08:23,339 --> 00:08:29,562
-And four. If a change goes wrong, go back in Git. It remembers what it was before.
+00:08:50,739 --> 00:09:04,274
+And four. If a change goes wrong, go back in Git. But careful. If you take a whole file away, Argo C D doesn't delete the thing in the cluster. That's a separate setting, called prune.
 
 94
-00:08:29,662 --> 00:08:35,776
+00:09:04,374 --> 00:09:10,488
 A month later. Friday evening. Arjun changes the old rule again. Just out of habit.
 
 95
-00:08:35,876 --> 00:08:38,798
+00:09:10,588 --> 00:09:13,509
 Three seconds later, the door is closed again.
 
 96
-00:08:38,898 --> 00:08:42,485
+00:09:13,609 --> 00:09:17,197
 And this time, forgetting is fine.
 
 97
-00:08:42,585 --> 00:08:48,603
+00:09:17,297 --> 00:09:23,315
 Which change at your company was only for five minutes? And, is it still there? Tell me in the comments.
 
 98
-00:08:48,703 --> 00:08:53,547
+00:09:23,415 --> 00:09:28,259
 And subscribe for the next one. Because Kubernetes itself gets old, too.
 
 99
-00:08:53,647 --> 00:08:57,051
+00:09:28,359 --> 00:09:31,763
 So how do you update it, while customers are shopping?
