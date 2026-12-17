@@ -504,7 +504,24 @@ const Zone = ({ e }) => {
   );
 };
 
-const KINDS = { icon: Icon, wire: Wire, zone: Zone,  truck: Truck, person: Person, crowd: Crowd, server: Server, phone: Phone, laptop: Laptop, meter: Meter, clock: Clock, block: Block, chip: Chip, container: Container, cargo: Cargo, ship: Ship, crane: Crane, cutter: Cutter, cookie: Cookie, note: Note, loop: Loop, pod: Pod, group: Group, arrow: Arrow, hand: Hand, txt: Txt, mark: Mark, bubble: Bubble, counter: Counter, stack: Stack };
+// General line icon (Lucide, ISC licence): { k: "lic", i: "i:bot", c, size, t, sub, state, badge }. make.mjs puts the shapes in s.icons.
+const IconSet = React.createContext({});
+const Lic = ({ e, f }) => {
+  const set = React.useContext(IconSet), sz = e.size || 150, col = c(e.c || "blue"), st = e.state ? STATE[e.state] : null;
+  return (
+    <g>
+      <rect x={-sz / 2} y={-sz / 2} width={sz} height={sz} rx={sz * 0.26} fill="#fff" stroke={st || col} strokeWidth={st ? 8 : 5} />
+      <rect x={-sz / 2} y={-sz / 2} width={sz} height={sz} rx={sz * 0.26} fill={col} opacity="0.12" />
+      <g transform={`translate(${-sz * 0.3} ${-sz * 0.3}) scale(${(sz * 0.6) / 24})`} fill="none" stroke={col} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {(set[String(e.i).slice(2)] || []).map(([T, a], n) => { const { key, ...rest } = a; return <T key={n} {...rest} />; })}
+      </g>
+      {e.t ? <text y={sz * 0.5 + 46} textAnchor="middle" fontFamily={FONT} fontWeight="800" fontSize={e.ts || 32} fill={INK}>{e.t}</text> : null}
+      {e.sub ? <text y={sz * 0.5 + 82} textAnchor="middle" fontFamily={MONO} fontWeight="600" fontSize={24} fill="#475569">{e.sub}</text> : null}
+      {e.badge ? <g transform={`translate(${sz * 0.5} ${-sz * 0.5})`}><rect x={-8} y={-26} width={String(e.badge).length * 17 + 28} height={44} rx={22} fill={st || "#0f172a"} /><text x={6} y={6} fontFamily={MONO} fontWeight="800" fontSize={26} fill="#fff">{e.badge}</text></g> : null}
+    </g>
+  );
+};
+const KINDS = { lic: Lic, icon: Icon, wire: Wire, zone: Zone,  truck: Truck, person: Person, crowd: Crowd, server: Server, phone: Phone, laptop: Laptop, meter: Meter, clock: Clock, block: Block, chip: Chip, container: Container, cargo: Cargo, ship: Ship, crane: Crane, cutter: Cutter, cookie: Cookie, note: Note, loop: Loop, pod: Pod, group: Group, arrow: Arrow, hand: Hand, txt: Txt, mark: Mark, bubble: Bubble, counter: Counter, stack: Stack };
 
 /* ---------- sets ---------- */
 const Stars = () => Array.from({ length: 60 }, (_, i) => { const x = (i * 337) % 1920, y = (i * 191) % 560; return <circle key={i} cx={x} cy={y} r={(i % 3) + 1} fill="#fff" opacity={0.35 + (i % 4) * 0.12} />; });
@@ -617,6 +634,7 @@ const World = ({ s, look }) => {
   const dark = (() => { let d = s.dark ? 1 : 0; for (const q of s.cues || []) if (q.dark !== undefined && f >= q.at) d = q.dark ? p(f - q.at, 0, 10) : 1 - p(f - q.at, 0, 20); return d; })();
   return (
     <Theme.Provider value={{ paper, label: paper ? INK : "#fff" }}>
+      <IconSet.Provider value={s.icons || {}}>
       <AbsoluteFill>
         <SetBg bg={bg} f={f} />
         <svg width="1920" height="1080" style={{ position: "absolute", inset: 0 }}>
@@ -645,6 +663,7 @@ const World = ({ s, look }) => {
         {dark > 0 ? <AbsoluteFill style={{ background: "#020617", opacity: 0.7 * dark }} /> : null}
         {s.caption ? <div style={{ position: "absolute", left: 0, right: 0, bottom: 120, textAlign: "center" }}><span style={{ fontFamily: FONT, fontWeight: 800, fontSize: 44, color: paper ? INK : "#fff", background: paper ? "rgba(255,255,255,.85)" : "rgba(10,15,30,.7)", padding: "10px 26px", borderRadius: 14 }}>{s.caption}</span></div> : null}
       </AbsoluteFill>
+      </IconSet.Provider>
     </Theme.Provider>
   );
 };

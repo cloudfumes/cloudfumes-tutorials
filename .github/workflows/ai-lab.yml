@@ -1,0 +1,31 @@
+name: "AI series - run a lab (real output)"
+# Runs ai-series/lab/<script>.py and keeps its output in release ai-<script>-lab. The log of a public repository is public too:
+# never print keys, names or private data.
+on:
+  workflow_dispatch:
+    inputs:
+      script: {description: "Script in ai-series/lab without .py (e.g. ep01)", required: true, default: ep01}
+      model: {description: "Model for init_chat_model", required: true, default: "anthropic:claude-haiku-5-5"}
+permissions: {contents: write}
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env: {SCRIPT: "${{ inputs.script }}", MODEL: "${{ inputs.model }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q -r ai-series/lab/requirements.txt
+      - name: Run
+        env: {ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}"}
+        run: |
+          set -o pipefail
+          [ -n "$ANTHROPIC_API_KEY" ] || { echo "Secret ANTHROPIC_API_KEY is missing"; exit 1; }
+          { echo "# $(date -u +%F) · $MODEL"; pip freeze | grep -iE "^(langchain|langgraph|strands|crewai|openai-agents|google-adk)"; echo; } > "$SCRIPT.txt"
+          python "ai-series/lab/$SCRIPT.py" 2>&1 | tee -a "$SCRIPT.txt"
+      - name: Keep the output
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh release view "ai-$SCRIPT-lab" >/dev/null 2>&1 || gh release create "ai-$SCRIPT-lab" --title "AI series lab: $SCRIPT" --notes "Real lab output."
+          gh release upload "ai-$SCRIPT-lab" "$SCRIPT.txt" --clobber

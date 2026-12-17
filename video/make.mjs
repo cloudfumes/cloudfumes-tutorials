@@ -296,9 +296,11 @@ async function main(specPath) {
             k = hit + 1;
           }
         }
+      }
+      if (shot.type === "xmotion" || /"i:[a-z0-9-]+"/.test(JSON.stringify(shot.els || ""))) {
         const nodes = JSON.parse(fs.readFileSync(path.join(HERE, "node_modules/lucide-static/icon-nodes.json"), "utf8"));
         const names = new Set(JSON.stringify(shot).match(/"i:[a-z0-9-]+"/g)?.map((x) => x.slice(3, -1)) || []);
-        for (const n of ["x", "check", "shopping-bag", "shirt", "watch", "headphones", "bell-ring", "message-circle", "phone-call", "clipboard-list", "shopping-cart", "flag"]) names.add(n);
+        if (shot.type === "xmotion") for (const n of ["x", "check", "shopping-bag", "shirt", "watch", "headphones", "bell-ring", "message-circle", "phone-call", "clipboard-list", "shopping-cart", "flag"]) names.add(n);
         shot.icons = {};
         for (const n of names) { if (!nodes[n]) throw new Error(`no Lucide icon "${n}"`); shot.icons[n] = nodes[n]; }
       }

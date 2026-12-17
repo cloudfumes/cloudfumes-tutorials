@@ -1,0 +1,492 @@
+{
+ "slug": "ai-agents-example",
+ "title": "AI Agents from zero: example",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.9,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [
+  "IDEA",
+  "CODE",
+  "DECIDE"
+ ],
+ "chapters": [
+  {
+   "label": "Where is my order?",
+   "tag": "THE PROBLEM",
+   "track": null,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "worried"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "clk",
+       "k": "clock",
+       "x": 420,
+       "y": 330,
+       "t": "9:00 AM",
+       "color": "orange"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "Where is my order?",
+       "w": 430,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "212 unread messages",
+       "w": 470,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 860,
+       "y": 390,
+       "t": "The chatbot can't see orders.",
+       "w": 440,
+       "h": 120,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Nine A M. Kartly's customers are asking one question. Where is my order? [p]",
+       "show": [
+        "mee",
+        "arj",
+        "clk",
+        "n1"
+       ]
+      },
+      {
+       "say": "Again, and again. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "They have a chatbot. But it can only talk. It can't look anything up. [pp]",
+       "show": [
+        "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "What is an ==AI agent?==",
+     "size": 130,
+     "sub": "AI Agents from zero · Basic · Example",
+     "chips": [
+      {
+       "t": "Idea",
+       "icon": "1",
+       "color": "blue"
+      },
+      {
+       "t": "Loop",
+       "icon": "2",
+       "color": "teal"
+      },
+      {
+       "t": "Code",
+       "icon": "3",
+       "color": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "AI agents, from zero. [p]",
+       "lit": -1
+      },
+      {
+       "say": "What is an AI agent? [pp]",
+       "lit": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Model, tools, loop",
+   "tag": "THE IDEA",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "An agent: a model, tools, and a loop",
+     "els": [
+      {
+       "id": "u",
+       "k": "lic",
+       "x": 260,
+       "y": 450,
+       "i": "i:user-round",
+       "c": "grey",
+       "t": "customer"
+      },
+      {
+       "id": "m",
+       "k": "lic",
+       "x": 860,
+       "y": 450,
+       "i": "i:brain",
+       "c": "purple",
+       "t": "model",
+       "size": 180,
+       "sub": "decides"
+      },
+      {
+       "id": "t",
+       "k": "lic",
+       "x": 1500,
+       "y": 300,
+       "i": "i:wrench",
+       "c": "orange",
+       "t": "order lookup"
+      },
+      {
+       "id": "r",
+       "k": "lic",
+       "x": 1500,
+       "y": 660,
+       "i": "i:package",
+       "c": "teal",
+       "t": "result"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 360,
+       "y": 450,
+       "x2": 745,
+       "y2": 450,
+       "on": true,
+       "c": "grey",
+       "n": 1
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 975,
+       "y": 410,
+       "x2": 1400,
+       "y2": 310,
+       "on": true,
+       "c": "orange",
+       "n": 1
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 1400,
+       "y": 650,
+       "x2": 975,
+       "y2": 500,
+       "on": true,
+       "c": "teal",
+       "n": 1
+      },
+      {
+       "id": "s",
+       "k": "txt",
+       "x": 860,
+       "y": 860,
+       "t": "ask, act, look, answer",
+       "size": 44
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of a new colleague at the front desk. A customer asks a question. [p]",
+       "show": [
+        "u",
+        "m",
+        "w1"
+       ]
+      },
+      {
+       "say": "The colleague doesn't guess. They look it up. For an agent, that's a tool. [p]",
+       "show": [
+        "t",
+        "w2"
+       ]
+      },
+      {
+       "say": "The answer comes back. [p]",
+       "show": [
+        "r",
+        "w3"
+       ]
+      },
+      {
+       "say": "And the model decides. Is that enough, or do I need another look? That's the loop. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A few lines of code",
+   "tag": "CODE",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "The whole agent, in ==a few lines==",
+     "editor": {
+      "file": "agent.py (shortened)",
+      "size": 34,
+      "lines": [
+       {
+        "t": "from langchain.agents import create_agent",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 0
+       },
+       {
+        "t": "def order_status(order_id: str) -> str:",
+        "at": 0
+       },
+       {
+        "t": "    \"\"\"Look up where an order is.\"\"\"",
+        "at": 0
+       },
+       {
+        "t": "    return ORDERS[order_id]",
+        "at": 0
+       },
+       {
+        "t": "",
+        "at": 0
+       },
+       {
+        "t": "agent = create_agent(model, tools=[order_status])",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "In LangChain, it looks like this. [p]"
+      },
+      {
+       "say": "A tool is a normal Python function, with a clear description. [p]",
+       "hl": [
+        2,
+        4
+       ]
+      },
+      {
+       "say": "And one line puts the model and the tool together. [pp]",
+       "hl": [
+        6,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "And the ==real output==",
+     "terminal": {
+      "title": "real output",
+      "size": 32,
+      "lines": [
+       {
+        "t": "python ep01.py",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "PASTE THE REAL LAB OUTPUT HERE",
+        "kind": "dim",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "# never type output by hand; shorten it only with a note on screen",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Here, you show the real output of your lab. [p]"
+      },
+      {
+       "say": "Never made up. Viewers copy what they see. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Make the call",
+   "tag": "DECIDE",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xcall",
+     "label": "Kartly today",
+     "question": "Which job needs an agent?",
+     "facts": [
+      {
+       "t": "212",
+       "sub": "unread messages"
+      },
+      {
+       "t": "1",
+       "sub": "question, mostly"
+      }
+     ],
+     "options": [
+      {
+       "t": "Show the opening hours",
+       "proof": "a fixed answer: no agent needed"
+      },
+      {
+       "t": "Translate a message",
+       "proof": "one model call is enough"
+      },
+      {
+       "t": "Find a late order",
+       "proof": "needs a tool, and maybe a second look"
+      }
+     ],
+     "answer": 2,
+     "lesson": "Where does your team look things up all day?",
+     "lines": [
+      {
+       "say": "Now, you make the call. Which job needs an agent? [p]",
+       "ask": true
+      },
+      {
+       "say": "A. Show the opening hours.",
+       "opts": 1,
+       "fact": 1
+      },
+      {
+       "say": "B. Translate a message.",
+       "opts": 2,
+       "fact": 2
+      },
+      {
+       "say": "Or C. Find a late order.",
+       "opts": 3
+      },
+      {
+       "say": "Your call. [pp][pp][pp][pp]",
+       "timer": 3,
+       "delay": 0.6
+      },
+      {
+       "say": "Not A. That's a fixed answer. [p]",
+       "rule": 1
+      },
+      {
+       "say": "Not B. One model call is enough. [p]",
+       "rule": 2
+      },
+      {
+       "say": "It's C. The answer isn't in the model. It has to look. [p]",
+       "rule": 3
+      },
+      {
+       "say": "Where does your team look things up, all day? [pp]",
+       "lesson": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Remember",
+   "tag": "CHEAT SHEET",
+   "track": null,
+   "shots": [
+    {
+     "type": "xcheck",
+     "title": "Three things to ==remember==",
+     "listTitle": "AGENT CHECKLIST",
+     "items": [
+      {
+       "t": "Model, tools, loop",
+       "icon": "1",
+       "color": "purple",
+       "sub": "That's an agent"
+      },
+      {
+       "t": "Describe your tools",
+       "icon": "2",
+       "color": "orange",
+       "sub": "The model reads the description"
+      },
+      {
+       "t": "Simple first",
+       "icon": "3",
+       "color": "teal",
+       "sub": "Many jobs need no agent"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Remember three things. One. An agent is a model, tools, and a loop. [p]",
+       "item": 1
+      },
+      {
+       "say": "Two. Describe your tools well. [p]",
+       "item": 2
+      },
+      {
+       "say": "Three. If a simple answer is enough, don't build an agent. [pp]",
+       "item": 3
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
