@@ -1,0 +1,12 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: kartly
+  region: us-east-1
+  version: "1.37"
+iam:
+  serviceRoleARN: ${CLUSTER_ROLE}
+autoModeConfig:
+  enabled: true
+  nodeRoleARN: ${NODE_ROLE}
+  nodePools: [general-purpose, system]
