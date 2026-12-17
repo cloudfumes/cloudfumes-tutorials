@@ -100,6 +100,7 @@ def main():
     chat("98450", "Great, send 2 packs tomorrow please.")
     chat("98450", "What did I order just now, and what's the total?")
     chat("98450", "Also, today's milk from order SD-2041 was sour. I have a photo. Can I get my money back?")
+    chat("98450", "(photo attached) Here it is. A refund please.")
     print("## Meena (a different chat)")
     chat("99001", "What did I order just now?")
     chat("99001", "Do you deliver on Sunday morning?")
