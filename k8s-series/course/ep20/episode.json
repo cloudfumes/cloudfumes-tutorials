@@ -1,0 +1,2359 @@
+{
+ "slug": "kubernetes-from-zero-20-gitops-argo-cd",
+ "title": "Kubernetes from zero, episode 20: GitOps with Argo CD",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.9,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [
+  "PHOTO",
+  "NOTICE",
+  "REPAIR",
+  "TRICK",
+  "DECIDE"
+ ],
+ "chapters": [
+  {
+   "label": "Just for five minutes",
+   "tag": "THE PROBLEM",
+   "track": null,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "worried"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "one small change",
+       "w": 420,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 890,
+       "y": 380,
+       "t": "Just for five minutes.",
+       "w": 480,
+       "h": 100,
+       "size": 38
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "3 weeks later: data stolen",
+       "w": 600,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "On a Friday evening, Arjun changes one small rule. Just for five minutes. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "n1",
+        "b1"
+       ]
+      },
+      {
+       "say": "Three weeks later, that's how the customer records get stolen. How could nobody notice? [pp]",
+       "show": [
+        "n2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "This is Kartly, an online shop",
+     "els": [
+      {
+       "id": "z",
+       "k": "zone",
+       "x": 960,
+       "y": 500,
+       "w": 1640,
+       "h": 680,
+       "t": "one Kubernetes cluster",
+       "c": "blue"
+      },
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 420,
+       "y": 350,
+       "i": "i:shopping-cart",
+       "c": "green",
+       "size": 130,
+       "t": "checkout app",
+       "sub": "takes the order"
+      },
+      {
+       "id": "r",
+       "k": "lic",
+       "x": 420,
+       "y": 680,
+       "i": "i:star",
+       "c": "orange",
+       "size": 130,
+       "t": "reviews app",
+       "sub": "shows the stars"
+      },
+      {
+       "id": "d",
+       "k": "lic",
+       "x": 1480,
+       "y": 510,
+       "i": "i:database",
+       "c": "purple",
+       "size": 150,
+       "t": "payments database",
+       "sub": "names, addresses, payments"
+      },
+      {
+       "id": "k",
+       "k": "block",
+       "x": 980,
+       "y": 510,
+       "w": 440,
+       "h": 150,
+       "t": "the door rule",
+       "sub": "only checkout may go in",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 540,
+       "y": 380,
+       "x2": 745,
+       "y2": 480,
+       "on": true,
+       "n": 1,
+       "c": "green"
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 1215,
+       "y": 510,
+       "x2": 1360,
+       "y2": 510,
+       "on": true,
+       "n": 1,
+       "c": "green"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 540,
+       "y": 650,
+       "x2": 745,
+       "y2": 550,
+       "c": "red",
+       "dashed": true
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kartly is an online shop. It's made of small apps, and they run together on a group of machines. That's called a Kubernetes cluster. [p]",
+       "show": [
+        "z"
+       ]
+      },
+      {
+       "say": "The checkout app takes the order. The reviews app shows the stars. [p]",
+       "show": [
+        "c",
+        "r"
+       ]
+      },
+      {
+       "say": "And the payments database keeps the names, the addresses, and who paid for what. [p]",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "In front of it, there's a door. And a rule. Only checkout may go in. Everybody else is stopped. [pp]",
+       "show": [
+        "k",
+        "w1",
+        "w2",
+        "w3"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "Friday, 6 PM",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 300,
+       "y": 420,
+       "i": "i:user",
+       "c": "blue",
+       "size": 130,
+       "t": "Arjun"
+      },
+      {
+       "id": "s",
+       "k": "lic",
+       "x": 300,
+       "y": 760,
+       "i": "i:file-text",
+       "c": "teal",
+       "size": 110,
+       "t": "sales report",
+       "sub": "needs the numbers, now"
+      },
+      {
+       "id": "k",
+       "k": "block",
+       "x": 980,
+       "y": 420,
+       "w": 460,
+       "h": 150,
+       "t": "the door rule",
+       "sub": "only checkout may go in",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "d",
+       "k": "lic",
+       "x": 1580,
+       "y": 420,
+       "i": "i:database",
+       "c": "purple",
+       "size": 140,
+       "t": "payments database"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 410,
+       "y": 420,
+       "x2": 735,
+       "y2": 420,
+       "on": true,
+       "n": 1,
+       "c": "orange"
+      },
+      {
+       "id": "f",
+       "k": "block",
+       "x": 980,
+       "y": 760,
+       "w": 680,
+       "h": 110,
+       "t": "close it again in five minutes",
+       "sub": "",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "x",
+       "k": "txt",
+       "x": 1500,
+       "y": 760,
+       "t": "forgotten",
+       "size": 46,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, it's Friday, six P M. The boss needs a sales report. But the report tool isn't allowed into the database. [p]",
+       "show": [
+        "a",
+        "s",
+        "k",
+        "d"
+       ]
+      },
+      {
+       "say": "So Arjun types one command. And the door is open. For everybody. [p]",
+       "show": [
+        "w1"
+       ],
+       "set": {
+        "k": {
+         "c": "red",
+         "t": "the door is open",
+         "sub": "everybody may go in"
+        }
+       }
+      },
+      {
+       "say": "He'll close it again in five minutes. [p]",
+       "show": [
+        "f"
+       ]
+      },
+      {
+       "say": "Then his phone rings. And he forgets. [pp]",
+       "show": [
+        "x"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "And nothing looks wrong",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 480,
+       "y": 290,
+       "w": 440,
+       "h": 110,
+       "t": "the shop works",
+       "sub": "",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 960,
+       "y": 290,
+       "w": 340,
+       "h": 110,
+       "t": "no error",
+       "sub": "",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "c",
+       "k": "block",
+       "x": 1400,
+       "y": 290,
+       "w": 340,
+       "h": 110,
+       "t": "no alarm",
+       "sub": "",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "h",
+       "k": "lic",
+       "x": 300,
+       "y": 610,
+       "i": "i:user-x",
+       "c": "red",
+       "size": 130,
+       "t": "attacker"
+      },
+      {
+       "id": "r",
+       "k": "lic",
+       "x": 760,
+       "y": 610,
+       "i": "i:star",
+       "c": "orange",
+       "size": 130,
+       "t": "reviews app",
+       "sub": "old software, with a hole"
+      },
+      {
+       "id": "d",
+       "k": "lic",
+       "x": 1400,
+       "y": 610,
+       "i": "i:database",
+       "c": "red",
+       "size": 140,
+       "t": "payments database"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 410,
+       "y": 610,
+       "x2": 640,
+       "y2": 610,
+       "on": true,
+       "n": 1,
+       "c": "red"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 880,
+       "y": 610,
+       "x2": 1275,
+       "y2": 610,
+       "on": true,
+       "n": 1,
+       "c": "red"
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 880,
+       "t": "customer records copied, and nobody knows since when",
+       "size": 40,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "On Monday, the shop works. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "There's no error. And no alarm. [p]",
+       "show": [
+        "b",
+        "c"
+       ]
+      },
+      {
+       "say": "Three weeks later, somebody breaks into the reviews app. It only shows stars. Normally, that's harmless. [p]",
+       "show": [
+        "h",
+        "r",
+        "w1"
+       ]
+      },
+      {
+       "say": "But now, the door to the payments is open. So they walk in, and copy everything. [p]",
+       "show": [
+        "d",
+        "w2"
+       ]
+      },
+      {
+       "say": "Kartly has to tell its customers. And it can't even say how long that door was open. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "So here's the question",
+     "els": [
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 960,
+       "y": 380,
+       "t": "How do you notice a change",
+       "size": 58
+      },
+      {
+       "id": "q2",
+       "k": "txt",
+       "x": 960,
+       "y": 470,
+       "t": "that nobody told you about?",
+       "size": 58,
+       "c": "red"
+      },
+      {
+       "id": "p1",
+       "k": "block",
+       "x": 520,
+       "y": 760,
+       "w": 700,
+       "h": 140,
+       "t": "a tool that watches the cluster",
+       "sub": "we let it run for real",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "p2",
+       "k": "block",
+       "x": 1400,
+       "y": 760,
+       "w": 620,
+       "h": 140,
+       "t": "and then we trick it",
+       "sub": "",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "So here's the question. How do you notice a change that nobody told you about? [p]",
+       "show": [
+        "q",
+        "q2"
+       ]
+      },
+      {
+       "say": "There's a tool that watches your cluster for exactly this. We'll try it, for real. [p]",
+       "show": [
+        "p1"
+       ]
+      },
+      {
+       "say": "And then, we'll trick it. Because it has a blind spot. [pp]",
+       "show": [
+        "p2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "The cluster that ==repairs== itself",
+     "size": 112,
+     "sub": "Kubernetes from zero · Advanced · Episode 20 · GitOps with Argo CD",
+     "chips": [
+      {
+       "t": "Photo",
+       "icon": "1",
+       "color": "blue"
+      },
+      {
+       "t": "Notice",
+       "icon": "2",
+       "color": "orange"
+      },
+      {
+       "t": "Repair",
+       "icon": "3",
+       "color": "teal"
+      },
+      {
+       "t": "Trick",
+       "icon": "4",
+       "color": "red"
+      },
+      {
+       "t": "Decide",
+       "icon": "5",
+       "color": "purple"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes from zero, episode twenty. The cluster that repairs itself. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The housekeeper and the photo",
+   "tag": "THE IDEA",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Think of a hotel room",
+     "els": [
+      {
+       "id": "p",
+       "k": "lic",
+       "x": 400,
+       "y": 420,
+       "i": "i:camera",
+       "c": "blue",
+       "size": 150,
+       "t": "the photo",
+       "sub": "how it should look"
+      },
+      {
+       "id": "h",
+       "k": "lic",
+       "x": 960,
+       "y": 420,
+       "i": "i:user-check",
+       "c": "teal",
+       "size": 150,
+       "t": "the housekeeper"
+      },
+      {
+       "id": "r",
+       "k": "lic",
+       "x": 1520,
+       "y": 420,
+       "i": "i:bed-double",
+       "c": "orange",
+       "size": 150,
+       "t": "the room",
+       "sub": "how it looks now"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 850,
+       "y": 420,
+       "x2": 515,
+       "y2": 420,
+       "on": true,
+       "n": 1,
+       "c": "blue"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 1070,
+       "y": 420,
+       "x2": 1405,
+       "y2": 420,
+       "on": true,
+       "n": 1,
+       "c": "orange"
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 780,
+       "t": "look, compare, put it back",
+       "size": 44,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of a hotel. The housekeeper has a photo. It shows exactly how the room should look. [p]",
+       "show": [
+        "h",
+        "p",
+        "w1"
+       ]
+      },
+      {
+       "say": "She looks at the photo. She looks at the room. [p]",
+       "show": [
+        "r",
+        "w2"
+       ]
+      },
+      {
+       "say": "The lamp is in the wrong place? She puts it back. She doesn't need to know who moved it, or why. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "The same idea, for a cluster",
+     "els": [
+      {
+       "id": "p",
+       "k": "lic",
+       "x": 400,
+       "y": 400,
+       "i": "i:git-branch",
+       "c": "blue",
+       "size": 150,
+       "t": "Git",
+       "sub": "files: how it should be"
+      },
+      {
+       "id": "h",
+       "k": "lic",
+       "x": 960,
+       "y": 400,
+       "i": "i:user-check",
+       "c": "teal",
+       "size": 150,
+       "t": "Argo CD",
+       "sub": "compares, all the time"
+      },
+      {
+       "id": "r",
+       "k": "lic",
+       "x": 1520,
+       "y": 400,
+       "i": "i:server",
+       "c": "orange",
+       "size": 150,
+       "t": "the cluster",
+       "sub": "how it is now"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 850,
+       "y": 400,
+       "x2": 515,
+       "y2": 400,
+       "on": true,
+       "n": 1,
+       "c": "blue"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 1070,
+       "y": 400,
+       "x2": 1405,
+       "y2": 400,
+       "on": true,
+       "n": 1,
+       "c": "orange"
+      },
+      {
+       "id": "g",
+       "k": "block",
+       "x": 400,
+       "y": 760,
+       "w": 620,
+       "h": 130,
+       "t": "remembers every change",
+       "sub": "who, when, and what it was before",
+       "c": "blue",
+       "size": 34,
+       "subSize": 26
+      },
+      {
+       "id": "n",
+       "k": "block",
+       "x": 1380,
+       "y": 760,
+       "w": 620,
+       "h": 130,
+       "t": "GitOps",
+       "sub": "the files decide, not the keyboard",
+       "c": "teal",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now let's do that for our cluster. The room is the cluster. How it is, right now. [p]",
+       "show": [
+        "r"
+       ]
+      },
+      {
+       "say": "The photo is a set of files. They describe how the shop should be. [p]",
+       "show": [
+        "p"
+       ]
+      },
+      {
+       "say": "We keep them in Git. That's a place for files that remembers every change. Who did it, when, and what it was before. [p]",
+       "show": [
+        "g"
+       ]
+      },
+      {
+       "say": "And the housekeeper is a tool called Argo C D. It compares the two, all the time. [p]",
+       "show": [
+        "h",
+        "w1",
+        "w2"
+       ]
+      },
+      {
+       "say": "This way of working has a name. GitOps. The files decide. Not the person at the keyboard. [pp]",
+       "show": [
+        "n"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "We take the photo",
+   "tag": "PHOTO",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Our ==photo==: five files",
+     "editor": {
+      "file": "app/db-door.yaml (the important part)",
+      "size": 36,
+      "lines": [
+       {
+        "t": "podSelector:",
+        "at": 0
+       },
+       {
+        "t": "  matchLabels: {app: payments-db}",
+        "at": 0
+       },
+       {
+        "t": "ingress:",
+        "at": 0
+       },
+       {
+        "t": "- from:",
+        "at": 0
+       },
+       {
+        "t": "  - podSelector:",
+        "at": 0
+       },
+       {
+        "t": "      matchLabels: {app: checkout}",
+        "at": 0
+       },
+       {
+        "t": "  ports:",
+        "at": 0
+       },
+       {
+        "t": "  - port: 5432",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Let's build it. Our photo has five files. One for each app, and this one, for the door. [p]",
+       "hl": [
+        0,
+        7
+       ]
+      },
+      {
+       "say": "It belongs to the payments database. [p]",
+       "hl": [
+        0,
+        1
+       ]
+      },
+      {
+       "say": "And it lets in one app. Checkout. [p]",
+       "hl": [
+        3,
+        5
+       ]
+      },
+      {
+       "say": "Remember these three lines. They're the ones Arjun will remove. [pp]",
+       "hl": [
+        3,
+        5
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Show the housekeeper ==her room==",
+     "editor": {
+      "file": "application.yaml (the important part)",
+      "size": 36,
+      "lines": [
+       {
+        "t": "kind: Application",
+        "at": 0
+       },
+       {
+        "t": "metadata:",
+        "at": 0
+       },
+       {
+        "t": "  name: shop",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  source:",
+        "at": 0
+       },
+       {
+        "t": "    repoURL: http://gitea.git:3000/kartly/shop.git",
+        "at": 0
+       },
+       {
+        "t": "    path: app",
+        "at": 0
+       },
+       {
+        "t": "  destination:",
+        "at": 0
+       },
+       {
+        "t": "    namespace: shop",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now we tell Argo C D two things. [p]",
+       "hl": [
+        0,
+        2
+       ]
+      },
+      {
+       "say": "Where is the photo? Here. [p]",
+       "hl": [
+        4,
+        6
+       ]
+      },
+      {
+       "say": "And which room is it for? The one called shop. [pp]",
+       "hl": [
+        7,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "First, the room is ==empty==",
+     "terminal": {
+      "title": "real output",
+      "size": 34,
+      "lines": [
+       {
+        "t": "kubectl get application shop -n argocd",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME   SYNC STATUS   HEALTH STATUS",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "shop   OutOfSync     Missing",
+        "kind": "err",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "argocd app sync shop",
+        "kind": "cmd",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "... 7 seconds later",
+        "kind": "dim",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "NAME   SYNC STATUS   HEALTH STATUS",
+        "kind": "out",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "shop   Synced        Healthy",
+        "kind": "ok",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "It looks, and it says: out of sync. The room doesn't match the photo. Of course. There's nothing in it yet. [p]"
+      },
+      {
+       "say": "So we say: make it match. [p]"
+      },
+      {
+       "say": "Seven seconds later, the whole shop is running. Synced means, the room matches the photo. [p]"
+      },
+      {
+       "say": "We never typed a command for a single app. The files did it. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Will it notice?",
+   "tag": "NOTICE",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Now we do what Arjun did",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 300,
+       "y": 420,
+       "i": "i:user",
+       "c": "blue",
+       "size": 130,
+       "t": "by hand"
+      },
+      {
+       "id": "k",
+       "k": "block",
+       "x": 960,
+       "y": 420,
+       "w": 460,
+       "h": 150,
+       "t": "the door rule",
+       "sub": "only checkout may go in",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "d",
+       "k": "lic",
+       "x": 1580,
+       "y": 420,
+       "i": "i:database",
+       "c": "purple",
+       "size": 140,
+       "t": "payments database"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 410,
+       "y": 420,
+       "x2": 715,
+       "y2": 420,
+       "on": true,
+       "n": 1,
+       "c": "orange"
+      },
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 960,
+       "y": 740,
+       "t": "will Argo CD notice?",
+       "size": 50,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, we do what Arjun did. [p]",
+       "show": [
+        "a",
+        "k",
+        "d"
+       ]
+      },
+      {
+       "say": "We remove the three lines. By hand. In the cluster, not in the file. So the door is open. [p]",
+       "show": [
+        "w1"
+       ],
+       "set": {
+        "k": {
+         "c": "red",
+         "t": "the door is open",
+         "sub": "everybody may go in"
+        }
+       }
+      },
+      {
+       "say": "Will Argo C D notice? What do you think? [pp]",
+       "show": [
+        "q"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "What does it ==say?==",
+     "terminal": {
+      "title": "real output",
+      "size": 29,
+      "lines": [
+       {
+        "t": "# inside the reviews app",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "pg_isready -h payments-db",
+        "kind": "cmd",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "payments-db:5432 - accepting connections",
+        "kind": "err",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "kubectl get application shop -n argocd",
+        "kind": "cmd",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "NAME   SYNC STATUS   HEALTH STATUS",
+        "kind": "out",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "shop   OutOfSync     Healthy",
+        "kind": "err",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "argocd app diff shop",
+        "kind": "cmd",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "> - from:",
+        "kind": "out",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": ">   - podSelector:",
+        "kind": "out",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": ">       matchLabels:",
+        "kind": "out",
+        "at": 2,
+        "d": 49
+       },
+       {
+        "t": ">         app: checkout",
+        "kind": "out",
+        "at": 2,
+        "d": 54
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "First, the bad news. Even the reviews app can reach the payments. The door really is open. [p]"
+      },
+      {
+       "say": "But look. Out of sync. Argo C D saw it within seconds. [p]"
+      },
+      {
+       "say": "And it can tell us what's different. These lines are in the photo, but not in the room. [p]"
+      },
+      {
+       "say": "So that's our alarm. The one Kartly never had. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "One minute later",
+     "els": [
+      {
+       "id": "h",
+       "k": "lic",
+       "x": 420,
+       "y": 430,
+       "i": "i:user-check",
+       "c": "teal",
+       "size": 150,
+       "t": "Argo CD",
+       "sub": "I told you"
+      },
+      {
+       "id": "k",
+       "k": "block",
+       "x": 1060,
+       "y": 430,
+       "w": 440,
+       "h": 150,
+       "t": "the door is open",
+       "sub": "still",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "d",
+       "k": "lic",
+       "x": 1600,
+       "y": 430,
+       "i": "i:database",
+       "c": "purple",
+       "size": 140,
+       "t": "payments database"
+      },
+      {
+       "id": "w",
+       "k": "wire",
+       "x": 540,
+       "y": 430,
+       "x2": 825,
+       "y2": 430,
+       "on": true,
+       "n": 1,
+       "c": "grey"
+      },
+      {
+       "id": "s",
+       "k": "block",
+       "x": 960,
+       "y": 780,
+       "w": 720,
+       "h": 140,
+       "t": "it reports, it doesn't repair",
+       "sub": "the default setting",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "So we wait. One minute. And we try the door again. [p]",
+       "show": [
+        "h",
+        "d"
+       ]
+      },
+      {
+       "say": "It's still open. [p]",
+       "show": [
+        "k",
+        "w"
+       ]
+      },
+      {
+       "say": "Argo C D noticed. But it didn't repair anything. And that's the normal setting. The housekeeper writes a note, and leaves the room as it is. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Three weeks become three seconds",
+   "tag": "REPAIR",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Let it ==repair==",
+     "editor": {
+      "file": "application.yaml (the part we add)",
+      "size": 40,
+      "lines": [
+       {
+        "t": "syncPolicy:",
+        "at": 0
+       },
+       {
+        "t": "  automated:",
+        "at": 0
+       },
+       {
+        "t": "    selfHeal: true",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "We want her to put things back. That's three lines. [p]",
+       "hl": [
+        0,
+        2
+       ]
+      },
+      {
+       "say": "Automated. Don't wait for us. [p]",
+       "hl": [
+        1,
+        1
+       ]
+      },
+      {
+       "say": "And self heal. If somebody changes the room, make it match the photo again. [pp]",
+       "hl": [
+        2,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "We open the door three more times",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 400,
+       "y": 400,
+       "w": 420,
+       "h": 170,
+       "t": "0.8 seconds",
+       "sub": "first try",
+       "c": "teal",
+       "size": 46,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 960,
+       "y": 400,
+       "w": 420,
+       "h": 170,
+       "t": "0.4 seconds",
+       "sub": "second try",
+       "c": "teal",
+       "size": 46,
+       "subSize": 26
+      },
+      {
+       "id": "c",
+       "k": "block",
+       "x": 1520,
+       "y": 400,
+       "w": 420,
+       "h": 170,
+       "t": "2.9 seconds",
+       "sub": "third try",
+       "c": "teal",
+       "size": 46,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 620,
+       "t": "until the door was closed again",
+       "size": 40
+      },
+      {
+       "id": "u",
+       "k": "txt",
+       "x": 960,
+       "y": 780,
+       "t": "three weeks became three seconds",
+       "size": 52,
+       "c": "green"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now we open the door again. By hand. And we take the time. [p]"
+      },
+      {
+       "say": "The first time, it was closed again after less than one second. [p]",
+       "show": [
+        "a",
+        "t"
+       ]
+      },
+      {
+       "say": "The second time, even faster. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "The third time took the longest. Almost three seconds. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "At Kartly, that door was open for three weeks. Now, it's three seconds. [pp]",
+       "show": [
+        "u"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "So how do you change anything now?",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 280,
+       "y": 400,
+       "i": "i:user",
+       "c": "blue",
+       "size": 130,
+       "t": "Arjun"
+      },
+      {
+       "id": "f",
+       "k": "lic",
+       "x": 760,
+       "y": 400,
+       "i": "i:file-text",
+       "c": "blue",
+       "size": 130,
+       "t": "the file",
+       "sub": "replicas: 2 → 4"
+      },
+      {
+       "id": "h",
+       "k": "lic",
+       "x": 1240,
+       "y": 400,
+       "i": "i:user-check",
+       "c": "teal",
+       "size": 130,
+       "t": "Argo CD"
+      },
+      {
+       "id": "p",
+       "k": "lic",
+       "x": 1680,
+       "y": 400,
+       "i": "i:server",
+       "c": "green",
+       "size": 130,
+       "t": "4 pods"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 390,
+       "y": 400,
+       "x2": 650,
+       "y2": 400,
+       "on": true,
+       "n": 1,
+       "c": "blue"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 870,
+       "y": 400,
+       "x2": 1130,
+       "y2": 400,
+       "on": true,
+       "n": 1,
+       "c": "blue"
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 1350,
+       "y": 400,
+       "x2": 1570,
+       "y2": 400,
+       "on": true,
+       "n": 1,
+       "c": "green"
+      },
+      {
+       "id": "t",
+       "k": "block",
+       "x": 960,
+       "y": 740,
+       "w": 760,
+       "h": 140,
+       "t": "about 4 minutes on our run",
+       "sub": "it looks at Git every few minutes",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "But wait. If she always puts everything back, how do you change anything? [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "You change the photo. [p]",
+       "show": [
+        "f",
+        "w1"
+       ]
+      },
+      {
+       "say": "There's a sale this weekend, so we want four copies of the website, not two. We change one number in the file. [p]",
+       "show": [
+        "h",
+        "w2"
+       ]
+      },
+      {
+       "say": "And Argo C D does the rest. [p]",
+       "show": [
+        "p",
+        "w3"
+       ]
+      },
+      {
+       "say": "That took about four minutes. Because it only looks at Git every few minutes. You can also let Git ring the bell, then it's faster. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "A typo, and ==the way back==",
+     "terminal": {
+      "title": "real output",
+      "size": 27,
+      "lines": [
+       {
+        "t": "# what we changed in the file",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "-  image: nginx:1.29-alpine",
+        "kind": "ok",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "+  image: nginx:1.29-alpnie",
+        "kind": "err",
+        "at": 0,
+        "d": 10
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "kubectl get pods -n shop -l app=web",
+        "kind": "cmd",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "web-5b756874b6-9cdjr   1/1   Running",
+        "kind": "ok",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "web-5b756874b6-qf6zr   1/1   Running",
+        "kind": "ok",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "web-5b756874b6-qh5n6   1/1   Running",
+        "kind": "ok",
+        "at": 1,
+        "d": 49
+       },
+       {
+        "t": "web-78c59ff7c6-7nprg   0/1   ErrImagePull",
+        "kind": "err",
+        "at": 1,
+        "d": 54
+       },
+       {
+        "t": "web-78c59ff7c6-qnzdk   0/1   ImagePullBackOff",
+        "kind": "err",
+        "at": 1,
+        "d": 59
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "git revert HEAD",
+        "kind": "cmd",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "... 3 seconds after Argo CD looked again",
+        "kind": "dim",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "shop   Synced   Healthy",
+        "kind": "ok",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "And what if the file itself is wrong? Here's a typo. Look at the last word. Alpnie. [p]"
+      },
+      {
+       "say": "Argo C D does what the file says. So the new pods can't start. The old ones keep the shop open. [p]"
+      },
+      {
+       "say": "The way back is one command. Git still knows what it was before. We revert, and the shop is healthy again. [p]"
+      },
+      {
+       "say": "And the history shows who changed what, and when. That's the answer Kartly couldn't give its customers. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "We trick it",
+   "tag": "TRICK",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "And now, we trick it",
+     "els": [
+      {
+       "id": "k",
+       "k": "block",
+       "x": 560,
+       "y": 400,
+       "w": 460,
+       "h": 150,
+       "t": "the door rule",
+       "sub": "we don't touch it",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "e",
+       "k": "block",
+       "x": 1360,
+       "y": 400,
+       "w": 520,
+       "h": 150,
+       "t": "a second rule",
+       "sub": "just-for-five-minutes",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "p",
+       "k": "txt",
+       "x": 960,
+       "y": 600,
+       "t": "rules add up: one open door is enough",
+       "size": 42
+      },
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 960,
+       "y": 780,
+       "t": "will Argo CD close it?",
+       "size": 50,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, let's trick it. This time, we don't touch the rule. [p]",
+       "show": [
+        "k"
+       ]
+      },
+      {
+       "say": "We add a second one, next to it. It says: everybody may go in. [p]",
+       "show": [
+        "e"
+       ]
+      },
+      {
+       "say": "In Kubernetes, these rules add up. If one of them opens the door, the door is open. [p]",
+       "show": [
+        "p"
+       ]
+      },
+      {
+       "say": "So, will Argo C D close it? Make your guess. [pp]",
+       "show": [
+        "q"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "We ask ==Argo CD==",
+     "terminal": {
+      "title": "real output",
+      "size": 34,
+      "lines": [
+       {
+        "t": "kubectl apply -f just-for-five-minutes.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubectl get application shop -n argocd",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME   SYNC STATUS   HEALTH STATUS",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "shop   Synced        Healthy",
+        "kind": "ok",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "# inside the reviews app",
+        "kind": "dim",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "pg_isready -h payments-db",
+        "kind": "cmd",
+        "at": 2,
+        "d": 10
+       },
+       {
+        "t": "payments-db:5432 - accepting connections",
+        "kind": "err",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "# real output, names of files simplified",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "We add the rule. We wait almost a minute. And we ask Argo C D. [p]"
+      },
+      {
+       "say": "Synced. Healthy. Everything is green. [p]"
+      },
+      {
+       "say": "And the payments door is wide open. [p]"
+      },
+      {
+       "say": "No alarm. No repair. So why didn't it see that? [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "The suitcase under the bed",
+     "els": [
+      {
+       "id": "p",
+       "k": "lic",
+       "x": 400,
+       "y": 420,
+       "i": "i:camera",
+       "c": "blue",
+       "size": 140,
+       "t": "the photo",
+       "sub": "no suitcase in it"
+      },
+      {
+       "id": "h",
+       "k": "lic",
+       "x": 960,
+       "y": 420,
+       "i": "i:user-check",
+       "c": "teal",
+       "size": 140,
+       "t": "the housekeeper"
+      },
+      {
+       "id": "r",
+       "k": "lic",
+       "x": 1520,
+       "y": 420,
+       "i": "i:bed-double",
+       "c": "orange",
+       "size": 140,
+       "t": "the room"
+      },
+      {
+       "id": "s",
+       "k": "lic",
+       "x": 1520,
+       "y": 720,
+       "i": "i:luggage",
+       "c": "red",
+       "size": 110,
+       "t": "a suitcase",
+       "sub": "nobody asked about it"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 850,
+       "y": 420,
+       "x2": 510,
+       "y2": 420,
+       "on": true,
+       "n": 1,
+       "c": "blue"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 1070,
+       "y": 420,
+       "x2": 1410,
+       "y2": 420,
+       "on": true,
+       "n": 1,
+       "c": "orange"
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 800,
+       "y": 760,
+       "t": "she checks what's in the photo",
+       "size": 42
+      },
+      {
+       "id": "u",
+       "k": "txt",
+       "x": 800,
+       "y": 830,
+       "t": "not what else is in the room",
+       "size": 42,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of the housekeeper again. [p] She checks everything that's in the photo. The lamp. The bed. The chair. [p]",
+       "show": [
+        "p",
+        "h",
+        "r",
+        "w1",
+        "w2",
+        "t"
+       ]
+      },
+      {
+       "say": "But there's a suitcase under the bed. It isn't in the photo. [p]",
+       "show": [
+        "s"
+       ]
+      },
+      {
+       "say": "So for her, the room is perfect. She only checks what's in the photo. Not what else is in the room. [pp]",
+       "show": [
+        "u"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Ask for ==the extra things== too",
+     "terminal": {
+      "title": "real output",
+      "size": 31,
+      "lines": [
+       {
+        "t": "# one setting: warn me about things that are not in Git",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "orphanedResources:",
+        "kind": "out",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "  warn: true",
+        "kind": "out",
+        "at": 0,
+        "d": 10
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "# Argo CD, a few seconds later",
+        "kind": "dim",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "OrphanedResourceWarning: Application has 1 orphaned resources",
+        "kind": "err",
+        "at": 1,
+        "d": 10
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "argocd app resources shop --orphaned",
+        "kind": "cmd",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "KIND           NAMESPACE  NAME                   ORPHANED",
+        "kind": "out",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "NetworkPolicy  shop       just-for-five-minutes  Yes",
+        "kind": "err",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "You can ask her to look for suitcases, too. It's one setting. And it's off, until you switch it on. [p]"
+      },
+      {
+       "say": "Now we get a warning. One orphaned resource. That means: something is here that's in no photo. [p]"
+      },
+      {
+       "say": "And there it is. Just for five minutes. [p]"
+      },
+      {
+       "say": "She still won't throw it away. But now, you know. And that's what Kartly needed. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Make the call",
+   "tag": "DECIDE",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcall",
+     "label": "Next Friday, 6 PM",
+     "question": "The report needs the database again. What now?",
+     "facts": [
+      {
+       "t": "6 PM",
+       "sub": "on a Friday"
+      },
+      {
+       "t": "3 weeks",
+       "sub": "the door was open last time"
+      }
+     ],
+     "options": [
+      {
+       "t": "Open it by hand, close it later",
+       "proof": "closed again after 3 seconds"
+      },
+      {
+       "t": "Switch off the repair for tonight",
+       "proof": "who switches it on again?"
+      },
+      {
+       "t": "Change the file, a colleague looks",
+       "proof": "everyone can see it, and undo it"
+      }
+     ],
+     "answer": 2,
+     "lesson": "Make the right way the easy way.",
+     "lines": [
+      {
+       "say": "Now, you make the call. It's the next Friday, six P M.",
+       "ask": true,
+       "fact": 1
+      },
+      {
+       "say": "And the report needs the database again. Last time, that door stayed open for three weeks. [p]",
+       "fact": 2
+      },
+      {
+       "say": "A. Open the door by hand, and close it later.",
+       "opts": 1
+      },
+      {
+       "say": "B. Switch off the repair, just for tonight.",
+       "opts": 2
+      },
+      {
+       "say": "Or C. Add a rule for the report tool to the file, and let a colleague look at it.",
+       "opts": 3
+      },
+      {
+       "say": "A, B, or C? Pick one, before I tell you. [pp][pp][pp][pp]",
+       "timer": 3,
+       "delay": 1.6
+      },
+      {
+       "say": "If you picked A, it's closed again after three seconds. No report. [p]",
+       "rule": 1
+      },
+      {
+       "say": "If you picked B, you have the same problem as before. Who switches it on again? [p]",
+       "rule": 2
+      },
+      {
+       "say": "It's C. It takes a few minutes longer. But the rule lets in one tool, not everybody. And everyone can see it. [pp]",
+       "rule": 3,
+       "lesson": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Four things, and what's next",
+   "tag": "CHEAT SHEET",
+   "track": null,
+   "shots": [
+    {
+     "type": "xcheck",
+     "title": "Four things to ==remember==",
+     "listTitle": "GITOPS CHECKLIST",
+     "items": [
+      {
+       "t": "Change the file",
+       "icon": "1",
+       "color": "blue",
+       "sub": "Not the cluster"
+      },
+      {
+       "t": "Switch on the repair",
+       "icon": "2",
+       "color": "teal",
+       "sub": "By default, Argo CD only reports",
+       "code": "selfHeal: true"
+      },
+      {
+       "t": "Look for extra things",
+       "icon": "3",
+       "color": "orange",
+       "sub": "Synced doesn't mean there's nothing else",
+       "code": "orphanedResources: warn: true"
+      },
+      {
+       "t": "No passwords in Git",
+       "icon": "4",
+       "color": "red",
+       "sub": "Everybody who sees the files can read them"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Four things to remember. One. Change the file, not the cluster. [p]",
+       "item": 1
+      },
+      {
+       "say": "Two. Switch on the repair. By default, Argo C D only reports. [p]",
+       "item": 2
+      },
+      {
+       "say": "Three. Ask for the extra things, too. Synced doesn't mean there's nothing else in the room. [p]",
+       "item": 3
+      },
+      {
+       "say": "And four. Never put passwords in these files. Everybody who can see the files can read them. [pp]",
+       "item": 4
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "Friday, 6 PM",
+       "w": 360,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 890,
+       "y": 390,
+       "t": "Just for five... oh.",
+       "w": 460,
+       "h": 110,
+       "size": 38
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "closed again: 3 seconds",
+       "w": 520,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "A month later. Friday evening. Arjun types the old command. Just out of habit. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "n1"
+       ]
+      },
+      {
+       "say": "Three seconds later, the door is closed again. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "And this time, forgetting is fine. [pp][pp]",
+       "show": [
+        "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Your ==turn==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "Which change at your company\nwas only for five minutes?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 520,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "n",
+       "kind": "big",
+       "x": 110,
+       "y": 660,
+       "text": "Next: how do you update Kubernetes itself,\nwhile customers are shopping?",
+       "size": 46
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 850,
+       "text": "subscribe for episode 21"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Which change at your company was only for five minutes? [p] And is it still there? Tell me in the comments. [p]",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And next time: Kubernetes itself gets old, too. So how do you update it, while customers are shopping? [p]",
+       "show": [
+        "n"
+       ]
+      },
+      {
+       "say": "That's episode twenty one. Subscribe, and I'll see you there. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
