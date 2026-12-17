@@ -1,0 +1,102 @@
+{
+ "us-east-1": {
+  "publication": "2026-12-08T22:57:38Z",
+  "prices": {
+   "c7g.large": {
+    "usd_per_hour": 0.0725,
+    "vcpu": "2",
+    "memory": "4 GiB",
+    "processor": "AWS Graviton3 Processor"
+   },
+   "m5.large": {
+    "usd_per_hour": 0.096,
+    "vcpu": "2",
+    "memory": "8 GiB",
+    "processor": "Intel Xeon Platinum 8175"
+   },
+   "m6i.large": {
+    "usd_per_hour": 0.096,
+    "vcpu": "2",
+    "memory": "8 GiB",
+    "processor": "Intel Xeon 8375C (Ice Lake)"
+   },
+   "m7i-flex.large": {
+    "usd_per_hour": 0.09576,
+    "vcpu": "2",
+    "memory": "8 GiB",
+    "processor": "Intel Xeon Scalable (Sapphire Rapids)"
+   },
+   "m7i.large": {
+    "usd_per_hour": 0.1008,
+    "vcpu": "2",
+    "memory": "8 GiB",
+    "processor": "Intel Xeon Scalable (Sapphire Rapids)"
+   },
+   "m8g.large": {
+    "usd_per_hour": 0.08976,
+    "vcpu": "2",
+    "memory": "8 GiB",
+    "processor": "AWS Graviton4 Processor"
+   },
+   "m9g.large": {
+    "usd_per_hour": 0.09784,
+    "vcpu": "2",
+    "memory": "8 GiB",
+    "processor": "AWS Graviton5 Processor"
+   },
+   "t3.large": {
+    "usd_per_hour": 0.0832,
+    "vcpu": "2",
+    "memory": "8 GiB",
+    "processor": "Intel Skylake E5 2686 v5"
+   }
+  }
+ },
+ "ap-south-1": {
+  "publication": "2026-12-08T22:57:38Z",
+  "prices": {
+   "c7g.large": {
+    "usd_per_hour": 0.0491,
+    "vcpu": "2",
+    "memory": "4 GiB",
+    "processor": "AWS Graviton3 Processor"
+   },
+   "m5.large": {
+    "usd_per_hour": 0.101,
+    "vcpu": "2",
+    "memory": "8 GiB",
+    "processor": "Intel Xeon Platinum 8175"
+   },
+   "m6i.large": {
+    "usd_per_hour": 0.101,
+    "vcpu": "2",
+    "memory": "8 GiB",
+    "processor": "Intel Xeon 8375C (Ice Lake)"
+   },
+   "m7i-flex.large": {
+    "usd_per_hour": 0.10075,
+    "vcpu": "2",
+    "memory": "8 GiB",
+    "processor": "Intel Xeon Scalable (Sapphire Rapids)"
+   },
+   "m7i.large": {
+    "usd_per_hour": 0.10605,
+    "vcpu": "2",
+    "memory": "8 GiB",
+    "processor": "Intel Xeon Scalable (Sapphire Rapids)"
+   },
+   "m8g.large": {
+    "usd_per_hour": 0.06416,
+    "vcpu": "2",
+    "memory": "8 GiB",
+    "processor": "AWS Graviton4 Processor"
+   },
+   "t3.large": {
+    "usd_per_hour": 0.0896,
+    "vcpu": "2",
+    "memory": "8 GiB",
+    "processor": "Intel Skylake E5 2686 v5"
+   }
+  }
+ }
+}

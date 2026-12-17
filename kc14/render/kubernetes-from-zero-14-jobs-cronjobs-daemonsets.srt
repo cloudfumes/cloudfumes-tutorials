@@ -1,0 +1,247 @@
+1
+00:00:00,500 --> 00:00:04,115
+Monday, nine A M. Kartly's customers are complaining.
+
+2
+00:00:04,215 --> 00:00:06,612
+They got the same receipt. Five times.
+
+3
+00:00:06,712 --> 00:00:12,572
+Arjun checks his work. He wrote a small script that sends receipts, and deployed it, once.
+
+4
+00:00:12,672 --> 00:00:18,062
+Meera looks at it for three seconds. That's the problem, she says. You deployed it.
+
+5
+00:00:18,162 --> 00:00:21,372
+Kubernetes, from zero. Episode fourteen.
+
+6
+00:00:21,472 --> 00:00:26,777
+Jobs, cron jobs, and daemon sets. Work that isn't a web server.
+
+7
+00:00:26,877 --> 00:00:33,141
+Here's what he did. The script sends a hundred and twenty receipts, and exits. And it's inside a Deployment.
+
+8
+00:00:33,241 --> 00:00:38,322
+Watch the pod. It completes. And Kubernetes starts it again. And again.
+
+9
+00:00:38,422 --> 00:00:43,345
+A hundred seconds in: four restarts. So the script has run five times.
+
+10
+00:00:43,445 --> 00:00:55,965
+Nothing is broken here. A Deployment's promise is: keep this running, forever. When the script finishes, the Deployment sees a stopped container, and fixes it. We need something with a different promise.
+
+11
+00:00:56,965 --> 00:01:02,048
+A Deployment is for things that should never stop. A web server. An A P I.
+
+12
+00:01:02,148 --> 00:01:05,388
+If it stops, that's a failure, so it's restarted.
+
+13
+00:01:05,488 --> 00:01:09,867
+A Job is for things that should finish. Run this, until it succeeds.
+
+14
+00:01:09,967 --> 00:01:15,593
+When the container exits with zero, the Job is complete. And it stays complete.
+
+15
+00:01:15,693 --> 00:01:20,071
+Same script. Same image. Only the kind changes, to Job.
+
+16
+00:01:20,171 --> 00:01:27,182
+And a Job needs a restart policy of Never, or On Failure. Always isn't allowed, because this is meant to end.
+
+17
+00:01:27,282 --> 00:01:33,044
+Run it. Complete. One of one, in six seconds. A hundred and twenty receipts sent.
+
+18
+00:01:33,144 --> 00:01:38,865
+Forty five seconds later. Still completed. Zero restarts. Sent once.
+
+19
+00:01:38,965 --> 00:01:48,968
+Jobs can also split big work. Say, six batches of product photos to resize. Six completions, three at a time, and each pod gets its own number.
+
+20
+00:01:49,068 --> 00:01:52,453
+Three pods start. Batch zero, one, and two.
+
+21
+00:01:52,553 --> 00:01:56,002
+When they finish, the next three start by themselves.
+
+22
+00:01:56,102 --> 00:02:02,647
+Six of six, in thirty seconds. Each pod reads its number, and takes its own batch.
+
+23
+00:02:02,747 --> 00:02:09,620
+What if it fails? This one tries to charge cards, and the payment gateway is down. We allow two retries.
+
+24
+00:02:09,720 --> 00:02:16,995
+So, three attempts. And look at the gaps. About ten seconds, then twenty. Kubernetes waits longer each time.
+
+25
+00:02:17,095 --> 00:02:25,276
+Then it gives up, and marks the Job as failed. That's the event to alert on. If you don't set a limit, the default is six retries.
+
+26
+00:02:25,376 --> 00:02:35,828
+Two more useful lines. A deadline, so a stuck Job can't run forever. And a cleanup timer. A minute after it ended, the Job and its pods were gone.
+
+27
+00:02:35,928 --> 00:02:49,472
+One rule, that matters more than any setting. A Job can run twice. It might fail halfway, and be retried. And the Kubernetes docs say it plainly: sometimes, the same program may be started twice.
+
+28
+00:02:49,572 --> 00:03:03,534
+So make it safe to repeat. Before you send a receipt, or charge a card, check: did I already do this one? Quick question for you. Could your nightly jobs run twice, without hurting anyone? Tell me in the comments.
+
+29
+00:03:04,534 --> 00:03:09,528
+Now, work that repeats. Kartly wants a sales report, every morning at six.
+
+30
+00:03:09,628 --> 00:03:16,147
+A CronJob is just an alarm clock. When it rings, it creates a Job, and the Job creates a pod.
+
+31
+00:03:16,247 --> 00:03:27,805
+The schedule has five fields. Minute, hour, day of the month, month, and day of the week. Zero, six, star star star, means six A M, every day.
+
+32
+00:03:27,905 --> 00:03:34,736
+Six A M where? Always set the time zone. If you don't, you get whatever zone the control plane uses.
+
+33
+00:03:34,836 --> 00:03:44,271
+Here's the trap. What if one run is still going, when the alarm rings again? We tested it. A report every minute, that takes seventy five seconds.
+
+34
+00:03:44,371 --> 00:03:53,810
+By default, the policy is Allow. So now two reports run at the same time. If each one is slow because the database is busy, you just made it worse.
+
+35
+00:03:53,910 --> 00:04:00,991
+With Forbid, there's only ever one. The event says it. Not starting job, because prior execution is running.
+
+36
+00:04:01,091 --> 00:04:11,747
+The next one starts late, when the first is done. In four minutes: three runs, instead of four. For reports, and backups, that's usually what you want.
+
+37
+00:04:11,847 --> 00:04:16,031
+So, three choices. Allow, the default. Runs can overlap.
+
+38
+00:04:16,131 --> 00:04:17,721
+Forbid. One at a time.
+
+39
+00:04:17,821 --> 00:04:21,220
+And Replace. Stop the old one, and start fresh.
+
+40
+00:04:21,320 --> 00:04:33,521
+Two handy commands while you're here. Kubectl create job, from cron job, runs it right now, to test it. And setting suspend to true pauses the schedule, without deleting it.
+
+41
+00:04:34,521 --> 00:04:40,594
+The last one. Some work belongs to the machine itself. Like collecting the logs, on every node.
+
+42
+00:04:40,694 --> 00:04:48,622
+A DaemonSet runs exactly one copy on each node. You don't set a number of replicas. The number of nodes is the number.
+
+43
+00:04:48,722 --> 00:04:55,151
+A new node joins? It gets its own copy, automatically. A node leaves, and its copy goes with it.
+
+44
+00:04:55,251 --> 00:05:01,286
+That's how log collectors, monitoring, networking, and security agents usually run.
+
+45
+00:05:01,386 --> 00:05:07,338
+Let's run it. Three nodes in our cluster. But the DaemonSet wants only two pods. Why?
+
+46
+00:05:07,438 --> 00:05:13,611
+You saw this last episode. The control plane has a taint. It says: normal pods, stay away.
+
+47
+00:05:13,711 --> 00:05:21,025
+For a log agent, we do want that node too. So we add a toleration. It means: this pod is allowed past that sign.
+
+48
+00:05:21,125 --> 00:05:34,319
+And now, three. One on every node, including the control plane. On a managed cluster, like E K S, AWS runs the control plane, so your agents only cover your own nodes.
+
+49
+00:05:35,319 --> 00:05:39,457
+So, which one, when? Should it never stop? Deployment.
+
+50
+00:05:39,557 --> 00:05:41,679
+Should it finish, once? Job.
+
+51
+00:05:41,779 --> 00:05:44,048
+Finish, on a schedule? CronJob.
+
+52
+00:05:44,148 --> 00:05:47,472
+Does it belong to every machine? DaemonSet.
+
+53
+00:05:47,572 --> 00:05:52,166
+Five checks, before you ship one. One. It's safe to run twice.
+
+54
+00:05:52,266 --> 00:05:55,043
+Two. Retries and a deadline are set.
+
+55
+00:05:55,143 --> 00:05:57,704
+Three. Finished Jobs clean themselves up.
+
+56
+00:05:57,804 --> 00:06:02,299
+Four. Every CronJob has a time zone, and a concurrency policy.
+
+57
+00:06:02,399 --> 00:06:10,553
+And five. Somebody gets an alert when a Job fails. Because nobody notices a failed backup, until the day they need it.
+
+58
+00:06:10,653 --> 00:06:16,186
+Next morning. The report arrived at six. Every customer got one receipt. One.
+
+59
+00:06:16,286 --> 00:06:18,723
+And every machine has its own log agent.
+
+60
+00:06:18,823 --> 00:06:29,115
+But Kartly now has a lot of YAML files. And a test environment, that needs all of them again, slightly different. Next episode: Helm, and Kustomize.
+
+61
+00:06:29,215 --> 00:06:36,069
+Before you go. What's your most important nightly job? And who finds out, when it fails? Tell me in the comments.
+
+62
+00:06:36,169 --> 00:06:39,193
+And subscribe, for episode fifteen.

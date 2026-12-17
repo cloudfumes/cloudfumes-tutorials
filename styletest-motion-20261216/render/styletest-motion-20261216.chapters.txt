@@ -1,0 +1,4 @@
+0:00 A customer noticed first
+0:10 How Prometheus works
+0:34 Four signals
+0:46 The alert

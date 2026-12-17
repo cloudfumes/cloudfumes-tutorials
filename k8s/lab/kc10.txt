@@ -1,0 +1,246 @@
+##### PART 1: the apps
+$ kubectl get deployments -n shop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+payments   1/1     1            1           1s
+web        1/1     1            1           1s
+web-v2     1/1     1            1           1s
+
+$ kubectl get deployments -n admin
+NAME    READY   UP-TO-DATE   AVAILABLE   AGE
+admin   1/1     1            1           1s
+
+##### PART 2: an Ingress with no controller
+$ cat ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kartly
+  namespace: shop
+spec:
+  rules:
+  - host: kartly.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: web
+            port:
+              number: 80
+
+$ kubectl apply -f ingress.yaml
+ingress.networking.k8s.io/kartly created
+
+$ kubectl get ingress -n shop
+NAME     CLASS    HOSTS          ADDRESS   PORTS   AGE
+kartly   <none>   kartly.local             80      10s
+
+$ kubectl get ingressclass
+No resources found
+
+##### PART 3: Gateway API CRDs
+# Gateway API version: v1.7.0
+$ kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml | tail -12
+customresourcedefinition.apiextensions.k8s.io/backendtlspolicies.gateway.networking.k8s.io serverside-applied
+customresourcedefinition.apiextensions.k8s.io/gatewayclasses.gateway.networking.k8s.io serverside-applied
+customresourcedefinition.apiextensions.k8s.io/gateways.gateway.networking.k8s.io serverside-applied
+customresourcedefinition.apiextensions.k8s.io/grpcroutes.gateway.networking.k8s.io serverside-applied
+customresourcedefinition.apiextensions.k8s.io/httproutes.gateway.networking.k8s.io serverside-applied
+customresourcedefinition.apiextensions.k8s.io/listenersets.gateway.networking.k8s.io serverside-applied
+customresourcedefinition.apiextensions.k8s.io/referencegrants.gateway.networking.k8s.io serverside-applied
+customresourcedefinition.apiextensions.k8s.io/tcproutes.gateway.networking.k8s.io serverside-applied
+customresourcedefinition.apiextensions.k8s.io/tlsroutes.gateway.networking.k8s.io serverside-applied
+customresourcedefinition.apiextensions.k8s.io/udproutes.gateway.networking.k8s.io serverside-applied
+validatingadmissionpolicy.admissionregistration.k8s.io/safe-upgrades.gateway.networking.k8s.io serverside-applied
+validatingadmissionpolicybinding.admissionregistration.k8s.io/safe-upgrades.gateway.networking.k8s.io serverside-applied
+
+$ kubectl api-resources --api-group=gateway.networking.k8s.io
+NAME                 SHORTNAMES   APIVERSION                     NAMESPACED   KIND
+backendtlspolicies   btlspolicy   gateway.networking.k8s.io/v1   true         BackendTLSPolicy
+gatewayclasses       gc           gateway.networking.k8s.io/v1   false        GatewayClass
+gateways             gtw          gateway.networking.k8s.io/v1   true         Gateway
+grpcroutes                        gateway.networking.k8s.io/v1   true         GRPCRoute
+httproutes                        gateway.networking.k8s.io/v1   true         HTTPRoute
+listenersets         lset         gateway.networking.k8s.io/v1   true         ListenerSet
+referencegrants      refgrant     gateway.networking.k8s.io/v1   true         ReferenceGrant
+tcproutes                         gateway.networking.k8s.io/v1   true         TCPRoute
+tlsroutes                         gateway.networking.k8s.io/v1   true         TLSRoute
+udproutes                         gateway.networking.k8s.io/v1   true         UDPRoute
+
+##### PART 4: a controller (Envoy Gateway)
+# Envoy Gateway version: v1.10.1
+$ helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.10.1 -n envoy-gateway-system --create-namespace --skip-crds 2>&1 | grep -E 'NAME|STATUS|NAMESPACE'
+NAME: eg
+NAMESPACE: envoy-gateway-system
+STATUS: deployed
+
+$ kubectl get pods -n envoy-gateway-system
+NAME                             READY   STATUS      RESTARTS   AGE
+eg-gateway-helm-certgen-tp7dq    0/1     Completed   0          11s
+envoy-gateway-689f65f696-vwvdh   1/1     Running     0          4s
+
+##### PART 5: GatewayClass and Gateway
+$ cat gatewayclass.yaml
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: nodeport
+  namespace: envoy-gateway-system
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        type: NodePort
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: envoy
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: nodeport
+    namespace: envoy-gateway-system
+
+$ kubectl apply -f gatewayclass.yaml
+envoyproxy.gateway.envoyproxy.io/nodeport created
+gatewayclass.gateway.networking.k8s.io/envoy created
+
+$ kubectl get gatewayclass
+NAME    CONTROLLER                                      ACCEPTED   AGE
+envoy   gateway.envoyproxy.io/gatewayclass-controller   True       5s
+
+$ cat gateway.yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: kartly
+  namespace: shop
+spec:
+  gatewayClassName: envoy
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 80
+
+$ kubectl apply -f gateway.yaml
+gateway.gateway.networking.k8s.io/kartly created
+
+$ kubectl get gateway -n shop
+NAME     CLASS   ADDRESS      PROGRAMMED   AGE
+kartly   envoy   172.18.0.2   True         11s
+
+$ kubectl get pods,svc -n envoy-gateway-system -l gateway.envoyproxy.io/owning-gateway-name=kartly
+NAME                                             READY   STATUS    RESTARTS   AGE
+pod/envoy-shop-kartly-cd142c97-c9f887d56-fpx87   2/2     Running   0          11s
+
+NAME                                 TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+service/envoy-shop-kartly-cd142c97   NodePort   10.96.83.247   <none>        80:31998/TCP   11s
+
+# NodePort: 31998
+##### PART 6: HTTPRoute by host and path
+$ cat routes.yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: shop
+  namespace: shop
+spec:
+  parentRefs:
+  - name: kartly
+  hostnames:
+  - kartly.local
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /payments
+    backendRefs:
+    - name: payments
+      port: 80
+  - backendRefs:
+    - name: web
+      port: 80
+
+$ kubectl apply -f routes.yaml
+httproute.gateway.networking.k8s.io/shop created
+
+$ kubectl get httproute -n shop
+NAME   HOSTNAMES          AGE
+shop   ["kartly.local"]   8s
+
+$ curl -H 'Host: kartly.local' http://kartly-worker:31998/
+{"shop":"Kartly","status":"open","host":"web-6557ff75f6-zgtz4"}
+
+$ curl -H 'Host: kartly.local' http://kartly-worker:31998/payments/checkout
+{"shop":"Kartly","status":"open","host":"payments-58464645bc-f52hm"}
+
+$ curl -o /dev/null -w '%{http_code}' -H 'Host: other.example' http://kartly-worker:31998/
+404
+
+##### PART 7: another team, another namespace
+$ cat admin-route.yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: admin
+  namespace: admin
+spec:
+  parentRefs:
+  - name: kartly
+    namespace: shop
+  hostnames:
+  - admin.kartly.local
+  rules:
+  - backendRefs:
+    - name: admin
+      port: 80
+
+$ kubectl apply -f admin-route.yaml
+httproute.gateway.networking.k8s.io/admin created
+
+$ kubectl get httproute admin -n admin -o jsonpath='{range .status.parents[0].conditions[*]}{.type}={.status} ({.reason}){"\n"}{end}'
+Accepted=False (NotAllowedByListeners)
+ResolvedRefs=True (ResolvedRefs)
+
+$ curl -o /dev/null -w '%{http_code}' -H 'Host: admin.kartly.local' http://kartly-worker:31998/
+404
+
+$ kubectl patch gateway kartly -n shop --type=json -p '[{"op":"add","path":"/spec/listeners/0/allowedRoutes","value":{"namespaces":{"from":"All"}}}]'
+gateway.gateway.networking.k8s.io/kartly patched
+
+$ kubectl get httproute admin -n admin -o jsonpath='{range .status.parents[0].conditions[*]}{.type}={.status} ({.reason}){"\n"}{end}'
+Accepted=True (Accepted)
+ResolvedRefs=True (ResolvedRefs)
+
+$ curl -H 'Host: admin.kartly.local' http://kartly-worker:31998/
+{"shop":"Kartly","status":"open","host":"admin-7d99ccd79f-ksttf"}
+
+##### PART 8: canary, 90/10
+$ diff routes.yaml canary.yaml
+21a22,25
+>       weight: 90
+>     - name: web-v2
+>       port: 80
+>       weight: 10
+
+$ kubectl apply -f canary.yaml
+httproute.gateway.networking.k8s.io/shop configured
+
+$ for i in $(seq 1 50); do curl -s -H 'Host: kartly.local' http://kartly-worker:31998/ | grep -o '"host":"[a-z0-9-]*' | cut -d- -f1,2; done | sort | uniq -c
+     47 web
+      3 web-v2
+
+##### PART 9: everything
+$ kubectl get gateway,httproute -A
+NAMESPACE   NAME                                       CLASS   ADDRESS      PROGRAMMED   AGE
+shop        gateway.gateway.networking.k8s.io/kartly   envoy   172.18.0.2   True         48s
+
+NAMESPACE   NAME                                        HOSTNAMES                AGE
+admin       httproute.gateway.networking.k8s.io/admin   ["admin.kartly.local"]   29s
+shop        httproute.gateway.networking.k8s.io/shop    ["kartly.local"]         37s
+

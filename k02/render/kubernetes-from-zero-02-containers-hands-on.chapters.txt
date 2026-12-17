@@ -1,0 +1,8 @@
+0:00 Same app, 7 times bigger
+0:56 Image vs container
+1:32 The Dockerfile, line by line
+2:25 Build and run
+3:45 Layers
+4:52 Smaller and safer
+6:19 Sharing images: registries
+7:24 Checklist and what's next

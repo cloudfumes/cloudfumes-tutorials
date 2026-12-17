@@ -1,0 +1,5 @@
+0:00 Where do the orders live?
+0:38 Claims, volumes and classes
+1:51 A real database, as a StatefulSet
+3:04 Names, order, and deleting safely
+4:04 Databases on Kubernetes, honestly

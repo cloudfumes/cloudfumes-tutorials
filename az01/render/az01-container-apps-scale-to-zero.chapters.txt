@@ -1,0 +1,8 @@
+0:00 The idle server problem
+0:42 How Container Apps is put together
+1:28 Build it: from code to a live URL
+2:00 Watch it scale: zero to many and back
+2:52 Release safely: revisions and traffic splitting
+3:29 Deploy from GitHub with no stored secrets
+4:21 Before you run it for real
+4:56 Wrap-up

@@ -1,0 +1,111 @@
+$ kubectl apply -f deploy.yaml
+deployment.apps/kartly-web created
+
+$ kubectl get deployment,replicaset -l app=kartly-web
+NAME                                   DESIRED   CURRENT   READY   AGE
+replicaset.apps/kartly-web-95dd4b5dd   4         4         4       4s
+
+$ kubectl get pods -l app=kartly-web -o custom-columns=POD:.metadata.name,IMAGE:.spec.containers[0].image,NODE:.spec.nodeName
+POD                          IMAGE        NODE
+kartly-web-95dd4b5dd-8clkp   nginx:1.28   kartly-worker
+kartly-web-95dd4b5dd-8tvzq   nginx:1.28   kartly-worker
+kartly-web-95dd4b5dd-fhhqj   nginx:1.28   kartly-worker2
+kartly-web-95dd4b5dd-w4smm   nginx:1.28   kartly-worker2
+
+$ kubectl set image deployment/kartly-web web=nginx:1.29 && kubectl annotate deployment/kartly-web kubernetes.io/change-cause='upgrade to nginx 1.29' --overwrite
+deployment.apps/kartly-web image updated
+deployment.apps/kartly-web annotated
+
+$ kubectl rollout status deployment/kartly-web --timeout=180s
+Waiting for deployment "kartly-web" rollout to finish: 1 out of 4 new replicas have been updated...
+Waiting for deployment "kartly-web" rollout to finish: 1 out of 4 new replicas have been updated...
+Waiting for deployment "kartly-web" rollout to finish: 1 out of 4 new replicas have been updated...
+Waiting for deployment "kartly-web" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "kartly-web" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "kartly-web" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "kartly-web" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "kartly-web" rollout to finish: 3 out of 4 new replicas have been updated...
+Waiting for deployment "kartly-web" rollout to finish: 3 out of 4 new replicas have been updated...
+Waiting for deployment "kartly-web" rollout to finish: 3 out of 4 new replicas have been updated...
+Waiting for deployment "kartly-web" rollout to finish: 3 out of 4 new replicas have been updated...
+Waiting for deployment "kartly-web" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "kartly-web" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "kartly-web" rollout to finish: 1 old replicas are pending termination...
+deployment "kartly-web" successfully rolled out
+
+$ kubectl get replicaset -l app=kartly-web
+NAME                    DESIRED   CURRENT   READY   AGE
+kartly-web-55cf78f4ff   4         4         4       8s
+kartly-web-95dd4b5dd    0         0         0       12s
+
+$ kubectl describe deployment kartly-web | sed -n '/^Events:/,$p'
+Events:
+  Type    Reason             Age   From                   Message
+  ----    ------             ----  ----                   -------
+  Normal  ScalingReplicaSet  12s   deployment-controller  Scaled up replica set kartly-web-95dd4b5dd from 0 to 4
+  Normal  ScalingReplicaSet  8s    deployment-controller  Scaled up replica set kartly-web-55cf78f4ff from 0 to 1
+  Normal  ScalingReplicaSet  5s    deployment-controller  Scaled down replica set kartly-web-95dd4b5dd from 4 to 3
+  Normal  ScalingReplicaSet  5s    deployment-controller  Scaled up replica set kartly-web-55cf78f4ff from 1 to 2
+  Normal  ScalingReplicaSet  1s    deployment-controller  Scaled down replica set kartly-web-95dd4b5dd from 3 to 2
+  Normal  ScalingReplicaSet  1s    deployment-controller  Scaled up replica set kartly-web-55cf78f4ff from 2 to 3
+  Normal  ScalingReplicaSet  1s    deployment-controller  Scaled down replica set kartly-web-95dd4b5dd from 2 to 1
+  Normal  ScalingReplicaSet  1s    deployment-controller  Scaled up replica set kartly-web-55cf78f4ff from 3 to 4
+  Normal  ScalingReplicaSet  0s    deployment-controller  Scaled down replica set kartly-web-95dd4b5dd from 1 to 0
+
+$ kubectl rollout history deployment/kartly-web
+deployment.apps/kartly-web 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         upgrade to nginx 1.29
+
+
+$ kubectl set image deployment/kartly-web web=nginx:9.99-doesnotexist && kubectl annotate deployment/kartly-web kubernetes.io/change-cause='bad release: typo in tag' --overwrite
+deployment.apps/kartly-web image updated
+deployment.apps/kartly-web annotated
+
+$ kubectl get pods -l app=kartly-web
+NAME                          READY   STATUS         RESTARTS   AGE
+kartly-web-55cf78f4ff-hxt9s   1/1     Running        0          41s
+kartly-web-55cf78f4ff-mg2tq   1/1     Running        0          45s
+kartly-web-55cf78f4ff-qcwh9   1/1     Running        0          48s
+kartly-web-55cf78f4ff-wm2pd   1/1     Running        0          41s
+kartly-web-67b46989c6-m4tq6   0/1     ErrImagePull   0          40s
+
+$ kubectl get deployment kartly-web
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+kartly-web   4/4     1            4           52s
+
+$ kubectl rollout status deployment/kartly-web --timeout=5s
+Waiting for deployment "kartly-web" rollout to finish: 1 out of 4 new replicas have been updated...
+error: timed out waiting for the condition
+
+$ kubectl rollout history deployment/kartly-web
+deployment.apps/kartly-web 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         upgrade to nginx 1.29
+3         bad release: typo in tag
+
+
+$ kubectl rollout undo deployment/kartly-web
+Warning: resource deployments/kartly-web was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/kartly-web rolled back
+
+$ kubectl rollout status deployment/kartly-web --timeout=180s
+deployment "kartly-web" successfully rolled out
+
+$ kubectl get pods -l app=kartly-web -o custom-columns=POD:.metadata.name,IMAGE:.spec.containers[0].image,STATUS:.status.phase
+POD                           IMAGE                     STATUS
+kartly-web-55cf78f4ff-hxt9s   nginx:1.29                Running
+kartly-web-55cf78f4ff-mg2tq   nginx:1.29                Running
+kartly-web-55cf78f4ff-qcwh9   nginx:1.29                Running
+kartly-web-55cf78f4ff-wm2pd   nginx:1.29                Running
+kartly-web-67b46989c6-m4tq6   nginx:9.99-doesnotexist   Pending
+
+$ kubectl scale deployment kartly-web --replicas=8
+deployment.apps/kartly-web scaled
+
+$ kubectl get deployment kartly-web
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+kartly-web   8/8     8            8           58s
+

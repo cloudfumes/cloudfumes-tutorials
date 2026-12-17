@@ -1,0 +1,6 @@
+0:00 Launch day
+0:24 The plan, and building it
+1:49 Deploy, and open the shop
+2:27 Break it, scale it, change it, roll it back
+3:20 What we built, and the honest gaps
+4:06 Kartly is online

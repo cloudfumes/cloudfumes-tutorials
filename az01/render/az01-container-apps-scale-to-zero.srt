@@ -1,0 +1,271 @@
+1
+00:00:00,500 --> 00:00:04,354
+Here's a question worth asking about almost any internal API.
+
+2
+00:00:04,454 --> 00:00:10,394
+It gets a few hundred requests a day... so why is it running on a server twenty-four hours a day?
+
+3
+00:00:10,494 --> 00:00:12,315
+The usual answers aren't great.
+
+4
+00:00:12,415 --> 00:00:16,273
+Keep it on a virtual machine, and you pay for every idle hour.
+
+5
+00:00:16,373 --> 00:00:23,929
+Move it to Kubernetes, and now you have a cluster to patch, upgrade and look after... for one small API.
+
+6
+00:00:24,029 --> 00:00:37,162
+Azure Container Apps is the middle path. You bring a container. Azure runs it, scales it with traffic, and when nobody's using it... it scales to zero, and there are no usage charges while it's at zero.
+
+7
+00:00:37,262 --> 00:00:41,582
+Let's build one, properly, the way you'd run it in production.
+
+8
+00:00:42,582 --> 00:00:44,019
+Four words are all you need.
+
+9
+00:00:44,119 --> 00:00:49,130
+An environment is the secure boundary, a shared network and log destination.
+
+10
+00:00:49,230 --> 00:00:50,753
+Inside it you run apps.
+
+11
+00:00:50,853 --> 00:00:54,485
+Every time you change an app, Azure creates a new revision.
+
+12
+00:00:54,585 --> 00:01:00,758
+And each revision runs as one or more replicas... or none at all, when it's quiet.
+
+13
+00:01:00,858 --> 00:01:04,613
+Under the hood it's built on open-source pieces you may already know.
+
+14
+00:01:04,713 --> 00:01:09,334
+Kubernetes, KEDA for event-driven scaling, and Envoy for traffic.
+
+15
+00:01:09,434 --> 00:01:12,777
+The difference is, Azure runs all of that for you.
+
+16
+00:01:12,877 --> 00:01:17,212
+And for the money question: every subscription gets a monthly free grant.
+
+17
+00:01:17,312 --> 00:01:20,943
+The first hundred and eighty thousand vCPU-seconds,
+
+18
+00:01:21,043 --> 00:01:24,452
+and the first two million requests, are free each month.
+
+19
+00:01:24,552 --> 00:01:27,778
+For many small services, that's the whole bill.
+
+20
+00:01:28,778 --> 00:01:32,293
+Here's our app: a small Python API with two routes.
+
+21
+00:01:32,393 --> 00:01:33,605
+One that says hello,
+
+22
+00:01:33,705 --> 00:01:34,800
+and a health check.
+
+23
+00:01:34,900 --> 00:01:40,537
+And the Dockerfile that packages it. Nothing Azure-specific here. Any container works.
+
+24
+00:01:40,637 --> 00:01:44,845
+Now we ship it. We build the image and push it to our container registry.
+
+25
+00:01:44,945 --> 00:01:53,314
+Then we give the app its own identity, allowed to pull from that registry and nothing else... so there's no registry password anywhere.
+
+26
+00:01:53,414 --> 00:01:58,202
+One command creates the app with a public endpoint on port eight thousand.
+
+27
+00:01:58,302 --> 00:01:59,964
+And there's our URL.
+
+28
+00:02:00,964 --> 00:02:05,272
+Let's tell it how to scale. Minimum zero replicas, maximum ten,
+
+29
+00:02:05,372 --> 00:02:11,953
+and a simple HTTP rule: add a replica for every twenty requests happening at the same time.
+
+30
+00:02:12,053 --> 00:02:14,378
+Now we send it a burst of traffic...
+
+31
+00:02:14,478 --> 00:02:16,934
+Watch the replica count. One...
+
+32
+00:02:17,034 --> 00:02:23,292
+and twenty-five seconds later, all ten. Azure added replicas as fast as the load arrived.
+
+33
+00:02:23,392 --> 00:02:28,279
+Then the traffic stops. Azure waits five minutes, in case more traffic comes,
+
+34
+00:02:28,379 --> 00:02:31,572
+then steps down: three... one...
+
+35
+00:02:31,672 --> 00:02:36,099
+and back to zero. Nothing running, nothing to pay for compute.
+
+36
+00:02:36,199 --> 00:02:43,161
+There's one trade-off to know. When an app is at zero, the first request has to wait a few seconds while a replica starts.
+
+37
+00:02:43,261 --> 00:02:45,612
+For an internal tool, that's fine.
+
+38
+00:02:45,712 --> 00:02:52,071
+For a customer-facing API that must always answer instantly, set the minimum to one.
+
+39
+00:02:53,071 --> 00:02:57,671
+Now the part engineering leaders care about most: releasing without fear.
+
+40
+00:02:57,771 --> 00:03:04,727
+We switch the app to multiple-revision mode, deploy version two with no traffic, then send it just ten percent.
+
+41
+00:03:04,827 --> 00:03:13,882
+We fired a thousand requests: nine hundred and four went to version one, ninety-six to version two. Exactly what we asked for.
+
+42
+00:03:13,982 --> 00:03:15,800
+If version two misbehaves?
+
+43
+00:03:15,900 --> 00:03:22,568
+One command puts all traffic back on version one. No rebuild, no redeploy, no downtime.
+
+44
+00:03:22,668 --> 00:03:29,081
+In our test it took under twenty seconds, and the next five hundred requests all went to version one.
+
+45
+00:03:30,081 --> 00:03:38,426
+Last piece: automatic deploys. The old way was to put a cloud password into GitHub. If it ever leaks, someone has your Azure account.
+
+46
+00:03:38,526 --> 00:03:43,747
+Instead, we let Azure trust GitHub directly, using OpenID Connect.
+
+47
+00:03:43,847 --> 00:03:47,564
+Each deploy gets a short-lived token for this one repository,
+
+48
+00:03:47,664 --> 00:03:50,088
+and there's no password to steal.
+
+49
+00:03:50,188 --> 00:03:54,198
+Here's the whole workflow. It signs in to Azure with OIDC,
+
+50
+00:03:54,298 --> 00:03:57,232
+builds the image, and deploys a new revision.
+
+51
+00:03:57,332 --> 00:04:08,226
+Notice what's not here... any password. The three IDs it uses aren't secrets; Azure only accepts the token because it comes from our repository's main branch.
+
+52
+00:04:08,326 --> 00:04:10,381
+We push a small change to main...
+
+53
+00:04:10,481 --> 00:04:17,225
+GitHub signs in, builds the image and deploys it. About a minute and a half later, the new version is answering.
+
+54
+00:04:17,325 --> 00:04:21,473
+Code to production, with nobody copying passwords around.
+
+55
+00:04:22,473 --> 00:04:24,624
+A short checklist before production.
+
+56
+00:04:24,724 --> 00:04:29,086
+Add health probes, so Azure only sends traffic to replicas that are ready.
+
+57
+00:04:29,186 --> 00:04:33,798
+Keep secrets in Key Vault, and let the app read them with its managed identity.
+
+58
+00:04:33,898 --> 00:04:37,263
+Use a custom domain with a free managed certificate.
+
+59
+00:04:37,363 --> 00:04:39,446
+And send logs to Log Analytics,
+
+60
+00:04:39,546 --> 00:04:42,363
+with a cost alert on the resource group.
+
+61
+00:04:42,463 --> 00:04:44,932
+And when is Container Apps the wrong choice?
+
+62
+00:04:45,032 --> 00:04:52,932
+If you need full control of Kubernetes itself, custom operators, or very specialised networking, AKS is the better fit.
+
+63
+00:04:53,032 --> 00:04:55,906
+We'll compare the two in a separate video.
+
+64
+00:04:56,906 --> 00:04:59,089
+So: one command to deploy,
+
+65
+00:04:59,189 --> 00:05:01,735
+scaling from zero to many and back,
+
+66
+00:05:01,835 --> 00:05:03,988
+safe releases with traffic splitting,
+
+67
+00:05:04,088 --> 00:05:07,639
+and deploys from GitHub with no stored passwords.
+
+68
+00:05:07,739 --> 00:05:17,289
+If you'd like your services moved onto Container Apps, or a second opinion on your Azure setup, that's what we do at CloudFumes. The link is in the description.

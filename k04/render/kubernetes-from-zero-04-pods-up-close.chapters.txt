@@ -1,0 +1,7 @@
+0:00 The error everyone googles
+0:45 What a pod really is
+1:25 A pod in YAML
+2:50 Why not bare pods
+3:38 More than one container
+4:56 Reading a crash
+6:28 Checklist and what's next

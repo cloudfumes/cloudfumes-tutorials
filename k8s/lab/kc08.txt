@@ -1,0 +1,135 @@
+##### PART 1: namespaces
+$ kubectl get namespaces
+NAME                 STATUS   AGE
+default              Active   24s
+kube-node-lease      Active   24s
+kube-public          Active   24s
+kube-system          Active   24s
+local-path-storage   Active   20s
+
+$ kubectl create namespace shop
+namespace/shop created
+
+##### PART 2: ConfigMap
+$ kubectl create configmap kartly-config -n shop --from-literal=SHOP_NAME=Kartly --from-literal=SALE_BANNER="20% off"
+configmap/kartly-config created
+
+$ kubectl get configmap kartly-config -n shop -o yaml | sed -n '/^data:/,/^kind:/p'
+data:
+  SALE_BANNER: 20% off
+  SHOP_NAME: Kartly
+kind: ConfigMap
+
+##### PART 3: Secret
+$ kubectl create secret generic db-secret -n shop --from-literal=DATABASE_URL=postgres://kartly-db:5432/shop --from-literal=DB_PASSWORD=sup3r-s3cret
+secret/db-secret created
+
+$ kubectl get secret db-secret -n shop -o yaml | sed -n '/^data:/,/^kind:/p'
+data:
+  DATABASE_URL: cG9zdGdyZXM6Ly9rYXJ0bHktZGI6NTQzMi9zaG9w
+  DB_PASSWORD: c3VwM3ItczNjcmV0
+kind: Secret
+
+$ kubectl get secret db-secret -n shop -o jsonpath='{.data.DB_PASSWORD}' | base64 -d; echo
+sup3r-s3cret
+
+##### PART 4: use them
+$ cat api.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kartly-api
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kartly-api
+  template:
+    metadata:
+      labels:
+        app: kartly-api
+    spec:
+      containers:
+      - name: api
+        image: busybox:1.37
+        command: ["sh", "-c", "echo shop=$SHOP_NAME banner=\"$SALE_BANNER\"; if [ -z \"$DATABASE_URL\" ]; then echo 'ERROR: DATABASE_URL is not set'; exit 1; fi; echo connected to $DATABASE_URL; sleep 3600"]
+        envFrom:
+        - configMapRef:
+            name: kartly-config
+        - secretRef:
+            name: db-secret
+        volumeMounts:
+        - name: config
+          mountPath: /etc/kartly
+          readOnly: true
+      volumes:
+      - name: config
+        configMap:
+          name: kartly-config
+
+$ kubectl apply -f api.yaml
+deployment.apps/kartly-api created
+
+$ kubectl get pods -n shop
+NAME                          READY   STATUS    RESTARTS   AGE
+kartly-api-5b96649b5c-vtntb   1/1     Running   0          3s
+
+$ kubectl logs -n shop deployment/kartly-api
+shop=Kartly banner=20% off
+connected to postgres://kartly-db:5432/shop
+
+$ kubectl exec -n shop deployment/kartly-api -- ls /etc/kartly
+SALE_BANNER
+SHOP_NAME
+
+$ kubectl exec -n shop deployment/kartly-api -- cat /etc/kartly/SALE_BANNER
+20% off
+
+##### PART 5: change a setting
+$ kubectl patch configmap kartly-config -n shop --type merge -p '{"data":{"SALE_BANNER":"30% off"}}'
+configmap/kartly-config patched
+
+$ kubectl exec -n shop deployment/kartly-api -- sh -c 'echo env says: $SALE_BANNER'
+env says: 20% off
+
+$ kubectl exec -n shop deployment/kartly-api -- sh -c 'echo file says: $(cat /etc/kartly/SALE_BANNER)'
+file says: 30% off
+
+$ kubectl rollout restart deployment/kartly-api -n shop
+deployment.apps/kartly-api restarted
+
+$ kubectl exec -n shop deployment/kartly-api -- sh -c 'echo env says: $SALE_BANNER'
+env says: 30% off
+
+##### PART 6: who can read Secrets, and where are they stored
+$ kubectl auth can-i get secrets -n shop --as=system:serviceaccount:shop:default
+no
+
+$ kubectl auth can-i get secrets -n shop
+yes
+
+$ kubectl exec -n kube-system etcd-kartly-control-plane -- etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key get /registry/secrets/shop/db-secret | strings | grep -E 'sup3r|postgres'
+postgres://kartly-db:5432/shop
+sup3r-s3cret
+
+##### PART 7: namespaces keep things apart
+$ kubectl create namespace dev
+namespace/dev created
+
+$ kubectl create configmap kartly-config -n dev --from-literal=SHOP_NAME=Kartly-dev
+configmap/kartly-config created
+
+$ kubectl get configmaps -A --field-selector metadata.name=kartly-config
+NAMESPACE   NAME            DATA   AGE
+dev         kartly-config   1      0s
+shop        kartly-config   2      88s
+
+$ kubectl get pods
+No resources found in default namespace.
+
+$ kubectl get pods -n shop --show-labels
+NAME                          READY   STATUS        RESTARTS   AGE   LABELS
+kartly-api-5b96649b5c-vtntb   1/1     Terminating   0          87s   app=kartly-api,pod-template-hash=5b96649b5c
+kartly-api-7bd6cdb85d-d88g4   1/1     Running       0          4s    app=kartly-api,pod-template-hash=7bd6cdb85d
+

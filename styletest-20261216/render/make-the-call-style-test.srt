@@ -1,0 +1,43 @@
+1
+00:00:00,500 --> 00:00:02,946
+Why did this autoscaler stop at ten pods?
+
+2
+00:00:03,046 --> 00:00:08,549
+Kartly's sale is on. The target is fifty percent CPU. It's running at seventy one.
+
+3
+00:00:08,649 --> 00:00:10,050
+But no more pods are coming.
+
+4
+00:00:10,150 --> 00:00:11,689
+A. The metrics are late.
+
+5
+00:00:11,789 --> 00:00:13,532
+B. The machines are full.
+
+6
+00:00:13,632 --> 00:00:15,537
+Or C. We told it to stop.
+
+7
+00:00:15,637 --> 00:00:19,785
+You make the call.
+
+8
+00:00:19,885 --> 00:00:21,883
+Not A. The reading is right there.
+
+9
+00:00:21,983 --> 00:00:24,263
+Not B. All ten pods are running.
+
+10
+00:00:24,363 --> 00:00:29,699
+It's C. The math asks for fifteen. Our own file says ten, maximum.
+
+11
+00:00:29,799 --> 00:00:33,088
+That limit is also a budget. Do you know who set yours?

@@ -1,0 +1,259 @@
+1
+00:00:00,500 --> 00:00:06,037
+Here are two container images of Kartly's web app. Same code. Same result in the browser.
+
+2
+00:00:06,137 --> 00:00:08,517
+One is one point one three gigabytes.
+
+3
+00:00:08,617 --> 00:00:23,837
+The other is one hundred and sixty-eight megabytes. Nearly seven times smaller, and it doesn't run as the all-powerful root user. The only difference is a few lines in one file. By the end of this episode, you'll know exactly which lines, and why.
+
+4
+00:00:23,937 --> 00:00:34,872
+Quick question first. Have you ever built a container image yourself? Yes, no, or copied a Dockerfile from the internet and hoped for the best? Be honest, in the comments.
+
+5
+00:00:34,972 --> 00:00:43,785
+Welcome to episode two of Kubernetes from zero. Last time, we said a container is your app plus everything it needs. Today, we build one.
+
+6
+00:00:43,885 --> 00:00:46,430
+The difference between an image and a container,
+
+7
+00:00:46,530 --> 00:00:47,578
+the Dockerfile,
+
+8
+00:00:47,678 --> 00:00:49,069
+building and running it,
+
+9
+00:00:49,169 --> 00:00:49,932
+layers,
+
+10
+00:00:50,032 --> 00:00:51,914
+how to make it smaller and safer,
+
+11
+00:00:52,014 --> 00:00:56,228
+and how to share it through a registry. Every output you see is real.
+
+12
+00:00:57,228 --> 00:01:04,961
+Two words get mixed up all the time: image, and container. Think of a kitchen. The Dockerfile is the set of instructions you write.
+
+13
+00:01:05,061 --> 00:01:14,320
+You build it, and you get an image. An image is like a recipe card that's been laminated. Everything needed is written down, and it never changes once it's built.
+
+14
+00:01:14,420 --> 00:01:24,062
+A container is the dish you cook from it. A running copy of the image. And from one image, you can run as many containers as you like. Every one starts exactly the same.
+
+15
+00:01:24,162 --> 00:01:31,678
+Remember episode one, when Kubernetes ran three copies of Kartly? That was one image, and three containers.
+
+16
+00:01:32,678 --> 00:01:47,537
+Here's Kartly's Dockerfile. Seven lines. Let's read it like a recipe. FROM says what to start with. We don't build an operating system ourselves. We start from a ready base: Node.js twenty-two, on Alpine Linux, a very small Linux.
+
+17
+00:01:47,637 --> 00:01:50,958
+WORKDIR creates a folder called app, and works inside it.
+
+18
+00:01:51,058 --> 00:02:00,033
+COPY puts our files inside the image. Notice we copy just the two files the app needs. Not everything in the folder. We'll see why that matters soon.
+
+19
+00:02:00,133 --> 00:02:09,267
+USER node means the app runs as a normal user, not as root, the all-powerful admin. If someone ever breaks into the app, they get far less power.
+
+20
+00:02:09,367 --> 00:02:16,708
+EXPOSE says the app listens on port three thousand. It's a note for humans and tools. On its own, it opens nothing.
+
+21
+00:02:16,808 --> 00:02:24,909
+And CMD is what runs when a container starts: node, server dot j s. That's it. A complete recipe.
+
+22
+00:02:25,909 --> 00:02:38,771
+Now let's cook. Docker build reads the Dockerfile, and makes the image. Dash t gives it a name and a version: kartly web, version one point oh. The long code that comes back is the image's fingerprint.
+
+23
+00:02:38,871 --> 00:02:52,809
+Docker run starts a container from it. Dash d runs it in the background. And dash p, eight thousand eighty, colon, three thousand, connects a door on our machine to the door inside the container. More on that in a second.
+
+24
+00:02:52,909 --> 00:03:01,481
+Let's knock on the door. Kartly answers: shop open. And look at host. That's the container's own name. It thinks it's a whole computer by itself.
+
+25
+00:03:01,581 --> 00:03:10,921
+Docker p s lists running containers. And docker logs shows what the app printed. Kartly listening on three thousand. Our first container, running.
+
+26
+00:03:11,021 --> 00:03:20,179
+Ports confuse a lot of people, so here's a picture. A container is like a hotel room, with its own room number. Our app listens in room three thousand.
+
+27
+00:03:20,279 --> 00:03:25,939
+But visitors can't walk straight into a room. They call the front desk, on port eight thousand eighty,
+
+28
+00:03:26,039 --> 00:03:35,987
+and the front desk puts them through to room three thousand. That's what dash p eight thousand eighty colon three thousand means. Outside, colon, inside.
+
+29
+00:03:36,087 --> 00:03:44,900
+And because every room is separate, ten containers can all use port three thousand inside, each with a different front desk number outside.
+
+30
+00:03:45,900 --> 00:03:54,573
+Now, something most tutorials skip. An image isn't one big blob. It's a stack of layers, and docker history shows them, newest on top.
+
+31
+00:03:54,673 --> 00:04:01,984
+At the top, our own lines. Our two files: three hundred and eighteen bytes, and one hundred and eight bytes. Tiny.
+
+32
+00:04:02,084 --> 00:04:09,377
+Below that, Node.js itself, from the base image. That's the big one: one hundred and fifty-four megabytes.
+
+33
+00:04:09,477 --> 00:04:19,919
+And at the very bottom, Alpine Linux: just eight and a half megabytes. Our app is a few hundred bytes. Nearly everything else is what we chose in the FROM line.
+
+34
+00:04:20,019 --> 00:04:26,415
+Think of layers as clear plastic sheets, stacked on top of each other. Each Dockerfile step adds a sheet.
+
+35
+00:04:26,515 --> 00:04:37,720
+Here's why it matters. When you build again, Docker reuses every layer that didn't change. And if ten images share the same Node.js layer, it's stored and downloaded only once.
+
+36
+00:04:37,820 --> 00:04:42,546
+But when a layer changes, that layer, and every layer above it, gets rebuilt.
+
+37
+00:04:42,646 --> 00:04:52,425
+So the rule is simple. Put slow-changing things at the bottom, and your code, which changes every day, at the top. Builds go from minutes, to seconds.
+
+38
+00:04:53,425 --> 00:05:01,058
+So, back to our big image. Here's what that one point one three gigabyte Dockerfile did wrong. Three mistakes you'll see everywhere.
+
+39
+00:05:01,158 --> 00:05:15,110
+One. From node twenty-two, the full version. It's built on a complete Debian Linux, with compilers and tools your app never uses at runtime. More to download, more to store, and more software that could have security holes.
+
+40
+00:05:15,210 --> 00:05:32,715
+Two. Copy dot dot. Copy everything in the folder. Your git history, test files, and the scariest one: a dot env file with passwords. Now they're inside the image, for anyone who pulls it. At minimum, add a dot docker ignore file. Better, copy only what the app needs.
+
+41
+00:05:32,815 --> 00:05:43,157
+Three. No user line. So the app runs as root. Our good image runs as the user node. We checked: who am I, inside the container, says node.
+
+42
+00:05:43,257 --> 00:05:48,403
+Side by side. The big one starts from full Debian. The small one, from Alpine.
+
+43
+00:05:48,503 --> 00:05:52,349
+The big one copies everything. The small one, just two files.
+
+44
+00:05:52,449 --> 00:05:54,624
+One runs as root. One doesn't.
+
+45
+00:05:54,724 --> 00:06:09,626
+And the result, measured: one point one three gigabytes, against one hundred and sixty-eight megabytes. Every node in your cluster downloads that image. Smaller means faster starts, faster scaling on sale night, and less to attack.
+
+46
+00:06:09,726 --> 00:06:18,707
+Your turn. How big is the biggest image in your project? Run docker images, and post the number in the comments. Let's see who has the biggest one.
+
+47
+00:06:19,707 --> 00:06:27,477
+One last piece. You built the image on your machine. How do Kubernetes nodes get it? Through a registry: a library for images.
+
+48
+00:06:27,577 --> 00:06:32,692
+You push the image to the registry, and the nodes pull it, whenever they need to start a container.
+
+49
+00:06:32,792 --> 00:06:39,324
+Popular registries are Docker Hub, Amazon E C R on AWS, and GitHub Container Registry.
+
+50
+00:06:39,424 --> 00:06:54,618
+Images are named like this: name, colon, tag. The tag is usually the version. One warning. The tag latest is just a label. It doesn't mean newest, and it can point to different things on different days. Pin real version numbers.
+
+51
+00:06:54,718 --> 00:07:07,879
+Let's prove it works. We run a small registry on this machine, tag the image with the registry's address, and push it. Each layer is uploaded, and the registry gives back a digest: a fingerprint that can never change.
+
+52
+00:07:07,979 --> 00:07:11,361
+Now we delete the image from our machine completely. Gone.
+
+53
+00:07:11,461 --> 00:07:24,462
+Pull it back from the registry, run it, and knock on the door. Kartly is open again, in a brand-new container, with a new host name. That's exactly what a Kubernetes node does, every time it starts your app.
+
+54
+00:07:25,462 --> 00:07:32,129
+Five rules to take away. One. Use a small base image: alpine, slim, or distroless.
+
+55
+00:07:32,229 --> 00:07:39,008
+Two. Copy only what the app needs to run, and add a dot docker ignore. Never ship your dot env file.
+
+56
+00:07:39,108 --> 00:07:42,200
+Three. Never run as root. Add a user line.
+
+57
+00:07:42,300 --> 00:07:45,432
+Four. Pin real versions. Not latest.
+
+58
+00:07:45,532 --> 00:07:49,838
+And five. Slow-changing layers first, your code last.
+
+59
+00:07:49,938 --> 00:08:00,895
+If this helped, subscribe for the rest of the series. Next time, episode three. We open up a Kubernetes cluster, and see what each part does, when you type one command.
+
+60
+00:08:00,995 --> 00:08:06,933
+So, let's recap. You write a Dockerfile, build it into an image, and run the image as containers.
+
+61
+00:08:07,033 --> 00:08:10,919
+Dash p, outside colon inside, connects the ports.
+
+62
+00:08:11,019 --> 00:08:14,285
+Images are layers, so put slow-changing ones first.
+
+63
+00:08:14,385 --> 00:08:23,023
+A small base, only the files you need, and no root, took Kartly from one point one three gigabytes, to one hundred and sixty-eight megabytes.
+
+64
+00:08:23,123 --> 00:08:26,098
+And registries let you push once, and pull anywhere.
+
+65
+00:08:26,198 --> 00:08:38,388
+Before you go. What should episode three explain really well? Tell me in the comments. And if your team wants its images and pipelines reviewed, that's what we do at CloudFumes. See you in episode three.

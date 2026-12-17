@@ -1,0 +1,59 @@
+1
+00:00:00,500 --> 00:00:06,793
+Nine A M. A customer writes to Kartly. Your checkout has been failing. Since two o'clock last night.
+
+2
+00:00:06,893 --> 00:00:09,867
+Seven hours. And Kartly heard it from a customer.
+
+3
+00:00:10,867 --> 00:00:17,224
+Think of a nurse on a ward. Every few minutes, she checks every patient, and writes the numbers on a chart.
+
+4
+00:00:17,324 --> 00:00:27,275
+That's Prometheus. Every app has a page with its numbers. Prometheus visits each one, every fifteen seconds, and writes them down, with the time.
+
+5
+00:00:27,375 --> 00:00:33,946
+Grafana turns the chart into pictures. And when a number looks dangerous, Alertmanager calls the doctor.
+
+6
+00:00:34,946 --> 00:00:37,348
+What should you watch first? Four signals.
+
+7
+00:00:37,448 --> 00:00:39,381
+Latency. How slow is it?
+
+8
+00:00:39,481 --> 00:00:41,061
+Traffic. How busy?
+
+9
+00:00:41,161 --> 00:00:43,388
+Errors. How often does it fail?
+
+10
+00:00:43,488 --> 00:00:45,695
+And saturation. How full is it?
+
+11
+00:00:46,695 --> 00:00:53,367
+Now let's break the shop again, and watch. The errors climb past the line. Ten percent. Then twenty.
+
+12
+00:00:53,467 --> 00:00:56,569
+The alert is pending. Is it still bad in one minute?
+
+13
+00:00:56,669 --> 00:01:01,060
+Yes. Ninety seconds in, it's firing. Somebody's phone rings.
+
+14
+00:01:01,160 --> 00:01:03,920
+We fix it. The errors drop to zero.
+
+15
+00:01:04,020 --> 00:01:06,581
+Seven hours, became ninety seconds.

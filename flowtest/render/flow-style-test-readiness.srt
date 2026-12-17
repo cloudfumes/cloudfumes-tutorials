@@ -1,0 +1,27 @@
+1
+00:00:00,500 --> 00:00:04,361
+Here's what really happens during a release. Customers call the Service,
+
+2
+00:00:04,461 --> 00:00:07,576
+and the Service sends each call to a pod that's ready.
+
+3
+00:00:07,676 --> 00:00:11,458
+Now a new pod starts. It's running, but it's still warming up.
+
+4
+00:00:11,558 --> 00:00:17,938
+Every two seconds, the kubelet asks it one question. Are you ready? Not yet. Five oh three.
+
+5
+00:00:18,038 --> 00:00:21,668
+So the Service sends it nothing. No customer ever reaches it.
+
+6
+00:00:21,768 --> 00:00:24,831
+Fifteen seconds later, it answers: yes.
+
+7
+00:00:24,931 --> 00:00:30,977
+Now it joins the list, and an old pod can leave. Twenty calls. Twenty answered.

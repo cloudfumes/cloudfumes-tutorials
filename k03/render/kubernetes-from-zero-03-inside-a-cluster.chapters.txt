@@ -1,0 +1,7 @@
+0:00 One command, 4 seconds
+0:51 The big picture: a restaurant
+1:34 The control plane, for real
+2:11 API server and etcd
+3:40 One command, step by step
+5:34 The nodes
+6:56 When parts fail

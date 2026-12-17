@@ -1,0 +1,309 @@
+##### PART 1: data in a pod dies with the pod
+$ kubectl exec -n shop scratch -- sh -c 'echo order-1001 > /tmp/orders.txt; cat /tmp/orders.txt'
+order-1001
+
+$ kubectl delete pod scratch -n shop
+pod "scratch" deleted from shop namespace
+
+$ kubectl exec -n shop scratch -- cat /tmp/orders.txt
+cat: can't open '/tmp/orders.txt': No such file or directory
+command terminated with exit code 1
+
+##### PART 2: storage classes
+$ kubectl get storageclass
+NAME                 PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+standard (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  54s
+
+##### PART 3: a claim
+$ cat pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uploads
+  namespace: shop
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+
+$ kubectl apply -f pvc.yaml
+persistentvolumeclaim/uploads created
+
+$ kubectl get pvc -n shop
+NAME      STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+uploads   Pending                                      standard       <unset>                 3s
+
+$ kubectl describe pvc uploads -n shop | tail -3
+  Type    Reason                Age   From                         Message
+  ----    ------                ----  ----                         -------
+  Normal  WaitForFirstConsumer  4s    persistentvolume-controller  waiting for first consumer to be created before binding
+
+$ kubectl apply -f uploader.yaml
+pod/uploader created
+
+$ kubectl get pvc -n shop
+NAME      STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+uploads   Bound    pvc-e6b5feb6-e5bf-4592-aa2b-900401a3174d   1Gi        RWO            standard       <unset>                 9s
+
+$ kubectl get pv
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM          STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+pvc-e6b5feb6-e5bf-4592-aa2b-900401a3174d   1Gi        RWO            Delete           Bound    shop/uploads   standard       <unset>                          3s
+
+##### PART 4: the data survives the pod
+$ kubectl exec -n shop uploader -- sh -c 'echo product-photo-42.jpg > /data/uploads.txt; cat /data/uploads.txt'
+product-photo-42.jpg
+
+$ kubectl delete pod uploader -n shop
+pod "uploader" deleted from shop namespace
+
+$ kubectl exec -n shop uploader -- cat /data/uploads.txt
+product-photo-42.jpg
+
+$ kubectl get pv pvc-e6b5feb6-e5bf-4592-aa2b-900401a3174d -o jsonpath='{.spec.nodeAffinity.required.nodeSelectorTerms[0].matchExpressions[0].values[0]}'; echo
+kartly-worker2
+
+$ kubectl get pod uploader -n shop -o wide
+NAME       READY   STATUS    RESTARTS   AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+uploader   1/1     Running   0          0s    10.244.1.4   kartly-worker2   <none>           <none>
+
+##### PART 5: a real database, as a StatefulSet
+$ cat postgres.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: shop
+spec:
+  clusterIP: None
+  selector:
+    app: postgres
+  ports:
+  - port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: shop
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:17-alpine
+        env:
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: DB_PASSWORD
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        ports:
+        - containerPort: 5432
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 1Gi
+
+$ kubectl apply -f postgres.yaml
+service/postgres created
+statefulset.apps/postgres created
+
+$ kubectl get statefulset,pods,pvc -n shop -l app=postgres
+NAME             READY   STATUS    RESTARTS   AGE
+pod/postgres-0   1/1     Running   0          10s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-43784fcc-a1d5-4eee-90c7-31e393413c39   1Gi        RWO            standard       <unset>                 10s
+
+$ kubectl get pvc -n shop
+NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-postgres-0   Bound    pvc-43784fcc-a1d5-4eee-90c7-31e393413c39   1Gi        RWO            standard       <unset>                 10s
+uploads           Bound    pvc-e6b5feb6-e5bf-4592-aa2b-900401a3174d   1Gi        RWO            standard       <unset>                 52s
+
+$ psql: CREATE TABLE orders ...; INSERT 3 orders
+CREATE TABLE
+INSERT 0 3
+
+$ kubectl exec -n shop postgres-0 -- psql -U postgres -c 'SELECT * FROM orders;'
+  id  |   item   | total 
+------+----------+-------
+ 1001 | sneakers |  2499
+ 1002 | hoodie   |  1799
+ 1003 | cap      |   599
+(3 rows)
+
+
+##### PART 6: kill the database pod
+$ kubectl get pod postgres-0 -n shop -o jsonpath='{.metadata.uid}'; echo
+09c9da17-2a2d-4758-8665-1c5cd6c385df
+
+$ kubectl delete pod postgres-0 -n shop
+pod "postgres-0" deleted from shop namespace
+
+$ kubectl get pods -n shop -l app=postgres
+NAME         READY   STATUS    RESTARTS   AGE
+postgres-0   1/1     Running   0          0s
+
+$ kubectl get pod postgres-0 -n shop -o jsonpath='{.metadata.uid}'; echo
+ec5ed18c-58ac-40fa-b981-cb4ebbb4b4ad
+
+$ kubectl exec -n shop postgres-0 -- psql -U postgres -c 'SELECT * FROM orders;'
+  id  |   item   | total 
+------+----------+-------
+ 1001 | sneakers |  2499
+ 1002 | hoodie   |  1799
+ 1003 | cap      |   599
+(3 rows)
+
+
+##### PART 7: stable names and order
+$ cat counter.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cache
+  namespace: shop
+spec:
+  clusterIP: None
+  selector:
+    app: cache
+  ports:
+  - port: 80
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cache
+  namespace: shop
+spec:
+  serviceName: cache
+  replicas: 3
+  selector:
+    matchLabels:
+      app: cache
+  template:
+    metadata:
+      labels:
+        app: cache
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.37
+        command: ["sh", "-c", "echo \"I am $(hostname)\" > /data/id; sleep 3600"]
+        volumeMounts:
+        - name: data
+          mountPath: /data
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 100Mi
+
+$ kubectl apply -f counter.yaml
+service/cache created
+statefulset.apps/cache created
+
+$ kubectl get pods -n shop -l app=cache -o custom-columns=NAME:.metadata.name,STARTED:.status.startTime
+NAME      STARTED
+cache-0   2026-12-13T15:13:04Z
+cache-1   2026-12-13T15:13:07Z
+cache-2   2026-12-13T15:13:11Z
+
+$ kubectl get pvc -n shop -l app=cache
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-cache-0   Bound    pvc-b24e8c2e-383f-4c6c-8614-6799a8a981f3   100Mi      RWO            standard       <unset>                 12s
+data-cache-1   Bound    pvc-1e02be12-edda-4e50-9cf0-22575fac2920   100Mi      RWO            standard       <unset>                 8s
+data-cache-2   Bound    pvc-490198e5-897d-49f9-b855-0b69238d4b28   100Mi      RWO            standard       <unset>                 5s
+
+$ kubectl get pvc -n shop
+NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-cache-0      Bound    pvc-b24e8c2e-383f-4c6c-8614-6799a8a981f3   100Mi      RWO            standard       <unset>                 12s
+data-cache-1      Bound    pvc-1e02be12-edda-4e50-9cf0-22575fac2920   100Mi      RWO            standard       <unset>                 8s
+data-cache-2      Bound    pvc-490198e5-897d-49f9-b855-0b69238d4b28   100Mi      RWO            standard       <unset>                 5s
+data-postgres-0   Bound    pvc-43784fcc-a1d5-4eee-90c7-31e393413c39   1Gi        RWO            standard       <unset>                 25s
+uploads           Bound    pvc-e6b5feb6-e5bf-4592-aa2b-900401a3174d   1Gi        RWO            standard       <unset>                 67s
+
+$ kubectl exec -n shop dns -- nslookup cache-1.cache.shop.svc.cluster.local | tail -3
+Address: 10.244.3.8
+
+
+
+$ kubectl exec -n shop dns -- nslookup postgres-0.postgres.shop.svc.cluster.local | tail -3
+Name:	postgres-0.postgres.shop.svc.cluster.local
+Address: 10.244.3.6
+
+
+$ kubectl delete pod cache-1 -n shop
+pod "cache-1" deleted from shop namespace
+
+$ kubectl exec -n shop cache-1 -- cat /data/id
+I am cache-1
+
+$ kubectl scale statefulset cache -n shop --replicas=1
+statefulset.apps/cache scaled
+
+$ kubectl get pods -n shop -l app=cache
+NAME      READY   STATUS        RESTARTS   AGE
+cache-0   1/1     Running       0          61s
+cache-1   1/1     Running       0          18s
+cache-2   1/1     Terminating   0          54s
+
+$ kubectl get pvc -n shop
+NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-cache-0      Bound    pvc-b24e8c2e-383f-4c6c-8614-6799a8a981f3   100Mi      RWO            standard       <unset>                 61s
+data-cache-1      Bound    pvc-1e02be12-edda-4e50-9cf0-22575fac2920   100Mi      RWO            standard       <unset>                 57s
+data-cache-2      Bound    pvc-490198e5-897d-49f9-b855-0b69238d4b28   100Mi      RWO            standard       <unset>                 54s
+data-postgres-0   Bound    pvc-43784fcc-a1d5-4eee-90c7-31e393413c39   1Gi        RWO            standard       <unset>                 74s
+uploads           Bound    pvc-e6b5feb6-e5bf-4592-aa2b-900401a3174d   1Gi        RWO            standard       <unset>                 116s
+
+##### PART 8: what happens on delete
+$ kubectl delete statefulset postgres -n shop
+statefulset.apps "postgres" deleted from shop namespace
+
+$ kubectl get pvc -n shop
+NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-cache-0      Bound    pvc-b24e8c2e-383f-4c6c-8614-6799a8a981f3   100Mi      RWO            standard       <unset>                 61s
+data-cache-1      Bound    pvc-1e02be12-edda-4e50-9cf0-22575fac2920   100Mi      RWO            standard       <unset>                 57s
+data-cache-2      Bound    pvc-490198e5-897d-49f9-b855-0b69238d4b28   100Mi      RWO            standard       <unset>                 54s
+data-postgres-0   Bound    pvc-43784fcc-a1d5-4eee-90c7-31e393413c39   1Gi        RWO            standard       <unset>                 74s
+uploads           Bound    pvc-e6b5feb6-e5bf-4592-aa2b-900401a3174d   1Gi        RWO            standard       <unset>                 116s
+
+$ kubectl get pv -o custom-columns=NAME:.metadata.name,CLAIM:.spec.claimRef.name,RECLAIM:.spec.persistentVolumeReclaimPolicy,STATUS:.status.phase
+NAME                                       CLAIM             RECLAIM   STATUS
+pvc-1e02be12-edda-4e50-9cf0-22575fac2920   data-cache-1      Delete    Bound
+pvc-43784fcc-a1d5-4eee-90c7-31e393413c39   data-postgres-0   Delete    Bound
+pvc-490198e5-897d-49f9-b855-0b69238d4b28   data-cache-2      Delete    Bound
+pvc-b24e8c2e-383f-4c6c-8614-6799a8a981f3   data-cache-0      Delete    Bound
+pvc-e6b5feb6-e5bf-4592-aa2b-900401a3174d   uploads           Delete    Bound
+
+$ kubectl delete pvc data-postgres-0 -n shop
+persistentvolumeclaim "data-postgres-0" deleted from shop namespace
+
+$ kubectl get pv -o custom-columns=NAME:.metadata.name,CLAIM:.spec.claimRef.name,STATUS:.status.phase
+NAME                                       CLAIM          STATUS
+pvc-1e02be12-edda-4e50-9cf0-22575fac2920   data-cache-1   Bound
+pvc-490198e5-897d-49f9-b855-0b69238d4b28   data-cache-2   Bound
+pvc-b24e8c2e-383f-4c6c-8614-6799a8a981f3   data-cache-0   Bound
+pvc-e6b5feb6-e5bf-4592-aa2b-900401a3174d   uploads        Bound
+

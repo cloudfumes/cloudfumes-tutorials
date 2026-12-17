@@ -1,0 +1,5 @@
+0:00 The receipt that was sent five times
+0:56 Jobs: run until done
+3:04 CronJobs: schedules and overlaps
+4:34 DaemonSets: one pod per node
+5:34 Which one when, checklist, and what's next

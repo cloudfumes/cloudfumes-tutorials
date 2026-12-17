@@ -1,0 +1,343 @@
+1
+00:00:00,500 --> 00:00:02,954
+It's nine o'clock on Kartly's biggest sale night.
+
+2
+00:00:03,054 --> 00:00:05,371
+The ads went out, and the shoppers showed up.
+
+3
+00:00:05,471 --> 00:00:09,461
+And every single one of them is hitting one small server, in a back room.
+
+4
+00:00:09,561 --> 00:00:11,062
+You can guess what happens next.
+
+5
+00:00:11,162 --> 00:00:12,469
+And... it's gone.
+
+6
+00:00:12,569 --> 00:00:17,939
+Meera, Kartly's only developer, is up at two in the morning, restarting it by hand.
+
+7
+00:00:18,039 --> 00:00:18,881
+It comes back.
+
+8
+00:00:18,981 --> 00:00:19,704
+Falls over.
+
+9
+00:00:19,804 --> 00:00:20,538
+Comes back.
+
+10
+00:00:20,638 --> 00:00:25,528
+So she does the obvious thing. She rents a second server, and copies the app across...
+
+11
+00:00:25,628 --> 00:00:26,925
+and it doesn't even start.
+
+12
+00:00:27,025 --> 00:00:29,120
+On her laptop, it works perfectly.
+
+13
+00:00:29,220 --> 00:00:31,572
+This is the most famous sentence in software.
+
+14
+00:00:31,672 --> 00:00:33,012
+It works on my machine.
+
+15
+00:00:33,112 --> 00:00:37,878
+Her laptop has one version of Node, the right libraries, the right settings.
+
+16
+00:00:37,978 --> 00:00:41,137
+The server has an older Node, and a missing library.
+
+17
+00:00:41,237 --> 00:00:44,992
+The code is identical. Everything around the code is different.
+
+18
+00:00:45,092 --> 00:00:48,845
+And that, everything around it, is the real problem.
+
+19
+00:00:48,945 --> 00:00:51,626
+Kubernetes, from zero. Episode one.
+
+20
+00:00:51,726 --> 00:00:57,555
+Why containers exist, why Kubernetes exists, and a real cluster healing itself.
+
+21
+00:00:58,555 --> 00:01:01,214
+Ports had this exact problem, a long time ago.
+
+22
+00:01:01,314 --> 00:01:05,402
+Every cargo was packed differently. Sacks, barrels, crates.
+
+23
+00:01:05,502 --> 00:01:08,052
+So loading a ship was slow, and things broke.
+
+24
+00:01:08,152 --> 00:01:10,048
+Then someone standardised the box.
+
+25
+00:01:10,148 --> 00:01:18,217
+A shipping container is the same size everywhere. So any crane, any ship, any truck can move it, without caring what's inside.
+
+26
+00:01:18,317 --> 00:01:21,212
+A software container is that idea, for apps.
+
+27
+00:01:21,312 --> 00:01:26,533
+You pack your code together with the exact Node version, the libraries, and the settings it needs.
+
+28
+00:01:26,633 --> 00:01:27,424
+And you seal it.
+
+29
+00:01:27,524 --> 00:01:32,292
+Now the box runs the same on Meera's laptop, on the new server, anywhere.
+
+30
+00:01:32,392 --> 00:01:33,954
+Two words you'll hear all the time.
+
+31
+00:01:34,054 --> 00:01:39,137
+The image is the cutter. A saved, read only package of everything your app needs.
+
+32
+00:01:39,237 --> 00:01:42,480
+A container is a cookie stamped from it. A running copy.
+
+33
+00:01:42,580 --> 00:01:44,332
+You can stamp as many as you like.
+
+34
+00:01:44,432 --> 00:01:45,311
+Throw one away.
+
+35
+00:01:45,411 --> 00:01:46,428
+And stamp another.
+
+36
+00:01:46,528 --> 00:01:48,121
+The image never changes.
+
+37
+00:01:48,221 --> 00:01:50,749
+Isn't that just a virtual machine? Not quite.
+
+38
+00:01:50,849 --> 00:01:56,528
+A virtual machine pretends to be a whole computer, with its own full operating system inside.
+
+39
+00:01:56,628 --> 00:01:58,531
+So it's heavy, and slow to boot.
+
+40
+00:01:58,631 --> 00:02:03,481
+Containers share the host's operating system, and carry only the app and its parts.
+
+41
+00:02:03,581 --> 00:02:08,811
+That's why they're small, they start in seconds, and you can run lots of them on one machine.
+
+42
+00:02:09,811 --> 00:02:12,218
+Containers fixed, it works on my machine.
+
+43
+00:02:12,318 --> 00:02:16,204
+But sale night needs lots of copies, spread over lots of servers.
+
+44
+00:02:16,304 --> 00:02:18,708
+Now who decides which server runs which copy?
+
+45
+00:02:18,808 --> 00:02:22,438
+Who notices when one dies at three a.m., and starts a new one?
+
+46
+00:02:22,538 --> 00:02:24,437
+Who moves work off a server that's full?
+
+47
+00:02:24,537 --> 00:02:29,632
+Doing that by hand is Meera's old night, all over again. Just with more boxes.
+
+48
+00:02:29,732 --> 00:02:32,981
+This is the job Kubernetes does. Think of a restaurant.
+
+49
+00:02:33,081 --> 00:02:36,282
+The owner doesn't manage every cook, minute by minute.
+
+50
+00:02:36,382 --> 00:02:40,074
+She leaves a note for the shift manager. Keep three cooks on the grill.
+
+51
+00:02:40,174 --> 00:02:41,479
+If one goes home sick,
+
+52
+00:02:41,579 --> 00:02:44,997
+the manager calls in a replacement. No phone call to the owner.
+
+53
+00:02:45,097 --> 00:02:47,856
+When the rush hits, she changes the note to five,
+
+54
+00:02:47,956 --> 00:02:49,408
+and the manager makes it happen.
+
+55
+00:02:49,508 --> 00:02:52,673
+You're the owner. Kubernetes is the shift manager.
+
+56
+00:02:52,773 --> 00:02:55,155
+Here's the one idea to take away from today.
+
+57
+00:02:55,255 --> 00:02:58,499
+You write down what you want. Three copies of Kartly's web app.
+
+58
+00:02:58,599 --> 00:03:00,926
+Kubernetes keeps looking at what's actually running.
+
+59
+00:03:01,026 --> 00:03:03,077
+If what's running doesn't match what you wanted,
+
+60
+00:03:03,177 --> 00:03:06,709
+it fixes the difference. Again and again. Forever.
+
+61
+00:03:06,809 --> 00:03:09,300
+Engineers call this, the desired state.
+
+62
+00:03:09,400 --> 00:03:12,527
+It's why Kubernetes can heal itself, while you sleep.
+
+63
+00:03:12,627 --> 00:03:15,958
+A group of machines run by Kubernetes is called a cluster.
+
+64
+00:03:16,058 --> 00:03:18,665
+At the top is the control plane. The brain.
+
+65
+00:03:18,765 --> 00:03:23,432
+It takes your requests, remembers what you asked for, and decides where things should run.
+
+66
+00:03:23,532 --> 00:03:26,815
+Below are the worker machines, where your apps actually run.
+
+67
+00:03:26,915 --> 00:03:32,931
+Kubernetes doesn't run containers on their own. It wraps them in a pod. The smallest thing it manages.
+
+68
+00:03:33,031 --> 00:03:36,209
+We'll open up the brain properly in episode four.
+
+69
+00:03:37,209 --> 00:03:47,036
+Enough pictures. Let's see a real one. This is a three machine cluster, running Kubernetes one point three seven. One control plane, two workers, all ready.
+
+70
+00:03:47,136 --> 00:03:51,466
+Now I'll tell it what I want. A deployment called kartly web. Three copies.
+
+71
+00:03:51,566 --> 00:04:00,124
+Four seconds later, three pods are running. And notice, Kubernetes spread them across both workers, on its own. I never said which machine.
+
+72
+00:04:00,224 --> 00:04:05,172
+Now the fun part. I'll delete one of these pods. Like a server crashing at three a.m.
+
+73
+00:04:05,272 --> 00:04:11,399
+And look. The old one is still shutting down, and a brand new one is already running. It's one second old.
+
+74
+00:04:11,499 --> 00:04:19,774
+Nobody restarted anything. I wanted three, there were two, so Kubernetes fixed it. That's the loop from a minute ago, happening for real.
+
+75
+00:04:19,874 --> 00:04:24,618
+And when the sale traffic comes, I just change the note. Five copies, please.
+
+76
+00:04:24,718 --> 00:04:28,294
+One command, and a moment later, we have five out of five ready.
+
+77
+00:04:28,394 --> 00:04:34,575
+Two new pods, one second old. That's Meera's whole terrible night, replaced by one line.
+
+78
+00:04:35,575 --> 00:04:39,346
+Let me be honest about two things, because most tutorials won't be.
+
+79
+00:04:39,446 --> 00:04:48,457
+Kubernetes won't fix broken code. If your app crashes, it'll just restart it, and it'll crash again. We'll debug exactly that, in episode five.
+
+80
+00:04:48,557 --> 00:04:55,992
+And if you run one small app, you may not need Kubernetes yet. It earns its keep when you have many services that must stay up.
+
+81
+00:04:56,092 --> 00:05:00,169
+Same sale. Same crowd. And this time, Meera sleeps through it.
+
+82
+00:05:00,269 --> 00:05:01,333
+One copy drops,
+
+83
+00:05:01,433 --> 00:05:02,856
+and a new one is already there.
+
+84
+00:05:02,956 --> 00:05:10,153
+Next episode, we build Kartly's own container from scratch, and make it small and safe. Which almost nobody teaches.
+
+85
+00:05:10,253 --> 00:05:17,760
+Before you go, tell me in the comments. What breaks first at your company on a busy day? And have you ever said, it works on my machine?
+
+86
+00:05:17,860 --> 00:05:22,499
+If this made Kubernetes click, subscribe. The whole series is coming.

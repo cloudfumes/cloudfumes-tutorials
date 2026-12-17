@@ -1,0 +1,307 @@
+1
+00:00:00,500 --> 00:00:04,328
+Arjun has his container working. Now he wants to try Kubernetes.
+
+2
+00:00:04,428 --> 00:00:11,347
+But he's nervous. A real cluster in the cloud means a bill. And one mistake could leave something running all weekend.
+
+3
+00:00:11,447 --> 00:00:12,857
+Meera taps his laptop.
+
+4
+00:00:12,957 --> 00:00:16,448
+You don't need the cloud to learn this. Your laptop is enough.
+
+5
+00:00:16,548 --> 00:00:19,319
+Let's build a real cluster on it. Right now.
+
+6
+00:00:19,419 --> 00:00:22,480
+Kubernetes, from zero. Episode three.
+
+7
+00:00:22,580 --> 00:00:29,807
+Your own cluster, in about ten minutes. kind, kubectl, YAML, and Kartly running on it.
+
+8
+00:00:30,807 --> 00:00:32,654
+The tool we'll use is called kind.
+
+9
+00:00:32,754 --> 00:00:36,866
+It stands for Kubernetes in Docker. And that's exactly what it does.
+
+10
+00:00:36,966 --> 00:00:39,077
+Remember containers from last episode?
+
+11
+00:00:39,177 --> 00:00:44,552
+kind starts a few containers, and each one pretends to be a whole machine in a cluster.
+
+12
+00:00:44,652 --> 00:00:48,312
+One is the control plane, the brain. Two are workers.
+
+13
+00:00:48,412 --> 00:00:52,522
+It's real, standard Kubernetes, just squeezed onto your laptop.
+
+14
+00:00:52,622 --> 00:01:02,174
+You need three things installed. Docker, which you have from episode two. kind. And kubectl. The install links are in the description.
+
+15
+00:01:02,274 --> 00:01:05,800
+First, we describe the cluster we want, in a small file.
+
+16
+00:01:05,900 --> 00:01:07,058
+Its name is kartly.
+
+17
+00:01:07,158 --> 00:01:11,123
+And it has three nodes. One control plane, and two workers.
+
+18
+00:01:11,223 --> 00:01:21,863
+Notice something. We're not giving step by step instructions. We're describing what we want, and letting the tool make it true. Sound familiar? That's the big idea from episode one.
+
+19
+00:01:21,963 --> 00:01:25,767
+Now, one command. kind create cluster, using our file.
+
+20
+00:01:25,867 --> 00:01:36,490
+Watch it work. It gets the Kubernetes one point three seven image, prepares three nodes, starts the control plane, sets up networking, and joins the two workers.
+
+21
+00:01:36,590 --> 00:01:44,360
+In our run, the whole thing took forty seven seconds. And at the end, it tells kubectl how to reach the new cluster.
+
+22
+00:01:44,460 --> 00:01:49,081
+That's a real Kubernetes cluster. On one laptop. In under a minute.
+
+23
+00:01:50,081 --> 00:01:52,550
+How do we talk to it? With kubectl.
+
+24
+00:01:52,650 --> 00:02:01,472
+Think of kubectl as a remote control. Every command you type is sent to the cluster's control plane, its front desk, which does the work.
+
+25
+00:02:01,572 --> 00:02:04,035
+One remote can control many clusters.
+
+26
+00:02:04,135 --> 00:02:09,040
+So it has a dial, called a context, which says which cluster you're pointing at right now.
+
+27
+00:02:09,140 --> 00:02:10,868
+kind already set it to kind kartly.
+
+28
+00:02:10,968 --> 00:02:18,725
+Later at work, you'll have test and production clusters. And checking that dial before you press a button will save you one day.
+
+29
+00:02:18,825 --> 00:02:24,429
+Let's check it's alive. cluster info says the control plane is running, on our own laptop.
+
+30
+00:02:24,529 --> 00:02:26,681
+get nodes lists the three machines.
+
+31
+00:02:26,781 --> 00:02:37,912
+And look, an honest moment. The two workers say, not ready. They're seven seconds old, and still waking up. Give them a few seconds, and they turn ready, like we saw in episode one.
+
+32
+00:02:38,012 --> 00:02:42,196
+And current context confirms the remote is pointing at kind kartly.
+
+33
+00:02:42,296 --> 00:02:49,632
+Now, let's run something. The quickest way is kubectl run. Give it a name, and an image. Pod hello, created.
+
+34
+00:02:49,732 --> 00:02:51,688
+And ten seconds later, it's running.
+
+35
+00:02:51,788 --> 00:02:57,547
+That was easy. But there's a problem with doing it this way. And to see it, we need to talk about YAML.
+
+36
+00:02:58,547 --> 00:03:04,895
+Almost everything in Kubernetes is described in YAML files. And they scare beginners. They shouldn't.
+
+37
+00:03:04,995 --> 00:03:08,784
+Every Kubernetes YAML is just a form, with four boxes.
+
+38
+00:03:08,884 --> 00:03:13,042
+Box one, apiVersion. Which version of the form you're filling in.
+
+39
+00:03:13,142 --> 00:03:16,650
+Box two, kind. What you're asking for. Here, a Pod.
+
+40
+00:03:16,750 --> 00:03:21,435
+Box three, metadata. Its name tag. Its name, and labels.
+
+41
+00:03:21,535 --> 00:03:27,672
+And box four, spec. What it should actually look like. Which container, which image, which port.
+
+42
+00:03:27,772 --> 00:03:32,506
+Four boxes. Once you see them, every file you meet makes sense.
+
+43
+00:03:32,606 --> 00:03:39,105
+Here's a trick most people learn too late. Add, dash dash dry run equals client, dash o yaml,
+
+44
+00:03:39,205 --> 00:03:44,061
+and kubectl doesn't create anything. It prints the YAML it would have sent.
+
+45
+00:03:44,161 --> 00:03:49,133
+There are our four boxes. apiVersion, kind, metadata, spec.
+
+46
+00:03:49,233 --> 00:03:56,498
+A few extras too, like an empty status, that you can just delete. You never have to write YAML from a blank page.
+
+47
+00:03:56,598 --> 00:03:58,335
+Two rules will save you hours.
+
+48
+00:03:58,435 --> 00:04:04,327
+One. YAML uses spaces, never tabs. And indentation means, belongs to.
+
+49
+00:04:04,427 --> 00:04:11,962
+Move a line two spaces, and it belongs to something else. And Kubernetes either rejects it, or does something you didn't mean.
+
+50
+00:04:12,062 --> 00:04:15,079
+Two. A dash starts an item in a list.
+
+51
+00:04:15,179 --> 00:04:21,604
+A pod can have several containers. So containers is a list, and each one starts with a dash.
+
+52
+00:04:22,604 --> 00:04:27,715
+Now let's run our own app. The exact image we built in episode two. Here's its form.
+
+53
+00:04:27,815 --> 00:04:31,441
+Kind, Pod. Name, kartly web, with a label.
+
+54
+00:04:31,541 --> 00:04:36,716
+And in the spec, our image, kartly web one point oh, on port three thousand.
+
+55
+00:04:36,816 --> 00:04:48,673
+Our image isn't in a registry yet, so we hand it straight to the cluster's nodes, with kind load. That's what imagePullPolicy, if not present, is for. Use the copy that's already there.
+
+56
+00:04:48,773 --> 00:04:53,224
+Then kubectl apply dash f, the file. Pod created.
+
+57
+00:04:53,324 --> 00:05:00,480
+Did it work? get pods dash o wide. Running, on the first worker, with its own address inside the cluster.
+
+58
+00:05:00,580 --> 00:05:10,194
+describe tells the story, in the events at the bottom. The scheduler picked a worker. The image was already on the machine. The container was created, and started.
+
+59
+00:05:10,294 --> 00:05:20,303
+To reach it from the laptop, we open a temporary tunnel with port forward, and ask for a page. Kartly. Open. And this time, the host name is the pod's name.
+
+60
+00:05:20,403 --> 00:05:24,914
+Our container, from episode two, now running on Kubernetes.
+
+61
+00:05:25,914 --> 00:05:28,466
+So what was the problem with kubectl run?
+
+62
+00:05:28,566 --> 00:05:33,544
+It's like shouting an order to a busy waiter. It works. But nobody wrote it down.
+
+63
+00:05:33,644 --> 00:05:38,063
+Next week, can you remember exactly what you asked for? Could a teammate check it?
+
+64
+00:05:38,163 --> 00:05:40,161
+A YAML file is a written order.
+
+65
+00:05:40,261 --> 00:05:46,032
+You can keep it, review it, store it in git, and apply the exact same thing again and again.
+
+66
+00:05:46,132 --> 00:05:52,321
+So the rule is simple. kubectl run for quick experiments. Files for real work.
+
+67
+00:05:52,421 --> 00:05:56,264
+Six commands will carry you a long way. get, to list things.
+
+68
+00:05:56,364 --> 00:05:59,048
+describe, for the full story and events.
+
+69
+00:05:59,148 --> 00:06:01,077
+logs, for what the app printed.
+
+70
+00:06:01,177 --> 00:06:04,624
+apply dash f, to create or update from a file.
+
+71
+00:06:04,724 --> 00:06:07,825
+delete dash f, to remove what a file created.
+
+72
+00:06:07,925 --> 00:06:18,487
+And explain, the built in dictionary. kubectl explain, pod dot spec dot containers dot image, tells you what that field means, right in the terminal.
+
+73
+00:06:19,487 --> 00:06:26,037
+And when you're done, one command deletes the whole cluster. No bill. Nothing left running all weekend.
+
+74
+00:06:26,137 --> 00:06:30,044
+Arjun can break it, and rebuild it, as often as he likes.
+
+75
+00:06:30,144 --> 00:06:36,331
+Next episode, we open up the control plane, and follow one command through every part of the cluster.
+
+76
+00:06:36,431 --> 00:06:44,574
+Before you go. Did your cluster start, and how many seconds did it take on your machine? And what tripped you up while installing? Tell me in the comments.
+
+77
+00:06:44,674 --> 00:06:47,891
+And subscribe, so you don't miss the next one.

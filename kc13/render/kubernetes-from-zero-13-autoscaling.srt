@@ -1,0 +1,247 @@
+1
+00:00:00,500 --> 00:00:03,660
+Eight P M. Kartly's flash sale just started.
+
+2
+00:00:03,760 --> 00:00:12,168
+And the whole shop is running on one web pod. Its CPU is at two hundred and twenty three percent of what it asked for, and pages are crawling.
+
+3
+00:00:12,268 --> 00:00:16,948
+Arjun asks: can't Kubernetes just add more pods, by itself?
+
+4
+00:00:17,048 --> 00:00:23,398
+It can, says Meera. But only if we tell it how. And only if there's room. Remember that second part.
+
+5
+00:00:23,498 --> 00:00:26,807
+Kubernetes, from zero. Episode thirteen.
+
+6
+00:00:26,907 --> 00:00:30,941
+Autoscaling. Pods first, then the machines under them.
+
+7
+00:00:31,041 --> 00:00:34,703
+Two different things can scale. The first is the number of pods.
+
+8
+00:00:34,803 --> 00:00:43,032
+The Horizontal Pod Autoscaler, or H P A, adds copies of your app when it's busy, and removes them when it's quiet.
+
+9
+00:00:43,132 --> 00:00:50,241
+The second is the number of machines. When new pods don't fit anywhere, a node autoscaler adds another node.
+
+10
+00:00:50,341 --> 00:01:03,781
+You may also hear about vertical scaling. That means bigger pods, instead of more pods. Its autoscaler, the V P A, is an add-on you install separately. Today is about more pods, and more nodes.
+
+11
+00:01:04,781 --> 00:01:10,684
+Think of a thermostat. You don't turn the heater on and off. You set a temperature, and it does the rest.
+
+12
+00:01:10,784 --> 00:01:17,570
+The H P A works the same way. Every fifteen seconds, it reads the average CPU of your pods,
+
+13
+00:01:17,670 --> 00:01:21,030
+compares it to your target, and changes the number of replicas.
+
+14
+00:01:21,130 --> 00:01:26,455
+The math is simple. Pods now, times CPU now, divided by the target.
+
+15
+00:01:26,555 --> 00:01:33,260
+So, one pod at two hundred percent, with a target of fifty, means: you need four pods.
+
+16
+00:01:33,360 --> 00:01:39,398
+It needs two things. First, a thermometer. That's the Metrics Server, and it's a separate install.
+
+17
+00:01:39,498 --> 00:01:56,488
+Second, CPU requests, from the last episode. Fifty percent of what? Fifty percent of the request. If your pods don't have one, the H P A can't do the math, and it does nothing. This is the number one reason people say: my autoscaler doesn't work.
+
+18
+00:01:56,588 --> 00:02:00,283
+Here's the whole thing. It points at a Deployment: Kartly web.
+
+19
+00:02:00,383 --> 00:02:02,638
+At least one pod. At most ten.
+
+20
+00:02:02,738 --> 00:02:06,236
+And the target: keep average CPU at fifty percent.
+
+21
+00:02:06,336 --> 00:02:11,698
+Each web pod requests two hundred millicores. So fifty percent means one hundred.
+
+22
+00:02:11,798 --> 00:02:18,332
+Apply it, and look. Zero percent, out of fifty. One replica. The thermostat is on.
+
+23
+00:02:19,332 --> 00:02:26,405
+Now the sale. We point three load generators at the shop. At first, nothing. The metrics need a moment to catch up.
+
+24
+00:02:26,505 --> 00:02:34,095
+Then, CPU jumps to two hundred and thirteen percent. The H P A asks for four pods. Two are ready already.
+
+25
+00:02:34,195 --> 00:02:36,580
+Fifteen seconds later, five pods.
+
+26
+00:02:36,680 --> 00:02:42,757
+Fifteen more, and it's ten. From one pod to ten, in under a minute. Nobody touched anything.
+
+27
+00:02:42,857 --> 00:02:49,048
+And the load spreads out. A hundred percent. Seventy four. It settles around seventy.
+
+28
+00:02:49,148 --> 00:02:53,309
+The events show each step. Four. Five. Ten.
+
+29
+00:02:53,409 --> 00:02:58,805
+But wait. Seventy one percent is still above our target of fifty. So why did it stop?
+
+30
+00:02:58,905 --> 00:03:03,947
+By the formula, it wants fifteen pods. But we said: ten, maximum.
+
+31
+00:03:04,047 --> 00:03:13,265
+That maximum is a safety ceiling. And it's a budget. If your H P A sits at its maximum, for a long time, that's an alert you want.
+
+32
+00:03:13,365 --> 00:03:17,297
+Now the sale ends. We stop the traffic, and CPU falls.
+
+33
+00:03:17,397 --> 00:03:24,108
+Zero percent. And still, ten pods. A minute passes. Two. Three. Is it broken?
+
+34
+00:03:24,208 --> 00:03:30,721
+No. Five minutes after the last busy reading, it drops to eight. And thirty seconds later, to one.
+
+35
+00:03:30,821 --> 00:03:32,388
+That wait is on purpose.
+
+36
+00:03:32,488 --> 00:03:40,100
+By default, scaling up has no wait. Every fifteen seconds, it can add four pods, or double, whichever is more.
+
+37
+00:03:40,200 --> 00:03:49,904
+Scaling down waits for five quiet minutes. Traffic often dips, and comes right back. Without the wait, you'd delete pods, and need them again a minute later.
+
+38
+00:03:50,004 --> 00:03:56,536
+You can change all of this, per autoscaler, in the behavior section. Tune it. Don't remove it.
+
+39
+00:03:57,536 --> 00:04:04,243
+Now, the second part of Meera's answer. Only if there's room. Our two worker nodes have two CPUs each.
+
+40
+00:04:04,343 --> 00:04:10,129
+Kartly's reports job wants six pods, and each one requests one and a half CPUs.
+
+41
+00:04:10,229 --> 00:04:14,604
+Two are running. One on each worker. The other four are Pending. Waiting.
+
+42
+00:04:14,704 --> 00:04:29,964
+The event says why. Insufficient CPU, on both workers. And the third node is the control plane, which is tainted: reserved, so normal pods stay off it. An H P A can ask for more pods. It can't make more machines.
+
+43
+00:04:30,064 --> 00:04:34,913
+That's the job of a node autoscaler. It watches for pods that can't be scheduled,
+
+44
+00:04:35,013 --> 00:04:36,303
+looks at what they request,
+
+45
+00:04:36,403 --> 00:04:38,312
+and launches a machine that fits.
+
+46
+00:04:38,412 --> 00:04:42,135
+The node joins, the pending pod lands on it, and it runs.
+
+47
+00:04:42,235 --> 00:04:54,506
+When the rush is over, it removes nodes that are no longer well used. And notice: it looks at requests, not at real usage. So again, honest requests mean a smaller bill.
+
+48
+00:04:54,606 --> 00:05:01,606
+There are two well known ones. Cluster Autoscaler adds and removes nodes in groups that you set up in advance.
+
+49
+00:05:01,706 --> 00:05:07,244
+Karpenter skips the groups. You give it rules, and it picks a machine that fits the waiting pods.
+
+50
+00:05:07,344 --> 00:05:21,738
+It also looks after the nodes, replacing them when they're old or outdated. On Amazon E K S, Auto Mode runs on Karpenter, and AWS operates it for you. Nodes live for twenty one days at most, then they're replaced.
+
+51
+00:05:21,838 --> 00:05:33,696
+My rule of thumb. On E K S, start with Auto Mode, or Karpenter. If you already run stable node groups with Cluster Autoscaler, and it works, there's no rush to move.
+
+52
+00:05:34,696 --> 00:05:39,097
+Five rules to take with you. One. Set requests, on every pod.
+
+53
+00:05:39,197 --> 00:05:44,022
+Two. Install the Metrics Server, and check that kubectl top answers.
+
+54
+00:05:44,122 --> 00:05:51,641
+Three. The minimum is what you need at night. And for anything important, that's at least two. The maximum is what you can afford.
+
+55
+00:05:51,741 --> 00:05:53,970
+Four. Keep the slow scale down.
+
+56
+00:05:54,070 --> 00:06:06,505
+Five. Pair the H P A with a node autoscaler. Or your new pods just wait. And if your work comes from a queue, scale on queue length instead of CPU. A tool called KEDA does that.
+
+57
+00:06:06,605 --> 00:06:13,412
+Eight forty five. Traffic doubles again. The H P A adds pods, and Karpenter adds a machine for them.
+
+58
+00:06:13,512 --> 00:06:15,720
+By midnight, it has all shrunk back.
+
+59
+00:06:15,820 --> 00:06:20,725
+So we only pay for the rush, during the rush, says Arjun. Exactly.
+
+60
+00:06:20,825 --> 00:06:31,175
+Next episode: jobs, cron jobs, and daemon sets. For work that has to finish, work that runs on a schedule, and work that runs on every node.
+
+61
+00:06:31,275 --> 00:06:41,668
+Before you go. Do you scale on CPU, or on something smarter, like queue length? And which one do you run: Cluster Autoscaler, or Karpenter? Tell me in the comments.
+
+62
+00:06:41,768 --> 00:06:44,725
+And subscribe, for episode fourteen.

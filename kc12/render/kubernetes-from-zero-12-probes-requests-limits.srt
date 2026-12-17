@@ -1,0 +1,215 @@
+1
+00:00:00,500 --> 00:00:03,498
+Kubernetes says every Kartly pod is Running.
+
+2
+00:00:03,598 --> 00:00:07,211
+But customers keep seeing errors, right after each release.
+
+3
+00:00:07,311 --> 00:00:10,908
+And last night, one app ate all the memory on a machine.
+
+4
+00:00:11,008 --> 00:00:19,050
+Kubernetes only knows what we tell it. Today we tell it two things. When an app is really healthy, and how much it's allowed to use.
+
+5
+00:00:19,150 --> 00:00:22,152
+Kubernetes, from zero. Episode twelve.
+
+6
+00:00:22,252 --> 00:00:25,393
+Health probes, requests, and limits.
+
+7
+00:00:25,493 --> 00:00:34,056
+Here's Kartly's web app. Like many real apps, it needs about fifteen seconds to warm up. Loading products, connecting to the database.
+
+8
+00:00:34,156 --> 00:00:39,240
+Deploy it. Four seconds later: three pods, one of one ready, Running.
+
+9
+00:00:39,340 --> 00:00:42,852
+Now call it twenty times. Twenty errors. Warming up.
+
+10
+00:00:42,952 --> 00:00:48,402
+Kubernetes sent customers to pods that weren't ready, because nobody told it how to check.
+
+11
+00:00:49,402 --> 00:00:52,933
+A probe is a question the kubelet asks, every few seconds.
+
+12
+00:00:53,033 --> 00:00:56,913
+The readiness probe asks: can you take customers, right now?
+
+13
+00:00:57,013 --> 00:01:02,196
+If not, the pod is quietly taken off the Service's list. Nothing is restarted.
+
+14
+00:01:02,296 --> 00:01:05,241
+The liveness probe asks: are you alive at all?
+
+15
+00:01:05,341 --> 00:01:09,060
+If it fails a few times in a row, the container is restarted.
+
+16
+00:01:09,160 --> 00:01:15,039
+And for apps that take minutes to start, a startup probe holds the other two back until it's up.
+
+17
+00:01:15,139 --> 00:01:20,667
+Here are the new lines. A readiness probe, that calls slash ready every two seconds.
+
+18
+00:01:20,767 --> 00:01:29,921
+A liveness probe, that calls slash healthz every three seconds, waits one second for an answer, and gives up after three failures in a row.
+
+19
+00:01:30,021 --> 00:01:32,893
+And a resources section, which we'll come back to.
+
+20
+00:01:32,993 --> 00:01:33,616
+Apply it.
+
+21
+00:01:33,716 --> 00:01:42,587
+The new pod is running, but look. Zero of one ready. It's warming up, so it's not on the Service's list yet, and the old pods keep serving.
+
+22
+00:01:42,687 --> 00:01:47,563
+Twenty calls, during the whole rollout. Twenty answered. Zero errors.
+
+23
+00:01:47,663 --> 00:01:53,432
+And the rolling update waits for each new pod to be ready, before removing an old one.
+
+24
+00:01:53,532 --> 00:02:02,223
+Now, a nastier failure. The app gets stuck. The process is still running, so a crash restart would never happen. But it answers nothing.
+
+25
+00:02:02,323 --> 00:02:04,656
+Twenty seconds later: one restart.
+
+26
+00:02:04,756 --> 00:02:12,596
+The events tell the story. The liveness probe timed out, three times, so the kubelet killed the container, and started a fresh one.
+
+27
+00:02:12,696 --> 00:02:19,650
+And notice the readiness failures. While it warmed up again, it was off the list. Customers never saw the stuck pod.
+
+28
+00:02:19,750 --> 00:02:35,970
+Two probe mistakes cause real outages. One. A liveness probe that checks the database. The database has a short blip, every pod fails liveness, and Kubernetes restarts your whole app at once. Liveness should only ask: is this process stuck?
+
+29
+00:02:36,070 --> 00:02:44,483
+Two. A liveness probe that's too strict for a slow start, so the app is killed before it's ever ready. That's what the startup probe is for.
+
+30
+00:02:45,483 --> 00:02:48,694
+Now, resources. A request is a reservation.
+
+31
+00:02:48,794 --> 00:02:54,487
+The scheduler adds up requests to decide where a pod fits. Like reserving seats on a bus.
+
+32
+00:02:54,587 --> 00:02:59,117
+Our worker has four hundred millicores, ten percent, already reserved.
+
+33
+00:02:59,217 --> 00:03:05,207
+A limit is a ceiling. And here's the key difference. Go over the CPU limit, and you're slowed down.
+
+34
+00:03:05,307 --> 00:03:08,179
+Go over the memory limit, and you're killed.
+
+35
+00:03:08,279 --> 00:03:11,708
+Normally, each web pod uses about ten megabytes.
+
+36
+00:03:11,808 --> 00:03:16,493
+Now one of them starts leaking memory. Twenty megabytes every third of a second.
+
+37
+00:03:16,593 --> 00:03:18,757
+Eight seconds later, it was restarted.
+
+38
+00:03:18,857 --> 00:03:23,436
+The reason: O O M killed. Exit code one three seven.
+
+39
+00:03:23,536 --> 00:03:33,425
+Its last words: holding a hundred megabytes. It hit the one hundred and twenty eight megabyte limit, and was stopped. One leaky pod, instead of the whole machine.
+
+40
+00:03:33,525 --> 00:03:40,223
+CPU is different. This pod has a limit of two hundred millicores, and tries to use as much as it can.
+
+41
+00:03:40,323 --> 00:03:46,237
+kubectl top: two hundred and two. Held at the ceiling. Slowed down, but not killed.
+
+42
+00:03:46,337 --> 00:03:53,180
+In older Kubernetes, raising that limit meant restarting the pod. Not anymore. One resize command,
+
+43
+00:03:53,280 --> 00:03:57,486
+and the same pod is now using four hundred. Restarts: zero.
+
+44
+00:03:57,586 --> 00:04:00,312
+The new values are live, on the running pod.
+
+45
+00:04:00,412 --> 00:04:05,665
+Your choices also decide who gets evicted first, when a node runs short of memory.
+
+46
+00:04:05,765 --> 00:04:09,057
+No requests at all: best effort. First to go.
+
+47
+00:04:09,157 --> 00:04:12,081
+Requests lower than limits: burstable.
+
+48
+00:04:12,181 --> 00:04:19,188
+Requests equal to limits: guaranteed. Last to go. For Kartly's database, that's the one you want.
+
+49
+00:04:20,188 --> 00:04:38,035
+Cheat sheet. Readiness on every app that takes traffic. Liveness that only checks the process itself. A startup probe for slow starters. Requests on every container, based on what kubectl top really shows. Always a memory limit. And CPU limits, with care.
+
+50
+00:04:38,135 --> 00:04:46,939
+And on E K S, requests decide how many nodes Karpenter, or Auto Mode, buy for you. Honest requests mean a smaller bill.
+
+51
+00:04:47,039 --> 00:04:53,319
+Releases with zero errors. Stuck pods restarted. And one leaky app can't take down a machine.
+
+52
+00:04:53,419 --> 00:05:02,557
+Next episode: autoscaling. Now that Kubernetes knows what each pod needs, it can add pods, and even machines, when the sale starts.
+
+53
+00:05:02,657 --> 00:05:10,895
+Before you go. Do your liveness probes check the database? And have you ever been O O M killed, in production? Tell me in the comments.
+
+54
+00:05:10,995 --> 00:05:14,100
+And subscribe, for episode thirteen.

@@ -1,0 +1,5 @@
+0:00 212 orders, zero payments
+1:00 Kustomize: one base, small overlays
+2:07 Helm: charts, upgrades and rollback
+4:19 Helm or Kustomize?
+4:52 Five rules, and what's next

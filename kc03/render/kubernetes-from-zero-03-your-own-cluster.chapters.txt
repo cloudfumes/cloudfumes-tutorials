@@ -1,0 +1,7 @@
+0:00 Won't a cluster cost money?
+0:30 kind: a cluster on your laptop
+1:49 kubectl, your remote control
+2:58 YAML without fear
+4:22 Run Kartly on it
+5:25 Habits that last
+6:19 Delete it all, and what's next

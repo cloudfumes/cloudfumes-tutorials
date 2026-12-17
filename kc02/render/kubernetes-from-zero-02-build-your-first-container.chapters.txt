@@ -1,0 +1,6 @@
+0:00 Day one, same old problem
+0:34 The Dockerfile, build and run
+2:19 Inside the container, and layers
+3:19 Small and safe
+4:48 Share it through a registry
+5:52 It works on Arjun's machine

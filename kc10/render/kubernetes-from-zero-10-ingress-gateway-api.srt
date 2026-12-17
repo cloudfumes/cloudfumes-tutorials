@@ -1,0 +1,259 @@
+1
+00:00:00,500 --> 00:00:03,191
+Kartly is online. But look at the addresses.
+
+2
+00:00:03,291 --> 00:00:09,673
+The shop is on port thirty thousand and eighty. Payments, on another number. The admin site, on another.
+
+3
+00:00:09,773 --> 00:00:13,299
+Customers type kartly dot com, not port numbers.
+
+4
+00:00:13,399 --> 00:00:17,737
+And on a cloud, one load balancer per app gets expensive, fast.
+
+5
+00:00:17,837 --> 00:00:22,494
+Kartly needs one front door, that sends each visitor to the right place.
+
+6
+00:00:22,594 --> 00:00:27,660
+Kubernetes, from zero. The intermediate level begins. Episode ten.
+
+7
+00:00:27,760 --> 00:00:30,561
+Ingress, and the Gateway API.
+
+8
+00:00:31,561 --> 00:00:37,385
+Last episode's Service was a reception desk for one team. Now we need a receptionist for the whole building.
+
+9
+00:00:37,485 --> 00:00:44,079
+Visitors arrive at one address. And the receptionist reads two things: the website name, and the path.
+
+10
+00:00:44,179 --> 00:00:46,168
+kartly dot local goes to the shop.
+
+11
+00:00:46,268 --> 00:00:48,135
+Slash payments goes to payments.
+
+12
+00:00:48,235 --> 00:00:51,335
+admin dot kartly dot local goes to the admin team.
+
+13
+00:00:51,435 --> 00:00:57,183
+The rules live in a rule book. And the receptionist is a program, called a controller.
+
+14
+00:00:57,283 --> 00:00:59,593
+The original rule book is called Ingress.
+
+15
+00:00:59,693 --> 00:01:01,648
+Here's one. kartly dot local,
+
+16
+00:01:01,748 --> 00:01:04,097
+slash, goes to the web Service.
+
+17
+00:01:04,197 --> 00:01:05,701
+Apply it. Created!
+
+18
+00:01:05,801 --> 00:01:09,069
+But ten seconds later, the address column is empty.
+
+19
+00:01:09,169 --> 00:01:15,245
+And there are no ingress classes at all. Kubernetes stored our rule book, but nobody is reading it.
+
+20
+00:01:15,345 --> 00:01:20,148
+A rule book with no receptionist. This catches almost everyone the first time.
+
+21
+00:01:21,148 --> 00:01:27,374
+So, which receptionist? For years, most people installed ingress N G I N X.
+
+22
+00:01:27,474 --> 00:01:34,237
+But Ingress itself is frozen. No new features. Anything advanced needed vendor specific annotations.
+
+23
+00:01:34,337 --> 00:01:45,561
+And in March twenty twenty six, the community retired ingress N G I N X, after years of warnings that it had too few maintainers. No more security fixes.
+
+24
+00:01:45,661 --> 00:01:47,607
+The Ingress API still works.
+
+25
+00:01:47,707 --> 00:01:54,752
+But the community's answer is the Gateway API. Think of it as Ingress two point oh, split by role.
+
+26
+00:01:54,852 --> 00:01:56,760
+Three objects, three jobs.
+
+27
+00:01:56,860 --> 00:02:03,615
+A GatewayClass says which controller does the work. Like choosing the receptionist company. That's the platform team.
+
+28
+00:02:03,715 --> 00:02:07,206
+A Gateway is the actual front door, with its ports.
+
+29
+00:02:07,306 --> 00:02:11,324
+And HTTPRoutes are the rules, owned by each app team.
+
+30
+00:02:11,424 --> 00:02:17,953
+The shop team writes theirs. The admin team writes theirs. And nobody edits one giant shared file.
+
+31
+00:02:18,953 --> 00:02:25,309
+Like Ingress, the Gateway API is just a set of new object types, until a controller reads them.
+
+32
+00:02:25,409 --> 00:02:34,606
+Step one. Install the API itself, version one point seven. Now kubectl knows about Gateways and HTTPRoutes.
+
+33
+00:02:34,706 --> 00:02:49,042
+Step two, a controller. There are many: Envoy Gateway, Cilium, Istio, NGINX Gateway Fabric, and on Amazon E K S, the AWS Load Balancer Controller. We install Envoy Gateway.
+
+34
+00:02:49,142 --> 00:02:50,613
+One pod, running.
+
+35
+00:02:50,713 --> 00:02:57,041
+We create a GatewayClass called envoy, pointing at Envoy Gateway. Then the Gateway itself.
+
+36
+00:02:57,141 --> 00:03:02,305
+The front door. One listener. Plain H T T P, on port eighty.
+
+37
+00:03:02,405 --> 00:03:03,994
+The class: accepted.
+
+38
+00:03:04,094 --> 00:03:07,574
+The Gateway: programmed, true, with an address.
+
+39
+00:03:07,674 --> 00:03:23,706
+And notice what the controller did for us. It started a real Envoy proxy pod, just for this Gateway, with a Service in front. On a laptop, that's a NodePort. On E K S, the AWS controller would create a real load balancer instead.
+
+40
+00:03:24,706 --> 00:03:28,311
+Now the shop team's rules. Attach to the kartly Gateway.
+
+41
+00:03:28,411 --> 00:03:30,052
+Only for kartly dot local.
+
+42
+00:03:30,152 --> 00:03:33,578
+Anything starting with slash payments, goes to payments.
+
+43
+00:03:33,678 --> 00:03:35,711
+Everything else, goes to web.
+
+44
+00:03:35,811 --> 00:03:39,026
+Try it. The home page is answered by a web pod.
+
+45
+00:03:39,126 --> 00:03:42,337
+Slash payments slash checkout, by a payments pod.
+
+46
+00:03:42,437 --> 00:03:47,507
+And a name we never configured gets a four oh four. Nothing leaks through by accident.
+
+47
+00:03:47,607 --> 00:03:52,747
+The admin team works in their own namespace, and attaches their route to the same Gateway.
+
+48
+00:03:52,847 --> 00:04:00,009
+But it's refused. Not allowed by listeners. By default, a Gateway only accepts routes from its own namespace.
+
+49
+00:04:00,109 --> 00:04:06,740
+This is the security idea. The owner of the front door decides which teams can use it. The platform team allows it.
+
+50
+00:04:06,840 --> 00:04:16,819
+Now the route is accepted, and admin dot kartly dot local reaches the admin pod. In real life, allow specific namespaces by label, not all of them.
+
+51
+00:04:16,919 --> 00:04:25,575
+One more thing Ingress couldn't do without vendor tricks. Version two of the shop is ready, but we want to test it on real customers, carefully.
+
+52
+00:04:25,675 --> 00:04:30,506
+Four extra lines. Web gets weight ninety. Web v2 gets weight ten.
+
+53
+00:04:30,606 --> 00:04:37,784
+Fifty visits. Forty seven to the old version, three to the new. Roughly ten percent, as random splits go.
+
+54
+00:04:37,884 --> 00:04:44,390
+If v2 misbehaves, set it to zero. If it's good, move the numbers. That's a canary release.
+
+55
+00:04:45,390 --> 00:04:50,550
+On Amazon E K S, the same files work, with a different GatewayClass.
+
+56
+00:04:50,650 --> 00:05:02,163
+The AWS Load Balancer Controller, generally available for the Gateway API since early twenty twenty six, turns a Gateway into an Application Load Balancer for web routes,
+
+57
+00:05:02,263 --> 00:05:05,787
+or a Network Load Balancer for T C P and U D P.
+
+58
+00:05:05,887 --> 00:05:08,146
+E K S Auto Mode has it built in.
+
+59
+00:05:08,246 --> 00:05:14,207
+And if you have old Ingress files, a tool called ingress two gateway converts them for you.
+
+60
+00:05:14,307 --> 00:05:26,827
+Quick cheat sheet. A Service gets traffic to one app. Ingress still works, but it's frozen. If you keep it, make sure your controller is still maintained. For anything new, use the Gateway API.
+
+61
+00:05:26,927 --> 00:05:35,984
+And when traffic doesn't arrive, check three things, in order. Is a controller installed? Is the Gateway programmed? And is your route accepted?
+
+62
+00:05:36,084 --> 00:05:40,285
+One front door. Rules per team. And a safe way to try new versions.
+
+63
+00:05:40,385 --> 00:05:48,440
+Next episode, we finally give Kartly a real database, and learn how Kubernetes keeps data alive when pods come and go.
+
+64
+00:05:48,540 --> 00:05:56,588
+Before you go. Are you still running ingress N G I N X? And which Gateway API controller do you use? Tell me in the comments.
+
+65
+00:05:56,688 --> 00:05:59,534
+And subscribe, for episode eleven.

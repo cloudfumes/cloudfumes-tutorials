@@ -1,0 +1,82 @@
+$ docker version --format '{{.Server.Version}}'
+28.0.4
+
+$ cat Dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package.json .
+COPY server.js .
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]
+
+$ docker build -q -t kartly-web:1.0 .
+sha256:e838fd856015550341e5c4f7a77910f85ef50b7f599e2a414665d044151234ad
+
+$ docker run -d --name kartly -p 8080:3000 kartly-web:1.0
+c92ef3cade6acd8657f333b7a272a3a8a27e42f64b65d6a838d4a07ce1a32ab8
+
+$ curl -s localhost:8080
+{"shop":"Kartly","status":"open","host":"c92ef3cade6a"}
+$ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAMES     IMAGE            STATUS         PORTS
+kartly    kartly-web:1.0   Up 2 seconds   0.0.0.0:8080->3000/tcp, [::]:8080->3000/tcp
+
+$ docker logs kartly
+Kartly listening on 3000
+
+$ docker exec kartly whoami
+node
+
+$ docker history kartly-web:1.0 --format 'table {{.CreatedBy}}\t{{.Size}}' | cut -c1-90
+CREATED BY                                      SIZE
+CMD ["node" "server.js"]                        0B
+EXPOSE map[3000/tcp:{}]                         0B
+USER node                                       0B
+COPY server.js . # buildkit                     318B
+COPY package.json . # buildkit                  108B
+WORKDIR /app                                    0B
+CMD ["node"]                                    0B
+ENTRYPOINT ["docker-entrypoint.sh"]             0B
+COPY docker-entrypoint.sh /usr/local/bin/ # …   388B
+RUN /bin/sh -c apk add --no-cache --virtual …   5.37MB
+ENV YARN_VERSION=1.22.22                        0B
+RUN /bin/sh -c addgroup -g 1000 node     && …   154MB
+ENV NODE_VERSION=22.24.0                        0B
+CMD ["/bin/sh"]                                 0B
+ADD alpine-minirootfs-3.25.0-x86_64.tar.gz /…   8.46MB
+
+$ docker build -q -f Dockerfile.big -t kartly-web:big .
+sha256:8c520af832582ed5047d2558d5843ae7a39317d05d963ac4a72c930f25170a99
+
+$ docker images kartly-web --format 'table {{.Repository}}:{{.Tag}}\t{{.Size}}'
+REPOSITORY:TAG   SIZE
+kartly-web:big   1.13GB
+kartly-web:1.0   168MB
+
+$ docker exec kartly ls /app
+package.json
+server.js
+
+$ docker tag kartly-web:1.0 localhost:5000/kartly-web:1.0
+
+$ docker push localhost:5000/kartly-web:1.0 | tail -3
+f06a042ab2cd: Pushed
+203675d3ec1c: Pushed
+1.0: digest: sha256:5b668fc1f16e9d009a4d9181c7fa838d91bdcd386af67dee8c8d665e0f91f6f6 size: 1778
+
+$ docker rmi localhost:5000/kartly-web:1.0 kartly-web:1.0
+Untagged: localhost:5000/kartly-web:1.0
+Untagged: localhost:5000/kartly-web@sha256:5b668fc1f16e9d009a4d9181c7fa838d91bdcd386af67dee8c8d665e0f91f6f6
+Untagged: kartly-web:1.0
+Deleted: sha256:e838fd856015550341e5c4f7a77910f85ef50b7f599e2a414665d044151234ad
+
+$ docker pull localhost:5000/kartly-web:1.0 | tail -2
+Status: Downloaded newer image for localhost:5000/kartly-web:1.0
+localhost:5000/kartly-web:1.0
+
+$ docker run -d --name kartly2 -p 8081:3000 localhost:5000/kartly-web:1.0
+4b7ab68d5bc01dffaf3779708c59b4b3351a568da27293a51693edae94c8ffe0
+
+$ curl -s localhost:8081
+{"shop":"Kartly","status":"open","host":"4b7ab68d5bc0"}

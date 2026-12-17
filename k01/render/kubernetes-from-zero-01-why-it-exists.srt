@@ -1,0 +1,243 @@
+1
+00:00:00,500 --> 00:00:05,183
+It's sale night at Kartly, our online store. Everything runs on one server.
+
+2
+00:00:05,283 --> 00:00:11,223
+At midnight, traffic jumps ten times in an hour. The server runs out of memory, and stops.
+
+3
+00:00:11,323 --> 00:00:16,209
+The site is down. Orders stop. And at two in the morning, someone's phone rings.
+
+4
+00:00:16,309 --> 00:00:20,385
+They log in, restart it by hand, and hope it holds until morning.
+
+5
+00:00:20,485 --> 00:00:30,729
+Now imagine a system that notices the problem, starts a fresh copy, and adds more copies when traffic grows. Before anyone wakes up. That's what Kubernetes does.
+
+6
+00:00:30,829 --> 00:00:42,881
+Quick question before we start. Where are you with Kubernetes today? Never touched it, using it at work, or running it in production? Tell me in the comments. It helps me pitch the next episodes at the right level.
+
+7
+00:00:42,981 --> 00:00:51,129
+This is Kubernetes from zero. A full series, from the very basics to running it in production. Episode one: why it exists.
+
+8
+00:00:51,229 --> 00:00:52,547
+We'll start with the problem,
+
+9
+00:00:52,647 --> 00:00:53,780
+then containers,
+
+10
+00:00:53,880 --> 00:00:55,984
+the new problem containers created,
+
+11
+00:00:56,084 --> 00:00:57,585
+how Kubernetes solves it,
+
+12
+00:00:57,685 --> 00:01:00,132
+and then a real cluster, live.
+
+13
+00:01:01,132 --> 00:01:05,401
+So how did apps run before all this? Two problems came up again and again.
+
+14
+00:01:05,501 --> 00:01:13,950
+One. It works on my machine. The developer's laptop has one version of a library, the server has another, and the app breaks in production.
+
+15
+00:01:14,050 --> 00:01:20,620
+Two. Many apps share one server. One app uses too much memory, and takes the others down with it.
+
+16
+00:01:20,720 --> 00:01:25,503
+In both cases, the code was fine. The environment around it wasn't.
+
+17
+00:01:26,503 --> 00:01:38,443
+Here's an idea from the real world. Ships used to carry loose cargo. Sacks, barrels, crates, every shape and size. Loading was slow, things broke, and every port did it differently.
+
+18
+00:01:38,543 --> 00:01:47,481
+Then came the shipping container. One standard steel box. The ship doesn't care what's inside. It fits on any ship, any train, any truck.
+
+19
+00:01:47,581 --> 00:01:56,151
+A software container is the same idea. You pack your app, together with everything it needs: the runtime, the libraries, the settings.
+
+20
+00:01:56,251 --> 00:02:03,763
+And that box runs the same way on your laptop, on a server, or on AWS. Goodbye, it works on my machine.
+
+21
+00:02:03,863 --> 00:02:16,182
+You may ask, isn't that a virtual machine? Not quite. A virtual machine carries a whole operating system. A container carries just the app and its libraries, and shares the server's operating system core.
+
+22
+00:02:16,282 --> 00:02:20,863
+So virtual machines are usually gigabytes. Containers are often megabytes.
+
+23
+00:02:20,963 --> 00:02:25,876
+Virtual machines usually take minutes to start. Containers usually take seconds.
+
+24
+00:02:25,976 --> 00:02:35,801
+Think of virtual machines as a separate house for each family. Containers are flats, sharing one building's foundation. Lighter, and much quicker to move in.
+
+25
+00:02:36,801 --> 00:02:46,997
+So Kartly moves to containers. The website, the cart, payments, search, and an AI support bot. Soon there are fifty containers, across several servers.
+
+26
+00:02:47,097 --> 00:02:51,285
+And a new problem appears. A container crashes. Who restarts it?
+
+27
+00:02:51,385 --> 00:02:53,711
+You need a new one. Which server has room?
+
+28
+00:02:53,811 --> 00:02:56,327
+Traffic doubles. Who adds more copies?
+
+29
+00:02:56,427 --> 00:03:00,665
+A new version is ready. How do you swap it in, without taking the site down?
+
+30
+00:03:00,765 --> 00:03:04,674
+How does the cart even find payments, when containers keep moving?
+
+31
+00:03:04,774 --> 00:03:15,332
+And if a whole server dies? Doing all this by hand, with scripts, at two in the morning, doesn't scale. Containers solved packing. Now we need someone to run the port.
+
+32
+00:03:16,332 --> 00:03:23,099
+Kubernetes is Greek for helmsman. The person who steers the ship. Fitting, for a tool that steers containers.
+
+33
+00:03:23,199 --> 00:03:29,551
+You'll often see it written K eight s. That's K, then eight letters, then s. Just a shortcut.
+
+34
+00:03:29,651 --> 00:03:39,785
+Google open-sourced it in twenty fourteen, built on more than fifteen years of running containers inside Google. Today it's looked after by the Cloud Native Computing Foundation.
+
+35
+00:03:39,885 --> 00:03:51,358
+As I record this, the current release is Kubernetes one point thirty-seven, and three minor versions are supported at any time. We'll come back to why that matters, when we talk about upgrades.
+
+36
+00:03:51,458 --> 00:04:03,407
+Here's the one idea to remember from this episode. With Kubernetes, you don't say how to do things. You say what you want. For example, three copies of the web app, always. That's called the desired state.
+
+37
+00:04:03,507 --> 00:04:08,787
+The control plane is the brain. It keeps comparing what you asked for, with what's really running.
+
+38
+00:04:08,887 --> 00:04:21,577
+Nodes are the servers that actually run your containers. If something doesn't match, the control plane fixes it. It's like a thermostat. You set twenty-two degrees, and it keeps the room there. You don't tell it when to switch the heater on.
+
+39
+00:04:21,677 --> 00:04:31,760
+Four words to learn today. A cluster is the control plane, plus its nodes. A pod is the smallest thing Kubernetes runs: one or more containers, together.
+
+40
+00:04:31,860 --> 00:04:42,074
+A deployment says, keep this many copies running. And kubectl is the command you use to talk to the cluster. We'll go deep into each one in the next episodes.
+
+41
+00:04:43,074 --> 00:04:52,739
+Enough talk. This is a real Kubernetes cluster, version one point thirty-seven, with one control plane and two worker nodes. All three are ready.
+
+42
+00:04:52,839 --> 00:05:02,740
+Now one command. Create a deployment called kartly web, using the nginx web server image, with three copies. Notice: we didn't say which servers to use.
+
+43
+00:05:02,840 --> 00:05:09,147
+Three pods are running. Kubernetes picked the nodes by itself, and spread them across both workers.
+
+44
+00:05:09,247 --> 00:05:14,217
+Now let's break it. We delete one of the pods, on purpose. Think of it as a crash.
+
+45
+00:05:14,317 --> 00:05:29,837
+Look at the pods straight away. The old one is terminating. And there's already a new one, seven L W five B, one second old. Nobody's phone rang. Kubernetes saw two copies, wanted three, and fixed it. That's desired state, working.
+
+46
+00:05:29,937 --> 00:05:41,265
+Now sale night. One command, scale to five copies. Five out of five ready, in seconds. Later in the series, we'll make this happen automatically, when traffic grows.
+
+47
+00:05:41,365 --> 00:05:52,957
+Your turn. What's the most painful thing about running your apps today? Deployments, crashes, scaling, costs? Tell me in the comments. I'll make sure this series covers the top answers.
+
+48
+00:05:53,957 --> 00:06:03,204
+So, does everyone need Kubernetes? Honestly, no. If you run many services, with several teams, it pays off. For one small app, it's too much.
+
+49
+00:06:03,304 --> 00:06:10,466
+If traffic spikes and you need to scale fast, it shines. If traffic is steady and low, simpler tools are fine.
+
+50
+00:06:10,566 --> 00:06:14,858
+And it needs someone who owns the platform. If no one has time to learn it, wait.
+
+51
+00:06:14,958 --> 00:06:30,699
+On AWS, the managed version is Amazon E K S. Simpler options are App Runner, E C S, or Lambda. Also, Kubernetes doesn't build your code, and doesn't come with a database. It runs and looks after your containers.
+
+52
+00:06:30,799 --> 00:06:39,230
+If this helped, subscribe, so you can follow the whole series. Twenty-four episodes, from basic, to intermediate, to advanced.
+
+53
+00:06:39,330 --> 00:06:47,643
+Here's the road map. Basic, episodes one to eight: containers, pods, deployments, services, and configuration.
+
+54
+00:06:47,743 --> 00:06:55,864
+Intermediate, nine to sixteen: ingress, storage, autoscaling, Helm, access control, and monitoring.
+
+55
+00:06:55,964 --> 00:07:04,618
+Advanced, seventeen to twenty-four: E K S on AWS, security, GitOps, upgrades, troubleshooting, and cost.
+
+56
+00:07:04,718 --> 00:07:10,081
+And next time, episode two. We build Kartly's own container, from scratch.
+
+57
+00:07:10,181 --> 00:07:16,554
+So, let's recap. A container is your app, plus everything it needs, and it runs the same anywhere.
+
+58
+00:07:16,654 --> 00:07:20,154
+Many containers create a new problem: who runs them all?
+
+59
+00:07:20,254 --> 00:07:26,132
+Kubernetes answers that. You say what you want, and it keeps it true, even when things crash.
+
+60
+00:07:26,232 --> 00:07:32,413
+And four plus one words: cluster, node, pod, deployment, and kubectl.
+
+61
+00:07:32,513 --> 00:07:45,587
+One last question. Which Kubernetes word confuses you the most? Tell me below, and I'll explain it properly. And if your team is planning a move to Kubernetes, that's what we do at CloudFumes. See you in episode two.

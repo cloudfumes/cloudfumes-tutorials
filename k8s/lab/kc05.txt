@@ -1,0 +1,135 @@
+##### PART 1: a pod
+$ kubectl apply -f pod.yaml
+pod/kartly-web created
+
+$ kubectl get pod kartly-web -o wide
+NAME         READY   STATUS    RESTARTS   AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+kartly-web   1/1     Running   0          3s    10.244.3.2   kartly-worker2   <none>           <none>
+
+$ kubectl delete pod kartly-web
+pod "kartly-web" deleted from default namespace
+
+$ kubectl get pods
+No resources found in default namespace.
+
+##### PART 2: two containers, one pod
+$ kubectl apply -f sidecar.yaml
+pod/kartly-shop created
+
+$ kubectl get pod kartly-shop
+NAME          READY   STATUS    RESTARTS   AGE
+kartly-shop   2/2     Running   0          2s
+
+$ kubectl exec kartly-shop -c helper -- wget -qO- localhost/banner.txt
+Kartly sale: 20% off
+
+$ kubectl exec kartly-shop -c helper -- hostname -i
+10.244.3.3
+
+$ kubectl exec kartly-shop -c web -- hostname -i
+10.244.3.3
+
+##### PART 3: CrashLoopBackOff
+$ kubectl apply -f crash.yaml
+pod/kartly-api created
+
+$ timeout 60 kubectl get pod kartly-api -w
+NAME         READY   STATUS              RESTARTS   AGE
+kartly-api   0/1     ContainerCreating   0          0s
+kartly-api   0/1     ContainerCreating   0          0s
+kartly-api   1/1     Running             0          1s
+kartly-api   0/1     Error               0          2s
+kartly-api   1/1     Running             1 (1s ago)   2s
+kartly-api   0/1     Error               1 (2s ago)   3s
+kartly-api   0/1     CrashLoopBackOff    1 (15s ago)   17s
+kartly-api   1/1     Running             2 (15s ago)   17s
+kartly-api   0/1     Error               2 (16s ago)   18s
+kartly-api   0/1     CrashLoopBackOff    2 (30s ago)   47s
+kartly-api   1/1     Running             3 (30s ago)   47s
+kartly-api   0/1     Error               3 (30s ago)   47s
+
+$ kubectl get pod kartly-api
+NAME         READY   STATUS   RESTARTS      AGE
+kartly-api   0/1     Error    3 (43s ago)   60s
+
+$ kubectl logs kartly-api
+Kartly API starting...
+ERROR: DATABASE_URL is not set
+
+$ kubectl describe pod kartly-api | grep -E -A4 'Last State' | cut -c1-120
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Sun, 13 Dec 2026 10:11:20 +0000
+      Finished:     Sun, 13 Dec 2026 10:11:20 +0000
+
+$ kubectl describe pod kartly-api | grep -E 'Restart Count|Back-off' | cut -c1-160
+    Restart Count:  3
+  Warning  BackOff    13s (x3 over 57s)  kubelet            spec.containers{api}: Back-off restarting failed container api in pod kartly-api_default(4409105d-f2
+
+$ kubectl apply -f crash-fixed.yaml
+pod/kartly-api created
+
+$ kubectl get pod kartly-api
+NAME         READY   STATUS    RESTARTS   AGE
+kartly-api   1/1     Running   0          1s
+
+$ kubectl logs kartly-api
+Kartly API starting...
+connected to postgres://kartly-db:5432/shop
+
+##### PART 4: ImagePullBackOff
+$ kubectl apply -f badimage.yaml
+pod/kartly-promo created
+
+$ kubectl get pod kartly-promo
+NAME           READY   STATUS         RESTARTS   AGE
+kartly-promo   0/1     ErrImagePull   0          30s
+
+$ kubectl describe pod kartly-promo | sed -n '/^Events:/,$p' | cut -c1-170
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  30s                default-scheduler  Successfully assigned default/kartly-promo to kartly-worker
+  Normal   Pulling    18s (x2 over 30s)  kubelet            spec.containers{web}: Pulling image "nginx:1.29-typo"
+  Warning  Failed     18s (x2 over 30s)  kubelet            spec.containers{web}: Failed to pull image "nginx:1.29-typo": rpc error: code = NotFound desc = failed to pull
+  Warning  Failed     18s (x2 over 30s)  kubelet            spec.containers{web}: Error: ErrImagePull
+  Normal   BackOff    6s (x2 over 29s)   kubelet            spec.containers{web}: Back-off pulling image "nginx:1.29-typo"
+  Warning  Failed     6s (x2 over 29s)   kubelet            spec.containers{web}: Error: ImagePullBackOff
+
+$ kubectl set image pod/kartly-promo web=nginx:1.29
+pod/kartly-promo image updated
+
+$ kubectl get pod kartly-promo
+NAME           READY   STATUS    RESTARTS   AGE
+kartly-promo   1/1     Running   0          32s
+
+##### PART 5: Pending
+$ kubectl apply -f huge.yaml
+pod/kartly-reports created
+
+$ kubectl get pod kartly-reports
+NAME             READY   STATUS    RESTARTS   AGE
+kartly-reports   0/1     Pending   0          11s
+
+$ kubectl describe pod kartly-reports | sed -n '/^Events:/,$p' | cut -c1-200
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  11s   default-scheduler  0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu. preemption: 0/3 nodes are available: 3 Preemption is not helpful 
+
+$ kubectl describe node kartly-worker | grep -A6 'Allocatable:'
+Allocatable:
+  cpu:                4
+  ephemeral-storage:  154894188544
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             16366488Ki
+  pods:               110
+
+$ kubectl get pods
+NAME             READY   STATUS    RESTARTS   AGE
+kartly-api       1/1     Running   0          44s
+kartly-promo     1/1     Running   0          43s
+kartly-reports   0/1     Pending   0          11s
+

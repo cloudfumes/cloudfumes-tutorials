@@ -1,0 +1,303 @@
+1
+00:00:00,500 --> 00:00:05,485
+Meera types one command. Make a deployment of Kartly's web app. Two copies.
+
+2
+00:00:05,585 --> 00:00:07,866
+Four seconds later, two pods are running.
+
+3
+00:00:07,966 --> 00:00:09,541
+Arjun stares at the screen.
+
+4
+00:00:09,641 --> 00:00:15,364
+Okay. But what actually happened in those four seconds? Who decided where they'd run? Who started them?
+
+5
+00:00:15,464 --> 00:00:20,598
+Today, we open the box, and follow that one command through every part of the cluster.
+
+6
+00:00:20,698 --> 00:00:23,613
+Kubernetes, from zero. Episode four.
+
+7
+00:00:23,713 --> 00:00:29,483
+Inside a cluster. Meet the crew, then follow one command all the way through.
+
+8
+00:00:30,483 --> 00:00:32,254
+Every cluster has two halves.
+
+9
+00:00:32,354 --> 00:00:38,706
+The control plane is the brain. It takes requests, remembers what you want, and decides what should happen.
+
+10
+00:00:38,806 --> 00:00:42,132
+The workers are the hands. They actually run your containers.
+
+11
+00:00:42,232 --> 00:00:46,967
+Our kind cluster from last episode has one brain, and two pairs of hands.
+
+12
+00:00:47,067 --> 00:00:52,977
+And each machine runs a container engine called containerd. The thing that really starts containers.
+
+13
+00:00:53,077 --> 00:00:58,660
+Here's something that surprises people. Ask for the pods in a special namespace called kube system,
+
+14
+00:00:58,760 --> 00:01:08,496
+and there's the brain itself, running as pods. The API server. etcd. The scheduler. The controller manager. All on the control plane machine.
+
+15
+00:01:08,596 --> 00:01:12,145
+Then a couple of helpers that run on every node, for networking.
+
+16
+00:01:12,245 --> 00:01:17,130
+Kubernetes runs its own parts, on Kubernetes. Let's meet them properly.
+
+17
+00:01:17,230 --> 00:01:20,723
+Back to Kartly's restaurant from episode one. Meet the crew.
+
+18
+00:01:20,823 --> 00:01:24,884
+The front desk clerk takes every order. That's the API server.
+
+19
+00:01:24,984 --> 00:01:29,064
+The order book, where every order is written down. That's etcd.
+
+20
+00:01:29,164 --> 00:01:33,714
+The host, who decides which table each guest sits at. That's the scheduler.
+
+21
+00:01:33,814 --> 00:01:40,108
+The floor managers with clipboards, who keep counts like, three cooks on the grill. Those are the controllers.
+
+22
+00:01:40,208 --> 00:01:45,806
+And at every kitchen station, a station lead who actually gets the cooking done. That's the kubelet.
+
+23
+00:01:45,906 --> 00:01:48,760
+Using the stove, which is containerd.
+
+24
+00:01:49,760 --> 00:01:54,140
+Here's the rule that makes the whole thing work. Nobody talks to each other directly.
+
+25
+00:01:54,240 --> 00:01:58,733
+Not the scheduler. Not the controllers. Not the kubelets. Not you.
+
+26
+00:01:58,833 --> 00:02:02,279
+Everyone talks to the front desk. The API server.
+
+27
+00:02:02,379 --> 00:02:06,557
+And only the API server is allowed to read and write the order book.
+
+28
+00:02:06,657 --> 00:02:14,017
+That's why, when people say they talk to Kubernetes, what they really mean is, they talk to the API server.
+
+29
+00:02:14,117 --> 00:02:20,505
+Want proof? Add dash v equals six to any kubectl command, and it shows what it's really doing.
+
+30
+00:02:20,605 --> 00:02:32,999
+kubectl get pods is just a web request. A GET, to the API server's address, asking for the pods in the default namespace. Two hundred, OK, in three milliseconds.
+
+31
+00:02:33,099 --> 00:02:38,174
+And the API server can tell you about its own health too. Ready z. Check passed.
+
+32
+00:02:38,274 --> 00:02:42,209
+So kubectl isn't magic. It's a friendly web client.
+
+33
+00:02:42,309 --> 00:02:46,227
+The order book is called etcd. And it's the cluster's only memory.
+
+34
+00:02:46,327 --> 00:02:48,062
+Everything you've asked for lives here.
+
+35
+00:02:48,162 --> 00:02:54,663
+We looked inside ours. There's our deployment, under registry, deployments, default, kartly web.
+
+36
+00:02:54,763 --> 00:02:56,177
+And there are our two pods.
+
+37
+00:02:56,277 --> 00:03:00,398
+If the whole control plane restarted, this is how it would remember everything.
+
+38
+00:03:00,498 --> 00:03:09,401
+Which is why, if you run your own control plane, backing up etcd is not optional. Lose it, and the cluster forgets what it's supposed to be running.
+
+39
+00:03:10,401 --> 00:03:11,997
+Now, the four seconds.
+
+40
+00:03:12,097 --> 00:03:18,841
+Step one. kubectl sends the request, a deployment with two copies, to the API server.
+
+41
+00:03:18,941 --> 00:03:23,280
+Step two. The API server checks it, and writes it in the order book.
+
+42
+00:03:23,380 --> 00:03:30,354
+Step three. The deployment controller is watching. It notices a new deployment, and asks for a ReplicaSet.
+
+43
+00:03:30,454 --> 00:03:35,410
+Step four. The ReplicaSet controller notices that, and asks for two pods.
+
+44
+00:03:35,510 --> 00:03:37,549
+But these pods don't have a machine yet.
+
+45
+00:03:37,649 --> 00:03:43,161
+Step five. The scheduler notices two homeless pods, and gives each one a worker.
+
+46
+00:03:43,261 --> 00:03:48,677
+Step six. The kubelet on each worker notices a pod with its machine's name on it.
+
+47
+00:03:48,777 --> 00:03:55,532
+And step seven. It tells containerd to pull the image and start the container. Then it reports back. Running.
+
+48
+00:03:55,632 --> 00:04:01,541
+Seven steps. Nobody told anyone what to do. Everyone was just watching the front desk.
+
+49
+00:04:01,641 --> 00:04:06,952
+And we don't have to imagine it. The cluster keeps a diary, called events. Here's ours.
+
+50
+00:04:07,052 --> 00:04:13,035
+The deployment controller scaled up a ReplicaSet. The ReplicaSet controller created two pods.
+
+51
+00:04:13,135 --> 00:04:16,329
+The default scheduler assigned each one to a worker.
+
+52
+00:04:16,429 --> 00:04:22,184
+And the kubelet pulled nginx in about two and a half seconds, created the container, and started it.
+
+53
+00:04:22,284 --> 00:04:26,690
+Exactly the steps we just drew, signed by the part that did each one.
+
+54
+00:04:26,790 --> 00:04:29,111
+You can even see the family tree in the names.
+
+55
+00:04:29,211 --> 00:04:31,295
+The deployment is called kartly web.
+
+56
+00:04:31,395 --> 00:04:34,449
+Its ReplicaSet is kartly web, plus a code.
+
+57
+00:04:34,549 --> 00:04:40,749
+And each pod is the ReplicaSet's name, plus another code. Parent. Child. Grandchild.
+
+58
+00:04:40,849 --> 00:04:45,886
+Once you notice this, you can look at any pod name, and tell which deployment it belongs to.
+
+59
+00:04:45,986 --> 00:04:53,940
+Let's go all the way down, onto the worker machine itself. Ask containerd what it's running, and there's our nginx container. Running.
+
+60
+00:04:54,040 --> 00:04:58,179
+And two programs are active on this machine. The kubelet, and containerd.
+
+61
+00:04:58,279 --> 00:05:07,379
+Notice the kubelet isn't a pod. It's an ordinary program installed on every machine. Because something has to be there first, to start the pods.
+
+62
+00:05:08,379 --> 00:05:16,858
+Knowing the crew helps when things go wrong. If the API server stops, you can't make changes. But apps that are already running, keep running.
+
+63
+00:05:16,958 --> 00:05:21,954
+If etcd stops, the cluster can't read or change anything. Which is why you back it up.
+
+64
+00:05:22,054 --> 00:05:26,575
+If the scheduler stops, new pods just wait in Pending, with no machine.
+
+65
+00:05:26,675 --> 00:05:30,334
+If the controller manager stops, nothing heals itself anymore.
+
+66
+00:05:30,434 --> 00:05:38,176
+And if the kubelet on one machine stops, that machine goes not ready, and its pods are eventually replaced somewhere else.
+
+67
+00:05:38,276 --> 00:05:39,883
+One thing for when you go to work.
+
+68
+00:05:39,983 --> 00:05:51,381
+On a managed service like Amazon E K S, the cloud provider runs the brain for you. The API server, etcd, the scheduler, the backups. You won't even see those pods.
+
+69
+00:05:51,481 --> 00:05:54,412
+You still own the workers, and everything you run on them.
+
+70
+00:05:54,512 --> 00:05:59,748
+Same crew. Same seven steps. You've just hired someone to run the front office.
+
+71
+00:06:00,748 --> 00:06:03,795
+Arjun walks to the whiteboard, and explains it back.
+
+72
+00:06:03,895 --> 00:06:08,888
+Front desk. Order book. Host. Floor managers. Station leads.
+
+73
+00:06:08,988 --> 00:06:10,727
+Meera nods. You've got it.
+
+74
+00:06:10,827 --> 00:06:17,524
+Next episode, we zoom right into one pod. And then we break it on purpose, and fix it, step by step.
+
+75
+00:06:17,624 --> 00:06:25,516
+Before you go. Which part of the crew surprised you most? And if you run your own control plane, do you back up etcd? Tell me in the comments.
+
+76
+00:06:25,616 --> 00:06:28,391
+And subscribe, for episode five.

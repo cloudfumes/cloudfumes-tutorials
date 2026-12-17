@@ -1,0 +1,3 @@
+Name                Active    Health    Image
+------------------  --------  --------  ---------------------------------------------
+hello-api--ks65ubb  True      None      cloudfumessbx8f1375ef.azurecr.io/hello-api:v1

@@ -1,0 +1,5 @@
+0:00 We'll be right back
+0:33 ReplicaSets and deployments
+2:21 A rolling update
+3:45 A bad release, and a rollback
+5:23 Five rules, and still open

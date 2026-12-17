@@ -1,0 +1,215 @@
+1
+00:00:00,500 --> 00:00:02,006
+Kartly is taking orders.
+
+2
+00:00:02,106 --> 00:00:07,418
+But in episode nine, the database was only an address. There was no database at all.
+
+3
+00:00:07,518 --> 00:00:13,046
+And everything we learned says pods are temporary. They crash, move, and get replaced.
+
+4
+00:00:13,146 --> 00:00:17,366
+So if a pod holds the orders, what happens to them when the pod goes away?
+
+5
+00:00:17,466 --> 00:00:18,492
+Let's find out.
+
+6
+00:00:18,592 --> 00:00:21,596
+Kubernetes, from zero. Episode eleven.
+
+7
+00:00:21,696 --> 00:00:26,133
+Storage. Volumes, claims, and StatefulSets.
+
+8
+00:00:26,233 --> 00:00:31,593
+Here's the problem, for real. Write an order into a file inside a pod. It's there.
+
+9
+00:00:31,693 --> 00:00:32,638
+Delete the pod,
+
+10
+00:00:32,738 --> 00:00:38,267
+and start it again. No such file. A container's own disk is thrown away with the pod.
+
+11
+00:00:39,267 --> 00:00:41,996
+Kubernetes fixes this with three pieces.
+
+12
+00:00:42,096 --> 00:00:48,855
+The app fills in a request slip. I need one gigabyte, for one pod at a time. That's a PersistentVolumeClaim.
+
+13
+00:00:48,955 --> 00:00:51,136
+A supplier, called a StorageClass,
+
+14
+00:00:51,236 --> 00:00:54,723
+creates a real disk to match. That's a PersistentVolume.
+
+15
+00:00:54,823 --> 00:01:02,549
+On our laptop, the supplier uses a folder on a node. On E K S, it creates an Amazon E B S volume.
+
+16
+00:01:02,649 --> 00:01:06,728
+The disk lives outside the pod. So the pod can come and go.
+
+17
+00:01:06,828 --> 00:01:13,863
+Our cluster has one StorageClass. Standard, the default. Look at the binding mode: wait for first consumer.
+
+18
+00:01:13,963 --> 00:01:18,818
+Create the claim, and it says Pending. That scares people, but it's normal here.
+
+19
+00:01:18,918 --> 00:01:26,928
+The disk isn't made until a pod actually needs it, so it can be made on the right node. Start a pod that uses it, and now it's bound.
+
+20
+00:01:27,028 --> 00:01:28,862
+And a real volume exists.
+
+21
+00:01:28,962 --> 00:01:31,681
+Write a file to the volume. Delete the pod.
+
+22
+00:01:31,781 --> 00:01:34,088
+Start it again. The file is still there.
+
+23
+00:01:34,188 --> 00:01:42,555
+And one more detail. This disk lives on worker two. So the new pod was placed on worker two as well. The disk decides where the pod can run.
+
+24
+00:01:42,655 --> 00:01:50,902
+On E K S it's the same idea. An E B S volume lives in one availability zone, and the pod has to run in that zone.
+
+25
+00:01:51,902 --> 00:01:54,797
+For a database, a plain deployment isn't enough.
+
+26
+00:01:54,897 --> 00:02:00,252
+Deployment pods are like taxis. Identical, random names. Any one will do.
+
+27
+00:02:00,352 --> 00:02:07,991
+A database needs more. A StatefulSet gives each pod a fixed name. Postgres zero, then one, then two.
+
+28
+00:02:08,091 --> 00:02:10,898
+Each gets its own disk, that follows it forever.
+
+29
+00:02:10,998 --> 00:02:14,863
+They start in order. And each has its own stable address.
+
+30
+00:02:14,963 --> 00:02:22,294
+Here's Kartly's real database. A Service with no cluster address, called headless, so each pod gets its own name.
+
+31
+00:02:22,394 --> 00:02:23,434
+A StatefulSet,
+
+32
+00:02:23,534 --> 00:02:27,038
+with the password from the Secret, as we learned in episode eight.
+
+33
+00:02:27,138 --> 00:02:33,213
+And instead of one claim, a claim template. Every pod gets its own disk, made from this.
+
+34
+00:02:33,313 --> 00:02:33,935
+Apply it.
+
+35
+00:02:34,035 --> 00:02:39,106
+One pod, postgres zero. And its own claim, data postgres zero.
+
+36
+00:02:39,206 --> 00:02:44,925
+Create an orders table, and add three orders. Sneakers, a hoodie, and a cap.
+
+37
+00:02:45,025 --> 00:02:50,368
+Now, the scary part. Note the pod's unique ID. And delete the database pod.
+
+38
+00:02:50,468 --> 00:02:57,631
+It comes back with the same name, postgres zero. But the ID is different, so it really is a brand new pod.
+
+39
+00:02:57,731 --> 00:03:04,218
+And the orders? All three are still there. New pod, same name, same disk, same data.
+
+40
+00:03:05,218 --> 00:03:14,600
+A second StatefulSet, with three pods, shows the rules. They started in order. Zero, then one, three seconds later, then two.
+
+41
+00:03:14,700 --> 00:03:15,849
+Each got its own claim.
+
+42
+00:03:15,949 --> 00:03:19,945
+Each has its own address. Like postgres zero, dot postgres.
+
+43
+00:03:20,045 --> 00:03:27,356
+Delete cache one, and it comes back as cache one, with its own disk, which still says: I am cache one.
+
+44
+00:03:27,456 --> 00:03:37,557
+Scale down to one, and the highest number goes first. And notice. The claims are all kept. Kubernetes never deletes your data just because you scaled down.
+
+45
+00:03:37,657 --> 00:03:42,349
+Even deleting the whole StatefulSet keeps the claim. So the data is safe.
+
+46
+00:03:42,449 --> 00:03:47,703
+But look at the reclaim policy. Delete. That means deleting the claim deletes the disk.
+
+47
+00:03:47,803 --> 00:03:49,621
+Delete data postgres zero,
+
+48
+00:03:49,721 --> 00:04:03,714
+and its volume is gone. Along with every order on it. For anything important, use a class with the Retain policy, or take backups. On E K S, that means E B S snapshots, or AWS Backup.
+
+49
+00:04:04,714 --> 00:04:14,795
+Honest question. Should Kartly's database run on Kubernetes at all? You can, and operators help a lot. But then backups, upgrades and failover are your job.
+
+50
+00:04:14,895 --> 00:04:29,760
+Many teams keep the database on a managed service, like Amazon R D S or Aurora, and run the apps on Kubernetes. Whatever you choose: use Retain or backups, know which zone your disks live in, and actually test a restore.
+
+51
+00:04:29,860 --> 00:04:33,147
+The orders now survive anything a pod can throw at them.
+
+52
+00:04:33,247 --> 00:04:42,571
+Next episode. Health checks and resource limits. So Kubernetes knows when an app is really ready, and one noisy app can't starve the rest.
+
+53
+00:04:42,671 --> 00:04:51,278
+Before you go. Do you run databases on Kubernetes, or on a managed service? And have you ever actually tested a restore? Tell me in the comments.
+
+54
+00:04:51,378 --> 00:04:54,254
+And subscribe, for episode twelve.

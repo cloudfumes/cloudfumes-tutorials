@@ -1,0 +1,423 @@
+1
+00:00:00,500 --> 00:00:04,065
+Two A M. One of Kartly's machines crashes.
+
+2
+00:00:04,165 --> 00:00:09,233
+Normally, Kubernetes starts its pods somewhere else. Tonight, it doesn't.
+
+3
+00:00:09,333 --> 00:00:16,100
+Because the brain of the cluster, the control plane, is down too. And Kartly runs that brain itself.
+
+4
+00:00:16,200 --> 00:00:23,410
+So Arjun gets up. Backups, certificates, upgrades, repairs. It's all his job.
+
+5
+00:00:23,510 --> 00:00:26,968
+Kubernetes, from zero. Episode eighteen.
+
+6
+00:00:27,068 --> 00:00:31,844
+Kubernetes on AWS. Where somebody else looks after the brain.
+
+7
+00:00:32,844 --> 00:00:34,659
+You can run your own power generator.
+
+8
+00:00:34,759 --> 00:00:35,674
+You buy the fuel.
+
+9
+00:00:35,774 --> 00:00:36,820
+You fix the engine.
+
+10
+00:00:36,920 --> 00:00:38,944
+And you listen to it, all night.
+
+11
+00:00:39,044 --> 00:00:40,972
+Or, you use the power grid.
+
+12
+00:00:41,072 --> 00:00:41,804
+You plug in.
+
+13
+00:00:41,904 --> 00:00:43,581
+And you pay for what you use.
+
+14
+00:00:43,681 --> 00:00:46,578
+Running Kubernetes yourself is the generator.
+
+15
+00:00:46,678 --> 00:00:49,737
+Amazon E K S is the grid.
+
+16
+00:00:49,837 --> 00:00:54,086
+With E K S, AWS runs the control plane for you.
+
+17
+00:00:54,186 --> 00:00:56,662
+It runs in more than one data center.
+
+18
+00:00:56,762 --> 00:01:00,147
+If one part fails, AWS replaces it.
+
+19
+00:01:00,247 --> 00:01:01,374
+You don't have to get up.
+
+20
+00:01:01,474 --> 00:01:02,971
+What you bring stays the same.
+
+21
+00:01:03,071 --> 00:01:04,148
+The same pods.
+
+22
+00:01:04,248 --> 00:01:05,352
+The same files.
+
+23
+00:01:05,452 --> 00:01:07,390
+And the same commands.
+
+24
+00:01:07,490 --> 00:01:08,606
+So who does what?
+
+25
+00:01:08,706 --> 00:01:10,871
+The brain. That's AWS.
+
+26
+00:01:10,971 --> 00:01:13,764
+Its backups. Also AWS.
+
+27
+00:01:13,864 --> 00:01:21,891
+The machines? There's an option called Auto Mode. With it, AWS starts them, patches them, and removes them.
+
+28
+00:01:21,991 --> 00:01:23,392
+Your apps are still yours.
+
+29
+00:01:23,492 --> 00:01:24,477
+So is your data.
+
+30
+00:01:24,577 --> 00:01:26,973
+And you decide who gets access.
+
+31
+00:01:27,973 --> 00:01:34,479
+Let's build it, for real. We use a tool called E K S C T L. This is the whole file.
+
+32
+00:01:34,579 --> 00:01:35,839
+The cluster gets a name.
+
+33
+00:01:35,939 --> 00:01:39,023
+A region, so AWS knows where to build it.
+
+34
+00:01:39,123 --> 00:01:40,806
+And a Kubernetes version.
+
+35
+00:01:40,906 --> 00:01:45,819
+Then we switch on Auto Mode. So AWS looks after the machines.
+
+36
+00:01:45,919 --> 00:01:47,470
+Then, one command.
+
+37
+00:01:47,570 --> 00:01:52,520
+AWS builds a private network. And inside it, the control plane.
+
+38
+00:01:52,620 --> 00:01:56,138
+This takes a while. On our run, thirteen minutes.
+
+39
+00:01:56,238 --> 00:01:58,129
+And the cluster is ready.
+
+40
+00:01:58,229 --> 00:01:59,913
+Now let's look at the machines.
+
+41
+00:02:00,013 --> 00:02:01,808
+There are none. Zero.
+
+42
+00:02:01,908 --> 00:02:05,511
+That's not a mistake. The cluster is ready, and waiting.
+
+43
+00:02:05,611 --> 00:02:13,363
+With Auto Mode, a machine starts only when a pod needs one. So right now, there are no machines to pay for.
+
+44
+00:02:14,363 --> 00:02:17,147
+So let's give it something to run. Kartly's shop.
+
+45
+00:02:17,247 --> 00:02:21,583
+We ask for two pods. They are pending. There's no machine to run them.
+
+46
+00:02:21,683 --> 00:02:24,782
+AWS sees that. And it starts a machine.
+
+47
+00:02:24,882 --> 00:02:27,003
+The pods move in, and start.
+
+48
+00:02:27,103 --> 00:02:33,017
+All of that took thirty one seconds. And we never chose a size. AWS did.
+
+49
+00:02:33,117 --> 00:02:35,455
+But customers can't reach the shop yet.
+
+50
+00:02:35,555 --> 00:02:41,513
+So our file also asks for a load balancer. That's the front door. AWS builds it.
+
+51
+00:02:41,613 --> 00:02:43,054
+It knows where the pods are.
+
+52
+00:02:43,154 --> 00:02:44,875
+And it has a public address.
+
+53
+00:02:44,975 --> 00:02:48,850
+After about two and a half minutes, the shop is open.
+
+54
+00:02:49,850 --> 00:02:53,266
+Now, a sale starts. The shop has two pods.
+
+55
+00:02:53,366 --> 00:02:56,899
+We ask for twelve. One more fits on the machine we have.
+
+56
+00:02:56,999 --> 00:02:59,740
+The other nine don't fit. They have to wait.
+
+57
+00:02:59,840 --> 00:03:03,749
+AWS counts what's waiting. And it starts a bigger machine.
+
+58
+00:03:03,849 --> 00:03:07,924
+Thirty nine seconds after we asked, all twelve are running.
+
+59
+00:03:08,024 --> 00:03:14,941
+Here, we typed the number ourselves. In real life, the autoscaler from episode thirteen does that.
+
+60
+00:03:15,041 --> 00:03:23,642
+And when the sale is over, we go back to two pods. Eighty seconds later, the big machine is gone. You stop paying for it.
+
+61
+00:03:24,642 --> 00:03:28,141
+One more thing. The catalog app needs its prices.
+
+62
+00:03:28,241 --> 00:03:30,559
+They are in a file, in S three.
+
+63
+00:03:30,659 --> 00:03:35,134
+We try to read it. And we are refused. The app has no identity.
+
+64
+00:03:35,234 --> 00:03:39,404
+It's tempting to copy an access key into the app. Please don't.
+
+65
+00:03:39,504 --> 00:03:40,751
+Keys end up in code.
+
+66
+00:03:40,851 --> 00:03:42,093
+They end up in chats.
+
+67
+00:03:42,193 --> 00:03:44,931
+And they work for anyone who finds them.
+
+68
+00:03:45,031 --> 00:03:47,324
+The better way is called Pod Identity.
+
+69
+00:03:47,424 --> 00:03:51,735
+We make a role. It may read this one file store. Nothing else.
+
+70
+00:03:51,835 --> 00:03:55,228
+Then we connect the role to the app. Like a badge.
+
+71
+00:03:55,328 --> 00:03:57,382
+Now the app can read its prices.
+
+72
+00:03:57,482 --> 00:04:04,476
+There's no key to steal. AWS gives the app short lived credentials, and keeps renewing them.
+
+73
+00:04:04,576 --> 00:04:09,129
+Here's the proof, from our cluster. Without a role, refused.
+
+74
+00:04:09,229 --> 00:04:11,827
+With Pod Identity, there are the prices.
+
+75
+00:04:11,927 --> 00:04:15,233
+And if the app tries to delete the file? Denied.
+
+76
+00:04:15,333 --> 00:04:18,096
+It can read. It can't destroy.
+
+77
+00:04:19,096 --> 00:04:23,211
+Now, you make the call. How should Kartly run Kubernetes?
+
+78
+00:04:23,311 --> 00:04:24,719
+They have two engineers.
+
+79
+00:04:24,819 --> 00:04:26,125
+And no night shift.
+
+80
+00:04:26,225 --> 00:04:28,260
+A. Run everything themselves.
+
+81
+00:04:28,360 --> 00:04:32,654
+B. Use E K S, but look after the machines themselves.
+
+82
+00:04:32,754 --> 00:04:36,004
+Or C. E K S, with Auto Mode.
+
+83
+00:04:36,104 --> 00:04:40,047
+Your call.
+
+84
+00:04:40,147 --> 00:04:43,155
+Not A. The two A M phone call comes back.
+
+85
+00:04:43,255 --> 00:04:47,937
+Not B. It works. But patching the machines is still their job.
+
+86
+00:04:48,037 --> 00:04:52,597
+It's C. Two people should build the shop, not look after machines.
+
+87
+00:04:52,697 --> 00:04:59,776
+But it isn't always C. If you need your own machine images, or full control, B is the right answer.
+
+88
+00:05:00,776 --> 00:05:04,039
+What does it cost? The cluster is ten cents an hour.
+
+89
+00:05:04,139 --> 00:05:06,377
+That's about seventy three dollars a month.
+
+90
+00:05:06,477 --> 00:05:07,523
+Then the machines.
+
+91
+00:05:07,623 --> 00:05:09,288
+A small fee for Auto Mode.
+
+92
+00:05:09,388 --> 00:05:10,913
+And the network around it.
+
+93
+00:05:11,013 --> 00:05:16,586
+Our whole test took thirty three minutes. By list prices, that's well under a dollar.
+
+94
+00:05:16,686 --> 00:05:22,174
+The expensive mistake is different. You finish testing, and you forget about it.
+
+95
+00:05:22,274 --> 00:05:24,670
+So delete it. It's one command.
+
+96
+00:05:24,770 --> 00:05:30,807
+Then check. Machines, load balancers, network, disks. Nothing left.
+
+97
+00:05:30,907 --> 00:05:39,174
+And keep your version fresh. After fourteen months, the same cluster costs sixty cents an hour. Six times more.
+
+98
+00:05:40,174 --> 00:05:45,870
+Four things to remember. One. AWS runs the brain. You run your apps.
+
+99
+00:05:45,970 --> 00:05:48,351
+Two. Machines follow your pods.
+
+100
+00:05:48,451 --> 00:05:51,597
+Three. Give your apps badges, not keys.
+
+101
+00:05:51,697 --> 00:05:54,522
+And four. Delete what you test.
+
+102
+00:05:54,622 --> 00:05:57,787
+A week later. In the night, a machine failed.
+
+103
+00:05:57,887 --> 00:05:59,927
+AWS started a new one.
+
+104
+00:06:00,027 --> 00:06:02,455
+And Arjun? He slept.
+
+105
+00:06:02,555 --> 00:06:09,975
+Before you go. Would you let AWS run the brain of your cluster? Or keep it yourself, and why? Tell me in the comments.
+
+106
+00:06:10,075 --> 00:06:17,681
+And subscribe. In episode nineteen, we look at security. Who may talk to whom, inside your cluster.

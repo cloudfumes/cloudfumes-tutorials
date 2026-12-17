@@ -1,0 +1,183 @@
+##### PART 1: no probes
+$ cat web-noprobe.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: shop
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: web
+        image: kartly-health:1.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 3000
+
+$ kubectl apply -f web-noprobe.yaml
+deployment.apps/web created
+
+$ kubectl get pods -n shop -l app=web
+NAME                   READY   STATUS    RESTARTS   AGE
+web-65589d6dcf-b8sq6   1/1     Running   0          4s
+web-65589d6dcf-dlh6f   1/1     Running   0          4s
+web-65589d6dcf-dxg6q   1/1     Running   0          4s
+
+$ 20 calls to http://web over 10 seconds, counted
+     20 503 warming up
+
+##### PART 2: readiness and liveness probes
+$ diff web-noprobe.yaml web-probes.yaml
+21a22,39
+>         readinessProbe:
+>           httpGet:
+>             path: /ready
+>             port: 3000
+>           periodSeconds: 2
+>         livenessProbe:
+>           httpGet:
+>             path: /healthz
+>             port: 3000
+>           periodSeconds: 3
+>           timeoutSeconds: 1
+>           failureThreshold: 3
+>         resources:
+>           requests:
+>             cpu: 100m
+>             memory: 64Mi
+>           limits:
+>             memory: 128Mi
+
+$ kubectl apply -f web-probes.yaml
+deployment.apps/web configured
+
+$ kubectl get pods -n shop -l app=web
+NAME                   READY   STATUS    RESTARTS   AGE
+web-65589d6dcf-b8sq6   1/1     Running   0          37s
+web-65589d6dcf-dlh6f   1/1     Running   0          37s
+web-65589d6dcf-dxg6q   1/1     Running   0          37s
+web-65bc56c8b-fxhl2    0/1     Running   0          6s
+
+$ 20 calls to http://web during the rollout, counted
+     20 200 open
+
+$ kubectl get pods -n shop -l app=web
+NAME                  READY   STATUS    RESTARTS   AGE
+web-65bc56c8b-bhg9p   1/1     Running   0          36s
+web-65bc56c8b-fxhl2   1/1     Running   0          53s
+web-65bc56c8b-t8d6r   1/1     Running   0          19s
+
+##### PART 3: a stuck app
+$ kubectl exec -n shop web-65bc56c8b-bhg9p -- wget -qO- http://localhost:3000/hang
+main loop stuck (simulated)
+$ kubectl get pod web-65bc56c8b-bhg9p -n shop
+NAME                  READY   STATUS    RESTARTS      AGE
+web-65bc56c8b-bhg9p   0/1     Running   1 (13s ago)   56s
+
+$ kubectl get events -n shop --field-selector involvedObject.name=web-65bc56c8b-bhg9p -o custom-columns=REASON:.reason,MESSAGE:.message | grep -E 'Unhealthy|Killing' | head -4
+Unhealthy   Readiness probe failed: Get "http://10.244.1.4:3000/ready": dial tcp 10.244.1.4:3000: connect: connection refused
+Unhealthy   Readiness probe failed: HTTP probe failed with statuscode: 503
+Unhealthy   Liveness probe failed: Get "http://10.244.1.4:3000/healthz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+Killing     Container web failed liveness probe, will be restarted
+
+##### PART 4: metrics, requests and the scheduler
+$ kubectl top pods -n shop -l app=web
+NAME                  CPU(cores)   MEMORY(bytes)   
+web-65bc56c8b-bhg9p   1m           10Mi            
+web-65bc56c8b-fxhl2   1m           11Mi            
+web-65bc56c8b-t8d6r   1m           10Mi            
+
+$ kubectl describe node kartly-worker | grep -A9 'Allocated resources'
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests    Limits
+  --------           --------    ------
+  cpu                400m (10%)  0 (0%)
+  memory             378Mi (2%)  256Mi (1%)
+  ephemeral-storage  0 (0%)      0 (0%)
+  hugepages-1Gi      0 (0%)      0 (0%)
+  hugepages-2Mi      0 (0%)      0 (0%)
+Events:
+
+##### PART 5: memory limit
+$ kubectl exec -n shop web-65bc56c8b-fxhl2 -- wget -qO- http://localhost:3000/leak
+leaking 20 MiB every 0.3s
+$ kubectl get pod web-65bc56c8b-fxhl2 -n shop
+NAME                  READY   STATUS    RESTARTS     AGE
+web-65bc56c8b-fxhl2   0/1     Running   1 (6s ago)   2m30s
+
+$ kubectl get pod web-65bc56c8b-fxhl2 -n shop -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason} exit code {.status.containerStatuses[0].lastState.terminated.exitCode}'; echo
+OOMKilled exit code 137
+
+$ kubectl logs -n shop web-65bc56c8b-fxhl2 --previous | tail -3
+holding 60 MiB
+holding 80 MiB
+holding 100 MiB
+
+##### PART 6: CPU limit and in-place resize
+$ cat cpu.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cpu-demo
+  namespace: shop
+spec:
+  containers:
+  - name: web
+    image: kartly-health:1.0
+    imagePullPolicy: IfNotPresent
+    env:
+    - name: WARMUP_SECONDS
+      value: "0"
+    resizePolicy:
+    - resourceName: cpu
+      restartPolicy: NotRequired
+    resources:
+      requests:
+        cpu: 100m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
+
+$ kubectl apply -f cpu.yaml
+pod/cpu-demo created
+
+$ kubectl exec -n shop cpu-demo -- wget -qO- http://localhost:3000/burn
+burning CPU for 60s
+$ kubectl top pod cpu-demo -n shop
+NAME       CPU(cores)   MEMORY(bytes)   
+cpu-demo   202m         11Mi            
+
+$ kubectl patch pod cpu-demo -n shop --subresource resize --patch '{"spec":{"containers":[{"name":"web","resources":{"requests":{"cpu":"500m"},"limits":{"cpu":"1"}}}]}}'
+pod/cpu-demo patched
+
+$ kubectl top pod cpu-demo -n shop
+NAME       CPU(cores)   MEMORY(bytes)   
+cpu-demo   401m         11Mi            
+
+$ kubectl get pod cpu-demo -n shop
+NAME       READY   STATUS    RESTARTS   AGE
+cpu-demo   1/1     Running   0          75s
+
+$ kubectl get pod cpu-demo -n shop -o jsonpath='{.status.containerStatuses[0].resources}'; echo
+{"limits":{"cpu":"1","memory":"128Mi"},"requests":{"cpu":"500m","memory":"64Mi"}}
+
+##### PART 7: QoS classes
+$ kubectl get pods -n shop -o custom-columns=NAME:.metadata.name,QOS:.status.qosClass | grep -v client
+NAME                  QOS
+cpu-demo              Burstable
+guaranteed            Guaranteed
+no-limits             BestEffort
+web-65bc56c8b-bhg9p   Burstable
+web-65bc56c8b-fxhl2   Burstable
+web-65bc56c8b-t8d6r   Burstable
+

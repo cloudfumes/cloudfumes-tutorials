@@ -1,0 +1,4 @@
+0:00 Running is not working
+0:48 Readiness and liveness probes
+2:44 Requests and limits
+4:19 Cheat sheet, and what's next

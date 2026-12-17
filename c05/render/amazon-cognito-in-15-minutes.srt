@@ -1,0 +1,363 @@
+1
+00:00:00,500 --> 00:00:12,795
+Kartly, our online store, is launching customer accounts. Order history, saved addresses, and an AI support bot that needs to know who's asking. A developer says, I'll build login in a weekend.
+
+2
+00:00:12,895 --> 00:00:18,373
+So let's list what login really means. Store passwords safely, never as plain text.
+
+3
+00:00:18,473 --> 00:00:21,817
+Verify emails, and reset forgotten passwords.
+
+4
+00:00:21,917 --> 00:00:26,065
+Sign in with Google. Multi-factor authentication, and passkeys.
+
+5
+00:00:26,165 --> 00:00:31,201
+Block attackers guessing passwords. Sessions that expire, and refresh safely.
+
+6
+00:00:31,301 --> 00:00:40,447
+And every API has to check who's calling, on every request. That's not a weekend. That's a product. And AWS already runs one for you.
+
+7
+00:00:40,547 --> 00:00:42,719
+Two mistakes come up again and again.
+
+8
+00:00:42,819 --> 00:00:49,522
+Building your own users table, with passwords, because it looks simple. It isn't, and a leak becomes your problem.
+
+9
+00:00:49,622 --> 00:00:55,456
+And sending the ID token to your API. There's a token made for APIs, and it isn't that one.
+
+10
+00:00:55,556 --> 00:01:05,684
+And a puzzle for the end. Kartly's API gets a token on every request. How does it know the token is real, without calling Cognito every single time?
+
+11
+00:01:05,784 --> 00:01:15,967
+Quick question before we start. How does your app handle login today? Built in-house, Cognito, Auth0, Clerk, or something else? Tell me in the comments.
+
+12
+00:01:16,067 --> 00:01:21,514
+This is part one of our authentication series. First, the concepts, in plain words.
+
+13
+00:01:21,614 --> 00:01:24,258
+Then Kartly's real setup. A user pool,
+
+14
+00:01:24,358 --> 00:01:25,591
+sign-in with Google,
+
+15
+00:01:25,691 --> 00:01:27,082
+the tokens it hands out,
+
+16
+00:01:27,182 --> 00:01:30,608
+and an API that only lets the right people in.
+
+17
+00:01:31,608 --> 00:01:37,943
+Two words get mixed up all the time. Authentication means, who are you? Like passport control at an airport.
+
+18
+00:01:38,043 --> 00:01:44,061
+Authorization means, what are you allowed to do? Like the boarding pass that says which flight and which seat.
+
+19
+00:01:44,161 --> 00:01:49,962
+Cognito does the first part. It signs users in, and hands out tokens that prove who they are.
+
+20
+00:01:50,062 --> 00:01:59,246
+Your API does the second part. It reads the token, and decides what this user may do. Remember that split. It shapes everything that follows.
+
+21
+00:01:59,346 --> 00:02:04,837
+Now the sign-in flow. You'll see these steps in every login system, not just Cognito.
+
+22
+00:02:04,937 --> 00:02:11,155
+Step one. The customer clicks sign in, and Kartly sends the browser to Cognito's sign-in page.
+
+23
+00:02:11,255 --> 00:02:19,143
+Step two. If they choose Google, Cognito sends them to Google, and Google sends them back. Kartly never sees the Google password.
+
+24
+00:02:19,243 --> 00:02:26,516
+Step three. Cognito sends the browser back to Kartly, with a one-time code. Not the tokens. Just a code.
+
+25
+00:02:26,616 --> 00:02:40,064
+Step four. Kartly swaps that code for tokens, at Cognito's token endpoint. It also sends a secret it made up just for this login. That's called PKCE. If someone steals the code, it's useless without that secret.
+
+26
+00:02:40,164 --> 00:02:53,332
+Step five. The tokens come back, and the customer is signed in. That code-for-tokens dance is OAuth two point zero. OpenID Connect adds one more thing on top: a token that says who the user is.
+
+27
+00:02:54,332 --> 00:03:03,497
+So what does Kartly actually create? First, a user pool. Think of it as the directory of all Kartly's customers, with their emails, and how they sign in.
+
+28
+00:03:03,597 --> 00:03:15,987
+Second, an app client. One per app that signs users in. Kartly's website runs in the browser, where nothing stays secret, so it's a public client: no client secret, and PKCE instead.
+
+29
+00:03:16,087 --> 00:03:20,318
+Third, a domain, where Cognito hosts the sign-in pages.
+
+30
+00:03:20,418 --> 00:03:25,417
+Fourth, Google, as an identity provider, so customers can sign in with Google.
+
+31
+00:03:25,517 --> 00:03:36,472
+And groups, customers and admins, which we'll use later to decide who can do what. One user pool can serve many apps: the website, a mobile app, internal tools.
+
+32
+00:03:36,572 --> 00:03:47,921
+Here it is with the AWS CLI. In real projects you'd write the same thing in Terraform. The user pool, on the Essentials plan, with email as the username, verified automatically.
+
+33
+00:03:48,021 --> 00:03:59,483
+The app client. No secret, the authorization code flow, the scopes it may ask for, where to send users back, and two ways to sign in: Cognito's own accounts, and Google.
+
+34
+00:03:59,583 --> 00:04:02,875
+The domain, using the new managed login pages.
+
+35
+00:04:02,975 --> 00:04:04,155
+And the admins group.
+
+36
+00:04:04,255 --> 00:04:13,676
+Google is added as an identity provider with its own client ID and secret, and that secret lives in Cognito, never in Kartly's code.
+
+37
+00:04:13,776 --> 00:04:20,486
+Cognito has three plans. MAU means monthly active users: people who sign in at least once that month.
+
+38
+00:04:20,586 --> 00:04:25,378
+Lite covers the basics. Passwords, social sign-in, and multi-factor.
+
+39
+00:04:25,478 --> 00:04:44,877
+Essentials, the default for new user pools, adds the managed login pages, passwordless sign-in with passkeys, email or SMS codes, and custom access tokens. Lite and Essentials both include ten thousand monthly active users free. After that, Essentials is one and a half cents per user.
+
+40
+00:04:44,977 --> 00:04:55,648
+Plus adds threat protection, like checking for stolen passwords and spotting risky sign-ins. Two cents per user, with no free tier. Kartly starts on Essentials.
+
+41
+00:04:56,648 --> 00:05:01,080
+Remember the weekend list? Cognito's managed login pages cover most of it.
+
+42
+00:05:01,180 --> 00:05:04,746
+Sign-up, with email verification. Forgot password.
+
+43
+00:05:04,846 --> 00:05:06,094
+Continue with Google.
+
+44
+00:05:06,194 --> 00:05:17,606
+Multi-factor, with an authenticator app, or a code by email or text message. And passkeys, so customers can sign in with Face ID or a fingerprint, with no password at all.
+
+45
+00:05:17,706 --> 00:05:27,169
+Kartly adds its logo and colours in the branding designer, without writing code. Every screen from our weekend list, already built, and already secured.
+
+46
+00:05:27,269 --> 00:05:41,002
+Now the app side. Kartly uses Next.js, with the AWS Amplify library. One line configures it. The s s r option stores the tokens in cookies, so Kartly's server code can see who's signed in too.
+
+47
+00:05:41,102 --> 00:05:48,171
+A sign-in button calls sign in with redirect. That's step one of the flow: off to Cognito's sign-in page.
+
+48
+00:05:48,271 --> 00:05:52,642
+Pass Google as the provider, and the customer goes straight to Google instead.
+
+49
+00:05:52,742 --> 00:06:02,016
+And on the server, fetch auth session returns the current tokens, and refreshes them when they expire. All five steps of the flow, in a few lines.
+
+50
+00:06:02,116 --> 00:06:13,347
+If this is useful so far, subscribe. Next in this series, we build the same Kartly app with Better Auth, then Auth0, and Clerk, so you can compare them side by side.
+
+51
+00:06:14,347 --> 00:06:18,499
+After sign-in, Kartly holds three tokens. Each has one job.
+
+52
+00:06:18,599 --> 00:06:24,881
+The ID token says who the user is. Their email, their name. The app uses it to say, hi Priya.
+
+53
+00:06:24,981 --> 00:06:37,771
+The access token says what the user may call. Scopes, groups, and which app client signed them in. This is the one your API should trust. It's short-lived: you can set it anywhere from five minutes to one day.
+
+54
+00:06:37,871 --> 00:06:53,154
+And the refresh token gets new tokens when those expire, so customers don't have to sign in again. It's encrypted, so only Cognito can read it, and by default it lasts thirty days. You can also turn on rotation, so each refresh hands out a new one.
+
+55
+00:06:53,254 --> 00:07:00,155
+So, mistake number two, fixed. The API trusts the access token, not the ID token.
+
+56
+00:07:00,255 --> 00:07:13,351
+Here's a real-looking access token, decoded. A token like this is called a JWT: three parts, joined by dots. A header, the claims, and a signature. Sub is the user's unique ID.
+
+57
+00:07:13,451 --> 00:07:18,736
+Token use says access, and client ID says which app client signed the user in.
+
+58
+00:07:18,836 --> 00:07:25,285
+Cognito groups says this user is a customer, not an admin. And scope says what the token was issued for.
+
+59
+00:07:25,385 --> 00:07:31,141
+Iss, the issuer, is Kartly's user pool. And exp is when it stops working.
+
+60
+00:07:31,241 --> 00:07:42,848
+Now, that point matters. Anyone can decode a token and read it. Only Cognito can sign it. So never put secrets in a token, and never trust one without checking that signature.
+
+61
+00:07:43,848 --> 00:07:55,595
+So, the puzzle from the start. How does Kartly's API know a token is real, without calling Cognito every time? Cognito signs every token with a private key that only it has.
+
+62
+00:07:55,695 --> 00:08:04,569
+And it publishes the matching public keys at a well-known address on the internet. Anyone can read them. They can only check signatures, never create them.
+
+63
+00:08:04,669 --> 00:08:11,350
+API Gateway's JWT authorizer fetches those public keys and caches them, for up to two hours.
+
+64
+00:08:11,450 --> 00:08:23,546
+Then, for every request, it checks the signature matches, that the issuer is Kartly's user pool, that the client ID is Kartly's app, that it hasn't expired, and that it carries the right scope.
+
+65
+00:08:23,646 --> 00:08:32,254
+Only then does the request reach the orders API. No call to Cognito per request. Just maths. That's the answer to our puzzle.
+
+66
+00:08:32,354 --> 00:08:41,481
+Let's call Kartly's orders API three times. First, with no token at all. The authorizer rejects it before any code runs. Four oh one.
+
+67
+00:08:41,581 --> 00:08:54,823
+Second, with Priya's access token. The authorizer checks it, and passes the verified claims to the function. The code uses sub, Priya's user ID, so she only ever sees her own orders. Two hundred.
+
+68
+00:08:54,923 --> 00:09:08,947
+Third, Priya tries the admin refunds route. Her token is perfectly valid, but her groups say customers, not admins. So our code says no. Four oh three. Authentication said who. Authorization said what.
+
+69
+00:09:09,047 --> 00:09:18,619
+Your turn. Where do your APIs check tokens today? At the gateway, in shared middleware, or in every service on its own? Tell me in the comments.
+
+70
+00:09:18,719 --> 00:09:30,427
+Four more things worth knowing. Lambda triggers let your code run at key moments, like sign-up, or just before tokens are issued. Kartly uses one to add the customer's loyalty tier to the access token.
+
+71
+00:09:30,527 --> 00:09:41,457
+Machine-to-machine sign-in, for services with no human. Since this year, the GetClientToken API lets a backend get an access token with just its client ID and secret.
+
+72
+00:09:41,557 --> 00:09:53,771
+Identity pools are a different thing, and people mix them up. A user pool says who you are. An identity pool swaps that for temporary AWS credentials, for example to upload straight to S3.
+
+73
+00:09:53,871 --> 00:09:59,275
+And since June twenty twenty-six, user pools can be replicated across Regions.
+
+74
+00:10:00,275 --> 00:10:09,999
+So what does it cost? At eight thousand monthly active users, Essentials costs nothing. It's inside the free ten thousand. Plus would be a hundred and sixty dollars.
+
+75
+00:10:10,099 --> 00:10:16,304
+At twenty-five thousand, Essentials is about two hundred and twenty-five dollars a month. Plus is five hundred.
+
+76
+00:10:16,404 --> 00:10:28,082
+At a hundred thousand, thirteen hundred and fifty, versus two thousand. For most stores, Essentials is the right start. Move to Plus when stolen-password attacks become a real risk.
+
+77
+00:10:28,182 --> 00:10:32,088
+So when does Cognito fit? When you already run on AWS.
+
+78
+00:10:32,188 --> 00:10:35,488
+When you have lots of users, and want a low cost per user.
+
+79
+00:10:35,588 --> 00:10:46,449
+When you want sign-in to plug straight into API Gateway, Lambda and IAM. If you'd rather own every line of auth code, an open-source library like Better Auth may suit you better.
+
+80
+00:10:46,549 --> 00:10:59,335
+And when the managed login pages are enough. If you want rich, drop-in components inside your app, hosted platforms like Clerk and Auth0 are worth a look. We'll build all of them next, with the same Kartly app.
+
+81
+00:10:59,435 --> 00:11:07,776
+Before you ship, five checks. One. Use the authorization code flow with PKCE, so tokens never travel in a URL.
+
+82
+00:11:07,876 --> 00:11:14,948
+Two. Your APIs trust access tokens, and check the issuer, the client, the expiry and the scope.
+
+83
+00:11:15,048 --> 00:11:22,141
+Three. Decide permissions in your code, with groups and claims. Hiding a button in the UI is not security.
+
+84
+00:11:22,241 --> 00:11:28,121
+Four. Keep access tokens short, about an hour, and turn on refresh token rotation.
+
+85
+00:11:28,221 --> 00:11:32,768
+And five. Require MFA or passkeys for every admin.
+
+86
+00:11:32,868 --> 00:11:37,865
+So, let's recap. Authentication answers who. Authorization answers what.
+
+87
+00:11:37,965 --> 00:11:42,326
+Sign-in is a redirect, a one-time code, and a swap for tokens.
+
+88
+00:11:42,426 --> 00:11:46,822
+The ID token is for your app. The access token is for your API.
+
+89
+00:11:46,922 --> 00:11:52,234
+APIs check a token's signature with Cognito's public keys, without calling Cognito.
+
+90
+00:11:52,334 --> 00:11:55,238
+And groups and claims decide what each user can do.
+
+91
+00:11:55,338 --> 00:12:08,549
+Which one should we build next? Better Auth, Auth0, or Clerk? Vote in the comments. And if you want sign-in set up properly for your product, that's what we do at CloudFumes. Subscribe so you don't miss the series.

@@ -1,0 +1,5 @@
+0:00 One pod, one flash sale
+1:04 How the HPA works
+2:18 Real run: 1 to 10 pods, and back
+3:57 Pending pods, Cluster Autoscaler and Karpenter
+5:34 Five rules, and what's next

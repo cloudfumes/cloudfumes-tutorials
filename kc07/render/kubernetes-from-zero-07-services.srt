@@ -1,0 +1,287 @@
+1
+00:00:00,500 --> 00:00:06,314
+Saturday morning. Orders are coming in. And suddenly, every checkout fails. Payment failed.
+
+2
+00:00:06,414 --> 00:00:14,669
+Arjun digs in. Kartly's cart talks to the payments service using that pod's address. Ten dot two four four dot two dot three.
+
+3
+00:00:14,769 --> 00:00:16,752
+Last night, that pod restarted.
+
+4
+00:00:16,852 --> 00:00:18,390
+The new one got a different address.
+
+5
+00:00:18,490 --> 00:00:21,990
+The cart is still calling the old one, and nobody's home.
+
+6
+00:00:22,090 --> 00:00:25,106
+Kubernetes, from zero. Episode seven.
+
+7
+00:00:25,206 --> 00:00:30,446
+Services. How pods find each other, when every pod keeps changing.
+
+8
+00:00:31,446 --> 00:00:34,127
+Think of pod addresses like hotel room numbers.
+
+9
+00:00:34,227 --> 00:00:36,523
+Every pod checks in, and gets a room.
+
+10
+00:00:36,623 --> 00:00:45,585
+But pods are temporary guests. When one is replaced, by a crash, an update, or a scale down, the new pod gets whatever room is free.
+
+11
+00:00:45,685 --> 00:00:51,596
+So if you send a letter to room two point three, there's a good chance someone else is there. Or nobody at all.
+
+12
+00:00:51,696 --> 00:00:54,402
+Pod addresses are not something you can rely on.
+
+13
+00:00:54,502 --> 00:01:02,390
+Here it is, for real. Three payments pods, with three addresses. One of them is ten dot two four four dot two dot three.
+
+14
+00:01:02,490 --> 00:01:03,211
+I delete it.
+
+15
+00:01:03,311 --> 00:01:15,757
+The deployment replaces it straight away. But the new pod lives at ten dot two four four dot one dot three. On a different machine, even. Anyone still calling two dot three is calling an empty room.
+
+16
+00:01:16,757 --> 00:01:18,047
+The fix is a Service.
+
+17
+00:01:18,147 --> 00:01:24,647
+Think of it as a reception desk, with one phone number that never changes. Callers only ever dial reception.
+
+18
+00:01:24,747 --> 00:01:29,780
+Behind the desk, the Service keeps a live list of the pods that are on shift right now.
+
+19
+00:01:29,880 --> 00:01:36,879
+How does it know which pods? By the name tag, from last episode. Every pod wearing, app equals payments.
+
+20
+00:01:36,979 --> 00:01:40,263
+When a call comes in, reception forwards it to one of them.
+
+21
+00:01:40,363 --> 00:01:41,321
+Pods come and go,
+
+22
+00:01:41,421 --> 00:01:45,464
+the list updates itself, and the phone number stays the same.
+
+23
+00:01:45,564 --> 00:01:49,005
+Here's the Service file, and it's short. Kind, Service.
+
+24
+00:01:49,105 --> 00:01:53,334
+Name, payments. Which becomes its name in the cluster's address book.
+
+25
+00:01:53,434 --> 00:01:56,840
+The selector. Every pod with app equals payments.
+
+26
+00:01:56,940 --> 00:02:04,865
+And the ports. Callers use port eighty, and the Service passes it on to port three thousand, where our app actually listens.
+
+27
+00:02:04,965 --> 00:02:10,433
+Remember the house and the hallway from episode two? Same idea, inside the cluster.
+
+28
+00:02:10,533 --> 00:02:11,155
+Apply it.
+
+29
+00:02:11,255 --> 00:02:17,629
+The Service gets its own address. Ten dot nine six dot one oh one dot seventy. And this one stays put.
+
+30
+00:02:17,729 --> 00:02:28,780
+And here's the live list, called endpoints. The three pod addresses that are on shift right now. Notice one dot three is there, the replacement pod. The list is always current.
+
+31
+00:02:28,880 --> 00:02:32,771
+Now the cart calls payments, just by its name, six times.
+
+32
+00:02:32,871 --> 00:02:39,979
+And look at who answers. M p r t f. Then x v g r n. Then g w z l g.
+
+33
+00:02:40,079 --> 00:02:46,531
+That host field from episode two finally pays off. It shows the Service spreads calls across all the pods.
+
+34
+00:02:46,631 --> 00:02:54,357
+It's picked at random, so six calls won't be even. Here, one pod got four of them. Over many calls, it evens out.
+
+35
+00:02:55,357 --> 00:02:58,285
+But how does the cart know that payments means that address?
+
+36
+00:02:58,385 --> 00:03:02,137
+Every cluster runs its own phone book, called CoreDNS.
+
+37
+00:03:02,237 --> 00:03:04,408
+The cart asks: who is payments?
+
+38
+00:03:04,508 --> 00:03:06,983
+The phone book answers with the Service's address.
+
+39
+00:03:07,083 --> 00:03:16,502
+The full name is payments, dot default, dot s v c, dot cluster dot local. The service name, then its namespace, then a fixed ending.
+
+40
+00:03:16,602 --> 00:03:28,047
+You can use the short name, because every pod is set up to try its own namespace first. To reach a service in another namespace, add the namespace. Payments dot shop, for example.
+
+41
+00:03:28,147 --> 00:03:43,610
+Here's the proof. nslookup payments. The cluster's phone book, at ten dot nine six dot zero dot ten, says payments dot default dot s v c dot cluster dot local, is ten dot nine six dot one oh one dot seventy. Exactly the Service address.
+
+42
+00:03:43,710 --> 00:03:53,438
+And inside the pod, the settings file shows the search list. default dot s v c dot cluster dot local, first. That's why the short name just works.
+
+43
+00:03:54,438 --> 00:03:56,724
+Sale time. Scale payments to five.
+
+44
+00:03:56,824 --> 00:03:59,685
+The endpoint list grows by two, by itself.
+
+45
+00:03:59,785 --> 00:04:07,896
+And the Service address? Still ten dot nine six dot one oh one dot seventy. The cart didn't change anything. That's the whole point.
+
+46
+00:04:07,996 --> 00:04:12,792
+And here's the part almost nobody explains. How does a call actually get to a pod?
+
+47
+00:04:12,892 --> 00:04:19,500
+The Service isn't a program sitting in the middle. On every node runs a small helper, called kube proxy.
+
+48
+00:04:19,600 --> 00:04:25,920
+It watches the Services and endpoints, and writes forwarding rules straight into each machine's networking.
+
+49
+00:04:26,020 --> 00:04:30,221
+We looked at the real rules on our worker. With five pods, it's a chain.
+
+50
+00:04:30,321 --> 00:04:32,440
+Send twenty percent to the first pod.
+
+51
+00:04:32,540 --> 00:04:34,998
+Of what's left, send a quarter to the second.
+
+52
+00:04:35,098 --> 00:04:35,866
+Then a third.
+
+53
+00:04:35,966 --> 00:04:36,623
+Then half.
+
+54
+00:04:36,723 --> 00:04:39,337
+And everything left, goes to the last one.
+
+55
+00:04:39,437 --> 00:04:45,857
+Do the maths, and every pod gets exactly one fifth. Clever, and completely invisible.
+
+56
+00:04:45,957 --> 00:04:51,078
+Here's the proof, straight from the worker machine. One kube proxy on each node.
+
+57
+00:04:51,178 --> 00:04:53,264
+Seventeen rules mention payments.
+
+58
+00:04:53,364 --> 00:05:03,229
+And there's the chain. Probability point two. Point two five. Point three three. Point five. And the last one with no number at all. Everyone who's left.
+
+59
+00:05:04,229 --> 00:05:05,867
+There are three kinds of Service.
+
+60
+00:05:05,967 --> 00:05:13,958
+ClusterIP is the default. An inside line, only reachable from within the cluster. Perfect for cart talking to payments.
+
+61
+00:05:14,058 --> 00:05:23,526
+NodePort opens a numbered side door. The same port on every node, somewhere between thirty thousand and thirty two thousand seven hundred sixty seven.
+
+62
+00:05:23,626 --> 00:05:34,296
+And LoadBalancer asks your cloud provider to build a proper public front door, with its own address. On Amazon E K S, that's a real AWS load balancer.
+
+63
+00:05:34,396 --> 00:05:41,016
+In the intermediate level, we'll add Ingress and the Gateway API, which route by website address.
+
+64
+00:05:41,117 --> 00:05:46,632
+Let's try both. As a NodePort, Kubernetes picked port three one five five nine.
+
+65
+00:05:46,732 --> 00:05:49,414
+And calling a worker on that port reaches payments.
+
+66
+00:05:49,514 --> 00:05:53,232
+As a LoadBalancer, look at the external I P. Pending.
+
+67
+00:05:53,332 --> 00:06:03,633
+That's honest. On a laptop, there's no cloud provider to build the front door, so it waits forever. On E K S, an address would appear in a minute or two.
+
+68
+00:06:03,733 --> 00:06:09,742
+Arjun changes one thing. The cart now calls payments by its Service name, not by a pod address.
+
+69
+00:06:09,842 --> 00:06:14,628
+Checkout works. And it keeps working, however many times the pods change.
+
+70
+00:06:14,728 --> 00:06:25,592
+Next episode, we finally fix that database address from episode five, properly. With ConfigMaps and Secrets. And learn why Secrets are not as secret as they sound.
+
+71
+00:06:25,692 --> 00:06:33,301
+Before you go. Have you ever hard-coded an address that changed under you? And which Service type do you use most? Tell me in the comments.
+
+72
+00:06:33,401 --> 00:06:36,066
+And subscribe, for episode eight.

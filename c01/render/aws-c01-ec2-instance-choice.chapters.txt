@@ -1,0 +1,6 @@
+0:00 Are you overpaying?
+0:36 Read an instance name
+1:16 Lever one: Graviton and newer generations
+2:29 Lever two: stop paying for idle CPU
+3:12 Lever three: right-size with Compute Optimizer
+3:48 A checklist for your team

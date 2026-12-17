@@ -1,0 +1,6 @@
+0:00 Too many doors
+0:31 One front door, and the Ingress trap
+1:20 Why Ingress is frozen, and the Gateway API
+2:18 Install, and open the front door
+3:24 Routes, teams and canary releases
+4:44 On AWS, cheat sheet, and what's next

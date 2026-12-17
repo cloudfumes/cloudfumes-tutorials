@@ -1,0 +1,319 @@
+1
+00:00:00,500 --> 00:00:01,228
+Monday morning.
+
+2
+00:00:01,328 --> 00:00:05,628
+Arjun joins Kartly, grabs the code, and runs it on his laptop...
+
+3
+00:00:05,728 --> 00:00:06,716
+and it crashes.
+
+4
+00:00:06,816 --> 00:00:12,578
+Wrong Node version. A missing library. It's, it works on my machine, all over again.
+
+5
+00:00:12,678 --> 00:00:18,961
+Last episode, we said containers fix this. Today, we stop talking about it, and actually build one.
+
+6
+00:00:19,061 --> 00:00:21,371
+Meera turns to Arjun and says:
+
+7
+00:00:21,471 --> 00:00:23,511
+this time, we fix it properly.
+
+8
+00:00:23,611 --> 00:00:26,504
+Kubernetes, from zero. Episode two.
+
+9
+00:00:26,604 --> 00:00:33,532
+We'll write a Dockerfile, build and run it, look at its layers, make it small and safe, and share it.
+
+10
+00:00:34,532 --> 00:00:38,915
+Here's the app we're packing. It's tiny on purpose. Six lines of Node.
+
+11
+00:00:39,015 --> 00:00:42,042
+It starts a web server, on port three thousand,
+
+12
+00:00:42,142 --> 00:00:49,546
+and answers every request with a little bit of JSON. The shop name, that it's open, and the name of the machine it's running on.
+
+13
+00:00:49,646 --> 00:00:53,410
+That last part will matter later, when we run lots of copies.
+
+14
+00:00:53,510 --> 00:00:57,885
+To build a container, you write a Dockerfile. Think of it as a recipe card.
+
+15
+00:00:57,985 --> 00:01:04,629
+FROM is your starting ingredients. We start from a ready made box, that already has Node twenty two inside.
+
+16
+00:01:04,729 --> 00:01:06,774
+WORKDIR clears a counter to work on.
+
+17
+00:01:06,874 --> 00:01:11,198
+COPY adds our own two ingredients. The package file, and the server.
+
+18
+00:01:11,298 --> 00:01:16,545
+USER says who does the cooking. An ordinary cook, not the owner with the master keys.
+
+19
+00:01:16,645 --> 00:01:20,232
+EXPOSE notes the serving window. Port three thousand.
+
+20
+00:01:20,332 --> 00:01:28,461
+And CMD is the last line. When someone starts this container, serve it, by running node server dot j s.
+
+21
+00:01:28,561 --> 00:01:37,834
+Now we follow the recipe. docker build reads the Dockerfile, and bakes an image. And we give it a name and a version. Kartly web, one point oh.
+
+22
+00:01:37,934 --> 00:01:41,859
+Then docker run starts a container from that image, in the background.
+
+23
+00:01:41,959 --> 00:01:45,773
+And when we ask it for a page... there's Kartly. Open.
+
+24
+00:01:45,873 --> 00:01:52,991
+And look at the host. That's not my laptop's name. That's the container's own I D. It's running in its own little world.
+
+25
+00:01:53,091 --> 00:01:59,393
+That dash p, eight oh eight oh, colon, three thousand, confuses a lot of people.
+
+26
+00:01:59,493 --> 00:02:01,370
+Picture your laptop as a house,
+
+27
+00:02:01,470 --> 00:02:04,013
+and the container as a sealed room inside it.
+
+28
+00:02:04,113 --> 00:02:07,066
+The app listens on the room's door. Three thousand.
+
+29
+00:02:07,166 --> 00:02:14,278
+Dash p builds a hallway. Anything that knocks on the house's door, eight oh eight oh, gets walked through to the room.
+
+30
+00:02:14,378 --> 00:02:19,193
+Leave it out, and the app is running, but nobody outside can reach it.
+
+31
+00:02:20,193 --> 00:02:28,124
+Four commands you'll use every day. docker ps shows what's running, and the hallway, from eight oh eight oh, to three thousand.
+
+32
+00:02:28,224 --> 00:02:30,350
+docker logs shows what the app printed.
+
+33
+00:02:30,450 --> 00:02:37,909
+docker exec runs a command inside the container. List the app folder, and there's only our two files. Nothing else.
+
+34
+00:02:38,009 --> 00:02:44,304
+And who is running it? whoami says, node. Not root. Hold on to that. It matters in a minute.
+
+35
+00:02:44,404 --> 00:02:51,100
+An image isn't one big blob. It's a stack of layers, like see through sheets. docker history shows them.
+
+36
+00:02:51,200 --> 00:02:55,526
+At the bottom, a tiny Linux called Alpine. About eight megabytes.
+
+37
+00:02:55,626 --> 00:02:59,359
+On top, Node itself. A hundred and fifty four megabytes.
+
+38
+00:02:59,459 --> 00:03:00,751
+Then a few small tools.
+
+39
+00:03:00,851 --> 00:03:06,088
+And then our code. A hundred and eight bytes. And three hundred and eighteen bytes. That's it.
+
+40
+00:03:06,188 --> 00:03:12,877
+Here's why layers are clever. When Meera changes server dot j s, only that top sheet is rebuilt.
+
+41
+00:03:12,977 --> 00:03:18,557
+Everything underneath is reused from cache. That's why the second build is so fast.
+
+42
+00:03:19,557 --> 00:03:24,511
+Now the bit almost nobody teaches. I built the same app twice. Same code.
+
+43
+00:03:24,611 --> 00:03:31,554
+The only real difference is the first line. One starts from the full Node image. The other, from the Alpine version.
+
+44
+00:03:31,654 --> 00:03:37,364
+The big one is one point one three gigabytes. Ours is a hundred and sixty eight megabytes.
+
+45
+00:03:37,464 --> 00:03:42,986
+Why care? On sale night, every new server has to download your image, before it can help.
+
+46
+00:03:43,086 --> 00:03:47,475
+A small image arrives and starts, while the big one is still on the road.
+
+47
+00:03:47,575 --> 00:03:54,212
+And everything you ship is something an attacker can poke at. Less inside, means less to break into.
+
+48
+00:03:54,312 --> 00:03:56,236
+Two traps catch almost everyone.
+
+49
+00:03:56,336 --> 00:04:01,890
+Trap one. COPY dot dot. It copies everything in your folder into the image. Everything.
+
+50
+00:04:01,990 --> 00:04:08,375
+Including that dot env file with your database password. And now it's baked into an image you're about to share.
+
+51
+00:04:08,475 --> 00:04:13,623
+Copy only the files you need. And add a dot dockerignore file, as a safety net.
+
+52
+00:04:13,723 --> 00:04:19,905
+Trap two. Unless you say otherwise, the app inside runs as root. The all powerful user.
+
+53
+00:04:20,005 --> 00:04:25,819
+One line, USER node, fixes it. And we checked. whoami said, node.
+
+54
+00:04:25,919 --> 00:04:28,238
+Why does root matter? Back to our kitchen.
+
+55
+00:04:28,338 --> 00:04:31,051
+One cook carries every key in the building.
+
+56
+00:04:31,151 --> 00:04:33,389
+Another carries only the kitchen key.
+
+57
+00:04:33,489 --> 00:04:37,281
+Now someone tricks each cook. Say, through a bug in your app.
+
+58
+00:04:37,381 --> 00:04:39,983
+With the first, they can open every door.
+
+59
+00:04:40,083 --> 00:04:42,326
+With the second, they're stuck in the kitchen.
+
+60
+00:04:42,426 --> 00:04:48,352
+Running as a normal user doesn't stop every attack. But it makes the damage much smaller.
+
+61
+00:04:49,352 --> 00:04:54,320
+So how does Arjun get this image? Through a registry. A warehouse for images.
+
+62
+00:04:54,420 --> 00:05:01,129
+Docker Hub is a public one. On A W S, there's Amazon E C R. And you can run your own.
+
+63
+00:05:01,229 --> 00:05:04,115
+You tag the image with where it's going, and a version,
+
+64
+00:05:04,215 --> 00:05:05,029
+push it once,
+
+65
+00:05:05,129 --> 00:05:11,994
+and then anyone allowed in, Arjun's laptop, or every server in a cluster, can pull exactly the same thing.
+
+66
+00:05:12,094 --> 00:05:16,435
+This is how Kubernetes gets your app. It pulls it from a registry.
+
+67
+00:05:16,535 --> 00:05:20,260
+Let's prove it. I tag the image for a registry, and push it.
+
+68
+00:05:20,360 --> 00:05:23,539
+Then I delete it from my machine, completely. Gone.
+
+69
+00:05:23,639 --> 00:05:25,419
+Now I pull it back from the registry,
+
+70
+00:05:25,519 --> 00:05:35,724
+run it, and ask for a page. Kartly. Open. On a brand new container. Same image, from the warehouse. That's exactly what Arjun does on his laptop.
+
+71
+00:05:35,824 --> 00:05:40,035
+Here's the checklist for every image you build. Start from a small base.
+
+72
+00:05:40,135 --> 00:05:44,082
+Copy only what you need, with a dockerignore as a safety net.
+
+73
+00:05:44,182 --> 00:05:45,193
+Don't run as root.
+
+74
+00:05:45,293 --> 00:05:47,691
+Tag a real version, not just latest.
+
+75
+00:05:47,791 --> 00:05:51,941
+And push it to a registry, so every machine gets the same thing.
+
+76
+00:05:52,941 --> 00:05:56,449
+Back to Monday. Arjun pulls the image, and runs it.
+
+77
+00:05:56,549 --> 00:05:59,366
+It works. First time. On his machine.
+
+78
+00:05:59,466 --> 00:06:07,388
+Next episode, you'll get your own Kubernetes cluster running on your laptop, in about ten minutes. And run this exact image on it.
+
+79
+00:06:07,488 --> 00:06:17,829
+Before you go. What's the biggest container image you've seen at work? And here's a challenge. Run whoami inside one of your containers. Does it say root? Tell me in the comments.
+
+80
+00:06:17,929 --> 00:06:21,063
+And subscribe, so you don't miss the cluster.

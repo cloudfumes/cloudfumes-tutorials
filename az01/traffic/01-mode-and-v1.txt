@@ -1,0 +1,10 @@
+$ az containerapp revision set-mode --name hello-api --resource-group cloudfumes-sandbox --mode multiple
+/ Running ..| Running ..\ Running ..- Running ../ Running ..[KResult
+--------
+Multiple
+$ az containerapp update --name hello-api --resource-group cloudfumes-sandbox --image <registry>/hello-api:v1 --revision-suffix v1
+/ Running ..| Running ..\ Running ..- Running ../ Running ..[Khello-api--v1
+$ az containerapp ingress traffic set --name hello-api --resource-group cloudfumes-sandbox --revision-weight hello-api--v1=100
+/ Running ..| Running ..\ Running ..- Running ../ Running ..[KRevisionName    Weight
+--------------  --------
+hello-api--v1   100

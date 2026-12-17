@@ -1,0 +1,207 @@
+1
+00:00:00,500 --> 00:00:08,944
+Running. Error. Running. Error. Crash loop back off. If you work with Kubernetes, you will meet this. Almost everyone does.
+
+2
+00:00:09,044 --> 00:00:20,215
+This is a real pod, crashing on a real cluster. By the end of this episode, you'll know what a pod really is, why this happens, and the three commands that tell you exactly what's wrong.
+
+3
+00:00:20,315 --> 00:00:29,582
+Quick question. Have you ever seen crash loop back off? What turned out to be the cause? Share it in the comments. Someone stuck on the same problem will thank you.
+
+4
+00:00:29,682 --> 00:00:34,488
+This is episode four of Kubernetes from zero: pods, up close.
+
+5
+00:00:34,588 --> 00:00:36,000
+What a pod really is,
+
+6
+00:00:36,100 --> 00:00:37,543
+how to write one in YAML,
+
+7
+00:00:37,643 --> 00:00:39,389
+why you shouldn't run bare pods,
+
+8
+00:00:39,489 --> 00:00:41,273
+pods with more than one container,
+
+9
+00:00:41,373 --> 00:00:44,672
+and how to read a crash. All on a real cluster.
+
+10
+00:00:45,672 --> 00:00:56,102
+In episode one, we said a pod is the smallest thing Kubernetes runs. Let's open one up. The name comes from a pod of whales, or a pea pod: a group that belongs together.
+
+11
+00:00:56,202 --> 00:01:01,915
+A pod holds one or more containers. Think of it as a flat, and the containers as flatmates.
+
+12
+00:01:02,015 --> 00:01:09,433
+Flatmates share an address. Every pod gets one IP address, and containers inside it reach each other on localhost.
+
+13
+00:01:09,533 --> 00:01:16,031
+They can share storage, like a shared cupboard. And they always live on the same node, and start and stop together.
+
+14
+00:01:16,131 --> 00:01:25,457
+Most pods have just one container. That's completely normal. Kubernetes adds the pod around it, to give it an address, storage and a lifecycle.
+
+15
+00:01:26,457 --> 00:01:41,226
+So far we used quick commands. In real projects, you write YAML files, and keep them in git. Here's a pod. Learn this shape once, because every Kubernetes object follows it. API version and kind say what kind of thing this is: a pod.
+
+16
+00:01:41,326 --> 00:01:53,245
+Metadata: its name, kartly web, and labels. Labels are like sticky notes. app equals kartly web. Later, other objects will find this pod by its sticky note, not its name.
+
+17
+00:01:53,345 --> 00:02:03,675
+And spec: what you want. One container called web, from the nginx image, listening on port eighty. Remember desired state from episode one? This is it, written down.
+
+18
+00:02:03,775 --> 00:02:14,698
+Kubernetes adds a fourth part by itself: status. What's really running. Spec is your wish. Status is reality. And controllers spend their lives making them match.
+
+19
+00:02:14,798 --> 00:02:19,744
+kubectl apply sends the file to the API server. Pod created.
+
+20
+00:02:19,844 --> 00:02:27,163
+Get pod, with dash o wide, shows extra columns. Running, with its own IP address, on worker two.
+
+21
+00:02:27,263 --> 00:02:40,496
+And describe pod tells the pod's story. Scheduled to worker two, pulled the nginx image in about two point three seconds, created, started. Remember this command. It's the first thing you run when something's wrong.
+
+22
+00:02:40,596 --> 00:02:49,607
+And exec runs a command inside the container. nginx version one point twenty-nine point eight. Like a remote control for the inside of your pod.
+
+23
+00:02:50,607 --> 00:02:57,152
+Now here's a trap. In episode one, we deleted a pod, and it came back in a second. Let's delete this one.
+
+24
+00:02:57,252 --> 00:03:14,175
+And list the pods. No resources found. It's gone, and it's not coming back. Why? Because in episode one, the pod belonged to a deployment, which kept asking for three copies. This pod was created on its own. A bare pod. Nobody is looking after it.
+
+25
+00:03:14,275 --> 00:03:17,478
+So, the rule. Don't run bare pods for real apps.
+
+26
+00:03:17,578 --> 00:03:37,588
+If its node dies, a bare pod dies with it, for good. Instead, use a deployment, which creates and looks after the pods for you. That's episode five. So why learn pods at all? Because a deployment is just a pod template, plus a promise to keep copies running. Every setting you learn today goes straight into deployments.
+
+27
+00:03:38,588 --> 00:03:55,446
+Now, a pod with more than one container. First, an init container. It runs first, and must finish successfully, before the main containers start. Here it writes Kartly's sale banner into a shared folder. Think of it as the cleaner who preps the flat before the flatmates move in.
+
+28
+00:03:55,546 --> 00:04:08,395
+Then two main containers. Web, which serves files with nginx. And a helper, a tiny busybox container. Helpers like this are called sidecars: log shippers, proxies, security agents.
+
+29
+00:04:08,495 --> 00:04:15,541
+And the shared folder itself: an empty dir volume. It's created with the pod, and deleted with the pod.
+
+30
+00:04:15,641 --> 00:04:19,634
+Let's prove it. Ready, two out of two. Both containers running.
+
+31
+00:04:19,734 --> 00:04:37,758
+From inside the helper, we ask localhost for the banner. But the helper doesn't run a web server. nginx does, in the other container. And the answer comes back: Kartly sale, twenty percent off. The text the init container wrote, served by nginx, fetched by the helper, over localhost.
+
+32
+00:04:37,858 --> 00:04:46,391
+And both containers report the same IP address: ten, two four four, two, three. Flatmates, one address.
+
+33
+00:04:46,491 --> 00:04:56,028
+Your turn. What would you run as a sidecar, next to your app? A log shipper, a proxy, a security agent, something else? Tell me in the comments.
+
+34
+00:04:57,028 --> 00:05:03,861
+First, a pod's life. Pending: accepted, but not running yet. Running: at least one container started.
+
+35
+00:05:03,961 --> 00:05:08,342
+Then either succeeded, everything finished without errors, or failed.
+
+36
+00:05:08,442 --> 00:05:16,202
+But for apps that should run forever, the default restart policy is always. When a container crashes, the kubelet restarts it.
+
+37
+00:05:16,302 --> 00:05:29,271
+If it keeps crashing, the kubelet waits a bit longer before each restart. Ten seconds, twenty, forty, doubling, up to a maximum of five minutes. In our real watch earlier, you can see those gaps growing.
+
+38
+00:05:29,371 --> 00:05:45,668
+That waiting state is what kubectl calls crash loop back off. Here's the key idea. It's a symptom, not the cause. It just means: this keeps crashing, and I'm waiting before I try again. And if the container then runs fine for ten minutes, the timer resets.
+
+39
+00:05:45,768 --> 00:05:54,771
+So how do you find the real cause? Three commands, always in this order. One: get pod. It tells you something's wrong. Error, three restarts.
+
+40
+00:05:54,871 --> 00:06:09,459
+Two: describe pod. The container exited with code one, meaning the app itself quit with an error. Restart count three, and the kubelet's back off warning. Describe also catches problems before the app even starts, like a wrong image name.
+
+41
+00:06:09,559 --> 00:06:27,927
+Three: logs. What the app printed before it died. And there it is. Error: database U R L is not set. The app needs a setting we never gave it. Add dash dash previous, to see the logs from the crash before this one. Get, describe, logs. That order solves most pod problems.
+
+42
+00:06:28,927 --> 00:06:38,553
+Here's a cheat sheet you can screenshot. Crash loop back off: the app starts, then exits. Usually bad config, or a missing setting. Look in the logs.
+
+43
+00:06:38,653 --> 00:06:45,923
+Image pull back off: a wrong image name or tag, or no access to the registry. Look at the events in describe.
+
+44
+00:06:46,023 --> 00:06:50,611
+Pending: not scheduled. Usually no node has room. Events again.
+
+45
+00:06:50,711 --> 00:06:59,595
+And O O M killed: out of memory. The container used more memory than it was allowed. We'll fix that with limits, in the intermediate episodes.
+
+46
+00:06:59,695 --> 00:07:11,565
+If this helped, subscribe for the rest of the series. Next time, episode five: deployments. Scaling, and updating Kartly with zero downtime, and rolling back when it goes wrong.
+
+47
+00:07:11,665 --> 00:07:17,639
+So, let's recap. A pod is one or more containers, sharing an IP address and storage.
+
+48
+00:07:17,739 --> 00:07:24,181
+Every Kubernetes object has the same shape: API version, kind, metadata, and spec.
+
+49
+00:07:24,281 --> 00:07:27,174
+Bare pods don't come back, so use deployments.
+
+50
+00:07:27,274 --> 00:07:30,976
+Init containers run first, sidecars run alongside.
+
+51
+00:07:31,076 --> 00:07:34,751
+And when something crashes: get, describe, logs.
+
+52
+00:07:34,851 --> 00:07:47,019
+Before you go. Which error should I break on purpose in a future episode? Tell me in the comments. And if your team keeps fighting crashing pods, that's what we help with at CloudFumes. See you in episode five.

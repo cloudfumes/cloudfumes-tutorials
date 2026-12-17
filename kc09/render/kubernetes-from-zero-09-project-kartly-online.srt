@@ -1,0 +1,251 @@
+1
+00:00:00,500 --> 00:00:05,203
+Launch day. Tonight, the new Kartly goes online, on Kubernetes.
+
+2
+00:00:05,303 --> 00:00:07,399
+Meera and Arjun have one evening,
+
+3
+00:00:07,499 --> 00:00:12,795
+and everything they learned in episodes one to eight. Images, a cluster, deployments,
+
+4
+00:00:12,895 --> 00:00:15,207
+Services, settings, Secrets,
+
+5
+00:00:15,307 --> 00:00:17,999
+and a namespace. Let's put it all together.
+
+6
+00:00:18,099 --> 00:00:22,117
+Kubernetes, from zero. Episode nine. The project.
+
+7
+00:00:22,217 --> 00:00:24,217
+Put all of Kartly online.
+
+8
+00:00:25,217 --> 00:00:30,019
+Here's the whole plan, on one page. Everything lives in the shop namespace.
+
+9
+00:00:30,119 --> 00:00:32,127
+Visitors come in through a NodePort,
+
+10
+00:00:32,227 --> 00:00:34,206
+to the web app. Three copies.
+
+11
+00:00:34,306 --> 00:00:36,774
+The web app calls payments by its Service name,
+
+12
+00:00:36,874 --> 00:00:38,358
+with two copies behind it.
+
+13
+00:00:38,458 --> 00:00:42,849
+Settings come from a ConfigMap. The database details, from a Secret.
+
+14
+00:00:42,949 --> 00:00:50,189
+The real database needs storage that survives restarts. That's the first thing we tackle in the intermediate level.
+
+15
+00:00:50,289 --> 00:00:56,881
+Two apps. Payments is the little app from episode two. The new web app reads its settings from the environment.
+
+16
+00:00:56,981 --> 00:01:01,924
+It refuses to start without a database address. The lesson from episode five.
+
+17
+00:01:02,024 --> 00:01:10,254
+It shuts down cleanly when Kubernetes asks it to. On our first test run it didn't, and every old pod hung around for thirty seconds.
+
+18
+00:01:10,354 --> 00:01:16,003
+And for every visitor, it asks payments, by name, and reports which pods answered.
+
+19
+00:01:16,103 --> 00:01:16,842
+Build both.
+
+20
+00:01:16,942 --> 00:01:22,458
+A hundred and sixty eight megabytes each, thanks to the small image habits from episode two.
+
+21
+00:01:22,558 --> 00:01:24,830
+And load them into our laptop cluster.
+
+22
+00:01:24,930 --> 00:01:32,583
+The whole shop is one folder of files, numbered so they apply in order. Namespace, config, payments, web.
+
+23
+00:01:32,683 --> 00:01:34,993
+Here's the web file. Three replicas.
+
+24
+00:01:35,093 --> 00:01:36,345
+The image we just built.
+
+25
+00:01:36,445 --> 00:01:40,909
+Settings plugged in with envFrom, from the ConfigMap and the Secret.
+
+26
+00:01:41,009 --> 00:01:44,185
+And a NodePort Service on port thirty thousand and eighty.
+
+27
+00:01:44,285 --> 00:01:49,168
+Notice what's not in the folder. The Secret itself. Passwords don't go in Git.
+
+28
+00:01:50,168 --> 00:01:56,499
+The Secret goes in by hand, first. We created the namespace a moment earlier, so it has a home.
+
+29
+00:01:56,599 --> 00:02:03,598
+Then one command. Apply the folder. Config, payments, web, and both Services, created.
+
+30
+00:02:03,698 --> 00:02:07,235
+Payments, two of two ready. Web, three of three.
+
+31
+00:02:07,335 --> 00:02:11,276
+And the web log says it started, and found its database address.
+
+32
+00:02:11,376 --> 00:02:13,291
+Open the shop. Four visits.
+
+33
+00:02:13,391 --> 00:02:21,854
+Every answer says which web pod served it, and which payments pod that web pod reached. Three different web pods. Two different payments pods.
+
+34
+00:02:21,954 --> 00:02:26,946
+Two Services, both spreading the load. And nobody hard-coded a single address.
+
+35
+00:02:27,946 --> 00:02:30,403
+Now, let's break it. Delete a web pod.
+
+36
+00:02:30,503 --> 00:02:33,269
+Three seconds later, a replacement is running.
+
+37
+00:02:33,369 --> 00:02:37,966
+And the shop never stopped answering. That's episode one's promise, on our own app.
+
+38
+00:02:38,066 --> 00:02:43,010
+Nine PM. The sale starts. Scale web to six. Six of six.
+
+39
+00:02:43,110 --> 00:02:46,256
+Marketing wants thirty percent. Patch the ConfigMap,
+
+40
+00:02:46,356 --> 00:02:49,604
+and restart the deployment, as we learned last episode.
+
+41
+00:02:49,704 --> 00:02:53,118
+The shop now says thirty percent off. No rebuild.
+
+42
+00:02:53,218 --> 00:02:58,632
+Then, a mistake. Someone ships version two point one. But that image was never built.
+
+43
+00:02:58,732 --> 00:03:06,871
+The new pods can't pull it. But look. Five old pods are still running. A rolling update only removes old pods when new ones are ready.
+
+44
+00:03:06,971 --> 00:03:10,093
+So customers saw nothing. Still thirty percent off.
+
+45
+00:03:10,193 --> 00:03:14,324
+The history shows three changes, each with a reason we wrote down.
+
+46
+00:03:14,424 --> 00:03:19,895
+One undo, and we're back on revision two. Six running pods, all healthy again.
+
+47
+00:03:20,895 --> 00:03:23,532
+Here's what we built, and where each piece came from.
+
+48
+00:03:23,632 --> 00:03:25,542
+Images, from episode two.
+
+49
+00:03:25,642 --> 00:03:27,068
+A cluster, from three.
+
+50
+00:03:27,168 --> 00:03:29,053
+Pods, from four and five.
+
+51
+00:03:29,153 --> 00:03:30,895
+Deployments, from six.
+
+52
+00:03:30,995 --> 00:03:32,529
+Services, from seven.
+
+53
+00:03:32,629 --> 00:03:35,719
+Config, Secrets and namespaces, from eight.
+
+54
+00:03:35,819 --> 00:03:40,964
+And when we're done, one command deletes the namespace, and everything in it.
+
+55
+00:03:41,064 --> 00:03:41,788
+Delete shop.
+
+56
+00:03:41,888 --> 00:03:50,122
+Gone. Back to the five rooms we started with. The whole launch, from nothing to clean up, took under two and a half minutes on a laptop.
+
+57
+00:03:50,222 --> 00:03:54,414
+Honest moment. This is a real deployment, but it's not production yet.
+
+58
+00:03:54,514 --> 00:03:59,408
+No health checks. No resource limits. No real database with storage.
+
+59
+00:03:59,508 --> 00:04:06,316
+No HTTPS front door, and no autoscaling. That's exactly the intermediate level, starting next.
+
+60
+00:04:07,316 --> 00:04:12,774
+Nine fifteen. Kartly is online, the sale is running, and nobody is panicking.
+
+61
+00:04:12,874 --> 00:04:14,797
+That's the Basic level, done.
+
+62
+00:04:14,897 --> 00:04:21,250
+Before you go. What would you add before going to production? And which episode helped you most? Tell me in the comments.
+
+63
+00:04:21,350 --> 00:04:24,395
+And subscribe, for the intermediate level.

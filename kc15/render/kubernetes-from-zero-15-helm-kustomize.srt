@@ -1,0 +1,211 @@
+1
+00:00:00,500 --> 00:00:05,262
+Monday, nine A M. A great weekend for Kartly. Two hundred and twelve orders.
+
+2
+00:00:05,362 --> 00:00:09,597
+And zero payments. Every order went through. Nobody was charged.
+
+3
+00:00:09,697 --> 00:00:13,825
+Arjun is confused. It worked in the test environment, he says.
+
+4
+00:00:13,925 --> 00:00:19,221
+Meera opens the production file. And finds one word, that was copied from test.
+
+5
+00:00:19,321 --> 00:00:22,482
+Kubernetes, from zero. Episode fifteen.
+
+6
+00:00:22,582 --> 00:00:28,114
+Helm, and Kustomize. One app, many environments, no copy paste.
+
+7
+00:00:28,214 --> 00:00:37,303
+Kartly has two copies of the same file. One for test, one for production. Let's compare them. More replicas in production. That's on purpose.
+
+8
+00:00:37,403 --> 00:00:43,181
+But production also runs an older image. Somebody updated test, and forgot the other file.
+
+9
+00:00:43,281 --> 00:00:52,323
+And here's the expensive one. Payments mode, sandbox. In production. The diff didn't even show it, because both files say the same wrong thing.
+
+10
+00:00:52,423 --> 00:00:59,728
+With two copies, you can't tell what's different on purpose, and what's a mistake. And most companies have more than two.
+
+11
+00:01:00,728 --> 00:01:06,751
+The first fix is Kustomize. Think of a house plan. You draw the house once. That's the base.
+
+12
+00:01:06,851 --> 00:01:13,245
+Then, for each customer, a short note. Blue door. Bigger garage. Those notes are the overlays.
+
+13
+00:01:13,345 --> 00:01:21,871
+Kustomize puts them together, and gives you plain Kubernetes YAML. And it's already inside kubectl. Nothing to install.
+
+14
+00:01:21,971 --> 00:01:26,856
+Here's the whole production overlay. Start from the base. Use three replicas.
+
+15
+00:01:26,956 --> 00:01:32,573
+And payments mode, live. Everything in this file is different on purpose. That's the point.
+
+16
+00:01:32,673 --> 00:01:38,907
+Apply it with minus K. Both environments get the same image, because it's set once, in the base.
+
+17
+00:01:39,007 --> 00:01:41,532
+And production says: live.
+
+18
+00:01:41,632 --> 00:01:54,249
+One more nice thing. Say we add a setting. Kubectl diff shows what will change, before you apply it. Look at the name. Kustomize adds a code, made from the content. New content, new name.
+
+19
+00:01:54,349 --> 00:01:57,124
+So the Deployment points to a new config map.
+
+20
+00:01:57,224 --> 00:02:07,447
+And that starts a normal rolling update. Remember episode eight? Change a config map, and running pods don't pick it up as environment variables. This solves it.
+
+21
+00:02:08,447 --> 00:02:15,031
+Now, Helm. Helm is a package manager. Like an app store, for your cluster. The package is called a chart.
+
+22
+00:02:15,131 --> 00:02:17,618
+You give it your settings. They're called values.
+
+23
+00:02:17,718 --> 00:02:21,780
+Chart plus values, installed in your cluster, is a release.
+
+24
+00:02:21,880 --> 00:02:31,390
+And this is the big difference from Kustomize. Helm remembers. Every install, and every upgrade, is a numbered revision. So you can go back.
+
+25
+00:02:31,490 --> 00:02:37,127
+Inside a chart, it's the same YAML you know. But with blanks, in double curly brackets.
+
+26
+00:02:37,227 --> 00:02:46,480
+The values fill the blanks. The chart has defaults, and each environment has a small file. This is production: three replicas, payments live.
+
+27
+00:02:46,580 --> 00:02:49,984
+Install it. Deployed. Revision one.
+
+28
+00:02:50,084 --> 00:03:02,351
+Revision two was a good upgrade. Now, revision three. Somebody types the image tag wrong. One missing letter. We told Helm to wait, so after forty seconds, it says: failed.
+
+29
+00:03:02,451 --> 00:03:08,420
+The old pods are still running, so customers didn't notice. That's the rolling update from episode five.
+
+30
+00:03:08,520 --> 00:03:11,966
+And now, one command. Roll back, to revision two.
+
+31
+00:03:12,066 --> 00:03:25,142
+Look at the history. One, two, the failure, and the way back. Going back is a new revision too. In Helm four, you can add: rollback on failure. Then Helm does this by itself.
+
+32
+00:03:25,242 --> 00:03:30,713
+But careful. We ask for six replicas. Helm says: upgraded. Happy Helming.
+
+33
+00:03:30,813 --> 00:03:37,823
+Still three. Why? We typed replica, without the S. There's no such setting, and Helm didn't complain.
+
+34
+00:03:37,923 --> 00:03:46,050
+The fix is one small file in the chart: a values schema. It lists the settings you allow. Same typo, and now it stops.
+
+35
+00:03:46,150 --> 00:03:53,257
+It can check the values too. Misspell sandbox, and it's refused, before anything reaches the cluster.
+
+36
+00:03:53,357 --> 00:04:03,406
+And this is where Helm really shines. Software you didn't write. This is podinfo, a small open source demo app. Its chart has more than four hundred lines of settings.
+
+37
+00:04:03,506 --> 00:04:07,049
+You don't read them all. You set the one you need, and install.
+
+38
+00:04:07,149 --> 00:04:09,364
+Now it's a release, next to your own.
+
+39
+00:04:09,464 --> 00:04:19,301
+And when you're done, one command removes what it installed. But read before you install. A chart can create anything in your cluster, including permissions.
+
+40
+00:04:20,301 --> 00:04:27,220
+So, which one? Kustomize keeps plain YAML, and adds small changes. Helm uses templates, and values.
+
+41
+00:04:27,320 --> 00:04:31,624
+Kustomize is already in kubectl. Helm is a separate tool.
+
+42
+00:04:31,724 --> 00:04:36,859
+Helm keeps a history, and can roll back. With Kustomize, your history is Git.
+
+43
+00:04:36,959 --> 00:04:52,334
+My rule of thumb. Your own apps, in a few environments: start with Kustomize. Installing other people's software, or sharing yours: Helm. And many teams use both. That's fine. What does your team use? Tell me in the comments.
+
+44
+00:04:53,334 --> 00:04:59,434
+Five rules. One. Write the app once. Only real differences go in the environment files.
+
+45
+00:04:59,534 --> 00:05:02,469
+Two. Look at the result, before you apply it.
+
+46
+00:05:02,569 --> 00:05:06,367
+Three. Wait for the rollout, and roll back when it fails.
+
+47
+00:05:06,467 --> 00:05:09,629
+Four. Add a schema, so typos stop early.
+
+48
+00:05:09,730 --> 00:05:20,348
+And five. No passwords in values files, or overlays. They end up in Git, and everyone with access can read them. Keep secrets in a secrets manager.
+
+49
+00:05:20,448 --> 00:05:24,011
+Monday evening. Forty eight orders. Forty eight payments.
+
+50
+00:05:24,111 --> 00:05:28,157
+And one short file, that says exactly what's different in production.
+
+51
+00:05:28,257 --> 00:05:38,519
+But who's allowed to change that file, or the cluster? Right now, everybody at Kartly is an admin. Next episode: permissions. Roles, and service accounts.
+
+52
+00:05:38,619 --> 00:05:45,551
+Before you go. Helm, Kustomize, or both? And what was your worst copy paste mistake? Tell me in the comments.
+
+53
+00:05:45,651 --> 00:05:48,692
+And subscribe, for episode sixteen.

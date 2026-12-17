@@ -1,0 +1,185 @@
+##### PART 1: build the two images
+$ cd ../ep02-app && docker build -q -t kartly-web:1.0 . && cd - >/dev/null
+sha256:1fa4be69da8ded91ca43c908cd09aab2ee585fdf3dd2e8e50da8ce9608cee457
+
+$ docker build -q -t kartly-shop:2.0 app
+sha256:92693fc4b080a90049129a10752ac1dc1e530f8c930dae5324771d385243abe9
+
+$ docker images --format '{{.Repository}}:{{.Tag}}  {{.Size}}' kartly-*
+kartly-shop:2.0  168MB
+kartly-web:1.0  168MB
+
+$ kind load docker-image kartly-web:1.0 kartly-shop:2.0 --name kartly 2>&1 | tail -2
+Image: "kartly-shop:2.0" with ID "sha256:92693fc4b080a90049129a10752ac1dc1e530f8c930dae5324771d385243abe9" not yet present on node "kartly-control-plane", loading...
+Image: "kartly-shop:2.0" with ID "sha256:92693fc4b080a90049129a10752ac1dc1e530f8c930dae5324771d385243abe9" not yet present on node "kartly-worker", loading...
+
+##### PART 2: the folder
+$ ls k8s
+00-namespace.yaml
+10-config.yaml
+20-payments.yaml
+30-web.yaml
+
+##### PART 3: Secret first, then everything
+$ kubectl apply -f k8s/00-namespace.yaml
+namespace/shop created
+
+$ kubectl create secret generic db-secret -n shop --from-literal=DATABASE_URL=postgres://kartly-db:5432/shop --from-literal=DB_PASSWORD=sup3r-s3cret
+secret/db-secret created
+
+$ kubectl apply -f k8s/
+namespace/shop unchanged
+configmap/kartly-config created
+deployment.apps/payments created
+service/payments created
+deployment.apps/web created
+service/web created
+
+$ kubectl get deployments,services -n shop
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/payments   2/2     2            2           3s
+deployment.apps/web        3/3     3            3           3s
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/payments   ClusterIP   10.96.194.131   <none>        80/TCP         3s
+service/web        NodePort    10.96.231.125   <none>        80:30080/TCP   3s
+
+$ kubectl get pods -n shop -o wide
+NAME                        READY   STATUS    RESTARTS   AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+payments-768c8956ff-54kkv   1/1     Running   0          3s    10.244.2.2   kartly-worker2   <none>           <none>
+payments-768c8956ff-dmsmv   1/1     Running   0          3s    10.244.1.2   kartly-worker    <none>           <none>
+web-7557b89844-84fm9        1/1     Running   0          3s    10.244.2.3   kartly-worker2   <none>           <none>
+web-7557b89844-9d8gm        1/1     Running   0          3s    10.244.2.4   kartly-worker2   <none>           <none>
+web-7557b89844-mm849        1/1     Running   0          3s    10.244.1.3   kartly-worker    <none>           <none>
+
+$ kubectl logs -n shop deployment/web
+Found 3 pods, using pod/web-7557b89844-84fm9
+Kartly web 2.0 listening on 3000, database host kartly-db
+
+##### PART 4: open the shop
+$ docker exec kartly-control-plane curl -s http://kartly-worker:30080
+{"shop":"Kartly","banner":"20% off","version":"2.0","web":"web-7557b89844-9d8gm","payments":"open","paymentsPod":"payments-768c8956ff-dmsmv"}
+
+$ for i in 1 2 3 4; do curl -s http://kartly-worker:30080; done
+{"shop":"Kartly","banner":"20% off","version":"2.0","web":"web-7557b89844-mm849","payments":"open","paymentsPod":"payments-768c8956ff-dmsmv"}
+{"shop":"Kartly","banner":"20% off","version":"2.0","web":"web-7557b89844-9d8gm","payments":"open","paymentsPod":"payments-768c8956ff-dmsmv"}
+{"shop":"Kartly","banner":"20% off","version":"2.0","web":"web-7557b89844-84fm9","payments":"open","paymentsPod":"payments-768c8956ff-54kkv"}
+{"shop":"Kartly","banner":"20% off","version":"2.0","web":"web-7557b89844-9d8gm","payments":"open","paymentsPod":"payments-768c8956ff-dmsmv"}
+
+##### PART 5: a pod dies
+$ kubectl delete pod -n shop web-7557b89844-84fm9
+pod "web-7557b89844-84fm9" deleted from shop namespace
+
+$ kubectl get pods -n shop -l app=web
+NAME                   READY   STATUS    RESTARTS   AGE
+web-7557b89844-9d8gm   1/1     Running   0          6s
+web-7557b89844-c8bmt   1/1     Running   0          3s
+web-7557b89844-mm849   1/1     Running   0          6s
+
+$ kubectl get pods -n shop -l app=web
+NAME                   READY   STATUS    RESTARTS   AGE
+web-7557b89844-9d8gm   1/1     Running   0          8s
+web-7557b89844-c8bmt   1/1     Running   0          5s
+web-7557b89844-mm849   1/1     Running   0          8s
+
+$ curl -s http://kartly-worker:30080
+{"shop":"Kartly","banner":"20% off","version":"2.0","web":"web-7557b89844-mm849","payments":"open","paymentsPod":"payments-768c8956ff-54kkv"}
+
+##### PART 6: sale night, scale up
+$ kubectl scale deployment web -n shop --replicas=6
+deployment.apps/web scaled
+
+$ kubectl get deployment web -n shop
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+web    6/6     6            6           11s
+
+##### PART 7: change the banner, no rebuild
+$ kubectl patch configmap kartly-config -n shop --type merge -p '{"data":{"SALE_BANNER":"30% off"}}'
+configmap/kartly-config patched
+
+$ kubectl rollout restart deployment/web -n shop
+deployment.apps/web restarted
+
+$ curl -s http://kartly-worker:30080
+{"shop":"Kartly","banner":"30% off","version":"2.0","web":"web-599b54697f-cq54h","payments":"open","paymentsPod":"payments-768c8956ff-54kkv"}
+
+##### PART 8: a bad release, and the rollback
+$ kubectl set image deployment/web -n shop web=kartly-shop:2.1
+deployment.apps/web image updated
+
+$ kubectl get pods -n shop -l app=web
+NAME                   READY   STATUS             RESTARTS   AGE
+web-599b54697f-c7npj   1/1     Running            0          36s
+web-599b54697f-cq54h   1/1     Running            0          36s
+web-599b54697f-l5nkb   1/1     Running            0          36s
+web-599b54697f-pxlwh   1/1     Running            0          37s
+web-599b54697f-xvp88   1/1     Running            0          37s
+web-5cfc967766-7h6xd   0/1     ImagePullBackOff   0          30s
+web-5cfc967766-d9v84   0/1     ErrImagePull       0          30s
+web-5cfc967766-tvxkn   0/1     ErrImagePull       0          30s
+
+$ curl -s http://kartly-worker:30080
+{"shop":"Kartly","banner":"30% off","version":"2.0","web":"web-599b54697f-c7npj","payments":"open","paymentsPod":"payments-768c8956ff-54kkv"}
+
+$ kubectl rollout history deployment/web -n shop
+deployment.apps/web 
+REVISION  CHANGE-CAUSE
+1         first release 2.0
+2         banner 30% off
+3         release 2.1
+
+
+$ kubectl rollout undo deployment/web -n shop
+Warning: resource deployments/web was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/web rolled back
+
+$ kubectl get pods -n shop -l app=web
+NAME                   READY   STATUS    RESTARTS   AGE
+web-599b54697f-c7npj   1/1     Running   0          45s
+web-599b54697f-cq54h   1/1     Running   0          45s
+web-599b54697f-cwrlt   1/1     Running   0          9s
+web-599b54697f-l5nkb   1/1     Running   0          45s
+web-599b54697f-pxlwh   1/1     Running   0          46s
+web-599b54697f-xvp88   1/1     Running   0          46s
+
+$ curl -s http://kartly-worker:30080
+{"shop":"Kartly","banner":"30% off","version":"2.0","web":"web-599b54697f-l5nkb","payments":"open","paymentsPod":"payments-768c8956ff-54kkv"}
+
+##### PART 9: what we built
+$ kubectl get all -n shop
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/payments-768c8956ff-54kkv   1/1     Running   0          57s
+pod/payments-768c8956ff-dmsmv   1/1     Running   0          57s
+pod/web-599b54697f-c7npj        1/1     Running   0          45s
+pod/web-599b54697f-cq54h        1/1     Running   0          45s
+pod/web-599b54697f-cwrlt        1/1     Running   0          9s
+pod/web-599b54697f-l5nkb        1/1     Running   0          45s
+pod/web-599b54697f-pxlwh        1/1     Running   0          46s
+pod/web-599b54697f-xvp88        1/1     Running   0          46s
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/payments   ClusterIP   10.96.194.131   <none>        80/TCP         57s
+service/web        NodePort    10.96.231.125   <none>        80:30080/TCP   57s
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/payments   2/2     2            2           57s
+deployment.apps/web        6/6     6            6           57s
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/payments-768c8956ff   2         2         2       57s
+replicaset.apps/web-599b54697f        6         6         6       46s
+replicaset.apps/web-5cfc967766        0         0         0       39s
+replicaset.apps/web-7557b89844        0         0         0       57s
+
+##### PART 10: clean up
+$ kubectl delete namespace shop
+namespace "shop" deleted
+
+$ kubectl get namespaces
+NAME                 STATUS   AGE
+default              Active   2m21s
+kube-node-lease      Active   2m21s
+kube-public          Active   2m21s
+kube-system          Active   2m21s
+local-path-storage   Active   2m17s
+

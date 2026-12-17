@@ -1,0 +1,6 @@
+0:00 Saturday: payment failed
+0:30 Why pod addresses change
+1:16 The Service
+2:54 How the name is found
+3:53 Under the hood: kube-proxy
+5:03 Three kinds of Service, and what's next

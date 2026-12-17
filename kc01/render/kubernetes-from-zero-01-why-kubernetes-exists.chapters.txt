@@ -1,0 +1,5 @@
+0:00 Sale night
+0:58 Containers
+2:09 Kubernetes, the shift manager
+3:36 A real cluster heals itself
+4:35 The honest part, and what's next

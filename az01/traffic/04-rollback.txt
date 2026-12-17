@@ -1,0 +1,5 @@
+$ az containerapp ingress traffic set --name hello-api --resource-group cloudfumes-sandbox --revision-weight hello-api--v1=100 hello-api--v2=0
+/ Running ..| Running ..\ Running ..- Running ../ Running ..[KRevisionName    Weight
+--------------  --------
+hello-api--v1   100
+(command took 18.9 s)

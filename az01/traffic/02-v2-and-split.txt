@@ -1,0 +1,13 @@
+$ az containerapp update --name hello-api --resource-group cloudfumes-sandbox --image <registry>/hello-api:v2 --revision-suffix v2
+/ Running ..| Running ..\ Running ..- Running ../ Running ..[Khello-api--v2
+$ az containerapp ingress traffic set --name hello-api --resource-group cloudfumes-sandbox --revision-weight hello-api--v1=90 hello-api--v2=10
+/ Running ..| Running ..\ Running ..- Running ../ Running ..[KRevisionName    Weight
+--------------  --------
+hello-api--v1   90
+hello-api--v2   10
+$ az containerapp revision list --name hello-api --resource-group cloudfumes-sandbox -o table
+Revision            Active    Traffic    Replicas    Health
+------------------  --------  ---------  ----------  --------
+hello-api--0000001  True      0          0           Healthy
+hello-api--v1       True      90         1           Healthy
+hello-api--v2       True      10         1           Healthy

@@ -1,0 +1,5 @@
+0:00 A customer noticed first
+0:46 Prometheus: collect and ask
+2:19 An alert that fires in 90 seconds
+3:14 Grafana, and a hidden memory leak
+4:24 Five rules, and what's next

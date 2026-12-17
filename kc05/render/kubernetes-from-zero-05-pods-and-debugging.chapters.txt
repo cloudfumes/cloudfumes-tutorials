@@ -1,0 +1,6 @@
+0:00 Friday, 6 PM
+0:32 What a pod really is
+2:25 A pod's life story, and the doctor
+3:22 Failure 1: CrashLoopBackOff
+4:55 Failures 2 and 3: ImagePullBackOff and Pending
+5:56 Cheat sheet, and 6:05 PM
