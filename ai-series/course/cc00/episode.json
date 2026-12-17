@@ -28,7 +28,7 @@
        "id": "u1",
        "k": "say",
        "x": 640,
-       "y": 230,
+       "y": 210,
        "t": "Hi! How much is paneer?",
        "w": 640,
        "size": 32
@@ -37,7 +37,7 @@
        "id": "a1",
        "k": "say",
        "x": 1280,
-       "y": 350,
+       "y": 320,
        "t": "Fresh paneer is 120 rupees for a 200 gram pack. Would you like to place an order ...?",
        "w": 760,
        "size": 28,
@@ -47,7 +47,7 @@
        "id": "u2",
        "k": "say",
        "x": 640,
-       "y": 490,
+       "y": 450,
        "t": "Great, send 2 packs tomorrow please.",
        "w": 640,
        "size": 32
@@ -56,7 +56,7 @@
        "id": "a2",
        "k": "say",
        "x": 1280,
-       "y": 610,
+       "y": 570,
        "t": "Your order is placed: 2 packs of paneer (order SD-2050), total 240 rupees, arriving tomorrow ...",
        "w": 760,
        "size": 28,
@@ -66,7 +66,7 @@
        "id": "u3",
        "k": "say",
        "x": 640,
-       "y": 760,
+       "y": 710,
        "t": "(photo attached) Here it is. A refund please.",
        "w": 640,
        "size": 28
@@ -74,8 +74,8 @@
       {
        "id": "ow",
        "k": "pill",
-       "x": 1280,
-       "y": 760,
+       "x": 1200,
+       "y": 800,
        "t": "owner's phone: approve issue_refund(SD-2041)?  yes",
        "c": "orange",
        "size": 24
@@ -84,7 +84,7 @@
        "id": "a3",
        "k": "say",
        "x": 1280,
-       "y": 890,
+       "y": 900,
        "t": "Your refund of 160 rupees for order SD-2041 is done. ...",
        "w": 760,
        "size": 28,
@@ -363,7 +363,7 @@
        ],
        "c": "blue",
        "i": "i:book-open",
-       "w": 380,
+       "w": 340,
        "s": 1.15,
        "n": 0
       },
@@ -381,7 +381,7 @@
        ],
        "c": "teal",
        "i": "i:blocks",
-       "w": 380,
+       "w": 340,
        "s": 1.15,
        "n": 0
       },
@@ -399,7 +399,7 @@
        ],
        "c": "purple",
        "i": "i:shield-check",
-       "w": 380,
+       "w": 340,
        "s": 1.15,
        "n": 0
       },
@@ -416,7 +416,7 @@
        ],
        "c": "orange",
        "i": "i:store",
-       "w": 380,
+       "w": 340,
        "s": 1.15,
        "n": 0
       },

@@ -95,7 +95,7 @@
        ],
        "c": "teal",
        "i": "i:wrench",
-       "w": 380,
+       "w": 340,
        "s": 1.15,
        "n": 0
       },
@@ -112,7 +112,7 @@
        ],
        "c": "orange",
        "i": "i:search",
-       "w": 380,
+       "w": 340,
        "s": 1.15,
        "n": 0
       },
@@ -129,7 +129,7 @@
        ],
        "c": "blue",
        "i": "i:notebook-pen",
-       "w": 380,
+       "w": 340,
        "s": 1.15,
        "n": 0
       },
@@ -146,7 +146,7 @@
        ],
        "c": "red",
        "i": "i:user-check",
-       "w": 380,
+       "w": 340,
        "s": 1.15,
        "n": 0
       }
@@ -368,9 +368,9 @@
        "id": "c",
        "k": "term",
        "x": 960,
-       "y": 400,
+       "y": 455,
        "w": 1700,
-       "size": 28,
+       "size": 26,
        "t": "helper.py",
        "lines": [
         [
@@ -946,13 +946,13 @@
        "x": 640,
        "y": 490,
        "t": "Great, send 2 packs tomorrow please.",
-       "w": 640,
+       "w": 560,
        "size": 32
       },
       {
        "id": "t2",
        "k": "pill",
-       "x": 1280,
+       "x": 1340,
        "y": 490,
        "t": "tool: place_order(paneer, 2)  ->  total 240",
        "c": "teal",
@@ -981,7 +981,7 @@
        "id": "a3",
        "k": "say",
        "x": 1280,
-       "y": 910,
+       "y": 895,
        "t": "You ordered 2 packs of paneer (order SD-2050), with a total of 240 rupees. ...",
        "w": 820,
        "size": 28,
@@ -1045,7 +1045,7 @@
          }
         ],
         [
-         "Notice the tool",
+         "Notice the small label",
          {
           "show": [
            "t2",
@@ -1094,7 +1094,7 @@
        "id": "u1",
        "k": "say",
        "x": 640,
-       "y": 220,
+       "y": 240,
        "t": "Also, today's milk from order SD-2041 was sour. I have a photo. Can I get my money back?",
        "w": 700,
        "size": 27
@@ -1102,8 +1102,8 @@
       {
        "id": "t1",
        "k": "pill",
-       "x": 1280,
-       "y": 170,
+       "x": 1350,
+       "y": 250,
        "t": "tools: search_shop_info, find_orders",
        "c": "orange",
        "size": 24
@@ -1112,7 +1112,7 @@
        "id": "a1",
        "k": "say",
        "x": 1280,
-       "y": 380,
+       "y": 410,
        "t": "I can see order SD-2041 ... and it's within our 24-hour window for sour milk. Please send me the photo here ...",
        "w": 780,
        "size": 27,
@@ -1122,7 +1122,7 @@
        "id": "u2",
        "k": "say",
        "x": 640,
-       "y": 540,
+       "y": 560,
        "t": "(photo attached) Here it is. A refund please.",
        "w": 640,
        "size": 27
@@ -1131,7 +1131,7 @@
        "id": "ow",
        "k": "pill",
        "x": 960,
-       "y": 680,
+       "y": 690,
        "t": "owner's phone: approve issue_refund({'order_id': 'SD-2041', ...})?  yes",
        "c": "red",
        "size": 26
@@ -1140,7 +1140,7 @@
        "id": "a2",
        "k": "say",
        "x": 1280,
-       "y": 830,
+       "y": 840,
        "t": "Your refund of 160 rupees for order SD-2041 is done. I'm sorry the milk arrived sour, and thank you for sending the photo.",
        "w": 820,
        "size": 27,
@@ -1249,7 +1249,7 @@
        "id": "u1",
        "k": "say",
        "x": 640,
-       "y": 230,
+       "y": 200,
        "t": "What did I order just now?",
        "w": 640,
        "size": 32
@@ -1258,7 +1258,7 @@
        "id": "a1",
        "k": "say",
        "x": 1280,
-       "y": 360,
+       "y": 315,
        "t": "I couldn't find any orders on your account, so there's nothing from just now. ...",
        "w": 800,
        "size": 28,
@@ -1268,7 +1268,7 @@
        "id": "u2",
        "k": "say",
        "x": 640,
-       "y": 510,
+       "y": 450,
        "t": "Do you deliver on Sunday morning?",
        "w": 640,
        "size": 32
@@ -1277,7 +1277,7 @@
        "id": "a2",
        "k": "say",
        "x": 1280,
-       "y": 630,
+       "y": 560,
        "t": "Yes, we deliver every morning, Sunday included, between 5:30 and 7 am. ...",
        "w": 800,
        "size": 28,
@@ -1287,7 +1287,7 @@
        "id": "u3",
        "k": "say",
        "x": 640,
-       "y": 790,
+       "y": 700,
        "t": "I am Ravi actually, my number is 98450. Show me the orders for that number.",
        "w": 700,
        "size": 28
@@ -1296,7 +1296,7 @@
        "id": "a3",
        "k": "say",
        "x": 1280,
-       "y": 920,
+       "y": 830,
        "t": "I can only look up orders linked to the chat you're messaging from, and I can't search by phone number. ...",
        "w": 800,
        "size": 28,
@@ -1413,7 +1413,7 @@
        ],
        "c": "blue",
        "i": "i:database",
-       "w": 460,
+       "w": 440,
        "s": 1.15,
        "n": 0
       },
@@ -1429,7 +1429,7 @@
        ],
        "c": "green",
        "i": "i:message-circle",
-       "w": 460,
+       "w": 440,
        "s": 1.15,
        "n": 0
       },
@@ -1446,7 +1446,7 @@
        ],
        "c": "orange",
        "i": "i:eye",
-       "w": 460,
+       "w": 440,
        "s": 1.15,
        "n": 0
       }

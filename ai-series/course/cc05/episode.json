@@ -396,7 +396,7 @@
        "id": "c",
        "k": "term",
        "x": 960,
-       "y": 330,
+       "y": 380,
        "w": 1700,
        "size": 28,
        "t": "template.py",
@@ -433,7 +433,7 @@
        "id": "o",
        "k": "term",
        "x": 960,
-       "y": 740,
+       "y": 790,
        "w": 1700,
        "size": 28,
        "t": "real output",
@@ -1248,7 +1248,7 @@
        "k": "pill",
        "x": 960,
        "y": 600,
-       "t": "Subscribe · new episode every week",
+       "t": "Subscribe · more AI agents videos coming",
        "c": "red",
        "size": 34
       },
@@ -1264,7 +1264,7 @@
      ],
      "lines": [
       {
-       "say": "Quick pause. If this is helping you, hit subscribe, so you don't miss the next episode.",
+       "say": "Quick pause. If this is helping you, hit subscribe, so you don't miss the next video.",
        "beats": [
         [
          "Quick pause",

@@ -44,14 +44,14 @@ c5_brief = shot([
 
 c5_template = shot([
     H("A prompt ==template=="),
-    term("c", 960, 330, "template.py", [
+    term("c", 960, 380, "template.py", [
         ["dim", "from langchain_core.prompts import ChatPromptTemplate"],
         ["out", "prompt = ChatPromptTemplate.from_messages(["],
         ["out", "    (\"system\", \"You write short, friendly WhatsApp messages for {shop}. No emojis.\"),"],
         ["out", "    (\"human\", \"Tell customers about: {news}\")])"],
         ["out", "print(prompt.input_variables)"],
         ["out", "prompt.invoke({\"shop\": \"Sunrise Dairy\", \"news\": \"paneer is back in stock\"})"]], w=1700, size=28),
-    term("o", 960, 740, "real output", [
+    term("o", 960, 790, "real output", [
         ["dim", "['news', 'shop']"],
         ["out", "system: You write short, friendly WhatsApp messages for Sunrise Dairy. No emojis."],
         ["out", "human: Tell customers about: paneer is back in stock"]], w=1700, size=28),
@@ -134,7 +134,7 @@ c5_mistake = shot([
 
 ch5 = [c5_goal, c5_vague, c5_brief, c5_template, c5_chain, c5_few, c5_mistake,
        recap("chapter 5", "A clear prompt has a role, task, audience and format. A template makes it reusable. And a pipe joins it to the model.", "structured output"),
-       subscribe("What would you build first with a prompt template?")]
+       subscribe_cc("What would you build first with a prompt template?")]
 
 # ---------------- Chapter 6: Structured output ----------------
 c6_goal = goal(6, "Structured ==output==", "clean data your code can use",

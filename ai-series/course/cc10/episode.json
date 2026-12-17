@@ -239,7 +239,7 @@
        "id": "c",
        "k": "term",
        "x": 960,
-       "y": 350,
+       "y": 400,
        "w": 1750,
        "size": 28,
        "t": "guard.py",
@@ -1189,7 +1189,7 @@
        "k": "pill",
        "x": 960,
        "y": 600,
-       "t": "Subscribe · new episode every week",
+       "t": "Subscribe · more AI agents videos coming",
        "c": "red",
        "size": 34
       },
@@ -1205,7 +1205,7 @@
      ],
      "lines": [
       {
-       "say": "Quick pause. If this is helping you, hit subscribe, so you don't miss the next episode.",
+       "say": "Quick pause. If this is helping you, hit subscribe, so you don't miss the next video.",
        "beats": [
         [
          "Quick pause",

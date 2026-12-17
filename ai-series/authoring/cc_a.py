@@ -143,9 +143,9 @@ ch1 = [c1_goal, c1_app_model, c1_direct, c1_problem, c1_adapter, c1_same, c1_fam
 c2_need = shot([
     pill("n", 960, 260, "chapter 2", "teal", 32),
     word("t", 960, 390, "Setup and your ==first program==", 96),
-    card("a", 560, 700, "1", "Python 3.11+", ["you know basic Python"], "blue", "code", w=440),
-    card("b", 1060, 700, "2", "Two packages", ["installed with pip"], "teal", "package", w=440),
-    card("c", 1560, 700, "3", "An API key", ["your pass to the model"], "orange", "key-round", w=440),
+    card("a", 560, 700, "1", "Python 3.11+", ["you know basic Python"], "blue", "code", w=400),
+    card("b", 1060, 700, "2", "Two packages", ["installed with pip"], "teal", "package", w=400),
+    card("c", 1560, 700, "3", "An API key", ["your pass to the model"], "orange", "key-round", w=400),
 ], line("Chapter two. Setup, and your first program.", ("Chapter two", {"show": ["n", "t"]})),
    line("You need three things. Python, version three point eleven or newer.", ("Python", {"show": ["a"], "set": {"a": {"n": 1}}, "d": 10})),
    line("Two packages.", ("Two packages", {"show": ["b"], "set": {"b": {"n": 1}}, "d": 10})),
@@ -311,9 +311,9 @@ c3_vary = shot([
 
 c3_three = shot([
     H("Three ways to call: ==invoke · batch · stream=="),
-    card("i", 420, 470, "one order", "invoke", ["one question, one answer", "Paris  (0.5 s)"], "blue", "arrow-right", w=470),
-    card("b", 960, 470, "the whole table", "batch", ["several questions together", "Tokyo · Nairobi · Lima  (0.7 s)"], "teal", "layers", w=470),
-    card("s", 1500, 470, "dish by dish", "stream", ["one answer, in pieces", "word by word"], "purple", "audio-waveform", w=470),
+    card("i", 420, 470, "one order", "invoke", ["one question, one answer", "Paris  (0.5 s)"], "blue", "arrow-right", w=440),
+    card("b", 960, 470, "the whole table", "batch", ["several questions together", "Tokyo · Nairobi · Lima  (0.7 s)"], "teal", "layers", w=440),
+    card("s", 1500, 470, "dish by dish", "stream", ["one answer, in pieces", "word by word"], "purple", "audio-waveform", w=440),
     REAL(),
 ], line("So far: settings shape the answer, and the answer can vary. Now, three ways to send a question. Think of a restaurant.",
         ("restaurant", {"show": ["h"]})),
@@ -373,9 +373,9 @@ c4_goal = goal(4, "Messages, tokens and ==cost==", "how a chat really works, and
 
 c4_kinds = shot([
     H("Three kinds of ==messages=="),
-    card("m1", 420, 520, "system", "SystemMessage", ["the rules", "You are a helpful assistant."], "purple", "settings", w=470),
-    card("m2", 960, 520, "human", "HumanMessage", ["what the person says", "Hi!"], "blue", "user-round", w=470),
-    card("m3", 1500, 520, "ai", "AIMessage", ["what the model said", "Hello! How can I help?"], "teal", "bot", w=470),
+    card("m1", 420, 520, "system", "SystemMessage", ["the rules", "You are a helpful assistant."], "purple", "settings", w=440),
+    card("m2", 960, 520, "human", "HumanMessage", ["what the person says", "Hi!"], "blue", "user-round", w=440),
+    card("m3", 1500, 520, "ai", "AIMessage", ["what the model said", "Hello! How can I help?"], "teal", "bot", w=440),
 ], line("A chat is a list of messages. There are three kinds.", ("three kinds", {"show": ["h"]})),
    line("A system message holds the rules. You write it once, at the top.", ("system message", {"show": ["m1"], "set": {"m1": {"n": 2}}, "d": 20})),
    line("A human message is what the person types.", ("human message", {"show": ["m2"], "set": {"m2": {"n": 2}}, "d": 20})),

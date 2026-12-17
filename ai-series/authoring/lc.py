@@ -24,6 +24,17 @@ def subscribe(question):
        line("And tell me in the comments: " + question, ("tell me", {"show": ["q"]})))
 
 
+def subscribe_cc(question):
+    """Mid-video ask for the single crash course video: no 'next episode' wording."""
+    return shot([
+        tile("bell", "bell-ring", 960, 380, None, "red", 230),
+        pill("sub", 960, 600, "Subscribe · more AI agents videos coming", "red", 34),
+        say("q", 960, 800, question, w=1100, size=40),
+    ], line("Quick pause. If this is helping you, hit subscribe, so you don't miss the next video.",
+            ("Quick pause", {"show": ["bell"]}), ("subscribe", {"show": ["sub"]})),
+       line("And tell me in the comments: " + question, ("tell me", {"show": ["q"]})))
+
+
 def save(n, title, chapters):
     ep = dict(slug=f"langchain-ep{n:02d}", title=title, format="explainer",
               voice="en-US-AndrewMultilingualNeural", pace=0.9, gap=0.7, music="pulse", calm=True, tracker=[],
