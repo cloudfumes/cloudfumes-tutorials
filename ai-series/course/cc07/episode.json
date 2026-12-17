@@ -1,0 +1,787 @@
+{
+ "slug": "lcc-ch07",
+ "title": "LangChain crash course · Tools",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Tools",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "chapter 7",
+       "c": "teal",
+       "size": 32
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 450,
+       "t": "==Tools==",
+       "size": 100
+      },
+      {
+       "id": "g",
+       "k": "word",
+       "x": 960,
+       "y": 620,
+       "t": "let the model ask your code for help",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Chapter seven. Tools.",
+       "beats": [
+        [
+         "Chapter seven",
+         {
+          "show": [
+           "n",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A model only knows what it learned in training. It does not know your stock, your orders, or today. Tools fix that.",
+       "beats": [
+        [
+         "A model",
+         {
+          "show": [
+           "g"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A tool is a ==phone number on the wall==",
+       "size": 62
+      },
+      {
+       "id": "m",
+       "k": "tile",
+       "i": "i:brain",
+       "x": 480,
+       "y": 470,
+       "c": "purple",
+       "size": 180,
+       "t": "model"
+      },
+      {
+       "id": "t",
+       "k": "tile",
+       "i": "i:phone-call",
+       "x": 1440,
+       "y": 470,
+       "c": "teal",
+       "size": 180,
+       "t": "check_stock"
+      },
+      {
+       "id": "w",
+       "k": "wire",
+       "x": 600,
+       "y": 470,
+       "x2": 1320,
+       "y2": 470,
+       "c": "teal"
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 800,
+       "t": "The model cannot open the stock room. It can ask you to call.",
+       "w": 1200,
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Picture a new shop assistant. They cannot see the stock room. But there is a number on the wall: call this to check stock.",
+       "beats": [
+        [
+         "number on the wall",
+         {
+          "show": [
+           "h",
+           "m",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A tool is that number. A Python function the model is allowed to ask for.",
+       "beats": [
+        [
+         "A tool is",
+         {
+          "show": [
+           "w"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And here is the key idea. The model never runs your code. It only asks. Your program does the call.",
+       "beats": [
+        [
+         "never runs your code",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A function becomes a ==tool==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 380,
+       "w": 1700,
+       "size": 28,
+       "t": "tools.py",
+       "lines": [
+        [
+         "out",
+         "from langchain.tools import tool"
+        ],
+        [
+         "out",
+         ""
+        ],
+        [
+         "out",
+         "@tool"
+        ],
+        [
+         "out",
+         "def check_stock(item: str) -> str:"
+        ],
+        [
+         "out",
+         "    \"\"\"Check how many units of a dairy item are in stock today.\"\"\""
+        ],
+        [
+         "out",
+         "    n = STOCK.get(item.lower())"
+        ],
+        [
+         "out",
+         "    return f\"{item}: {n} in stock\" if n else f\"{item}: out of stock\""
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 820,
+       "w": 1700,
+       "size": 26,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "name: check_stock"
+        ],
+        [
+         "out",
+         "description: Check how many units of a dairy item are in stock today."
+        ],
+        [
+         "out",
+         "args: {'item': {'title': 'Item', 'type': 'string'}}"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Making a tool takes one line. The at tool decorator, on top of a normal function.",
+       "beats": [
+        [
+         "one line",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The function takes the item name and returns how many we have. Plain Python.",
+       "beats": [
+        [
+         "Plain Python",
+         {
+          "set": {
+           "c": {
+            "n": 7,
+            "hl": [
+             3,
+             6
+            ]
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "This is the important line. The docstring, the sentence in triple quotes. The model reads it to decide when to use the tool. Write it clearly.",
+       "beats": [
+        [
+         "important line",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             4,
+             4
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "LangChain turns all of this into a name, a description, and the arguments the tool needs.",
+       "beats": [
+        [
+         "a name",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "The model ==asks== for the tool",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 300,
+       "w": 1600,
+       "size": 30,
+       "t": "ask.py",
+       "lines": [
+        [
+         "out",
+         "with_tools = model.bind_tools([check_stock])"
+        ],
+        [
+         "out",
+         "answer = with_tools.invoke(\"Do you have paneer today?\")"
+        ],
+        [
+         "out",
+         "print(answer.tool_calls)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 620,
+       "w": 1600,
+       "size": 30,
+       "t": "real output",
+       "lines": [
+        [
+         "dim",
+         "text: ''"
+        ],
+        [
+         "ok",
+         "tool_calls: [{'name': 'check_stock', 'args': {'item': 'paneer'}, ...}]"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Bind tools gives the model our list of tools.",
+       "beats": [
+        [
+         "Bind tools",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then we ask: do you have paneer today?",
+       "beats": [
+        [
+         "paneer today",
+         {
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             1,
+             2
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Look at the answer. The text is empty.",
+       "beats": [
+        [
+         "text is empty",
+         {
+          "show": [
+           "o",
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Instead there is a tool call. Please run check stock, with item set to paneer. The model picked the right tool and filled in the argument.",
+       "beats": [
+        [
+         "tool call",
+         {
+          "set": {
+           "o": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "We ==run== it, and ==send the result back==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 300,
+       "w": 1600,
+       "size": 30,
+       "t": "ask.py",
+       "lines": [
+        [
+         "out",
+         "result = check_stock.invoke(answer.tool_calls[0])"
+        ],
+        [
+         "out",
+         "final = with_tools.invoke([question, answer, result])"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 600,
+       "w": 1600,
+       "size": 32,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "tool message: ToolMessage -> paneer: out of stock"
+        ],
+        [
+         "ok",
+         "ai: Sorry, we're out of paneer today."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now our program runs the tool, with the model's arguments.",
+       "beats": [
+        [
+         "runs the tool",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The result comes back as a tool message. Paneer, out of stock.",
+       "beats": [
+        [
+         "tool message",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then we send everything back to the model. The question, its tool call, and the result.",
+       "beats": [
+        [
+         "send everything back",
+         {
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And it answers the customer in plain words. Sorry, we're out of paneer today.",
+       "beats": [
+        [
+         "plain words",
+         {
+          "show": [
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "No tool needed? ==No tool call==",
+       "size": 62
+      },
+      {
+       "id": "u",
+       "k": "say",
+       "x": 960,
+       "y": 330,
+       "t": "What time do you open?",
+       "w": 800,
+       "size": 36
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 620,
+       "w": 1600,
+       "size": 28,
+       "t": "real output",
+       "lines": [
+        [
+         "dim",
+         "tool_calls: []"
+        ],
+        [
+         "out",
+         "I don't have access to store hours, so I can't tell you when we open."
+        ],
+        [
+         "out",
+         "My only available tool checks how many units of a dairy item are in stock."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "What if the question has nothing to do with stock? What time do you open?",
+       "beats": [
+        [
+         "What time",
+         {
+          "show": [
+           "h",
+           "u"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "No tool call. The model knew check stock would not help, and said so honestly. It did not make up an opening time.",
+       "beats": [
+        [
+         "No tool call",
+         {
+          "show": [
+           "o",
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "rk",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "recap · chapter 7",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "rs",
+       "k": "say",
+       "x": 960,
+       "y": 520,
+       "t": "A tool is a function the model can ask for; the model asks, your code runs it, and the result goes back.",
+       "w": 1300,
+       "size": 44
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 820,
+       "t": "next: ==agents==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick recap. A tool is a function the model can ask for; the model asks, your code runs it, and the result goes back.",
+       "beats": [
+        [
+         "Quick recap",
+         {
+          "show": [
+           "rk",
+           "rs"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next up: agents.",
+       "beats": [
+        [
+         "Next up",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

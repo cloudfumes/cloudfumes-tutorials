@@ -1,0 +1,1059 @@
+{
+ "slug": "lcc-ch04",
+ "title": "LangChain crash course · Messages, tokens and cost",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Messages, tokens and cost",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "chapter 4",
+       "c": "teal",
+       "size": 32
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 450,
+       "t": "Messages, tokens and ==cost==",
+       "size": 100
+      },
+      {
+       "id": "g",
+       "k": "word",
+       "x": 960,
+       "y": 620,
+       "t": "how a chat really works, and what it costs",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Chapter four. Messages, tokens, and cost.",
+       "beats": [
+        [
+         "Chapter four",
+         {
+          "show": [
+           "n",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "This chapter explains how a chat really works, and what each call costs.",
+       "beats": [
+        [
+         "really works",
+         {
+          "show": [
+           "g"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Three kinds of ==messages==",
+       "size": 62
+      },
+      {
+       "id": "m1",
+       "k": "card",
+       "x": 420,
+       "y": 520,
+       "kicker": "system",
+       "t": "SystemMessage",
+       "items": [
+        "the rules",
+        "You are a helpful assistant."
+       ],
+       "c": "purple",
+       "i": "i:settings",
+       "w": 470,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "m2",
+       "k": "card",
+       "x": 960,
+       "y": 520,
+       "kicker": "human",
+       "t": "HumanMessage",
+       "items": [
+        "what the person says",
+        "Hi!"
+       ],
+       "c": "blue",
+       "i": "i:user-round",
+       "w": 470,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "m3",
+       "k": "card",
+       "x": 1500,
+       "y": 520,
+       "kicker": "ai",
+       "t": "AIMessage",
+       "items": [
+        "what the model said",
+        "Hello! How can I help?"
+       ],
+       "c": "teal",
+       "i": "i:bot",
+       "w": 470,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "A chat is a list of messages. There are three kinds.",
+       "beats": [
+        [
+         "three kinds",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A system message holds the rules. You write it once, at the top.",
+       "beats": [
+        [
+         "system message",
+         {
+          "show": [
+           "m1"
+          ],
+          "set": {
+           "m1": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A human message is what the person types.",
+       "beats": [
+        [
+         "human message",
+         {
+          "show": [
+           "m2"
+          ],
+          "set": {
+           "m2": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And an AI message is what the model said back. That is the AI message we saw in chapter one.",
+       "beats": [
+        [
+         "AI message",
+         {
+          "show": [
+           "m3"
+          ],
+          "set": {
+           "m3": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "The model ==forgets==",
+       "size": 62
+      },
+      {
+       "id": "u1",
+       "k": "say",
+       "x": 640,
+       "y": 300,
+       "t": "My name is Priya.",
+       "w": 720,
+       "size": 32
+      },
+      {
+       "id": "a1",
+       "k": "say",
+       "x": 1280,
+       "y": 420,
+       "t": "Hi Priya, nice to meet you! How can I help you today?",
+       "w": 720,
+       "size": 32,
+       "tail": "right"
+      },
+      {
+       "id": "u2",
+       "k": "say",
+       "x": 640,
+       "y": 580,
+       "t": "What is my name?",
+       "w": 720,
+       "size": 32
+      },
+      {
+       "id": "a2",
+       "k": "say",
+       "x": 1280,
+       "y": 720,
+       "t": "I don't know your name. This is the start of our conversation ...",
+       "w": 760,
+       "size": 32,
+       "tail": "right"
+      },
+      {
+       "id": "p",
+       "k": "pill",
+       "x": 960,
+       "y": 930,
+       "t": "two separate calls · real output",
+       "c": "red",
+       "size": 30
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now a surprise for many beginners. We call the model twice.",
+       "beats": [
+        [
+         "call the model twice",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "First call. My name is Priya. The model says hi, Priya.",
+       "beats": [
+        [
+         "My name is Priya",
+         {
+          "show": [
+           "u1"
+          ]
+         }
+        ],
+        [
+         "hi, Priya",
+         {
+          "show": [
+           "a1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Second call. What is my name?",
+       "beats": [
+        [
+         "What is my name",
+         {
+          "show": [
+           "u2"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And the model says, I don't know your name.",
+       "beats": [
+        [
+         "And the model says",
+         {
+          "show": [
+           "a2",
+           "p"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The model has no memory between calls. Each call starts from zero.",
+       "beats": [
+        [
+         "no memory",
+         {
+          "set": {
+           "p": {
+            "s": 1.08
+           }
+          }
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Send the ==history== and it remembers",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 380,
+       "w": 1500,
+       "size": 32,
+       "t": "history.py",
+       "lines": [
+        [
+         "out",
+         "chat = [HumanMessage(\"My name is Priya.\")]"
+        ],
+        [
+         "out",
+         "first = model.invoke(chat)"
+        ],
+        [
+         "out",
+         "chat += [first, HumanMessage(\"What is my name?\")]"
+        ],
+        [
+         "out",
+         "second = model.invoke(chat)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 760,
+       "w": 1500,
+       "size": 30,
+       "t": "real output",
+       "lines": [
+        [
+         "dim",
+         "messages sent: 3"
+        ],
+        [
+         "ok",
+         "Your name is Priya, as you told me in your first message."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "So how does a chat app remember? It sends the whole conversation, every time.",
+       "beats": [
+        [
+         "whole conversation",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We keep a list. We call the model with it.",
+       "beats": [
+        [
+         "keep a list",
+         {
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then we add the model's answer, and the new question, to the same list. This is the important line.",
+       "beats": [
+        [
+         "important line",
+         {
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And we call again, with all three messages.",
+       "beats": [
+        [
+         "call again",
+         {
+          "set": {
+           "c": {
+            "n": 4,
+            "hl": [
+             3,
+             3
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Now it knows. Your name is Priya. The memory was in our list, not in the model.",
+       "beats": [
+        [
+         "Now it knows",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "The ==system message== sets the rules",
+       "size": 62
+      },
+      {
+       "id": "a",
+       "k": "term",
+       "x": 520,
+       "y": 520,
+       "w": 820,
+       "size": 26,
+       "t": "system: You are a helpful assistant.",
+       "lines": [
+        [
+         "out",
+         "A **refund** is the return of money to a"
+        ],
+        [
+         "out",
+         "customer after they have paid for a product ..."
+        ],
+        [
+         "out",
+         "Common reasons for refunds include:"
+        ],
+        [
+         "dim",
+         "- Returned goods ..."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "b",
+       "k": "term",
+       "x": 1400,
+       "y": 520,
+       "w": 820,
+       "size": 26,
+       "t": "system: one short sentence, for a 10-year-old",
+       "lines": [
+        [
+         "ok",
+         "A refund is when someone gives your money"
+        ],
+        [
+         "ok",
+         "back to you after you paid for something."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "The system message changes everything about the answer. Same question, what is a refund, with two different rules.",
+       "beats": [
+        [
+         "two different rules",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "With a general rule, we get a long answer with headings and lists.",
+       "beats": [
+        [
+         "general rule",
+         {
+          "show": [
+           "a"
+          ],
+          "set": {
+           "a": {
+            "n": 4
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "With a clear rule, one short sentence for a ten year old, we get exactly that.",
+       "beats": [
+        [
+         "clear rule",
+         {
+          "show": [
+           "b",
+           "real"
+          ],
+          "set": {
+           "b": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "What is a ==token==?",
+       "size": 62
+      },
+      {
+       "id": "w",
+       "k": "word",
+       "x": 960,
+       "y": 360,
+       "t": "Welcome · to · our · family",
+       "size": 70
+      },
+      {
+       "id": "w2",
+       "k": "word",
+       "x": 960,
+       "y": 500,
+       "t": "un · believ · able",
+       "size": 70
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 720,
+       "t": "About four letters of English is one token. You pay per token, in and out.",
+       "w": 1300,
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, tokens. Models do not read whole words. They read small pieces called tokens.",
+       "beats": [
+        [
+         "tokens",
+         {
+          "show": [
+           "h",
+           "w"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A short, common word is often one token. A long word can be two or three.",
+       "beats": [
+        [
+         "long word",
+         {
+          "show": [
+           "w2"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A rough rule: about four letters of English make one token. And you pay for every token you send in, and every token that comes out.",
+       "beats": [
+        [
+         "rough rule",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "What ==one call costs==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 320,
+       "w": 1650,
+       "size": 30,
+       "t": "cost.py",
+       "lines": [
+        [
+         "out",
+         "answer = model.invoke(\"In one sentence: why do businesses use chatbots?\")"
+        ],
+        [
+         "out",
+         "print(answer.usage_metadata)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 590,
+       "w": 1650,
+       "size": 28,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "{'input_tokens': 25, 'output_tokens': 60, 'total_tokens': 85}"
+        ],
+        [
+         "ok",
+         "cost: $0.0000325   (Haiku 5.5: $0.10 per million in, $0.50 per million out)"
+        ],
+        [
+         "ok",
+         "1,000 calls like this: $0.0325"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Every answer tells you how many tokens it used. It is in usage metadata.",
+       "beats": [
+        [
+         "usage metadata",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Twenty five tokens in. Sixty tokens out.",
+       "beats": [
+        [
+         "Twenty five",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "With Haiku's prices, that call cost a tiny fraction of a cent.",
+       "beats": [
+        [
+         "tiny fraction",
+         {
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A thousand calls like this cost about three cents. Cheap. But watch what happens in a long chat.",
+       "beats": [
+        [
+         "thousand calls",
+         {
+          "show": [
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A chat ==keeps growing==",
+       "size": 62
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 470,
+       "w": 1200,
+       "size": 34,
+       "t": "real output · five turns of one chat",
+       "lines": [
+        [
+         "out",
+         "turn 1: input   39 tokens"
+        ],
+        [
+         "out",
+         "turn 2: input  123 tokens"
+        ],
+        [
+         "out",
+         "turn 3: input  191 tokens"
+        ],
+        [
+         "out",
+         "turn 4: input  260 tokens"
+        ],
+        [
+         "warn",
+         "turn 5: input  340 tokens"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 860,
+       "t": "Every turn sends the whole history again.",
+       "w": 1000,
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here is one chat of five turns.",
+       "beats": [
+        [
+         "five turns",
+         {
+          "show": [
+           "h",
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Turn one sends thirty nine tokens. Turn two, a hundred and twenty three.",
+       "beats": [
+        [
+         "Turn two",
+         {
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And it keeps climbing, to three hundred and forty by turn five.",
+       "beats": [
+        [
+         "keeps climbing",
+         {
+          "set": {
+           "o": {
+            "n": 5,
+            "hl": [
+             4,
+             4
+            ]
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Why? Because, as we just learned, every turn sends the whole history again. Long chats cost more with every message. Keep that in mind when we build memory later.",
+       "beats": [
+        [
+         "whole history",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "rk",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "recap · chapter 4",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "rs",
+       "k": "say",
+       "x": 960,
+       "y": 520,
+       "t": "A chat is a list of messages you send every time; you pay per token, and long chats cost more.",
+       "w": 1300,
+       "size": 44
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 820,
+       "t": "next: ==prompts and templates==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick recap. A chat is a list of messages you send every time; you pay per token, and long chats cost more.",
+       "beats": [
+        [
+         "Quick recap",
+         {
+          "show": [
+           "rk",
+           "rs"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next up: prompts and templates.",
+       "beats": [
+        [
+         "Next up",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

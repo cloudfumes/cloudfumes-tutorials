@@ -1,0 +1,51 @@
+# 2026-12-17 · anthropic:claude-haiku-5-5
+langchain==1.7.0
+langchain-anthropic==1.9.1
+langchain-core==1.9.5
+langchain-huggingface==1.3.0
+langchain-protocol==0.0.22
+langchain-text-splitters==1.2.0
+langgraph==1.3.4
+langgraph-checkpoint==4.4.1
+langgraph-prebuilt==1.1.3
+langgraph-sdk==0.4.17
+sentence-transformers==6.3.0
+
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+## 1. Without our documents
+  I don't have current pricing or return policies for Sunrise Dairy, and I can't check their website or catalog. Here's how to get accurate answers quickly:
+
+- **Price:** Check their website or app, or the listing on the delivery platform you're using. Prices can vary by size and location, and they may have changed recently.
+- **Damaged-delivery refunds:** Look for a "Returns," "Refund," or "Shipping Policy" page, usually
+
+## 2. Load and split
+  documents: 2  chunks: 5
+   - [price-list.txt] Sunrise Dairy price list, December 2026.
+A2 cow milk costs 80 rupees per litre. Buffalo milk costs 70 rupees per litre.
+   - [price-list.txt] Fresh paneer costs 120 rupees for a 200 gram pack. Curd costs 60 rupees for 500 grams.
+Ghee costs 650 rupees for 500 ml.
+   - [policy.txt] Sunrise Dairy delivery and refund policy.
+We deliver every morning between 5:30 and 7 am. Orders placed before 9 pm arrive the next morning.
+
+## 3. Embeddings turn text into numbers
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11329.12it/s]
+  numbers per text: 384
+  first five: [-0.016, 0.032, -0.06, -0.021, 0.019]
+
+## 4. Store the chunks, then search by meaning
+  search: How much is paneer?
+    0.72 [price-list.txt] Fresh paneer costs 120 rupees for a 200 gram pack. Curd costs 60 rupees for 500 grams.
+Ghe
+    0.26 [policy.txt] Delivery is free above 150 rupees, otherwise it costs 20 rupees.
+  search: My milk went bad, what can I do?
+    0.71 [policy.txt] If milk is sour or a pack is damaged, send a photo within 24 hours and we refund the full 
+    0.35 [price-list.txt] Sunrise Dairy price list, December 2026.
+A2 cow milk costs 80 rupees per litre. Buffalo mi
+
+## 5. Answer from the found text, with sources
+  Fresh paneer costs 120 rupees for a 200 gram pack [price-list.txt].
+
+Yes, you can get a refund if a pack arrives damaged. Send a photo within 24 hours, and Sunrise Dairy will refund the full amount or replace it. They do not refund after 24 hours [policy.txt].
+
+## 6. A question the documents do not answer
+  I don't know. The provided text lists fresh paneer, curd, and ghee, along with delivery and refund policies, but it doesn't mention cheese slices.

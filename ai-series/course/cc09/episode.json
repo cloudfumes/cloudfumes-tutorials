@@ -1,0 +1,616 @@
+{
+ "slug": "lcc-ch09",
+ "title": "LangChain crash course · Memory",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Memory",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "chapter 9",
+       "c": "teal",
+       "size": 32
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 450,
+       "t": "==Memory==",
+       "size": 100
+      },
+      {
+       "id": "g",
+       "k": "word",
+       "x": 960,
+       "y": 620,
+       "t": "one conversation per customer",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Chapter nine. Memory.",
+       "beats": [
+        [
+         "Chapter nine",
+         {
+          "show": [
+           "n",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "In chapter four we kept the chat history in a list by hand. Agents can do that for us.",
+       "beats": [
+        [
+         "In chapter",
+         {
+          "show": [
+           "g"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "An agent ==without memory==",
+       "size": 62
+      },
+      {
+       "id": "u1",
+       "k": "say",
+       "x": 640,
+       "y": 300,
+       "t": "Hi, I'm Ravi. I usually take 2 litres of A2 milk.",
+       "w": 720,
+       "size": 32
+      },
+      {
+       "id": "a1",
+       "k": "say",
+       "x": 1280,
+       "y": 430,
+       "t": "Hi Ravi, thanks for letting us know! ...",
+       "w": 720,
+       "size": 32,
+       "tail": "right"
+      },
+      {
+       "id": "u2",
+       "k": "say",
+       "x": 640,
+       "y": 580,
+       "t": "What do I usually order?",
+       "w": 720,
+       "size": 32
+      },
+      {
+       "id": "a2",
+       "k": "say",
+       "x": 1280,
+       "y": 720,
+       "t": "I don't have access to your order history, so I can't see what you usually order ...",
+       "w": 780,
+       "size": 32,
+       "tail": "right"
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here is our agent, as it is. Ravi says he usually takes two litres of A2 milk.",
+       "beats": [
+        [
+         "as it is",
+         {
+          "show": [
+           "h",
+           "u1",
+           "a1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then he asks, what do I usually order?",
+       "beats": [
+        [
+         "usually order",
+         {
+          "show": [
+           "u2"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And it has no idea. Same problem as chapter four. Each call starts from zero.",
+       "beats": [
+        [
+         "no idea",
+         {
+          "show": [
+           "a2",
+           "real"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A ==checkpointer== and a ==thread id==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 380,
+       "w": 1700,
+       "size": 29,
+       "t": "memory.py",
+       "lines": [
+        [
+         "out",
+         "from langgraph.checkpoint.memory import InMemorySaver"
+        ],
+        [
+         "out",
+         ""
+        ],
+        [
+         "out",
+         "agent = create_agent(model, system_prompt=SYS, checkpointer=InMemorySaver())"
+        ],
+        [
+         "out",
+         ""
+        ],
+        [
+         "out",
+         "ravi = {\"configurable\": {\"thread_id\": \"ravi-98450\"}}"
+        ],
+        [
+         "out",
+         "agent.invoke({\"messages\": [...]}, ravi)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "nb",
+       "k": "tile",
+       "i": "i:notebook-pen",
+       "x": 960,
+       "y": 830,
+       "c": "orange",
+       "size": 120,
+       "t": "a notebook per customer"
+      }
+     ],
+     "lines": [
+      {
+       "say": "The fix is two small additions. Picture a notebook, one per customer.",
+       "beats": [
+        [
+         "notebook",
+         {
+          "show": [
+           "h",
+           "nb"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "First, a checkpointer. It saves the conversation after every step. In memory saver keeps it in the computer's memory.",
+       "beats": [
+        [
+         "checkpointer",
+         {
+          "show": [
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Second, a thread id. That is the name on the notebook. Here, Ravi's phone number.",
+       "beats": [
+        [
+         "thread id",
+         {
+          "set": {
+           "c": {
+            "n": 5,
+            "hl": [
+             4,
+             4
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "This is the important part. You pass the same thread id on every call. That is how the agent finds the right notebook.",
+       "beats": [
+        [
+         "important part",
+         {
+          "set": {
+           "c": {
+            "n": 6,
+            "hl": [
+             4,
+             5
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Now it ==remembers==",
+       "size": 62
+      },
+      {
+       "id": "u2",
+       "k": "say",
+       "x": 640,
+       "y": 330,
+       "t": "What do I usually order?",
+       "w": 720,
+       "size": 32
+      },
+      {
+       "id": "a2",
+       "k": "say",
+       "x": 1280,
+       "y": 470,
+       "t": "You usually order 2 litres of A2 milk, based on what you told me in this chat.",
+       "w": 780,
+       "size": 32,
+       "tail": "right"
+      },
+      {
+       "id": "t1",
+       "k": "pill",
+       "x": 640,
+       "y": 220,
+       "t": "thread: ravi-98450",
+       "c": "teal",
+       "size": 28
+      },
+      {
+       "id": "u3",
+       "k": "say",
+       "x": 640,
+       "y": 680,
+       "t": "What do I usually order?",
+       "w": 720,
+       "size": 32
+      },
+      {
+       "id": "a3",
+       "k": "say",
+       "x": 1280,
+       "y": 820,
+       "t": "I don't have access to your order history, so I can't see what you've ordered before ...",
+       "w": 780,
+       "size": 32,
+       "tail": "right"
+      },
+      {
+       "id": "t2",
+       "k": "pill",
+       "x": 640,
+       "y": 590,
+       "t": "thread: meena-99001",
+       "c": "purple",
+       "size": 28
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Same question from Ravi, in his thread. You usually order two litres of A2 milk.",
+       "beats": [
+        [
+         "in his thread",
+         {
+          "show": [
+           "h",
+           "t1",
+           "u2"
+          ]
+         }
+        ],
+        [
+         "two litres",
+         {
+          "show": [
+           "a2"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Now Meena asks the same question, in her own thread.",
+       "beats": [
+        [
+         "her own thread",
+         {
+          "show": [
+           "t2",
+           "u3"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "She gets nothing from Ravi's notebook. Each customer has their own private conversation. That matters for privacy.",
+       "beats": [
+        [
+         "nothing from",
+         {
+          "show": [
+           "a3",
+           "real"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "What is ==stored==",
+       "size": 62
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 450,
+       "w": 1600,
+       "size": 28,
+       "t": "real output · agent.get_state(ravi)",
+       "lines": [
+        [
+         "dim",
+         "messages saved: 4"
+        ],
+        [
+         "out",
+         "- human: Hi, I'm Ravi. I usually take 2 litres of A2 milk."
+        ],
+        [
+         "out",
+         "- ai: Hi Ravi, thanks for reaching out! I've noted that you usuall..."
+        ],
+        [
+         "out",
+         "- human: What do I usually order?"
+        ],
+        [
+         "out",
+         "- ai: You usually order 2 litres of A2 milk, based on what you tol..."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 830,
+       "t": "In memory = gone when the program stops. Real apps use a database.",
+       "w": 1300,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "You can look inside the notebook with get state. Four messages saved, exactly the conversation.",
+       "beats": [
+        [
+         "get state",
+         {
+          "show": [
+           "h",
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 5
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      },
+      {
+       "say": "One warning. In memory means it is gone when the program stops. A real app uses a checkpointer that saves to a database. The code stays the same, you only swap the saver.",
+       "beats": [
+        [
+         "One warning",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And remember chapter four. The notebook grows, and every message is sent again, so long chats cost more.",
+       "beats": [
+        [
+         "notebook grows",
+         {
+          "set": {
+           "s": {
+            "s": 1.04
+           }
+          }
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "rk",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "recap · chapter 9",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "rs",
+       "k": "say",
+       "x": 960,
+       "y": 520,
+       "t": "A checkpointer saves the chat, and a thread id keeps one conversation per customer.",
+       "w": 1300,
+       "size": 44
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 820,
+       "t": "next: ==guardrails==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick recap. A checkpointer saves the chat, and a thread id keeps one conversation per customer.",
+       "beats": [
+        [
+         "Quick recap",
+         {
+          "show": [
+           "rk",
+           "rs"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next up: guardrails.",
+       "beats": [
+        [
+         "Next up",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

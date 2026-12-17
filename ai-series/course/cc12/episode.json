@@ -1,0 +1,636 @@
+{
+ "slug": "lcc-ch12",
+ "title": "LangChain crash course · LangGraph and LangSmith",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "LangGraph and LangSmith",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "chapter 12",
+       "c": "teal",
+       "size": 32
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 450,
+       "t": "LangGraph and LangSmith ==in brief==",
+       "size": 100
+      },
+      {
+       "id": "g",
+       "k": "word",
+       "x": 960,
+       "y": 620,
+       "t": "draw your own flow, and watch every step",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Chapter twelve. LangGraph and LangSmith, in brief.",
+       "beats": [
+        [
+         "Chapter twelve",
+         {
+          "show": [
+           "n",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Two tools you will grow into. We look at each one for a few minutes.",
+       "beats": [
+        [
+         "Two tools",
+         {
+          "show": [
+           "g"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "LangGraph: ==you draw the flow==",
+       "size": 62
+      },
+      {
+       "id": "st",
+       "k": "tile",
+       "i": "i:play",
+       "x": 260,
+       "y": 470,
+       "c": "grey",
+       "size": 110,
+       "t": "start"
+      },
+      {
+       "id": "so",
+       "k": "tile",
+       "i": "i:split",
+       "x": 700,
+       "y": 470,
+       "c": "purple",
+       "size": 150,
+       "t": "sort"
+      },
+      {
+       "id": "or",
+       "k": "tile",
+       "i": "i:shopping-basket",
+       "x": 1240,
+       "y": 300,
+       "c": "teal",
+       "size": 140,
+       "t": "take_order"
+      },
+      {
+       "id": "co",
+       "k": "tile",
+       "i": "i:heart-handshake",
+       "x": 1240,
+       "y": 650,
+       "c": "orange",
+       "size": 140,
+       "t": "handle_complaint"
+      },
+      {
+       "id": "en",
+       "k": "tile",
+       "i": "i:flag",
+       "x": 1700,
+       "y": 470,
+       "c": "grey",
+       "size": 110,
+       "t": "end"
+      },
+      {
+       "id": "w0",
+       "k": "wire",
+       "x": 330,
+       "y": 470,
+       "x2": 620,
+       "y2": 470,
+       "c": "grey"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 780,
+       "y": 430,
+       "x2": 1160,
+       "y2": 300,
+       "c": "teal"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 780,
+       "y": 510,
+       "x2": 1160,
+       "y2": 650,
+       "c": "orange"
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 1320,
+       "y": 300,
+       "x2": 1640,
+       "y2": 450,
+       "c": "grey"
+      },
+      {
+       "id": "w4",
+       "k": "wire",
+       "x": 1320,
+       "y": 650,
+       "x2": 1640,
+       "y2": 490,
+       "c": "grey"
+      }
+     ],
+     "lines": [
+      {
+       "say": "An agent decides its own steps. Sometimes you want to decide them yourself. That is what LangGraph is for.",
+       "beats": [
+        [
+         "decide them yourself",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "You draw a flow, like a map. A start.",
+       "beats": [
+        [
+         "A start",
+         {
+          "show": [
+           "st"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A step that sorts the message.",
+       "beats": [
+        [
+         "sorts the message",
+         {
+          "show": [
+           "so",
+           "w0"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "If it is an order, go to take order.",
+       "beats": [
+        [
+         "an order",
+         {
+          "show": [
+           "or",
+           "w1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "If it is a complaint, go to handle complaint.",
+       "beats": [
+        [
+         "a complaint",
+         {
+          "show": [
+           "co",
+           "w2"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And then, the end.",
+       "beats": [
+        [
+         "the end",
+         {
+          "show": [
+           "en",
+           "w3",
+           "w4"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "The same flow ==in code==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 400,
+       "w": 1500,
+       "size": 28,
+       "t": "flow.py",
+       "lines": [
+        [
+         "out",
+         "g = StateGraph(State)"
+        ],
+        [
+         "out",
+         "g.add_node(\"sort\", sort)"
+        ],
+        [
+         "out",
+         "g.add_node(\"take_order\", take_order)"
+        ],
+        [
+         "out",
+         "g.add_node(\"handle_complaint\", handle_complaint)"
+        ],
+        [
+         "out",
+         "g.add_edge(START, \"sort\")"
+        ],
+        [
+         "out",
+         "g.add_conditional_edges(\"sort\", lambda s: s[\"kind\"],"
+        ],
+        [
+         "out",
+         "    {\"order\": \"take_order\", \"complaint\": \"handle_complaint\"})"
+        ],
+        [
+         "out",
+         "app = g.compile()"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 860,
+       "w": 1500,
+       "size": 28,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "The milk this morning was sour again.  ->  path: sort -> handle_complaint"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "In code, each step is a node. A normal Python function.",
+       "beats": [
+        [
+         "each step is a node",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 4,
+            "hl": [
+             1,
+             3
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Edges connect them. And a conditional edge picks the path, based on what the sort step decided.",
+       "beats": [
+        [
+         "conditional edge",
+         {
+          "set": {
+           "c": {
+            "n": 7,
+            "hl": [
+             4,
+             6
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Compile, and it runs. A complaint went down the complaint path. You decide the steps, and the model only helps inside them.",
+       "beats": [
+        [
+         "Compile",
+         {
+          "show": [
+           "o",
+           "real"
+          ],
+          "set": {
+           "c": {
+            "n": 8,
+            "hl": [
+             7,
+             7
+            ]
+           },
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And remember, create agent is built on LangGraph too. You have been using it all along.",
+       "beats": [
+        [
+         "built on LangGraph",
+         {
+          "set": {
+           "c": {
+            "hl": []
+           }
+          }
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "LangSmith: ==see every step==",
+       "size": 62
+      },
+      {
+       "id": "r",
+       "k": "card",
+       "x": 960,
+       "y": 520,
+       "kicker": "a trace",
+       "t": "customer: 3 packs of paneer?",
+       "items": [
+        "model  ·  asks check_stock, get_price",
+        "tool  ·  check_stock  ->  6 in stock",
+        "tool  ·  get_price  ->  120 rupees",
+        "model  ·  answers: 360 rupees",
+        "total  ·  2 model calls · 1,314 tokens"
+       ],
+       "c": "orange",
+       "i": "i:eye",
+       "w": 980,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 900,
+       "t": "Turn it on with a free key in two environment variables.",
+       "w": 1100,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "LangSmith is a website for watching your app. Every run becomes a trace. A list of each step, with time and cost.",
+       "beats": [
+        [
+         "a trace",
+         {
+          "show": [
+           "h",
+           "r"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Here is the shape of a trace for our two tool question from chapter eight. The model asks for tools.",
+       "beats": [
+        [
+         "The model asks",
+         {
+          "set": {
+           "r": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Each tool runs.",
+       "beats": [
+        [
+         "Each tool",
+         {
+          "set": {
+           "r": {
+            "n": 3
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The model answers. And the total. Two model calls, about thirteen hundred tokens.",
+       "beats": [
+        [
+         "The model answers",
+         {
+          "set": {
+           "r": {
+            "n": 5
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "When an agent gives a strange answer, this is where you find out why. You turn it on with a free account and two environment variables. No code changes.",
+       "beats": [
+        [
+         "strange answer",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And one more name you may hear: MCP. It is a standard way to plug ready made tools into agents. It deserves its own video.",
+       "beats": [
+        [
+         "MCP",
+         {
+          "set": {
+           "s": {
+            "s": 1.03
+           }
+          }
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "rk",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "recap · chapter 12",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "rs",
+       "k": "say",
+       "x": 960,
+       "y": 520,
+       "t": "LangGraph lets you draw the steps yourself; LangSmith shows every step, with time and cost.",
+       "w": 1300,
+       "size": 44
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 820,
+       "t": "next: ==the project==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick recap. LangGraph lets you draw the steps yourself; LangSmith shows every step, with time and cost.",
+       "beats": [
+        [
+         "Quick recap",
+         {
+          "show": [
+           "rk",
+           "rs"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next up: the project.",
+       "beats": [
+        [
+         "Next up",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+# 2026-12-17 · anthropic:claude-haiku-5-5
+langchain==1.7.0
+langchain-anthropic==1.9.1
+langchain-core==1.9.5
+langchain-protocol==0.0.22
+langgraph==1.3.4
+langgraph-checkpoint==4.4.1
+langgraph-prebuilt==1.1.3
+langgraph-sdk==0.4.17
+
+## 1. Plain text: hard to use in code
+**Who:** Ravi
+**What:** A2 milk
+**How much:** 2 litres
+**When:** Tomorrow morning
+
+I can't place orders or see your delivery service, but I can help you pass this on. For example, I could draft a message to the dairy or store: "Hi, this is Ravi. Please deliver 2 litres of A2 milk tomorrow morning."
+
+## 2. with_structured_output(Order)
+type: Order
+customer='Ravi' item='A2 milk' quantity=2 unit='litre' day='tomorrow morning'
+{'customer': 'Ravi', 'item': 'A2 milk', 'quantity': 2, 'unit': 'litre', 'day': 'tomorrow morning'}
+
+## 3. Use it in code like any Python object
+quantity type: int
+bill: 2 x 80 = 160 rupees
+
+## 4. The customer did not say a day
+{'customer': 'Meena', 'item': 'paneer', 'quantity': 1, 'unit': 'pack', 'day': None}
+
+## 5. Several orders in one message
+  {'customer': 'Ravi', 'item': 'A2 milk', 'quantity': 2, 'unit': 'litre', 'day': 'tomorrow'}
+  {'customer': 'Ravi', 'item': 'curd', 'quantity': 1, 'unit': 'kg', 'day': 'Friday'}
+  {'customer': 'Ravi', 'item': 'paneer', 'quantity': 1, 'unit': 'pack', 'day': None}

@@ -1,0 +1,1260 @@
+{
+ "slug": "lcc-ch01",
+ "title": "LangChain crash course · What is LangChain?",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "What is LangChain?",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "chapter 1",
+       "c": "teal",
+       "size": 32
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 450,
+       "t": "What is ==LangChain==?",
+       "size": 110
+      },
+      {
+       "id": "g",
+       "k": "word",
+       "x": 960,
+       "y": 620,
+       "t": "and what problem does it solve",
+       "size": 50
+      }
+     ],
+     "lines": [
+      {
+       "say": "Chapter one. What is LangChain?",
+       "beats": [
+        [
+         "Chapter one",
+         {
+          "show": [
+           "n",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Before we write any LangChain code, let us look at the problem it solves.",
+       "beats": [
+        [
+         "problem",
+         {
+          "show": [
+           "g"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Your ==app== and the ==model==",
+       "size": 62
+      },
+      {
+       "id": "app",
+       "k": "tile",
+       "i": "i:app-window",
+       "x": 520,
+       "y": 480,
+       "c": "blue",
+       "size": 190,
+       "t": "your app"
+      },
+      {
+       "id": "mdl",
+       "k": "tile",
+       "i": "i:brain",
+       "x": 1400,
+       "y": 480,
+       "c": "purple",
+       "size": 190,
+       "t": "AI model"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 650,
+       "y": 480,
+       "x2": 1270,
+       "y2": 480,
+       "c": "teal"
+      },
+      {
+       "id": "q",
+       "k": "pill",
+       "x": 960,
+       "y": 400,
+       "t": "question",
+       "c": "teal",
+       "size": 30
+      },
+      {
+       "id": "a",
+       "k": "pill",
+       "x": 960,
+       "y": 580,
+       "t": "answer",
+       "c": "purple",
+       "size": 30
+      },
+      {
+       "id": "ex",
+       "k": "word",
+       "x": 960,
+       "y": 800,
+       "t": "Claude · GPT · Gemini · Llama",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Every AI app has two sides.",
+       "beats": [
+        [
+         "two sides",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "On one side is your app. The program you write in Python.",
+       "beats": [
+        [
+         "your app",
+         {
+          "show": [
+           "app"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "On the other side is an AI model. A program, running somewhere else, that reads text and writes text back.",
+       "beats": [
+        [
+         "AI model",
+         {
+          "show": [
+           "mdl"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Your app sends a question.",
+       "beats": [
+        [
+         "sends a question",
+         {
+          "show": [
+           "w1",
+           "q"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And the model sends an answer back.",
+       "beats": [
+        [
+         "answer back",
+         {
+          "show": [
+           "a"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "There are many models to choose from. Claude, GPT, Gemini, Llama, and more.",
+       "beats": [
+        [
+         "many models",
+         {
+          "show": [
+           "ex"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Calling the model ==directly==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 420,
+       "w": 1650,
+       "size": 30,
+       "t": "direct.py · the model company's own library",
+       "lines": [
+        [
+         "out",
+         "import anthropic"
+        ],
+        [
+         "out",
+         "client = anthropic.Anthropic()"
+        ],
+        [
+         "out",
+         "msg = client.messages.create(model=\"claude-haiku-5-5\", max_tokens=200,"
+        ],
+        [
+         "out",
+         "        messages=[{\"role\": \"user\", \"content\": Q}])"
+        ],
+        [
+         "out",
+         "print(msg.content[0].text)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 800,
+       "w": 1650,
+       "size": 28,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "A large language model is an AI system trained on vast amounts of text"
+        ],
+        [
+         "out",
+         "to understand and generate human-like language."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "You can talk to a model directly. Each model company gives you its own Python library.",
+       "beats": [
+        [
+         "directly",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Here is Anthropic's library, for Claude. We make a client.",
+       "beats": [
+        [
+         "make a client",
+         {
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We send our question as a message.",
+       "beats": [
+        [
+         "send our question",
+         {
+          "set": {
+           "c": {
+            "n": 4,
+            "hl": [
+             2,
+             3
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And we print the text of the answer.",
+       "beats": [
+        [
+         "print the text",
+         {
+          "set": {
+           "c": {
+            "n": 5,
+            "hl": [
+             4,
+             4
+            ]
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "It works. We asked what a large language model is, and we got one clear sentence back.",
+       "beats": [
+        [
+         "It works",
+         {
+          "show": [
+           "o",
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "The problem: ==every model is different==",
+       "size": 62
+      },
+      {
+       "id": "k1",
+       "k": "card",
+       "x": 420,
+       "y": 540,
+       "kicker": "Claude",
+       "t": "anthropic",
+       "items": [
+        "messages.create()",
+        "content[0].text"
+       ],
+       "c": "orange",
+       "i": "i:message-square",
+       "w": 440,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "k2",
+       "k": "card",
+       "x": 960,
+       "y": 540,
+       "kicker": "GPT",
+       "t": "openai",
+       "items": [
+        "responses.create()",
+        "output_text"
+       ],
+       "c": "green",
+       "i": "i:message-square",
+       "w": 440,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "k3",
+       "k": "card",
+       "x": 1500,
+       "y": 540,
+       "kicker": "Gemini",
+       "t": "google-genai",
+       "items": [
+        "generate_content()",
+        "response.text"
+       ],
+       "c": "blue",
+       "i": "i:message-square",
+       "w": 440,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "pain",
+       "k": "pill",
+       "x": 960,
+       "y": 880,
+       "t": "switch model = rewrite your code",
+       "c": "red",
+       "size": 32
+      }
+     ],
+     "lines": [
+      {
+       "say": "So what is the problem?",
+       "beats": [
+        [
+         "problem",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Every company's library looks different.",
+       "beats": [
+        [
+         "looks different",
+         {
+          "show": [
+           "k1"
+          ],
+          "set": {
+           "k1": {
+            "n": 2
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Different function names.",
+       "beats": [
+        [
+         "function names",
+         {
+          "show": [
+           "k2"
+          ],
+          "set": {
+           "k2": {
+            "n": 1
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And a different place where the answer text lives.",
+       "beats": [
+        [
+         "answer text",
+         {
+          "show": [
+           "k3"
+          ],
+          "set": {
+           "k2": {
+            "n": 2
+           },
+           "k3": {
+            "n": 2
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So if you want to try another model, you rewrite your code. And when your app grows, with tools, memory and documents, you rewrite even more.",
+       "beats": [
+        [
+         "rewrite your code",
+         {
+          "show": [
+           "pain"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "LangChain is the ==travel adapter==",
+       "size": 62
+      },
+      {
+       "id": "plug",
+       "k": "tile",
+       "i": "i:plug",
+       "x": 400,
+       "y": 470,
+       "c": "blue",
+       "size": 180,
+       "t": "your app"
+      },
+      {
+       "id": "ad",
+       "k": "tile",
+       "i": "i:plug-zap",
+       "x": 960,
+       "y": 470,
+       "c": "teal",
+       "size": 200,
+       "t": "LangChain"
+      },
+      {
+       "id": "wa",
+       "k": "wire",
+       "x": 510,
+       "y": 470,
+       "x2": 850,
+       "y2": 470,
+       "c": "teal"
+      },
+      {
+       "id": "m1",
+       "k": "tile",
+       "i": "i:brain",
+       "x": 1500,
+       "y": 300,
+       "c": "orange",
+       "size": 120,
+       "t": "Claude"
+      },
+      {
+       "id": "m2",
+       "k": "tile",
+       "i": "i:brain",
+       "x": 1500,
+       "y": 480,
+       "c": "green",
+       "size": 120,
+       "t": "GPT"
+      },
+      {
+       "id": "m3",
+       "k": "tile",
+       "i": "i:brain",
+       "x": 1500,
+       "y": 660,
+       "c": "blue",
+       "size": 120,
+       "t": "Gemini"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 1070,
+       "y": 440,
+       "x2": 1420,
+       "y2": 300,
+       "c": "orange"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 1070,
+       "y": 470,
+       "x2": 1420,
+       "y2": 480,
+       "c": "green"
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 1070,
+       "y": 500,
+       "x2": 1420,
+       "y2": 660,
+       "c": "blue"
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 880,
+       "t": "One way to talk to every model.",
+       "w": 900,
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here is a picture to keep in mind. A travel adapter.",
+       "beats": [
+        [
+         "travel adapter",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Your phone charger has one plug. Every country has a different socket.",
+       "beats": [
+        [
+         "one plug",
+         {
+          "show": [
+           "plug"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The adapter sits in the middle, so one plug works everywhere.",
+       "beats": [
+        [
+         "in the middle",
+         {
+          "show": [
+           "ad",
+           "wa"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "LangChain is that adapter. Your app talks to LangChain, and LangChain talks to Claude,",
+       "beats": [
+        [
+         "Claude",
+         {
+          "show": [
+           "m1",
+           "w1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "GPT,",
+       "beats": [
+        [
+         "GPT",
+         {
+          "show": [
+           "m2",
+           "w2"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "or Gemini.",
+       "beats": [
+        [
+         "Gemini",
+         {
+          "show": [
+           "m3",
+           "w3"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "One way of writing code, for every model.",
+       "beats": [
+        [
+         "One way",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "The same question ==through LangChain==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 380,
+       "w": 1500,
+       "size": 32,
+       "t": "langchain_way.py",
+       "lines": [
+        [
+         "out",
+         "from langchain.chat_models import init_chat_model"
+        ],
+        [
+         "out",
+         "model = init_chat_model(\"anthropic:claude-haiku-5-5\")"
+        ],
+        [
+         "out",
+         "answer = model.invoke(Q)"
+        ],
+        [
+         "out",
+         "print(answer.text)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 760,
+       "w": 1500,
+       "size": 28,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "A large language model is an AI system trained on vast amounts of text"
+        ],
+        [
+         "out",
+         "to understand and generate human-like language."
+        ],
+        [
+         "dim",
+         "type: AIMessage"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here is the same question, through LangChain. Four short lines.",
+       "beats": [
+        [
+         "Four short lines",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 4
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And this is the important line. init chat model. You name the model as one string: the company, a colon, then the model.",
+       "beats": [
+        [
+         "important line",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             1,
+             1
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Invoke sends the question.",
+       "beats": [
+        [
+         "Invoke",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             2,
+             2
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Same answer as before. And the answer comes back as an AI message. Remember that name. We meet it again soon.",
+       "beats": [
+        [
+         "Same answer",
+         {
+          "show": [
+           "o",
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "AI message",
+         {
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "The ==LangChain family==",
+       "size": 62
+      },
+      {
+       "id": "f1",
+       "k": "card",
+       "x": 420,
+       "y": 540,
+       "kicker": "build",
+       "t": "LangChain",
+       "items": [
+        "models, prompts, tools",
+        "agents in a few lines"
+       ],
+       "c": "teal",
+       "i": "i:blocks",
+       "w": 470,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "f2",
+       "k": "card",
+       "x": 960,
+       "y": 540,
+       "kicker": "control",
+       "t": "LangGraph",
+       "items": [
+        "your own step by step flow",
+        "runs under every agent"
+       ],
+       "c": "purple",
+       "i": "i:workflow",
+       "w": 470,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "f3",
+       "k": "card",
+       "x": 1500,
+       "y": 540,
+       "kicker": "watch",
+       "t": "LangSmith",
+       "items": [
+        "see every step",
+        "time and cost"
+       ],
+       "c": "orange",
+       "i": "i:eye",
+       "w": 470,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "You will hear three names. They are one family.",
+       "beats": [
+        [
+         "three names",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "LangChain is where you start. Models, prompts, tools, and agents, in a few lines.",
+       "beats": [
+        [
+         "LangChain is",
+         {
+          "show": [
+           "f1"
+          ],
+          "set": {
+           "f1": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "LangGraph is the engine underneath. You use it when you want to draw your own flow, step by step.",
+       "beats": [
+        [
+         "LangGraph",
+         {
+          "show": [
+           "f2"
+          ],
+          "set": {
+           "f2": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And LangSmith is a website where you can watch what your app did, step by step, with time and cost.",
+       "beats": [
+        [
+         "LangSmith",
+         {
+          "show": [
+           "f3"
+          ],
+          "set": {
+           "f3": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "In this course, we spend most of our time in LangChain. We visit the other two in chapter twelve.",
+       "beats": [
+        [
+         "most of our time",
+         {
+          "set": {
+           "f1": {
+            "s": 1.08
+           }
+          }
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Careful with ==old tutorials==",
+       "size": 62
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 480,
+       "w": 1500,
+       "size": 30,
+       "t": "real output · LangChain 1.7",
+       "lines": [
+        [
+         "cmd",
+         "from langchain.chains import LLMChain"
+        ],
+        [
+         "err",
+         "ModuleNotFoundError: No module named 'langchain.chains'"
+        ],
+        [
+         "cmd",
+         "from langchain.llms import OpenAI"
+        ],
+        [
+         "err",
+         "ModuleNotFoundError: No module named 'langchain.llms'"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 820,
+       "t": "If a tutorial imports these, it is from version 0.",
+       "w": 1100,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "One common mistake before we move on.",
+       "beats": [
+        [
+         "common mistake",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "LangChain changed a lot when it reached version one. Many old tutorials online use code that no longer exists.",
+       "beats": [
+        [
+         "no longer exists",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We tried two old imports in LangChain one point seven. Both failed.",
+       "beats": [
+        [
+         "Both failed",
+         {
+          "set": {
+           "o": {
+            "n": 4
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So if you copy code from the internet and see these names, it is old. Everything in this course is version one.",
+       "beats": [
+        [
+         "it is old",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "rk",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "recap · chapter 1",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "rs",
+       "k": "say",
+       "x": 960,
+       "y": 520,
+       "t": "LangChain is an adapter: one way of writing code for every AI model.",
+       "w": 1300,
+       "size": 44
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 820,
+       "t": "next: ==set up and run your first program==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick recap. LangChain is an adapter: one way of writing code for every AI model.",
+       "beats": [
+        [
+         "Quick recap",
+         {
+          "show": [
+           "rk",
+           "rs"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next up: set up and run your first program.",
+       "beats": [
+        [
+         "Next up",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

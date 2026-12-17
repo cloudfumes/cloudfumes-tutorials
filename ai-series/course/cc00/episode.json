@@ -1,0 +1,510 @@
+{
+ "slug": "lcc-ch00",
+ "title": "LangChain crash course · Welcome",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Welcome",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "wa",
+       "k": "pill",
+       "x": 960,
+       "y": 110,
+       "t": "Sunrise Dairy · WhatsApp helper",
+       "c": "green",
+       "size": 30
+      },
+      {
+       "id": "u1",
+       "k": "say",
+       "x": 640,
+       "y": 250,
+       "t": "Hi! How much is paneer?",
+       "w": 640,
+       "size": 32
+      },
+      {
+       "id": "a1",
+       "k": "say",
+       "x": 1280,
+       "y": 390,
+       "t": "Fresh paneer is 120 rupees for a 200 gram pack. Would you like to place an order?",
+       "w": 760,
+       "size": 32,
+       "tail": "right"
+      },
+      {
+       "id": "u2",
+       "k": "say",
+       "x": 640,
+       "y": 550,
+       "t": "Great, send 2 packs tomorrow please.",
+       "w": 640,
+       "size": 32
+      },
+      {
+       "id": "a2",
+       "k": "say",
+       "x": 1280,
+       "y": 690,
+       "t": "Your order is placed! Order SD-2050: 2 packs of fresh paneer for 240 rupees, arriving tomorrow between 5:30 and 7 am.",
+       "w": 760,
+       "size": 32,
+       "tail": "right"
+      },
+      {
+       "id": "u3",
+       "k": "say",
+       "x": 640,
+       "y": 860,
+       "t": "Today's milk from order SD-2041 was sour. I have a photo. Can I get my money back?",
+       "w": 640,
+       "size": 28
+      },
+      {
+       "id": "ow",
+       "k": "pill",
+       "x": 1280,
+       "y": 860,
+       "t": "owner's phone: approve refund of 160 rupees?  yes",
+       "c": "orange",
+       "size": 26
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real run · built with LangChain in this course",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "A customer messages a small dairy. How much is paneer?",
+       "beats": [
+        [
+         "How much is paneer",
+         {
+          "show": [
+           "wa",
+           "u1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "An AI helper looks up the real price list, and answers.",
+       "beats": [
+        [
+         "real price list",
+         {
+          "show": [
+           "a1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Send two packs tomorrow. It places the order, and does the maths.",
+       "beats": [
+        [
+         "Send two packs",
+         {
+          "show": [
+           "u2"
+          ]
+         }
+        ],
+        [
+         "places the order",
+         {
+          "show": [
+           "a2"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And when the customer asks for money back, it does not just pay out. It asks the owner first.",
+       "beats": [
+        [
+         "money back",
+         {
+          "show": [
+           "u3"
+          ]
+         }
+        ],
+        [
+         "asks the owner",
+         {
+          "show": [
+           "ow",
+           "real"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 300,
+       "t": "LangChain ==Crash Course==",
+       "size": 110
+      },
+      {
+       "id": "t2",
+       "k": "word",
+       "x": 960,
+       "y": 440,
+       "t": "build AI agents with Python, from zero",
+       "size": 50
+      },
+      {
+       "id": "k1",
+       "k": "card",
+       "x": 420,
+       "y": 720,
+       "kicker": "you need",
+       "t": "Basic Python",
+       "items": [
+        "variables, functions, pip"
+       ],
+       "c": "blue",
+       "i": "i:code",
+       "w": 440,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "k2",
+       "k": "card",
+       "x": 960,
+       "y": 720,
+       "kicker": "you get",
+       "t": "14 chapters",
+       "items": [
+        "one idea at a time"
+       ],
+       "c": "teal",
+       "i": "i:list-checks",
+       "w": 440,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "k3",
+       "k": "card",
+       "x": 1500,
+       "y": 720,
+       "kicker": "you build",
+       "t": "A real helper",
+       "items": [
+        "for a small business"
+       ],
+       "c": "orange",
+       "i": "i:store",
+       "w": 440,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "By the end of this video, you will build that helper yourself. Welcome to the LangChain crash course.",
+       "beats": [
+        [
+         "build that helper",
+         {
+          "show": [
+           "t"
+          ]
+         }
+        ],
+        [
+         "crash course",
+         {
+          "show": [
+           "t2"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "You need basic Python. Variables, functions, and installing a package with pip. No AI experience needed.",
+       "beats": [
+        [
+         "basic Python",
+         {
+          "show": [
+           "k1"
+          ],
+          "set": {
+           "k1": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We go one idea at a time, with real code and real output.",
+       "beats": [
+        [
+         "one idea at a time",
+         {
+          "show": [
+           "k2"
+          ],
+          "set": {
+           "k2": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And at the end, we put every piece together into that helper for a small business.",
+       "beats": [
+        [
+         "every piece together",
+         {
+          "show": [
+           "k3"
+          ],
+          "set": {
+           "k3": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "What we ==cover==",
+       "size": 62
+      },
+      {
+       "id": "a",
+       "k": "card",
+       "x": 330,
+       "y": 560,
+       "kicker": "1 to 4",
+       "t": "Basics",
+       "items": [
+        "what LangChain is",
+        "setup, models",
+        "messages and cost"
+       ],
+       "c": "blue",
+       "i": "i:book-open",
+       "w": 380,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "b",
+       "k": "card",
+       "x": 750,
+       "y": 560,
+       "kicker": "5 to 9",
+       "t": "Building blocks",
+       "items": [
+        "prompts, clean data",
+        "tools, agents",
+        "memory"
+       ],
+       "c": "teal",
+       "i": "i:blocks",
+       "w": 380,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "c",
+       "k": "card",
+       "x": 1170,
+       "y": 560,
+       "kicker": "10 to 12",
+       "t": "Real world",
+       "items": [
+        "guardrails",
+        "your own documents",
+        "LangGraph, LangSmith"
+       ],
+       "c": "purple",
+       "i": "i:shield-check",
+       "w": 380,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "d",
+       "k": "card",
+       "x": 1590,
+       "y": 560,
+       "kicker": "13 to 14",
+       "t": "Project",
+       "items": [
+        "the dairy helper",
+        "and other businesses"
+       ],
+       "c": "orange",
+       "i": "i:store",
+       "w": 380,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "sk",
+       "k": "pill",
+       "x": 960,
+       "y": 920,
+       "t": "use the chapters below the video to skip what you know",
+       "c": "grey",
+       "size": 28
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here is the path.",
+       "beats": [
+        [
+         "the path",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "First the basics. What LangChain is, how to set it up, and how talking to a model really works.",
+       "beats": [
+        [
+         "the basics",
+         {
+          "show": [
+           "a"
+          ],
+          "set": {
+           "a": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then the building blocks. Prompts, clean data, tools, agents, and memory.",
+       "beats": [
+        [
+         "building blocks",
+         {
+          "show": [
+           "b"
+          ],
+          "set": {
+           "b": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then the real world. Keeping an agent safe, and answering from your own documents.",
+       "beats": [
+        [
+         "real world",
+         {
+          "show": [
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And finally, the project. If you already know a part, use the chapters below the video to skip ahead.",
+       "beats": [
+        [
+         "the project",
+         {
+          "show": [
+           "d"
+          ],
+          "set": {
+           "d": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "skip ahead",
+         {
+          "show": [
+           "sk"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

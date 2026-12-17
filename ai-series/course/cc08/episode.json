@@ -1,0 +1,1016 @@
+{
+ "slug": "lcc-ch08",
+ "title": "LangChain crash course · Agents",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Agents",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "chapter 8",
+       "c": "teal",
+       "size": 32
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 450,
+       "t": "==Agents==",
+       "size": 100
+      },
+      {
+       "id": "g",
+       "k": "word",
+       "x": 960,
+       "y": 620,
+       "t": "the loop that does the tool work for you",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Chapter eight. Agents.",
+       "beats": [
+        [
+         "Chapter eight",
+         {
+          "show": [
+           "n",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "In the last chapter we ran the tool and sent the result back by hand. An agent does that loop for us.",
+       "beats": [
+        [
+         "In the",
+         {
+          "show": [
+           "g"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "An agent is a ==loop==",
+       "size": 62
+      },
+      {
+       "id": "t1",
+       "k": "tile",
+       "i": "i:brain",
+       "x": 480,
+       "y": 400,
+       "c": "purple",
+       "size": 150,
+       "t": "think"
+      },
+      {
+       "id": "t2",
+       "k": "tile",
+       "i": "i:wrench",
+       "x": 960,
+       "y": 400,
+       "c": "teal",
+       "size": 150,
+       "t": "use a tool"
+      },
+      {
+       "id": "t3",
+       "k": "tile",
+       "i": "i:eye",
+       "x": 1440,
+       "y": 400,
+       "c": "blue",
+       "size": 150,
+       "t": "read the result"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 570,
+       "y": 400,
+       "x2": 870,
+       "y2": 400,
+       "c": "teal"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 1050,
+       "y": 400,
+       "x2": 1350,
+       "y2": 400,
+       "c": "teal"
+      },
+      {
+       "id": "t4",
+       "k": "tile",
+       "i": "i:message-circle",
+       "x": 960,
+       "y": 720,
+       "c": "green",
+       "size": 150,
+       "t": "answer"
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 1440,
+       "y": 490,
+       "x2": 1050,
+       "y2": 720,
+       "c": "green"
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 940,
+       "t": "repeat until there is nothing left to look up",
+       "w": 1000,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of a good assistant at a counter. A customer asks something.",
+       "beats": [
+        [
+         "good assistant",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "They think. Do I need to look something up?",
+       "beats": [
+        [
+         "They think",
+         {
+          "show": [
+           "t1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "They use a tool. Check the stock.",
+       "beats": [
+        [
+         "use a tool",
+         {
+          "show": [
+           "t2",
+           "w1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "They read the result.",
+       "beats": [
+        [
+         "read the result",
+         {
+          "show": [
+           "t3",
+           "w2"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And if they need more, they go round again.",
+       "beats": [
+        [
+         "go round again",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "When they have everything, they answer. That loop is an agent.",
+       "beats": [
+        [
+         "they answer",
+         {
+          "show": [
+           "t4",
+           "w3"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "==create_agent==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 400,
+       "w": 1750,
+       "size": 28,
+       "t": "agent.py",
+       "lines": [
+        [
+         "out",
+         "from langchain.agents import create_agent"
+        ],
+        [
+         "out",
+         ""
+        ],
+        [
+         "out",
+         "agent = create_agent(model,"
+        ],
+        [
+         "out",
+         "    tools=[check_stock, get_price],"
+        ],
+        [
+         "out",
+         "    system_prompt=\"You help customers of Sunrise Dairy. Keep answers short.\")"
+        ],
+        [
+         "out",
+         ""
+        ],
+        [
+         "out",
+         "out = agent.invoke({\"messages\": [{\"role\": \"user\", \"content\": \"Is there paneer today?\"}]})"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "In LangChain, the loop is one function. Create agent.",
+       "beats": [
+        [
+         "Create agent",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We give it the model.",
+       "beats": [
+        [
+         "the model",
+         {
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Two tools. Check stock, and get price, which returns the price of an item.",
+       "beats": [
+        [
+         "Two tools",
+         {
+          "set": {
+           "c": {
+            "n": 4,
+            "hl": [
+             3,
+             3
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And a system prompt, the rules, like in chapter four.",
+       "beats": [
+        [
+         "system prompt",
+         {
+          "set": {
+           "c": {
+            "n": 5,
+            "hl": [
+             4,
+             4
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then we invoke it with a list of messages. Here, one message from the user.",
+       "beats": [
+        [
+         "list of messages",
+         {
+          "set": {
+           "c": {
+            "n": 7,
+            "hl": [
+             6,
+             6
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Every message ==in one run==",
+       "size": 62
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 470,
+       "w": 1500,
+       "size": 32,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "human: Is there paneer today?"
+        ],
+        [
+         "key",
+         "ai asks tool: check_stock({'item': 'paneer'})"
+        ],
+        [
+         "out",
+         "tool: paneer: 6 in stock"
+        ],
+        [
+         "ok",
+         "ai: Yes, we have paneer in stock today, with 6 units available."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here is everything that happened inside that one call.",
+       "beats": [
+        [
+         "inside that one call",
+         {
+          "show": [
+           "h",
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The model asked for check stock.",
+       "beats": [
+        [
+         "asked for",
+         {
+          "set": {
+           "o": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The agent ran the tool for us. Six in stock.",
+       "beats": [
+        [
+         "ran the tool",
+         {
+          "set": {
+           "o": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And the model answered. Four messages, and we did not write the loop.",
+       "beats": [
+        [
+         "Four messages",
+         {
+          "show": [
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 4,
+            "hl": [
+             3,
+             3
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A question that needs ==two tools==",
+       "size": 62
+      },
+      {
+       "id": "u",
+       "k": "say",
+       "x": 960,
+       "y": 280,
+       "t": "I want 3 packs of paneer. Do you have that many, and what will it cost?",
+       "w": 1300,
+       "size": 32
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 640,
+       "w": 1600,
+       "size": 28,
+       "t": "real output",
+       "lines": [
+        [
+         "key",
+         "ai asks tool: check_stock({'item': 'paneer'})"
+        ],
+        [
+         "key",
+         "ai asks tool: get_price({'item': 'paneer'})"
+        ],
+        [
+         "out",
+         "tool: paneer: 6 in stock"
+        ],
+        [
+         "out",
+         "tool: paneer: 120 rupees"
+        ],
+        [
+         "ok",
+         "ai: Yes, we have 6 packs of paneer in stock. Three packs cost 360 rupees"
+        ],
+        [
+         "ok",
+         "    (120 rupees each)."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now a harder question. Three packs: do you have them, and what will it cost?",
+       "beats": [
+        [
+         "harder question",
+         {
+          "show": [
+           "h",
+           "u"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The model asked for both tools at once. Stock, and price.",
+       "beats": [
+        [
+         "both tools",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "It read both results.",
+       "beats": [
+        [
+         "both results",
+         {
+          "set": {
+           "o": {
+            "n": 4
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And did the maths. Three times a hundred and twenty is three hundred and sixty rupees. We never told it to multiply. It worked that out.",
+       "beats": [
+        [
+         "did the maths",
+         {
+          "show": [
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 6
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Watch each step ==as it happens==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 300,
+       "w": 1500,
+       "size": 30,
+       "t": "agent.py",
+       "lines": [
+        [
+         "out",
+         "for step in agent.stream(question, stream_mode=\"updates\"):"
+        ],
+        [
+         "out",
+         "    print(step)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 590,
+       "w": 1500,
+       "size": 32,
+       "t": "real output · 'How much is curd?'",
+       "lines": [
+        [
+         "out",
+         "step 'model': tool call get_price"
+        ],
+        [
+         "out",
+         "step 'tools': curd: 60 rupees"
+        ],
+        [
+         "ok",
+         "step 'model': Curd costs 60 rupees per unit."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Remember stream from chapter three? Agents can stream too. But now you see each step, not each word.",
+       "beats": [
+        [
+         "each step",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The model step asks for the price. The tools step runs it.",
+       "beats": [
+        [
+         "model step",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ],
+        [
+         "tools step",
+         {
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And the model step answers. Great for showing progress, and for finding problems.",
+       "beats": [
+        [
+         "answers",
+         {
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "When ==not== to use an agent",
+       "size": 62
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 400,
+       "w": 1300,
+       "size": 34,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "agent run tokens:         1314"
+        ],
+        [
+         "out",
+         "one plain call tokens:      62"
+        ],
+        [
+         "out",
+         "model calls in the agent run: 2"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "a",
+       "k": "card",
+       "x": 600,
+       "y": 780,
+       "kicker": "use an agent",
+       "t": "many possible steps",
+       "items": [
+        "the model must decide what to look up"
+       ],
+       "c": "green",
+       "i": "i:check",
+       "w": 560,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "b",
+       "k": "card",
+       "x": 1320,
+       "y": 780,
+       "kicker": "skip the agent",
+       "t": "the steps never change",
+       "items": [
+        "a normal function is cheaper and safer"
+       ],
+       "c": "red",
+       "i": "i:x",
+       "w": 560,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "Agents are great. But they are not free. Our two tool question used about thirteen hundred tokens.",
+       "beats": [
+        [
+         "not free",
+         {
+          "show": [
+           "h",
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A plain call used sixty two. The loop calls the model more than once, and sends the tool list every time.",
+       "beats": [
+        [
+         "sixty two",
+         {
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So use an agent when the model must decide which steps to take.",
+       "beats": [
+        [
+         "decide which steps",
+         {
+          "show": [
+           "a"
+          ],
+          "set": {
+           "a": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "If the steps are always the same, write a normal function instead. It is cheaper, faster, and it never surprises you.",
+       "beats": [
+        [
+         "always the same",
+         {
+          "show": [
+           "b"
+          ],
+          "set": {
+           "b": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "rk",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "recap · chapter 8",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "rs",
+       "k": "say",
+       "x": 960,
+       "y": 520,
+       "t": "create_agent runs the loop of think, use a tool, read, and answer; use it when the model must choose the steps.",
+       "w": 1300,
+       "size": 44
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 820,
+       "t": "next: ==memory==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick recap. create_agent runs the loop of think, use a tool, read, and answer; use it when the model must choose the steps.",
+       "beats": [
+        [
+         "Quick recap",
+         {
+          "show": [
+           "rk",
+           "rs"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next up: memory.",
+       "beats": [
+        [
+         "Next up",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

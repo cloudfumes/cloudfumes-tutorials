@@ -1,0 +1,1121 @@
+{
+ "slug": "lcc-ch13",
+ "title": "LangChain crash course · Project: a dairy's WhatsApp helper",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Project: a dairy's WhatsApp helper",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "chapter 13",
+       "c": "teal",
+       "size": 32
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 450,
+       "t": "Project: ==the dairy's WhatsApp helper==",
+       "size": 100
+      },
+      {
+       "id": "g",
+       "k": "word",
+       "x": 960,
+       "y": 620,
+       "t": "every piece, working together",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Chapter thirteen. The project.",
+       "beats": [
+        [
+         "Chapter thirteen",
+         {
+          "show": [
+           "n",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Now we put every piece together, for Sunrise Dairy. A small family dairy, with a WhatsApp helper.",
+       "beats": [
+        [
+         "Now we",
+         {
+          "show": [
+           "g"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "The ==pieces== we already know",
+       "size": 62
+      },
+      {
+       "id": "p1",
+       "k": "card",
+       "x": 330,
+       "y": 520,
+       "kicker": "ch 7 · 8",
+       "t": "Tools + agent",
+       "items": [
+        "place_order",
+        "find_orders"
+       ],
+       "c": "teal",
+       "i": "i:wrench",
+       "w": 380,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "p2",
+       "k": "card",
+       "x": 750,
+       "y": 520,
+       "kicker": "ch 11",
+       "t": "RAG",
+       "items": [
+        "search_shop_info",
+        "price list, policy"
+       ],
+       "c": "orange",
+       "i": "i:search",
+       "w": 380,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "p3",
+       "k": "card",
+       "x": 1170,
+       "y": 520,
+       "kicker": "ch 9",
+       "t": "Memory",
+       "items": [
+        "one thread",
+        "per phone number"
+       ],
+       "c": "blue",
+       "i": "i:notebook-pen",
+       "w": 380,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "p4",
+       "k": "card",
+       "x": 1590,
+       "y": 520,
+       "kicker": "ch 10",
+       "t": "Guardrail",
+       "items": [
+        "owner approves",
+        "every refund"
+       ],
+       "c": "red",
+       "i": "i:user-check",
+       "w": 380,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "Look at what we already have.",
+       "beats": [
+        [
+         "already have",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Tools and an agent, to place orders and find them.",
+       "beats": [
+        [
+         "Tools and an agent",
+         {
+          "show": [
+           "p1"
+          ],
+          "set": {
+           "p1": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "RAG, so prices and rules come from the real documents, never from a guess.",
+       "beats": [
+        [
+         "RAG",
+         {
+          "show": [
+           "p2"
+          ],
+          "set": {
+           "p2": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Memory, one conversation per phone number.",
+       "beats": [
+        [
+         "Memory",
+         {
+          "show": [
+           "p3"
+          ],
+          "set": {
+           "p3": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And a guardrail. The owner approves every refund.",
+       "beats": [
+        [
+         "guardrail",
+         {
+          "show": [
+           "p4"
+          ],
+          "set": {
+           "p4": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Four ==tools==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 470,
+       "w": 1780,
+       "size": 26,
+       "t": "helper.py",
+       "lines": [
+        [
+         "out",
+         "@tool"
+        ],
+        [
+         "out",
+         "def search_shop_info(question: str) -> str:"
+        ],
+        [
+         "out",
+         "    \"\"\"Search Sunrise Dairy's price list and delivery and refund policy.\"\"\""
+        ],
+        [
+         "out",
+         "    return \"\\n\".join(d.page_content for d in store.similarity_search(question, k=3))"
+        ],
+        [
+         "out",
+         ""
+        ],
+        [
+         "out",
+         "@tool"
+        ],
+        [
+         "out",
+         "def place_order(phone: str, items: str, total: int) -> str:"
+        ],
+        [
+         "out",
+         "    \"\"\"Place an order for delivery tomorrow morning. total is in rupees.\"\"\""
+        ],
+        [
+         "dim",
+         "# find_orders(phone) and issue_refund(order_id, amount, reason) look the same"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "First, the tools. Search shop info is our RAG from chapter eleven, wrapped as a tool. So the agent decides when to look things up.",
+       "beats": [
+        [
+         "Search shop info",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 4,
+            "hl": [
+             1,
+             3
+            ]
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Place order saves an order, and gives it a number.",
+       "beats": [
+        [
+         "Place order",
+         {
+          "set": {
+           "c": {
+            "n": 8,
+            "hl": [
+             6,
+             7
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And two more, find orders and issue refund. Same pattern. A clear docstring each time, because the model reads it.",
+       "beats": [
+        [
+         "two more",
+         {
+          "set": {
+           "c": {
+            "n": 9,
+            "hl": [
+             8,
+             8
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "One ==create_agent== call",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 450,
+       "w": 1700,
+       "size": 28,
+       "t": "helper.py",
+       "lines": [
+        [
+         "out",
+         "agent = create_agent("
+        ],
+        [
+         "out",
+         "    init_chat_model(\"anthropic:claude-haiku-5-5\"),"
+        ],
+        [
+         "out",
+         "    tools=[search_shop_info, place_order, find_orders, issue_refund],"
+        ],
+        [
+         "out",
+         "    system_prompt=SYSTEM,"
+        ],
+        [
+         "out",
+         "    middleware=[HumanInTheLoopMiddleware(interrupt_on={\"issue_refund\": True})],"
+        ],
+        [
+         "out",
+         "    checkpointer=InMemorySaver())"
+        ],
+        [
+         "out",
+         ""
+        ],
+        [
+         "out",
+         "config = {\"configurable\": {\"thread_id\": phone}}"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 900,
+       "t": "Use search_shop_info for prices and rules, never guess them.",
+       "w": 1250,
+       "size": 34
+      }
+     ],
+     "lines": [
+      {
+       "say": "Then one call to create agent. The model.",
+       "beats": [
+        [
+         "one call",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "All four tools.",
+       "beats": [
+        [
+         "four tools",
+         {
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The rules, in the system prompt. Be warm and short, and always search for prices. Never guess them.",
+       "beats": [
+        [
+         "system prompt",
+         {
+          "show": [
+           "s"
+          ],
+          "set": {
+           "c": {
+            "n": 4,
+            "hl": [
+             3,
+             3
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The guardrail for refunds.",
+       "beats": [
+        [
+         "guardrail",
+         {
+          "set": {
+           "c": {
+            "n": 5,
+            "hl": [
+             4,
+             4
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And memory, with the customer's phone number as the thread id. That is the whole helper.",
+       "beats": [
+        [
+         "phone number",
+         {
+          "set": {
+           "c": {
+            "n": 8,
+            "hl": [
+             5,
+             7
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Ravi's chat ==· real run==",
+       "size": 62
+      },
+      {
+       "id": "u1",
+       "k": "say",
+       "x": 640,
+       "y": 220,
+       "t": "Hi! How much is paneer?",
+       "w": 640,
+       "size": 32
+      },
+      {
+       "id": "t1",
+       "k": "pill",
+       "x": 1280,
+       "y": 220,
+       "t": "tool: search_shop_info",
+       "c": "orange",
+       "size": 24
+      },
+      {
+       "id": "a1",
+       "k": "say",
+       "x": 1280,
+       "y": 340,
+       "t": "Hi there! Fresh paneer is 120 rupees for a 200 gram pack. Would you like to place an order? Delivery is free on orders above 150 rupees.",
+       "w": 820,
+       "size": 28,
+       "tail": "right"
+      },
+      {
+       "id": "u2",
+       "k": "say",
+       "x": 640,
+       "y": 510,
+       "t": "Great, send 2 packs tomorrow please.",
+       "w": 640,
+       "size": 32
+      },
+      {
+       "id": "t2",
+       "k": "pill",
+       "x": 1280,
+       "y": 510,
+       "t": "tool: place_order",
+       "c": "teal",
+       "size": 24
+      },
+      {
+       "id": "a2",
+       "k": "say",
+       "x": 1280,
+       "y": 640,
+       "t": "Your order is placed! It's order SD-2050: 2 packs of fresh paneer for 240 rupees, arriving tomorrow between 5:30 and 7 am.",
+       "w": 820,
+       "size": 28,
+       "tail": "right"
+      },
+      {
+       "id": "u3",
+       "k": "say",
+       "x": 640,
+       "y": 800,
+       "t": "What did I order just now, and what's the total?",
+       "w": 640,
+       "size": 32
+      },
+      {
+       "id": "a3",
+       "k": "say",
+       "x": 1280,
+       "y": 920,
+       "t": "You ordered 2 packs of fresh paneer as order SD-2050. The total is 240 rupees ...",
+       "w": 820,
+       "size": 28,
+       "tail": "right"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the real run. Ravi asks the price of paneer.",
+       "beats": [
+        [
+         "price of paneer",
+         {
+          "show": [
+           "h",
+           "u1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The agent searched the shop info, and answered from the price list. It even added the free delivery rule.",
+       "beats": [
+        [
+         "searched",
+         {
+          "show": [
+           "t1"
+          ]
+         }
+        ],
+        [
+         "answered",
+         {
+          "show": [
+           "a1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Send two packs tomorrow. It placed the order, and worked out the total.",
+       "beats": [
+        [
+         "Send two packs",
+         {
+          "show": [
+           "u2"
+          ]
+         }
+        ],
+        [
+         "placed the order",
+         {
+          "show": [
+           "t2",
+           "a2"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "What did I order? It remembered, from memory, with no tool needed.",
+       "beats": [
+        [
+         "What did I order",
+         {
+          "show": [
+           "u3"
+          ]
+         }
+        ],
+        [
+         "remembered",
+         {
+          "show": [
+           "a3"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "The refund ==waits for the owner==",
+       "size": 62
+      },
+      {
+       "id": "u1",
+       "k": "say",
+       "x": 640,
+       "y": 250,
+       "t": "Today's milk from order SD-2041 was sour. I have a photo. Can I get my money back?",
+       "w": 700,
+       "size": 28
+      },
+      {
+       "id": "t1",
+       "k": "pill",
+       "x": 1280,
+       "y": 200,
+       "t": "tools: find_orders, search_shop_info",
+       "c": "orange",
+       "size": 24
+      },
+      {
+       "id": "a1",
+       "k": "say",
+       "x": 1280,
+       "y": 400,
+       "t": "... within our 24 hour window. Please send the photo here in this chat ...",
+       "w": 760,
+       "size": 28,
+       "tail": "right"
+      },
+      {
+       "id": "u2",
+       "k": "say",
+       "x": 640,
+       "y": 560,
+       "t": "(photo attached) Here it is. A refund please.",
+       "w": 640,
+       "size": 28
+      },
+      {
+       "id": "ow",
+       "k": "pill",
+       "x": 960,
+       "y": 700,
+       "t": "owner's phone: approve issue_refund(SD-2041, 160 rupees)?  yes",
+       "c": "red",
+       "size": 28
+      },
+      {
+       "id": "a2",
+       "k": "say",
+       "x": 1280,
+       "y": 860,
+       "t": "Your refund of 160 rupees for order SD-2041 has been processed. We're sorry the milk wasn't fresh.",
+       "w": 820,
+       "size": 28,
+       "tail": "right"
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Then Ravi says the milk was sour, and asks for his money back.",
+       "beats": [
+        [
+         "money back",
+         {
+          "show": [
+           "h",
+           "u1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The agent found his order, read the refund policy, and asked for the photo, because the policy says so.",
+       "beats": [
+        [
+         "found his order",
+         {
+          "show": [
+           "t1"
+          ]
+         }
+        ],
+        [
+         "asked for the photo",
+         {
+          "show": [
+           "a1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Ravi sends the photo.",
+       "beats": [
+        [
+         "sends the photo",
+         {
+          "show": [
+           "u2"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And now the guardrail. The refund waits on the owner's phone. The owner says yes.",
+       "beats": [
+        [
+         "guardrail",
+         {
+          "show": [
+           "ow"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Only then is the money refunded.",
+       "beats": [
+        [
+         "Only then",
+         {
+          "show": [
+           "a2",
+           "real"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Meena's chat: ==her own thread==",
+       "size": 62
+      },
+      {
+       "id": "u1",
+       "k": "say",
+       "x": 640,
+       "y": 300,
+       "t": "What did I order just now?",
+       "w": 640,
+       "size": 32
+      },
+      {
+       "id": "a1",
+       "k": "say",
+       "x": 1280,
+       "y": 450,
+       "t": "I'm sorry, I couldn't find any orders linked to this number (99001) ...",
+       "w": 800,
+       "size": 30,
+       "tail": "right"
+      },
+      {
+       "id": "u2",
+       "k": "say",
+       "x": 640,
+       "y": 630,
+       "t": "Do you deliver on Sunday morning?",
+       "w": 640,
+       "size": 32
+      },
+      {
+       "id": "a2",
+       "k": "say",
+       "x": 1280,
+       "y": 780,
+       "t": "Yes, we deliver every morning between 5:30 and 7 am, Sunday included ...",
+       "w": 800,
+       "size": 30,
+       "tail": "right"
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Meena writes from a different number. What did I order?",
+       "beats": [
+        [
+         "different number",
+         {
+          "show": [
+           "h",
+           "u1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "No orders on her number. She does not see Ravi's paneer. Separate threads keep customers apart.",
+       "beats": [
+        [
+         "No orders",
+         {
+          "show": [
+           "a1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Do you deliver on Sunday? The answer comes straight from the policy document. Every morning, Sunday included.",
+       "beats": [
+        [
+         "Sunday",
+         {
+          "show": [
+           "u2"
+          ]
+         }
+        ],
+        [
+         "straight from",
+         {
+          "show": [
+           "a2",
+           "real"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Before you ==go live==",
+       "size": 62
+      },
+      {
+       "id": "a",
+       "k": "card",
+       "x": 420,
+       "y": 520,
+       "kicker": "1",
+       "t": "Real storage",
+       "items": [
+        "orders and memory in a database"
+       ],
+       "c": "blue",
+       "i": "i:database",
+       "w": 460,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "b",
+       "k": "card",
+       "x": 960,
+       "y": 520,
+       "kicker": "2",
+       "t": "Connect WhatsApp",
+       "items": [
+        "the WhatsApp Business API"
+       ],
+       "c": "green",
+       "i": "i:message-circle",
+       "w": 460,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "c",
+       "k": "card",
+       "x": 1500,
+       "y": 520,
+       "kicker": "3",
+       "t": "Watch it",
+       "items": [
+        "LangSmith traces",
+        "a call limit"
+       ],
+       "c": "orange",
+       "i": "i:eye",
+       "w": 460,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "To put this in front of real customers, three more steps.",
+       "beats": [
+        [
+         "three more steps",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Keep orders and memory in a real database, not in memory.",
+       "beats": [
+        [
+         "real database",
+         {
+          "show": [
+           "a"
+          ],
+          "set": {
+           "a": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Connect it to WhatsApp, through the WhatsApp Business API.",
+       "beats": [
+        [
+         "Connect it",
+         {
+          "show": [
+           "b"
+          ],
+          "set": {
+           "b": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And watch it, with traces and a call limit. The LangChain part, the brain, is what you just built.",
+       "beats": [
+        [
+         "watch it",
+         {
+          "show": [
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,994 @@
+{
+ "slug": "lcc-ch11",
+ "title": "LangChain crash course · RAG: answers from your documents",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "RAG: answers from your documents",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "chapter 11",
+       "c": "teal",
+       "size": 32
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 450,
+       "t": "==RAG==: answers from your documents",
+       "size": 100
+      },
+      {
+       "id": "g",
+       "k": "word",
+       "x": 960,
+       "y": 620,
+       "t": "so the AI stops guessing",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Chapter eleven. Answers from your own documents.",
+       "beats": [
+        [
+         "Chapter eleven",
+         {
+          "show": [
+           "n",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The model knows a lot about the world, but nothing about your shop. Let us fix that.",
+       "beats": [
+        [
+         "The model",
+         {
+          "show": [
+           "g"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Without our documents, ==it cannot know==",
+       "size": 62
+      },
+      {
+       "id": "u",
+       "k": "say",
+       "x": 960,
+       "y": 300,
+       "t": "How much is paneer at Sunrise Dairy, and can I get a refund if it arrives damaged?",
+       "w": 1300,
+       "size": 32
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 620,
+       "w": 1500,
+       "size": 30,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "I don't have current pricing or return policies for Sunrise Dairy,"
+        ],
+        [
+         "out",
+         "and I can't check their website or catalog. ..."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "We ask about our own prices and refund rules.",
+       "beats": [
+        [
+         "our own prices",
+         {
+          "show": [
+           "h",
+           "u"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The model says, honestly, I don't have that information. It cannot know. Our price list was never in its training.",
+       "beats": [
+        [
+         "honestly",
+         {
+          "show": [
+           "o",
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "RAG: ==look it up, then answer==",
+       "size": 62
+      },
+      {
+       "id": "q",
+       "k": "tile",
+       "i": "i:message-circle-question",
+       "x": 320,
+       "y": 470,
+       "c": "blue",
+       "size": 140,
+       "t": "question"
+      },
+      {
+       "id": "s",
+       "k": "tile",
+       "i": "i:search",
+       "x": 800,
+       "y": 470,
+       "c": "teal",
+       "size": 140,
+       "t": "search our documents"
+      },
+      {
+       "id": "p",
+       "k": "tile",
+       "i": "i:file-text",
+       "x": 1280,
+       "y": 470,
+       "c": "orange",
+       "size": 140,
+       "t": "the right paragraphs"
+      },
+      {
+       "id": "a",
+       "k": "tile",
+       "i": "i:message-circle",
+       "x": 1700,
+       "y": 470,
+       "c": "green",
+       "size": 140,
+       "t": "answer with source"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 400,
+       "y": 470,
+       "x2": 720,
+       "y2": 470,
+       "c": "teal"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 880,
+       "y": 470,
+       "x2": 1200,
+       "y2": 470,
+       "c": "orange"
+      },
+      {
+       "id": "w3",
+       "k": "wire",
+       "x": 1360,
+       "y": 470,
+       "x2": 1620,
+       "y2": 470,
+       "c": "green"
+      },
+      {
+       "id": "x",
+       "k": "say",
+       "x": 960,
+       "y": 820,
+       "t": "An open book exam: find the page first, then write the answer.",
+       "w": 1200,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "The idea is called RAG. Retrieval augmented generation. Big name, simple idea.",
+       "beats": [
+        [
+         "RAG",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Take the question.",
+       "beats": [
+        [
+         "Take the question",
+         {
+          "show": [
+           "q"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Search your own documents.",
+       "beats": [
+        [
+         "Search",
+         {
+          "show": [
+           "s",
+           "w1"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Pick the paragraphs that match.",
+       "beats": [
+        [
+         "Pick",
+         {
+          "show": [
+           "p",
+           "w2"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And give them to the model with the question, so it answers from them.",
+       "beats": [
+        [
+         "answers from them",
+         {
+          "show": [
+           "a",
+           "w3"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Like an open book exam. Find the right page first, then write the answer.",
+       "beats": [
+        [
+         "open book exam",
+         {
+          "show": [
+           "x"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Step 1: ==load and split==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 330,
+       "w": 1780,
+       "size": 26,
+       "t": "rag.py",
+       "lines": [
+        [
+         "out",
+         "docs = [Document(PRICE_LIST, metadata={\"source\": \"price-list.txt\"}),"
+        ],
+        [
+         "out",
+         "        Document(POLICY, metadata={\"source\": \"policy.txt\"})]"
+        ],
+        [
+         "out",
+         "chunks = RecursiveCharacterTextSplitter(chunk_size=160, chunk_overlap=20).split_documents(docs)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 690,
+       "w": 1780,
+       "size": 27,
+       "t": "real output",
+       "lines": [
+        [
+         "dim",
+         "documents: 2  chunks: 5"
+        ],
+        [
+         "out",
+         "[price-list.txt] Fresh paneer costs 120 rupees for a 200 gram pack. Curd costs ..."
+        ],
+        [
+         "out",
+         "[policy.txt] We deliver every morning between 5:30 and 7 am. ..."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "We have two small documents. A price list, and a delivery and refund policy. Each one remembers its source, the file name.",
+       "beats": [
+        [
+         "two small documents",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             0,
+             1
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then we split them into small pieces, called chunks. A real document can be hundreds of pages. We only want to send the few pieces that matter.",
+       "beats": [
+        [
+         "chunks",
+         {
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Two documents became five chunks. Each still knows which file it came from.",
+       "beats": [
+        [
+         "five chunks",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Step 2: ==embeddings== turn meaning into numbers",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 300,
+       "w": 1780,
+       "size": 27,
+       "t": "rag.py",
+       "lines": [
+        [
+         "out",
+         "emb = HuggingFaceEmbeddings(model_name=\"sentence-transformers/all-MiniLM-L6-v2\")"
+        ],
+        [
+         "out",
+         "vector = emb.embed_query(\"price of paneer\")"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 540,
+       "w": 1400,
+       "size": 30,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "numbers per text: 384"
+        ],
+        [
+         "out",
+         "first five: [-0.016, 0.032, -0.06, -0.021, 0.019]"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 820,
+       "t": "Texts that mean similar things get similar numbers.",
+       "w": 1100,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the clever part. To search by meaning, not by exact words, we turn each chunk into numbers. That is called an embedding.",
+       "beats": [
+        [
+         "embedding",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We use a small, free embedding model that runs on our own computer. No account, no cost.",
+       "beats": [
+        [
+         "free",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             0,
+             0
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The words, price of paneer, become three hundred and eighty four numbers.",
+       "beats": [
+        [
+         "three hundred",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           },
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "You never read these numbers. What matters is this. Texts that mean similar things get similar numbers. Like addresses on a map, where similar ideas live close together.",
+       "beats": [
+        [
+         "similar numbers",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Step 3: ==store and search by meaning==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 280,
+       "w": 1780,
+       "size": 27,
+       "t": "rag.py",
+       "lines": [
+        [
+         "out",
+         "store = InMemoryVectorStore.from_documents(chunks, emb)"
+        ],
+        [
+         "out",
+         "store.similarity_search_with_score(\"My milk went bad, what can I do?\", k=2)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 590,
+       "w": 1780,
+       "size": 27,
+       "t": "real output",
+       "lines": [
+        [
+         "ok",
+         "0.71 [policy.txt] If milk is sour or a pack is damaged, send a photo within 24 hours ..."
+        ],
+        [
+         "dim",
+         "0.35 [price-list.txt] Sunrise Dairy price list, December 2026. ..."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "We put all the chunks in a vector store. That is a place that keeps chunks with their numbers, and can search them.",
+       "beats": [
+        [
+         "vector store",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then we search. My milk went bad, what can I do? K equals two means, give me the best two.",
+       "beats": [
+        [
+         "we search",
+         {
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The best match is the refund rule. If milk is sour, send a photo within twenty four hours.",
+       "beats": [
+        [
+         "best match",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And look. The customer said went bad. The document says sour. Different words, same meaning, and the search still found it. That is the power of embeddings.",
+       "beats": [
+        [
+         "Different words",
+         {
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Step 4: ==answer from the found text==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 280,
+       "w": 1780,
+       "size": 26,
+       "t": "rag.py",
+       "lines": [
+        [
+         "out",
+         "found = store.similarity_search(question, k=3)"
+        ],
+        [
+         "out",
+         "prompt = \"Answer using ONLY the text below. Name the source. If it is not there, say you don't know.\""
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 580,
+       "w": 1780,
+       "size": 27,
+       "t": "real output",
+       "lines": [
+        [
+         "ok",
+         "Fresh paneer costs 120 rupees for a 200 gram pack [price-list.txt]."
+        ],
+        [
+         "ok",
+         "Yes, you can get a refund if a pack arrives damaged. Send a photo within"
+        ],
+        [
+         "ok",
+         "24 hours ... They do not refund after 24 hours [policy.txt]."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "n",
+       "k": "term",
+       "x": 960,
+       "y": 860,
+       "w": 1780,
+       "size": 27,
+       "t": "real output · 'Do you sell cheese slices?'",
+       "lines": [
+        [
+         "out",
+         "I don't know. The provided text lists fresh paneer, curd, and ghee ..."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Last step. We find the best chunks for the question.",
+       "beats": [
+        [
+         "best chunks",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And this is the important line. The prompt says: answer using only this text, name the source, and if it is not there, say you don't know.",
+       "beats": [
+        [
+         "important line",
+         {
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Now the same question gets a real answer. A hundred and twenty rupees, from the price list.",
+       "beats": [
+        [
+         "real answer",
+         {
+          "show": [
+           "o",
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And the refund rule, from the policy. Each fact shows where it came from.",
+       "beats": [
+        [
+         "refund rule",
+         {
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And when we ask about cheese slices, which are not in our documents, it says, I don't know. It does not guess.",
+       "beats": [
+        [
+         "cheese slices",
+         {
+          "show": [
+           "n"
+          ],
+          "set": {
+           "n": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "rk",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "recap · chapter 11",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "rs",
+       "k": "say",
+       "x": 960,
+       "y": 520,
+       "t": "RAG splits your documents, turns them into numbers, finds the closest pieces, and answers only from them.",
+       "w": 1300,
+       "size": 44
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 820,
+       "t": "next: ==LangGraph and LangSmith==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick recap. RAG splits your documents, turns them into numbers, finds the closest pieces, and answers only from them.",
+       "beats": [
+        [
+         "Quick recap",
+         {
+          "show": [
+           "rk",
+           "rs"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next up: LangGraph and LangSmith.",
+       "beats": [
+        [
+         "Next up",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

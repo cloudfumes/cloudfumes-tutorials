@@ -1,0 +1,1027 @@
+{
+ "slug": "lcc-ch03",
+ "title": "LangChain crash course · Chat models up close",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Chat models up close",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "chapter 3",
+       "c": "teal",
+       "size": 32
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 450,
+       "t": "Chat models ==up close==",
+       "size": 110
+      },
+      {
+       "id": "g",
+       "k": "word",
+       "x": 960,
+       "y": 620,
+       "t": "settings · answers that vary · three ways to call",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Chapter three. Chat models, up close.",
+       "beats": [
+        [
+         "Chapter three",
+         {
+          "show": [
+           "n",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We look at the settings, why answers change, and three ways to call a model.",
+       "beats": [
+        [
+         "settings",
+         {
+          "show": [
+           "g"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A model with ==settings==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 330,
+       "w": 1600,
+       "size": 32,
+       "t": "settings.py",
+       "lines": [
+        [
+         "out",
+         "model = init_chat_model(\"anthropic:claude-haiku-5-5\","
+        ],
+        [
+         "out",
+         "                        max_tokens=300, timeout=30, max_retries=2)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "s1",
+       "k": "card",
+       "x": 420,
+       "y": 700,
+       "kicker": "how long",
+       "t": "max_tokens",
+       "items": [
+        "the longest answer allowed"
+       ],
+       "c": "blue",
+       "i": "i:ruler",
+       "w": 440,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "s2",
+       "k": "card",
+       "x": 960,
+       "y": 700,
+       "kicker": "how patient",
+       "t": "timeout",
+       "items": [
+        "seconds to wait"
+       ],
+       "c": "orange",
+       "i": "i:timer",
+       "w": 440,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "s3",
+       "k": "card",
+       "x": 1500,
+       "y": 700,
+       "kicker": "try again",
+       "t": "max_retries",
+       "items": [
+        "if a call fails"
+       ],
+       "c": "teal",
+       "i": "i:refresh-cw",
+       "w": 440,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "When you make a model, you can give it settings. Three are worth knowing.",
+       "beats": [
+        [
+         "settings",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 2
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Max tokens. The longest answer you allow. We come back to tokens in the next chapter. For now, think of a token as a piece of a word.",
+       "beats": [
+        [
+         "Max tokens",
+         {
+          "show": [
+           "s1"
+          ],
+          "set": {
+           "s1": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Timeout. How many seconds to wait before giving up.",
+       "beats": [
+        [
+         "Timeout",
+         {
+          "show": [
+           "s2"
+          ],
+          "set": {
+           "s2": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And max retries. If a call fails, for example the network drops, LangChain tries again for you.",
+       "beats": [
+        [
+         "max retries",
+         {
+          "show": [
+           "s3"
+          ],
+          "set": {
+           "s3": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "max_tokens ==cuts== the answer",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 330,
+       "w": 1600,
+       "size": 30,
+       "t": "short.py",
+       "lines": [
+        [
+         "out",
+         "short = init_chat_model(\"anthropic:claude-haiku-5-5\", max_tokens=12)"
+        ],
+        [
+         "out",
+         "answer = short.invoke(\"Explain what an API is in three sentences.\")"
+        ],
+        [
+         "out",
+         "print(answer.response_metadata[\"stop_reason\"])"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 700,
+       "w": 1600,
+       "size": 32,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "An API (Application Programming Interface)"
+        ],
+        [
+         "warn",
+         "stop_reason: max_tokens | output tokens: 12"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "What happens if max tokens is too small? Let us see.",
+       "beats": [
+        [
+         "too small",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We allow only twelve tokens, and ask for three sentences.",
+       "beats": [
+        [
+         "three sentences",
+         {
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The answer stops in the middle. Just the name, an API, and nothing more.",
+       "beats": [
+        [
+         "stops in the middle",
+         {
+          "show": [
+           "o",
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The model tells you why. Stop reason: max tokens. It ran out of room.",
+       "beats": [
+        [
+         "Stop reason",
+         {
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           },
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So if your answers look cut short, check the stop reason first.",
+       "beats": [
+        [
+         "check the stop reason",
+         {
+          "set": {
+           "o": {
+            "hl": [
+             1,
+             1
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Same question, ==different answers==",
+       "size": 62
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 450,
+       "w": 1500,
+       "size": 34,
+       "t": "real output · 'Give me one name for a small dairy shop.'",
+       "lines": [
+        [
+         "out",
+         "run 1: Creamery Corner"
+        ],
+        [
+         "out",
+         "run 2: Creamery Corner"
+        ],
+        [
+         "out",
+         "run 3: Crescent Creamery"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 760,
+       "t": "A model picks each next word with a bit of chance.",
+       "w": 1100,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now ask the same question three times. One name for a small dairy shop.",
+       "beats": [
+        [
+         "three times",
+         {
+          "show": [
+           "h",
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Creamery Corner. Creamery Corner again.",
+       "beats": [
+        [
+         "again",
+         {
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And then, Crescent Creamery.",
+       "beats": [
+        [
+         "Crescent",
+         {
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "This is normal. A model chooses each next word with a little bit of chance. So never build an app that expects the exact same words every time.",
+       "beats": [
+        [
+         "little bit of chance",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Old setting: ==temperature==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 330,
+       "w": 1600,
+       "size": 30,
+       "t": "old.py",
+       "lines": [
+        [
+         "out",
+         "init_chat_model(\"anthropic:claude-haiku-5-5\", temperature=0).invoke(\"Hi\")"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 560,
+       "w": 1600,
+       "size": 28,
+       "t": "real output",
+       "lines": [
+        [
+         "err",
+         "AnthropicInvalidRequestError: 400 `temperature` is deprecated for this model."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 820,
+       "t": "Newer Claude models choose this themselves. Leave it out.",
+       "w": 1150,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "Old tutorials control that chance with a setting called temperature.",
+       "beats": [
+        [
+         "temperature",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Newer Claude models do not accept it. The model is created fine, but the moment we call it, the company's server refuses.",
+       "beats": [
+        [
+         "server refuses",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So if you see this error, just remove temperature from your code.",
+       "beats": [
+        [
+         "remove temperature",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Three ways to call: ==invoke · batch · stream==",
+       "size": 62
+      },
+      {
+       "id": "i",
+       "k": "card",
+       "x": 420,
+       "y": 470,
+       "kicker": "one",
+       "t": "invoke",
+       "items": [
+        "one question, one answer",
+        "Paris  (0.5 s)"
+       ],
+       "c": "blue",
+       "i": "i:arrow-right",
+       "w": 470,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "b",
+       "k": "card",
+       "x": 960,
+       "y": 470,
+       "kicker": "many",
+       "t": "batch",
+       "items": [
+        "three questions together",
+        "Tokyo · Nairobi · Lima  (0.7 s)"
+       ],
+       "c": "teal",
+       "i": "i:layers",
+       "w": 470,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "s",
+       "k": "card",
+       "x": 1500,
+       "y": 470,
+       "kicker": "live",
+       "t": "stream",
+       "items": [
+        "the answer in pieces",
+        "7 pieces, word by word"
+       ],
+       "c": "purple",
+       "i": "i:audio-waveform",
+       "w": 470,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "There are three ways to call a model. Think of a restaurant.",
+       "beats": [
+        [
+         "restaurant",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Invoke is one order. One question, one answer. We asked for the capital of France and got Paris, in half a second.",
+       "beats": [
+        [
+         "Invoke",
+         {
+          "show": [
+           "i"
+          ],
+          "set": {
+           "i": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ],
+        [
+         "Paris",
+         {
+          "set": {
+           "i": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Batch is a table ordering together. Three questions, sent at the same time.",
+       "beats": [
+        [
+         "Batch",
+         {
+          "show": [
+           "b"
+          ],
+          "set": {
+           "b": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Three answers came back in under a second, because they ran side by side.",
+       "beats": [
+        [
+         "side by side",
+         {
+          "show": [
+           "real"
+          ],
+          "set": {
+           "b": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And stream is the kitchen sending each dish as soon as it is ready. The answer arrives in small pieces.",
+       "beats": [
+        [
+         "stream",
+         {
+          "show": [
+           "s"
+          ],
+          "set": {
+           "s": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "That is why chat apps show the text typing out. People see something at once, instead of waiting.",
+       "beats": [
+        [
+         "typing out",
+         {
+          "set": {
+           "s": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Stream: ==see it arrive==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 320,
+       "w": 1700,
+       "size": 30,
+       "t": "stream.py",
+       "lines": [
+        [
+         "out",
+         "for piece in model.stream(\"Write one friendly sentence welcoming a new customer.\"):"
+        ],
+        [
+         "out",
+         "    print(piece.text, end=\"\")"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 640,
+       "w": 1700,
+       "size": 30,
+       "t": "real output · the first pieces",
+       "lines": [
+        [
+         "out",
+         "'Welcome to'"
+        ],
+        [
+         "out",
+         "' our family'"
+        ],
+        [
+         "out",
+         "\"! We're so glad you ch\""
+        ],
+        [
+         "out",
+         "'ose us'  ..."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here is stream in code. A for loop.",
+       "beats": [
+        [
+         "for loop",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Each time round the loop, we get the next piece, and print it straight away.",
+       "beats": [
+        [
+         "next piece",
+         {
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And these are the real pieces. Welcome to. Our family. Not always whole words. Your program just adds them together.",
+       "beats": [
+        [
+         "real pieces",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ],
+        [
+         "Not always",
+         {
+          "set": {
+           "o": {
+            "n": 4
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "rk",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "recap · chapter 3",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "rs",
+       "k": "say",
+       "x": 960,
+       "y": 520,
+       "t": "Settings control length, waiting and retries; answers vary; and you can invoke, batch or stream.",
+       "w": 1300,
+       "size": 44
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 820,
+       "t": "next: ==messages, tokens and cost==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick recap. Settings control length, waiting and retries; answers vary; and you can invoke, batch or stream.",
+       "beats": [
+        [
+         "Quick recap",
+         {
+          "show": [
+           "rk",
+           "rs"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next up: messages, tokens and cost.",
+       "beats": [
+        [
+         "Next up",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,316 @@
+{
+ "slug": "lcc-ch14",
+ "title": "LangChain crash course · Wrap-up",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Wrap-up",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "The same pieces, ==other businesses==",
+       "size": 62
+      },
+      {
+       "id": "a",
+       "k": "card",
+       "x": 420,
+       "y": 520,
+       "kicker": "clinic",
+       "t": "Appointments",
+       "items": [
+        "tools: book, cancel",
+        "RAG: clinic rules",
+        "guardrail: no medical advice"
+       ],
+       "c": "teal",
+       "i": "i:stethoscope",
+       "w": 470,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "b",
+       "k": "card",
+       "x": 960,
+       "y": 520,
+       "kicker": "online shop",
+       "t": "Orders and returns",
+       "items": [
+        "tools: track, return",
+        "RAG: return policy",
+        "guardrail: refunds"
+       ],
+       "c": "blue",
+       "i": "i:shopping-bag",
+       "w": 470,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "c",
+       "k": "card",
+       "x": 1500,
+       "y": 520,
+       "kicker": "recruitment",
+       "t": "Candidate screening",
+       "items": [
+        "structured output: CV to data",
+        "RAG: job descriptions",
+        "guardrail: a human decides"
+       ],
+       "c": "purple",
+       "i": "i:briefcase",
+       "w": 470,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "Chapter fourteen. Wrapping up. The same pieces fit many businesses.",
+       "beats": [
+        [
+         "same pieces",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A clinic. Tools to book and cancel, RAG for the clinic rules, and a guardrail so it never gives medical advice.",
+       "beats": [
+        [
+         "clinic",
+         {
+          "show": [
+           "a"
+          ],
+          "set": {
+           "a": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "An online shop. Track orders, answer from the return policy, and a human approves refunds.",
+       "beats": [
+        [
+         "online shop",
+         {
+          "show": [
+           "b"
+          ],
+          "set": {
+           "b": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "A recruitment agency. Structured output turns a CV into clean data, and a human always makes the decision.",
+       "beats": [
+        [
+         "recruitment agency",
+         {
+          "show": [
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "What ==you learned==",
+       "size": 62
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 480,
+       "w": 1500,
+       "size": 32,
+       "t": "the path",
+       "lines": [
+        [
+         "ok",
+         "model      init_chat_model, invoke, batch, stream"
+        ],
+        [
+         "ok",
+         "messages   a chat is a list; you pay per token"
+        ],
+        [
+         "ok",
+         "prompts    templates and a chain with a pipe"
+        ],
+        [
+         "ok",
+         "data       with_structured_output"
+        ],
+        [
+         "ok",
+         "agents     tools, create_agent, memory"
+        ],
+        [
+         "ok",
+         "safety     middleware: a human says yes"
+        ],
+        [
+         "ok",
+         "knowledge  RAG from your own documents"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Look how far you came. A model in one line. Messages, tokens and cost. Prompts and chains.",
+       "beats": [
+        [
+         "how far",
+         {
+          "show": [
+           "h",
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Clean data. Tools, agents, and memory. Guardrails. And answers from your own documents.",
+       "beats": [
+        [
+         "Clean data",
+         {
+          "set": {
+           "o": {
+            "n": 7
+           }
+          },
+          "d": 60
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 330,
+       "t": "Your turn: ==build one small helper==",
+       "size": 80
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 560,
+       "t": "Pick one business you know. Give it one tool and one document.",
+       "w": 1300,
+       "size": 42
+      },
+      {
+       "id": "sub",
+       "k": "pill",
+       "x": 960,
+       "y": 800,
+       "t": "Subscribe · more AI agents videos coming",
+       "c": "red",
+       "size": 32
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here is your next step. Pick one business you know well. A shop, a school, your own job. Build a helper with one tool and one document. Small is fine.",
+       "beats": [
+        [
+         "next step",
+         {
+          "show": [
+           "t"
+          ]
+         }
+        ],
+        [
+         "Pick one business",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "If this course helped you, subscribe for more videos on AI agents. Thanks for watching, and happy building.",
+       "beats": [
+        [
+         "subscribe",
+         {
+          "show": [
+           "sub"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

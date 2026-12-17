@@ -33,3 +33,36 @@ def save(n, title, chapters):
     json.dump(ep, open(f"{d}/episode.json", "w"), indent=1, ensure_ascii=False)
     w = sum(len(l["say"].split()) for c in ep["chapters"] for s in c["shots"] for l in s["lines"])
     print(f"saved {d}: {w} words, about {w / 130:.1f} minutes")
+
+
+# ---- crash course (one long video, rendered one chapter per folder, then joined) ----
+def cust(id, y, t, x=640, w=720, size=32, **p):
+    """A customer's chat bubble (left)."""
+    return say(id, x, y, t, w=w, size=size, **p)
+
+
+def bot(id, y, t, x=1280, w=720, size=32, **p):
+    """The helper's chat bubble (right)."""
+    return say(id, x, y, t, w=w, size=size, tail="right", **p)
+
+
+def recap(label, text_, nxt):
+    """Chapter close, per the crash-course pattern: a one-sentence recap, then the hand-off."""
+    return shot([
+        pill("rk", 960, 300, "recap · " + label, "teal", 34),
+        say("rs", 960, 520, text_, w=1300, size=44),
+        word("nx", 960, 820, "next: ==" + nxt + "==", 56),
+    ], line("Quick recap. " + text_, ("Quick recap", {"show": ["rk", "rs"]})),
+       line("Next up: " + nxt + ".", ("Next up", {"show": ["nx"]})))
+
+
+def save_cc(n, label, shots):
+    ep = dict(slug=f"lcc-ch{n:02d}", title=f"LangChain crash course · {label}", format="explainer",
+              voice="en-US-AndrewMultilingualNeural", pace=0.9, gap=0.7, music="pulse", calm=True, tracker=[],
+              chapters=[dict(label=label, shots=shots)])
+    d = f"ai-series/course/cc{n:02d}"
+    os.makedirs(d, exist_ok=True)
+    json.dump(ep, open(f"{d}/episode.json", "w"), indent=1, ensure_ascii=False)
+    w = sum(len(l["say"].split()) for s in shots for l in s["lines"])
+    print(f"cc{n:02d} {label}: {w} words, about {w / 130:.1f} min")
+    return w

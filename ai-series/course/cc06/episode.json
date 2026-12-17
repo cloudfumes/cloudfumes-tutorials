@@ -1,0 +1,833 @@
+{
+ "slug": "lcc-ch06",
+ "title": "LangChain crash course · Structured output",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Structured output",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "chapter 6",
+       "c": "teal",
+       "size": 32
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 450,
+       "t": "Structured ==output==",
+       "size": 100
+      },
+      {
+       "id": "g",
+       "k": "word",
+       "x": 960,
+       "y": 620,
+       "t": "clean data your code can use",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Chapter six. Structured output.",
+       "beats": [
+        [
+         "Chapter six",
+         {
+          "show": [
+           "n",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So far the model gives us text. Now we get clean data that our code can use directly.",
+       "beats": [
+        [
+         "So far",
+         {
+          "show": [
+           "g"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Text is easy to read, ==hard to use in code==",
+       "size": 62
+      },
+      {
+       "id": "u",
+       "k": "say",
+       "x": 960,
+       "y": 330,
+       "t": "Hi, this is Ravi. Please send 2 litres of A2 milk tomorrow morning.",
+       "w": 1100,
+       "size": 34
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 650,
+       "w": 1300,
+       "size": 28,
+       "t": "real output · plain text",
+       "lines": [
+        [
+         "out",
+         "**Who:** Ravi"
+        ],
+        [
+         "out",
+         "**What:** A2 milk"
+        ],
+        [
+         "out",
+         "**How much:** 2 litres"
+        ],
+        [
+         "out",
+         "**When:** Tomorrow morning"
+        ],
+        [
+         "dim",
+         "I can't place orders or see your delivery service, but ..."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here is an order, as a customer would send it.",
+       "beats": [
+        [
+         "customer would send",
+         {
+          "show": [
+           "h",
+           "u"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We asked the model who is ordering what. The answer is correct.",
+       "beats": [
+        [
+         "correct",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 4
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "But it is text, with stars for bold, and extra chat at the end. To use the number two in code, we would have to cut it out of the text. That breaks easily.",
+       "beats": [
+        [
+         "breaks easily",
+         {
+          "set": {
+           "o": {
+            "n": 5
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Describe the shape with a ==Pydantic class==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 440,
+       "w": 1750,
+       "size": 28,
+       "t": "order.py",
+       "lines": [
+        [
+         "out",
+         "from pydantic import BaseModel, Field"
+        ],
+        [
+         "out",
+         ""
+        ],
+        [
+         "out",
+         "class Order(BaseModel):"
+        ],
+        [
+         "out",
+         "    customer: str = Field(description=\"The customer's first name\")"
+        ],
+        [
+         "out",
+         "    item: str = Field(description=\"What they want, e.g. A2 milk, paneer\")"
+        ],
+        [
+         "out",
+         "    quantity: int = Field(description=\"How many units\")"
+        ],
+        [
+         "out",
+         "    unit: str = Field(description=\"litre, pack or kg\")"
+        ],
+        [
+         "out",
+         "    day: Optional[str] = Field(default=None, description=\"Delivery day if they said one\")"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "So we describe the shape we want. Like a form with labelled boxes.",
+       "beats": [
+        [
+         "labelled boxes",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We use Pydantic. It is a popular Python library for describing data, and LangChain installs it for you.",
+       "beats": [
+        [
+         "Pydantic",
+         {
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Each line is one box. A name for the customer, which is text.",
+       "beats": [
+        [
+         "customer",
+         {
+          "set": {
+           "c": {
+            "n": 4,
+            "hl": [
+             3,
+             3
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The item.",
+       "beats": [
+        [
+         "item",
+         {
+          "set": {
+           "c": {
+            "n": 5,
+            "hl": [
+             4,
+             4
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The quantity. And here we say int. A whole number, not text.",
+       "beats": [
+        [
+         "quantity",
+         {
+          "set": {
+           "c": {
+            "n": 6,
+            "hl": [
+             5,
+             5
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The unit, and the day. Optional, because a customer may not say a day.",
+       "beats": [
+        [
+         "unit",
+         {
+          "set": {
+           "c": {
+            "n": 8,
+            "hl": [
+             6,
+             7
+            ]
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The descriptions matter. The model reads them, to know what goes in each box.",
+       "beats": [
+        [
+         "descriptions matter",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             3,
+             7
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "==with_structured_output==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 320,
+       "w": 1750,
+       "size": 27,
+       "t": "order.py",
+       "lines": [
+        [
+         "out",
+         "structured = model.with_structured_output(Order)"
+        ],
+        [
+         "out",
+         "order = structured.invoke(\"Hi, this is Ravi. Please send 2 litres of A2 milk tomorrow morning.\")"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 640,
+       "w": 1750,
+       "size": 30,
+       "t": "real output",
+       "lines": [
+        [
+         "dim",
+         "type: Order"
+        ],
+        [
+         "ok",
+         "customer='Ravi' item='A2 milk' quantity=2 unit='litre' day='tomorrow morning'"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the important line. With structured output. We hand the model our Order class.",
+       "beats": [
+        [
+         "important line",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then we invoke it with the same customer message.",
+       "beats": [
+        [
+         "same customer message",
+         {
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "What comes back is not text. It is an Order object.",
+       "beats": [
+        [
+         "not text",
+         {
+          "show": [
+           "o",
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Ravi. A2 milk. Quantity two. Litre. Tomorrow morning. Every box filled.",
+       "beats": [
+        [
+         "Every box",
+         {
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Use it like ==any Python object==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 340,
+       "w": 1400,
+       "size": 32,
+       "t": "bill.py",
+       "lines": [
+        [
+         "out",
+         "price = {\"A2 milk\": 80, \"paneer\": 120}"
+        ],
+        [
+         "out",
+         "each = price[order.item]"
+        ],
+        [
+         "out",
+         "print(order.quantity * each)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 660,
+       "w": 1400,
+       "size": 34,
+       "t": "real output",
+       "lines": [
+        [
+         "dim",
+         "quantity type: int"
+        ],
+        [
+         "ok",
+         "bill: 2 x 80 = 160 rupees"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "And because it is an object, we use it straight away.",
+       "beats": [
+        [
+         "straight away",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Look up the price of the item.",
+       "beats": [
+        [
+         "price of the item",
+         {
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Multiply by the quantity.",
+       "beats": [
+        [
+         "Multiply",
+         {
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The quantity really is a number, so the maths just works. Two times eighty, a hundred and sixty rupees.",
+       "beats": [
+        [
+         "really is a number",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Missing details, and ==many orders at once==",
+       "size": 62
+      },
+      {
+       "id": "a",
+       "k": "term",
+       "x": 960,
+       "y": 330,
+       "w": 1700,
+       "size": 28,
+       "t": "real output · 'Meena here, one pack of paneer please.'",
+       "lines": [
+        [
+         "out",
+         "{'customer': 'Meena', 'item': 'paneer', 'quantity': 1, 'unit': 'pack', 'day': None}"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "b",
+       "k": "term",
+       "x": 960,
+       "y": 640,
+       "w": 1700,
+       "size": 28,
+       "t": "real output · a list of orders",
+       "lines": [
+        [
+         "out",
+         "{'customer': 'Ravi', 'item': 'A2 milk', 'quantity': 2, 'unit': 'litre', 'day': 'tomorrow'}"
+        ],
+        [
+         "out",
+         "{'customer': 'Ravi', 'item': 'curd', 'quantity': 1, 'unit': 'kg', 'day': 'Friday'}"
+        ],
+        [
+         "out",
+         "{'customer': 'Ravi', 'item': 'paneer', 'quantity': 1, 'unit': 'pack', 'day': None}"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Two more things. Meena did not say a day. So day is None, which is Python for empty. The model did not invent one.",
+       "beats": [
+        [
+         "did not say a day",
+         {
+          "show": [
+           "h",
+           "a"
+          ],
+          "set": {
+           "a": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And one message can hold several orders. We wrap Order in a list, and get three clean orders back.",
+       "beats": [
+        [
+         "several orders",
+         {
+          "show": [
+           "b",
+           "real"
+          ],
+          "set": {
+           "b": {
+            "n": 3
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "rk",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "recap · chapter 6",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "rs",
+       "k": "say",
+       "x": 960,
+       "y": 520,
+       "t": "Describe the data with a Pydantic class, and with_structured_output gives you an object instead of text.",
+       "w": 1300,
+       "size": 44
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 820,
+       "t": "next: ==tools==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick recap. Describe the data with a Pydantic class, and with_structured_output gives you an object instead of text.",
+       "beats": [
+        [
+         "Quick recap",
+         {
+          "show": [
+           "rk",
+           "rs"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next up: tools.",
+       "beats": [
+        [
+         "Next up",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,937 @@
+{
+ "slug": "lcc-ch02",
+ "title": "LangChain crash course · Setup and first program",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Setup and first program",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 260,
+       "t": "chapter 2",
+       "c": "teal",
+       "size": 32
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 390,
+       "t": "Setup and your ==first program==",
+       "size": 96
+      },
+      {
+       "id": "a",
+       "k": "card",
+       "x": 560,
+       "y": 700,
+       "kicker": "1",
+       "t": "Python 3.10+",
+       "items": [
+        "you know basic Python"
+       ],
+       "c": "blue",
+       "i": "i:code",
+       "w": 440,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "b",
+       "k": "card",
+       "x": 1060,
+       "y": 700,
+       "kicker": "2",
+       "t": "Two packages",
+       "items": [
+        "installed with pip"
+       ],
+       "c": "teal",
+       "i": "i:package",
+       "w": 440,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "c",
+       "k": "card",
+       "x": 1560,
+       "y": 700,
+       "kicker": "3",
+       "t": "An API key",
+       "items": [
+        "your password for the model"
+       ],
+       "c": "orange",
+       "i": "i:key-round",
+       "w": 440,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "Chapter two. Setup, and your first program.",
+       "beats": [
+        [
+         "Chapter two",
+         {
+          "show": [
+           "n",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "You need three things. Python, version three point ten or newer.",
+       "beats": [
+        [
+         "Python",
+         {
+          "show": [
+           "a"
+          ],
+          "set": {
+           "a": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Two packages.",
+       "beats": [
+        [
+         "Two packages",
+         {
+          "show": [
+           "b"
+          ],
+          "set": {
+           "b": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And an API key.",
+       "beats": [
+        [
+         "API key",
+         {
+          "show": [
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Install ==two packages==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 430,
+       "w": 1500,
+       "size": 32,
+       "t": "terminal",
+       "lines": [
+        [
+         "cmd",
+         "pip install langchain langchain-anthropic"
+        ],
+        [
+         "ok",
+         "Successfully installed langchain-1.7.0 langchain-anthropic-1.9.1 ..."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "p1",
+       "k": "card",
+       "x": 640,
+       "y": 780,
+       "kicker": "the core",
+       "t": "langchain",
+       "items": [
+        "the same for every model"
+       ],
+       "c": "teal",
+       "i": "i:blocks",
+       "w": 500,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "p2",
+       "k": "card",
+       "x": 1280,
+       "y": 780,
+       "kicker": "one per company",
+       "t": "langchain-anthropic",
+       "items": [
+        "the plug for Claude"
+       ],
+       "c": "orange",
+       "i": "i:plug",
+       "w": 500,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "Open a terminal and install two packages with pip.",
+       "beats": [
+        [
+         "two packages",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The first is LangChain itself. It is the same, whichever model you use.",
+       "beats": [
+        [
+         "LangChain itself",
+         {
+          "show": [
+           "p1"
+          ],
+          "set": {
+           "p1": {
+            "n": 1
+           },
+           "c": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The second is the plug for one model company. For Claude, that is lang chain anthropic.",
+       "beats": [
+        [
+         "plug",
+         {
+          "show": [
+           "p2"
+          ],
+          "set": {
+           "p2": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Using another company later? You install its plug, and the rest of your code stays the same.",
+       "beats": [
+        [
+         "rest of your code",
+         {
+          "set": {
+           "p1": {
+            "s": 1.06
+           }
+          }
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "The ==API key== is a password",
+       "size": 62
+      },
+      {
+       "id": "k",
+       "k": "tile",
+       "i": "i:key-round",
+       "x": 420,
+       "y": 470,
+       "c": "orange",
+       "size": 180,
+       "t": "API key"
+      },
+      {
+       "id": "v",
+       "k": "tile",
+       "i": "i:shield-check",
+       "x": 960,
+       "y": 470,
+       "c": "teal",
+       "size": 180,
+       "t": "environment variable"
+      },
+      {
+       "id": "x",
+       "k": "tile",
+       "i": "i:file-x",
+       "x": 1500,
+       "y": 470,
+       "c": "red",
+       "size": 180,
+       "t": "not in your code"
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 820,
+       "w": 1300,
+       "size": 32,
+       "t": "terminal",
+       "lines": [
+        [
+         "cmd",
+         "export ANTHROPIC_API_KEY=\"your key here\""
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "The model company needs to know who is calling, and who pays. That is the API key. Think of it as a password.",
+       "beats": [
+        [
+         "password",
+         {
+          "show": [
+           "h",
+           "k"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "You get it from the company's website, in your account.",
+       "beats": [
+        [
+         "account",
+         {
+          "set": {
+           "k": {
+            "s": 1.06
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Keep it in an environment variable. That is a setting on your computer, outside your code.",
+       "beats": [
+        [
+         "environment variable",
+         {
+          "show": [
+           "v",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Never paste the key into your code. Code gets shared, and then your key is shared too.",
+       "beats": [
+        [
+         "Never paste",
+         {
+          "show": [
+           "x"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "LangChain finds the key by itself, by its name. You don't write it anywhere else.",
+       "beats": [
+        [
+         "by its name",
+         {
+          "set": {
+           "v": {
+            "s": 1.06
+           }
+          }
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Your ==first program==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 380,
+       "w": 1750,
+       "size": 30,
+       "t": "first.py",
+       "lines": [
+        [
+         "out",
+         "from langchain.chat_models import init_chat_model"
+        ],
+        [
+         "out",
+         ""
+        ],
+        [
+         "out",
+         "model = init_chat_model(\"anthropic:claude-haiku-5-5\")"
+        ],
+        [
+         "out",
+         "answer = model.invoke(\"In one short sentence: what is a large language model?\")"
+        ],
+        [
+         "out",
+         "print(answer.text)"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 790,
+       "w": 1750,
+       "size": 28,
+       "t": "real output",
+       "lines": [
+        [
+         "cmd",
+         "python first.py"
+        ],
+        [
+         "out",
+         "A large language model is an AI system trained on vast amounts of text"
+        ],
+        [
+         "out",
+         "to understand and generate human-like language."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now the first program. Line by line.",
+       "beats": [
+        [
+         "Line by line",
+         {
+          "show": [
+           "h",
+           "c"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "First, we import init chat model.",
+       "beats": [
+        [
+         "import",
+         {
+          "set": {
+           "c": {
+            "n": 1,
+            "hl": [
+             0,
+             0
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then we make a model. This line does not call the AI yet. It just gets the model ready.",
+       "beats": [
+        [
+         "make a model",
+         {
+          "set": {
+           "c": {
+            "n": 3,
+            "hl": [
+             2,
+             2
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Invoke is the call. Our question goes to Claude, and we wait for the answer.",
+       "beats": [
+        [
+         "Invoke",
+         {
+          "set": {
+           "c": {
+            "n": 4,
+            "hl": [
+             3,
+             3
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And we print the text.",
+       "beats": [
+        [
+         "print",
+         {
+          "set": {
+           "c": {
+            "n": 5,
+            "hl": [
+             4,
+             4
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Run it, and there is our answer. Your first AI program, in four lines.",
+       "beats": [
+        [
+         "Run it",
+         {
+          "show": [
+           "o",
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Switch models: ==change one string==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 340,
+       "w": 1500,
+       "size": 32,
+       "t": "first.py",
+       "lines": [
+        [
+         "out",
+         "model = init_chat_model(\"anthropic:claude-haiku-5-5\")"
+        ],
+        [
+         "key",
+         "model = init_chat_model(\"anthropic:claude-sonnet-5-5\")"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 640,
+       "w": 1500,
+       "size": 28,
+       "t": "real output · Claude Sonnet 5.5",
+       "lines": [
+        [
+         "out",
+         "A large language model is an AI system trained on vast amounts of text to"
+        ],
+        [
+         "out",
+         "understand and generate human-like language by predicting what words are"
+        ],
+        [
+         "out",
+         "likely to come next."
+        ],
+        [
+         "dim",
+         "tokens: 22 in, 44 out"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 930,
+       "t": "Haiku: small and quick.  Sonnet: bigger and smarter.",
+       "w": 1200,
+       "size": 34
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here is the adapter at work. Change one string, and you use a different model.",
+       "beats": [
+        [
+         "one string",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ],
+        [
+         "different model",
+         {
+          "set": {
+           "c": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Same question, now answered by Claude Sonnet. A slightly longer answer, and nothing else in the code changed.",
+       "beats": [
+        [
+         "Same question",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 4
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Haiku is small and quick. Sonnet is bigger and smarter, and costs more. We use Haiku in this course.",
+       "beats": [
+        [
+         "Haiku is small",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Common mistake: ==no key found==",
+       "size": 62
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 440,
+       "w": 1500,
+       "size": 30,
+       "t": "what you see",
+       "lines": [
+        [
+         "cmd",
+         "python first.py"
+        ],
+        [
+         "err",
+         "TypeError: Anthropic authentication failed: no API key or"
+        ],
+        [
+         "err",
+         "authorization credentials were provided. Set the"
+        ],
+        [
+         "err",
+         "ANTHROPIC_API_KEY environment variable ..."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 780,
+       "t": "Set the variable in the same terminal, then run again.",
+       "w": 1100,
+       "size": 38
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · LangChain 1.7 · no key set",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "The most common first error. Authentication failed: no API key was provided.",
+       "beats": [
+        [
+         "Authentication failed",
+         {
+          "show": [
+           "h",
+           "o",
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 4
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "It almost always means the environment variable is set in a different terminal window, or has a typo in its name. Set it in the same terminal, and run again.",
+       "beats": [
+        [
+         "same terminal",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "rk",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "recap · chapter 2",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "rs",
+       "k": "say",
+       "x": 960,
+       "y": 520,
+       "t": "Install two packages, keep the key in an environment variable, and a model is one string.",
+       "w": 1300,
+       "size": 44
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 820,
+       "t": "next: ==chat models up close==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick recap. Install two packages, keep the key in an environment variable, and a model is one string.",
+       "beats": [
+        [
+         "Quick recap",
+         {
+          "show": [
+           "rk",
+           "rs"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next up: chat models up close.",
+       "beats": [
+        [
+         "Next up",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

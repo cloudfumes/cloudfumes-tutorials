@@ -1,0 +1,1163 @@
+{
+ "slug": "lcc-ch05",
+ "title": "LangChain crash course · Prompts and templates",
+ "format": "explainer",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "pace": 0.9,
+ "gap": 0.7,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [],
+ "chapters": [
+  {
+   "label": "Prompts and templates",
+   "shots": [
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "n",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "chapter 5",
+       "c": "teal",
+       "size": 32
+      },
+      {
+       "id": "t",
+       "k": "word",
+       "x": 960,
+       "y": 450,
+       "t": "Prompts and ==templates==",
+       "size": 100
+      },
+      {
+       "id": "g",
+       "k": "word",
+       "x": 960,
+       "y": 620,
+       "t": "write it well once, reuse it everywhere",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Chapter five. Prompts and templates.",
+       "beats": [
+        [
+         "Chapter five",
+         {
+          "show": [
+           "n",
+           "t"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The text you send decides the answer you get. So let us learn to write it well, once, and reuse it.",
+       "beats": [
+        [
+         "The text",
+         {
+          "show": [
+           "g"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A vague prompt vs a ==clear prompt==",
+       "size": 62
+      },
+      {
+       "id": "a",
+       "k": "term",
+       "x": 520,
+       "y": 520,
+       "w": 820,
+       "size": 26,
+       "t": "prompt: Write about our milk.",
+       "lines": [
+        [
+         "out",
+         "I don't know your dairy's details yet,"
+        ],
+        [
+         "out",
+         "so here's a flexible draft you can adapt."
+        ],
+        [
+         "out",
+         "Fill in the bracketed parts ..."
+        ],
+        [
+         "dim",
+         "At [Farm/Dairy Name], every glass of ..."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "b",
+       "k": "term",
+       "x": 1400,
+       "y": 520,
+       "w": 820,
+       "size": 26,
+       "t": "prompt: role · task · audience · format",
+       "lines": [
+        [
+         "ok",
+         "Good morning, friends! Our fresh A2 milk"
+        ],
+        [
+         "ok",
+         "arrives every day at 6 a.m., so come by"
+        ],
+        [
+         "ok",
+         "early for the best selection."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "A prompt is the text you send to the model. Watch how much the wording matters.",
+       "beats": [
+        [
+         "wording matters",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We asked: write about our milk. The model did not know which dairy, or for whom. So it gave us a draft full of blanks.",
+       "beats": [
+        [
+         "write about our milk",
+         {
+          "show": [
+           "a"
+          ],
+          "set": {
+           "a": {
+            "n": 4
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then we were clear. Who we are, what to write, for whom, and in what format.",
+       "beats": [
+        [
+         "we were clear",
+         {
+          "show": [
+           "b"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And we got a message ready to send to customers.",
+       "beats": [
+        [
+         "ready to send",
+         {
+          "show": [
+           "real"
+          ],
+          "set": {
+           "b": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A prompt is a ==brief for a new colleague==",
+       "size": 62
+      },
+      {
+       "id": "c1",
+       "k": "card",
+       "x": 300,
+       "y": 520,
+       "kicker": "1",
+       "t": "Role",
+       "items": [
+        "You write for a dairy shop"
+       ],
+       "c": "purple",
+       "i": "i:user-round",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "c2",
+       "k": "card",
+       "x": 740,
+       "y": 520,
+       "kicker": "2",
+       "t": "Task",
+       "items": [
+        "One WhatsApp sentence"
+       ],
+       "c": "blue",
+       "i": "i:clipboard-list",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "c3",
+       "k": "card",
+       "x": 1180,
+       "y": 520,
+       "kicker": "3",
+       "t": "Audience",
+       "items": [
+        "Regular customers"
+       ],
+       "c": "teal",
+       "i": "i:message-circle",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      },
+      {
+       "id": "c4",
+       "k": "card",
+       "x": 1620,
+       "y": 520,
+       "kicker": "4",
+       "t": "Format",
+       "items": [
+        "Friendly, no emojis"
+       ],
+       "c": "orange",
+       "i": "i:list-checks",
+       "w": 360,
+       "s": 1.15,
+       "n": 0
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of a prompt as a brief for a smart new colleague, on their first day. They know a lot, but nothing about your shop.",
+       "beats": [
+        [
+         "brief",
+         {
+          "show": [
+           "h"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So tell them their role.",
+       "beats": [
+        [
+         "role",
+         {
+          "show": [
+           "c1"
+          ],
+          "set": {
+           "c1": {
+            "n": 1
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The task.",
+       "beats": [
+        [
+         "task",
+         {
+          "show": [
+           "c2"
+          ],
+          "set": {
+           "c2": {
+            "n": 1
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Who it is for.",
+       "beats": [
+        [
+         "for",
+         {
+          "show": [
+           "c3"
+          ],
+          "set": {
+           "c3": {
+            "n": 1
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And the format you want back. Four parts, and most prompts get much better.",
+       "beats": [
+        [
+         "format",
+         {
+          "show": [
+           "c4"
+          ],
+          "set": {
+           "c4": {
+            "n": 1
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "A prompt ==template==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 960,
+       "y": 330,
+       "w": 1700,
+       "size": 28,
+       "t": "template.py",
+       "lines": [
+        [
+         "out",
+         "prompt = ChatPromptTemplate.from_messages(["
+        ],
+        [
+         "out",
+         "    (\"system\", \"You write short, friendly WhatsApp messages for {shop}. No emojis.\"),"
+        ],
+        [
+         "out",
+         "    (\"human\", \"Tell customers about: {news}\")])"
+        ],
+        [
+         "out",
+         "prompt.invoke({\"shop\": \"Sunrise Dairy\", \"news\": \"paneer is back in stock\"})"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 720,
+       "w": 1700,
+       "size": 28,
+       "t": "real output",
+       "lines": [
+        [
+         "dim",
+         "variables: ['news', 'shop']"
+        ],
+        [
+         "out",
+         "system: You write short, friendly WhatsApp messages for Sunrise Dairy. No emojis."
+        ],
+        [
+         "out",
+         "human: Tell customers about: paneer is back in stock"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Once a prompt works, you do not want to rewrite it every time. So you turn it into a template. Like a form with blanks.",
+       "beats": [
+        [
+         "template",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 3
+           }
+          },
+          "d": 30
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Chat prompt template, from messages. Here, a system message and a human message.",
+       "beats": [
+        [
+         "from messages",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             0,
+             0
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "The words in curly brackets are the blanks. Shop, and news.",
+       "beats": [
+        [
+         "curly brackets",
+         {
+          "set": {
+           "c": {
+            "hl": [
+             1,
+             2
+            ]
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We fill the blanks by calling invoke, with a dictionary of values.",
+       "beats": [
+        [
+         "fill the blanks",
+         {
+          "set": {
+           "c": {
+            "n": 4,
+            "hl": [
+             3,
+             3
+            ]
+           }
+          },
+          "d": 12
+         }
+        ]
+       ]
+      },
+      {
+       "say": "LangChain found both blanks.",
+       "beats": [
+        [
+         "both blanks",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And it built two ready messages, with our values filled in. No AI was called yet. This is just text.",
+       "beats": [
+        [
+         "two ready messages",
+         {
+          "set": {
+           "o": {
+            "n": 3
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Template ==|== model: your first chain",
+       "size": 62
+      },
+      {
+       "id": "p",
+       "k": "tile",
+       "i": "i:file-text",
+       "x": 560,
+       "y": 330,
+       "c": "purple",
+       "size": 150,
+       "t": "template"
+      },
+      {
+       "id": "m",
+       "k": "tile",
+       "i": "i:brain",
+       "x": 1360,
+       "y": 330,
+       "c": "teal",
+       "size": 150,
+       "t": "model"
+      },
+      {
+       "id": "w",
+       "k": "wire",
+       "x": 660,
+       "y": 330,
+       "x2": 1250,
+       "y2": 330,
+       "c": "teal"
+      },
+      {
+       "id": "code",
+       "k": "word",
+       "x": 960,
+       "y": 520,
+       "t": "chain = prompt ==|== model",
+       "size": 64
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 790,
+       "w": 1700,
+       "size": 26,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "paneer is back in stock -> Hi! Good news from Sunrise Dairy: our paneer is back"
+        ],
+        [
+         "out",
+         "    in stock. Fresh batches are available now ..."
+        ],
+        [
+         "out",
+         "we are closed on Sunday -> Hi there! Just a quick note from Sunrise Dairy:"
+        ],
+        [
+         "out",
+         "    we'll be closed this Sunday. We'll be back ... on Monday."
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now we connect the template to the model, with a pipe. The straight line character on your keyboard.",
+       "beats": [
+        [
+         "Now we connect",
+         {
+          "show": [
+           "h",
+           "p",
+           "m"
+          ]
+         }
+        ],
+        [
+         "pipe",
+         {
+          "show": [
+           "w",
+           "code"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "This is the important line. It makes a chain. Whatever comes out of the template flows straight into the model.",
+       "beats": [
+        [
+         "important line",
+         {
+          "set": {
+           "code": {
+            "s": 1.08
+           }
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Now one call does both. Paneer is back.",
+       "beats": [
+        [
+         "Paneer is back",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We are closed on Sunday. One template, any news, a finished message every time.",
+       "beats": [
+        [
+         "closed on Sunday",
+         {
+          "set": {
+           "o": {
+            "n": 4
+           }
+          },
+          "d": 20
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Few-shot: ==teach by example==",
+       "size": 62
+      },
+      {
+       "id": "c",
+       "k": "term",
+       "x": 520,
+       "y": 500,
+       "w": 820,
+       "size": 27,
+       "t": "few_shot prompt",
+       "lines": [
+        [
+         "dim",
+         "system: Answer with the category only."
+        ],
+        [
+         "out",
+         "human: My milk didn't come today"
+        ],
+        [
+         "ok",
+         "ai:    DELIVERY"
+        ],
+        [
+         "out",
+         "human: I was charged twice"
+        ],
+        [
+         "ok",
+         "ai:    BILLING"
+        ],
+        [
+         "key",
+         "human: {msg}"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 1400,
+       "y": 500,
+       "w": 820,
+       "size": 27,
+       "t": "real output",
+       "lines": [
+        [
+         "out",
+         "Can I pause my order next week?"
+        ],
+        [
+         "ok",
+         "  -> SUBSCRIPTION"
+        ],
+        [
+         "out",
+         "The yogurt tasted sour"
+        ],
+        [
+         "ok",
+         "  -> QUALITY"
+        ],
+        [
+         "out",
+         "Why is my bill higher this month?"
+        ],
+        [
+         "ok",
+         "  -> BILLING"
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · Claude Haiku 5.5 · 17 Dec 2026",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "Sometimes it is easier to show than to explain. That is called few-shot. A few examples, then the real question.",
+       "beats": [
+        [
+         "show than to explain",
+         {
+          "show": [
+           "h",
+           "c"
+          ],
+          "set": {
+           "c": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "We show two customer messages, each with the category we want.",
+       "beats": [
+        [
+         "two customer messages",
+         {
+          "set": {
+           "c": {
+            "n": 5
+           }
+          },
+          "d": 40
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Then the real message goes in the blank.",
+       "beats": [
+        [
+         "real message",
+         {
+          "set": {
+           "c": {
+            "n": 6,
+            "hl": [
+             5,
+             5
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Can I pause my order? Subscription. The yogurt tasted sour? Quality.",
+       "beats": [
+        [
+         "pause my order",
+         {
+          "show": [
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 2
+           }
+          },
+          "d": 10
+         }
+        ],
+        [
+         "yogurt",
+         {
+          "set": {
+           "o": {
+            "n": 4
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Why is my bill higher? Billing. Short, clean labels, in the same style as our examples.",
+       "beats": [
+        [
+         "my bill",
+         {
+          "show": [
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 6
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "h",
+       "k": "word",
+       "x": 960,
+       "y": 120,
+       "t": "Common mistake: ==a missing blank==",
+       "size": 62
+      },
+      {
+       "id": "o",
+       "k": "term",
+       "x": 960,
+       "y": 440,
+       "w": 1650,
+       "size": 28,
+       "t": "what you see",
+       "lines": [
+        [
+         "out",
+         "prompt.invoke({\"shop\": \"Sunrise Dairy\"})"
+        ],
+        [
+         "err",
+         "KeyError: \"Input to ChatPromptTemplate is missing variables {'news'}. ...\""
+        ]
+       ],
+       "n": 0,
+       "hl": []
+      },
+      {
+       "id": "s",
+       "k": "say",
+       "x": 960,
+       "y": 740,
+       "t": "Every blank in curly brackets needs a value.",
+       "w": 1000,
+       "size": 40
+      },
+      {
+       "id": "real",
+       "k": "pill",
+       "x": 960,
+       "y": 1010,
+       "t": "real output · LangChain 1.7",
+       "c": "grey",
+       "size": 24
+      }
+     ],
+     "lines": [
+      {
+       "say": "One mistake you will make. You forget to fill a blank.",
+       "beats": [
+        [
+         "forget to fill",
+         {
+          "show": [
+           "h",
+           "o"
+          ],
+          "set": {
+           "o": {
+            "n": 1
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "LangChain stops and tells you exactly which one is missing. News.",
+       "beats": [
+        [
+         "exactly which",
+         {
+          "show": [
+           "real"
+          ],
+          "set": {
+           "o": {
+            "n": 2,
+            "hl": [
+             1,
+             1
+            ]
+           }
+          },
+          "d": 10
+         }
+        ]
+       ]
+      },
+      {
+       "say": "So every blank in curly brackets needs a value.",
+       "beats": [
+        [
+         "every blank",
+         {
+          "show": [
+           "s"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "rk",
+       "k": "pill",
+       "x": 960,
+       "y": 300,
+       "t": "recap · chapter 5",
+       "c": "teal",
+       "size": 34
+      },
+      {
+       "id": "rs",
+       "k": "say",
+       "x": 960,
+       "y": 520,
+       "t": "A clear prompt has a role, task, audience and format; a template makes it reusable, and a pipe joins it to the model.",
+       "w": 1300,
+       "size": 44
+      },
+      {
+       "id": "nx",
+       "k": "word",
+       "x": 960,
+       "y": 820,
+       "t": "next: ==structured output==",
+       "size": 56
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick recap. A clear prompt has a role, task, audience and format; a template makes it reusable, and a pipe joins it to the model.",
+       "beats": [
+        [
+         "Quick recap",
+         {
+          "show": [
+           "rk",
+           "rs"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "Next up: structured output.",
+       "beats": [
+        [
+         "Next up",
+         {
+          "show": [
+           "nx"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xmotion",
+     "els": [
+      {
+       "id": "bell",
+       "k": "tile",
+       "i": "i:bell-ring",
+       "x": 960,
+       "y": 380,
+       "c": "red",
+       "size": 230
+      },
+      {
+       "id": "sub",
+       "k": "pill",
+       "x": 960,
+       "y": 600,
+       "t": "Subscribe · new episode every week",
+       "c": "red",
+       "size": 34
+      },
+      {
+       "id": "q",
+       "k": "say",
+       "x": 960,
+       "y": 800,
+       "t": "What would you build first with a prompt template?",
+       "w": 1100,
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Quick pause. If this is helping you, hit subscribe, so you don't miss the next episode.",
+       "beats": [
+        [
+         "Quick pause",
+         {
+          "show": [
+           "bell"
+          ]
+         }
+        ],
+        [
+         "subscribe",
+         {
+          "show": [
+           "sub"
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "say": "And tell me in the comments: What would you build first with a prompt template?",
+       "beats": [
+        [
+         "tell me",
+         {
+          "show": [
+           "q"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

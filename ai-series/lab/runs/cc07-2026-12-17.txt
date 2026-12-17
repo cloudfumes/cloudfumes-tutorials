@@ -1,0 +1,28 @@
+# 2026-12-17 · anthropic:claude-haiku-5-5
+langchain==1.7.0
+langchain-anthropic==1.9.1
+langchain-core==1.9.5
+langchain-protocol==0.0.22
+langgraph==1.3.4
+langgraph-checkpoint==4.4.1
+langgraph-prebuilt==1.1.3
+langgraph-sdk==0.4.17
+
+## 1. A function becomes a tool
+name: check_stock
+description: Check how many units of a dairy item are in stock today.
+args: {'item': {'title': 'Item', 'type': 'string'}}
+
+## 2. The model asks for the tool
+text: ''
+tool_calls: [{'name': 'check_stock', 'args': {'item': 'paneer'}, 'id': 'toolu_01HXRhtLFjLbpeadxfsNELKE', 'type': 'tool_call'}]
+
+## 3. We run the tool with the model's arguments
+tool message: ToolMessage -> paneer: out of stock
+
+## 4. A question that needs no tool
+tool_calls: []
+text: I don't have access to store hours, so I can't tell you when we open. My only available tool checks how many units of a dairy item are in stock. If you tell me which product you're interested in, I can check its stock for you. For opening times, please check the store's website, sign, or give them a call.
+
+## 5. Send the result back, get the answer
+ai: Sorry, we're out of paneer today.
