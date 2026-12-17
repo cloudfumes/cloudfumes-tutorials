@@ -27,6 +27,9 @@ You check every example. For each code example: is it introduced with *why* we n
 ### 5. Depth and accuracy reviewer
 You know LangChain 1.7 (langchain, langchain-core, langgraph) and Claude well. Check: is the topic covered with enough depth for this episode's place in the course (see the layout), are the key concepts of this topic all present, is anything technically wrong, outdated (0.x APIs) or over-claimed, and does every "real output" on screen match the lab run file exactly (shortening with "..." is fine)? List what is missing that a learner needs before the next episode.
 
+### All reviewers: the crash-course pattern
+For the crash course, every reviewer also checks the pattern in `ai-series/review/CRASH-COURSE-STYLE.md`, for the parts that touch their brief: is each chapter's goal said first, is the problem shown before the tool, is there one analogy (not several), is "the important line" called out, is real output shown, is there a one-sentence recap and a hand-off line, and are the limits and security notes present where the outline puts them.
+
 ## Answer format (each reviewer)
 
 ```
