@@ -181,7 +181,7 @@
        ]
       },
       {
-       "say": "The shop isn't one big program. It's made of small apps. And they all run together, in one Kubernetes cluster. [p]",
+       "say": "The shop isn't one big program. It's made of small apps. And they all run together, on one group of machines. That group is called a Kubernetes cluster. [p]",
        "show": [
         "z"
        ]
@@ -1028,7 +1028,7 @@
        ]
       },
       {
-       "say": "Kartly's apps live together in one group. The group is called shop. [p]",
+       "say": "Does every app need its own? No. Kartly's apps live together in one group, called shop. One rule can cover them all. [p]",
        "show": [
         "z",
         "c",
@@ -1037,7 +1037,7 @@
        ]
       },
       {
-       "say": "Kubernetes has a word for such a group. A namespace. Remember that one, we need it again. [pp]"
+       "say": "Kubernetes calls such a group a namespace. [pp]"
       }
      ]
     },
@@ -1318,7 +1318,7 @@
        ]
       },
       {
-       "say": "Notice, we never wrote: keep the reviews app out. A network policy can only say who may come in. Everybody else stays out. [pp]",
+       "say": "Notice, we never wrote: keep the reviews app out. You can't write that here. You only write who may pass. Everybody else is stopped. [pp]",
        "hl": [
         3,
         8
@@ -1418,7 +1418,7 @@
      ],
      "lines": [
       {
-       "say": "We test. Still no answer. But we just opened the door. So what's wrong? [p]",
+       "say": "We test. Still no answer. But we just opened the door. So what's wrong? Think about what we closed. [p]",
        "show": [
         "c",
         "d"
@@ -1432,7 +1432,7 @@
        ]
       },
       {
-       "say": "But remember, we closed the way out too. Checkout can't leave its own room. [p]",
+       "say": "But we also closed the way out. So checkout can't leave its own room. [p]",
        "show": [
         "o",
         "w0",
@@ -1486,9 +1486,8 @@
        "y": 380,
        "x2": 1470,
        "y2": 380,
-       "on": true,
-       "c": "green",
-       "n": 1
+       "c": "grey",
+       "dashed": true
       },
       {
        "id": "n",
@@ -1533,7 +1532,7 @@
      ],
      "lines": [
       {
-       "say": "Now both doors are open. Does it work? [p] No. Not yet. [p]",
+       "say": "Now both doors are open. Does it work? [p] No. Still no answer. So what did we miss? [p]",
        "show": [
         "c",
         "d",
@@ -1569,6 +1568,11 @@
         },
         "b": {
          "c": "green"
+        },
+        "w1": {
+         "c": "green",
+         "on": true,
+         "dashed": false
         }
        }
       }
@@ -1850,7 +1854,7 @@
        ]
       },
       {
-       "say": "On Amazon's service, E K S, you have to switch it on first. So always test, like we just did. [pp]",
+       "say": "On Amazon's service, E K S, you have to switch that guard on first. So always test, like we just did. [pp]",
        "show": [
         "a"
        ]
@@ -2066,7 +2070,7 @@
        ]
       },
       {
-       "say": "So now, helper can read the files of every app on that machine. One stolen login, and the whole machine is open. [pp]"
+       "say": "So now, helper can read the files of every app on that machine. And if the payments database runs there, its files too. We closed the door. They came through the floor. [pp]"
       }
      ]
     },
@@ -2206,31 +2210,31 @@
      ],
      "lines": [
       {
-       "say": "Kubernetes can do it itself. This is called Pod Security Standards. And it has three levels. [p]",
+       "say": "Kubernetes can. But you have to ask it to. You pick one of three levels. [p]",
        "show": [
         "t"
        ]
       },
       {
-       "say": "Privileged. A pod may ask for anything. That's how our cluster was. [p]",
+       "say": "Privileged. Ask for anything. That's what we had. [p]",
        "show": [
         "p"
        ]
       },
       {
-       "say": "Baseline. No whole disk, and no taking away the walls. [p]",
+       "say": "Baseline. No whole disk, and the walls stay up. [p]",
        "show": [
         "b"
        ]
       },
       {
-       "say": "And restricted. That's the strictest. No master keys, and no extra powers. [p]",
+       "say": "And restricted. That's the strictest. No extra powers at all. [p]",
        "show": [
         "r"
        ]
       },
       {
-       "say": "You choose one level for a whole namespace, so for a whole group of apps. You do that with a label. Like a sticker on the door. [p]",
+       "say": "You choose a level for a whole group of apps, with a label. Like a sticker on the door. [p]",
        "show": [
         "l"
        ]
@@ -2320,7 +2324,7 @@
        "say": "Refused. And it tells us why. The disk. And the missing walls. [p]"
       },
       {
-       "say": "One label. That's all it took. [pp]"
+       "say": "One label. But it only protects this one group. Every group of your apps needs its own. [pp]"
       }
      ]
     }
@@ -2401,7 +2405,7 @@
        ]
       },
       {
-       "say": "Our reviews app runs as root. Root is like a master key. [p]",
+       "say": "Our reviews app runs as root. Root is like a master key. It opens everything. [p]",
        "show": [
         "r",
         "k"
@@ -2542,7 +2546,7 @@
        ]
       },
       {
-       "say": "So before you set it, do a dry run. That's a rehearsal. Nothing changes. Kubernetes only warns you about pods that would be refused. [pp]",
+       "say": "So before you set it, do a dry run. That's a rehearsal. Nothing changes. Kubernetes only warns you about running pods that would be refused. [pp]",
        "show": [
         "f"
        ]
@@ -2596,35 +2600,35 @@
      },
      "lines": [
       {
-       "say": "And you fix the app first. It's a few lines in its own file. They say three things. [p]",
+       "say": "So what does our reviews app have to give up? Three things. [p]",
        "hl": [
         0,
         0
        ]
       },
       {
-       "say": "Give back the master key. Run as a normal user. [p]",
+       "say": "One. The master key. It runs as a normal user now. [p]",
        "hl": [
         1,
         2
        ]
       },
       {
-       "say": "Don't ask the machine for anything unusual. [p]",
+       "say": "Two. Unusual requests to the machine. [p]",
        "hl": [
         3,
         3
        ]
       },
       {
-       "say": "And no extra powers. Not now, and not later. [p]",
+       "say": "And three. Any extra powers. Will it still work without them? [p]",
        "hl": [
         7,
         8
        ]
       },
       {
-       "say": "The reviews app never needed those. It only shows stars. We started it again, and it runs, under the strictest level. Some apps need more work, so test yours. [pp]",
+       "say": "We started it again. It runs, under the strictest level. It only shows stars. It never needed any of that. Some apps need more work, so test yours. [pp]",
        "hl": [
         0,
         8
@@ -2727,7 +2731,7 @@
        "t": "One app at a time",
        "icon": "1",
        "color": "orange",
-       "sub": "First allow what it needs, then close the rest"
+       "sub": "Write down what it needs, before the first rule"
       },
       {
        "t": "Way in, way out, phone book",
@@ -2745,13 +2749,13 @@
        "t": "Rehearse the security level",
        "icon": "4",
        "color": "red",
-       "sub": "For your own apps, not the system's",
+       "sub": "One label per group of your own apps",
        "code": "kubectl label --dry-run=server ns shop ..."
       }
      ],
      "lines": [
       {
-       "say": "Four things to remember. One. Go one app at a time. First allow what it needs. Then close the rest. [p]",
+       "say": "Four things to remember. One. Go one app at a time. First write down everything it needs. Because its first rule already closes the rest. [p]",
        "item": 1
       },
       {
@@ -2763,7 +2767,7 @@
        "item": 3
       },
       {
-       "say": "And four. Give your own apps a security level, after a rehearsal. And leave the system's own pods alone. [pp]",
+       "say": "And four. Give every group of your own apps a security level. After a rehearsal. [pp]",
        "item": 4
       }
      ]
