@@ -148,7 +148,7 @@
      ],
      "lines": [
       {
-       "say": "Kartly runs on Kubernetes. A group of machines, run as one. Inside were the web shop. [p]",
+       "say": "Gone with it, the web shop. [p]",
        "show": [
         "a"
        ]
@@ -343,7 +343,7 @@
        ]
       },
       {
-       "say": "Kubernetes is the same. A backup that lives inside the cluster dies with the cluster. It has to live outside. The tool we use is called Velero. It copies everything in the cluster to storage outside it. [pp]",
+       "say": "Kubernetes is the same. A backup that lives inside the cluster dies with the cluster. It has to live outside. The tool we use is called Velero. It copies the shop's setup to storage outside the cluster. And, if you ask, the data on its disks. [pp]",
        "show": [
         "r"
        ]
@@ -410,13 +410,13 @@
      },
      "lines": [
       {
-       "say": "First, Velero needs a place outside the cluster. Here, a storage server that speaks the same language as Amazon S3. On AWS, you'd use a real S3 bucket. [p]"
+       "say": "First, Velero needs the bank locker. In the cloud, that's called a bucket. A big folder in online storage. Amazon's version is called S3. Here, a separate storage computer works the same way. If it died with the cluster, we'd have nothing. [p]"
       },
       {
        "say": "Installed in thirty three seconds. [p]"
       },
       {
-       "say": "And Velero can reach the bucket. Available. Now, the shop is running, and orders are coming in. One every two seconds. [pp]"
+       "say": "And Velero can reach the locker. Available. Here the locker sits next door. In real life, put it in another region. Now, the shop is running, and orders are coming in. One every two seconds. [pp]"
       }
      ]
     },
@@ -473,13 +473,13 @@
      },
      "lines": [
       {
-       "say": "Backup number one. Just the defaults. Back up everything in the shop. [p]"
+       "say": "Backup one. The quick one, with the normal settings. Back up the shop. [p]"
       },
       {
        "say": "Completed. In green. [p]"
       },
       {
-       "say": "Forty items saved. In one second. [p]"
+       "say": "Forty pieces of the shop's setup saved. Not orders. Setup. In one second. [p]"
       },
       {
        "say": "Looks perfect, doesn't it? Keep that in mind. [pp]"
@@ -488,7 +488,7 @@
     },
     {
      "type": "xcode",
-     "title": "Backup ==two==, with the disks",
+     "title": "Backup ==two==, one extra option",
      "terminal": {
       "title": "real output",
       "size": 28,
@@ -539,13 +539,13 @@
      },
      "lines": [
       {
-       "say": "Backup number two. One extra option. It says: also copy what's written on the disks. [p]"
+       "say": "Backup two. The same, with one extra option. It needs a helper on every machine, called the node agent. We turned it on when we installed Velero. [p]"
       },
       {
        "say": "Six seconds this time. It copied the disk while new orders kept coming in. [p]"
       },
       {
-       "say": "Two backups. Both completed. So what's the difference? We'll find out the hard way. [pp]"
+       "say": "Two backups. Both completed. So what does that one option change? We'll find out the hard way. [pp]"
       }
      ]
     }
@@ -698,7 +698,7 @@
        ]
       },
       {
-       "say": "So, which one would you restore? Let's try the quick one first. [pp]",
+       "say": "So, which one would you restore? Backup one said completed too. Let's try backup one, the quick one, first. [pp]",
        "show": [
         "t"
        ]
@@ -780,10 +780,10 @@
        "say": "Restore. Completed, in eight seconds. [p]"
       },
       {
-       "say": "The pods are running. The disk is there. Everything looks fine. [p]"
+       "say": "The apps are running. A disk is there. Everything looks fine. [p]"
       },
       {
-       "say": "Now look at the orders. Order one, at seventeen fourteen. That's a minute ago. The disk is empty. The shop started counting from one again. [p]"
+       "say": "Now look inside the disk. Order one. Written just seconds ago. It's a brand new, empty disk. The shop started counting from one again. [p]"
       },
       {
        "say": "All the orders from before the disaster are gone. And the backup said, completed, in green. What happened? [pp]"
@@ -832,13 +832,13 @@
      ],
      "lines": [
       {
-       "say": "The default backup saved the description of the shop. Which apps run, how big the disk is, the settings. Like saving your shopping list. But not the shopping. [p]",
+       "say": "The default backup saved the description of the shop. Which apps run, how big the disk is, the settings. Like saving your shopping list. But not the shopping. Here, the default saved no disk data at all. On AWS, it can take disk snapshots instead, if you set that up. Either way, check that your data is really in the backup. [p]",
        "show": [
         "a"
        ]
       },
       {
-       "say": "The second backup saved the list, and what was written on the disk. That one extra option. [p]",
+       "say": "That one extra option in backup two copies what's written on the disks too. [p]",
        "show": [
         "b"
        ]
@@ -860,28 +860,34 @@
    "shots": [
     {
      "type": "xcode",
-     "title": "Restore ==the full one==",
+     "title": "Restore ==backup two==",
      "terminal": {
       "title": "real output",
       "size": 28,
       "lines": [
        {
-        "t": "velero restore create from-full --from-backup shop-full --wait",
+        "t": "kubectl delete ns shop   # remove the broken shop first",
         "kind": "cmd",
         "at": 0,
         "d": 0
        },
        {
+        "t": "velero restore create from-full --from-backup shop-full --wait",
+        "kind": "cmd",
+        "at": 0,
+        "d": 34
+       },
+       {
         "t": "Restore completed with status: Completed.",
         "kind": "ok",
         "at": 0,
-        "d": 34
+        "d": 68
        },
        {
         "t": "# restore took 9 seconds",
         "kind": "dim",
         "at": 0,
-        "d": 39
+        "d": 73
        },
        {
         "t": "kubectl -n shop exec deploy/orders -- sh -c 'head -2 /data/orders.txt; tail -3 /data/orders.txt'",
@@ -935,7 +941,7 @@
      },
      "lines": [
       {
-       "say": "Now the full backup. Completed in nine seconds. [p]"
+       "say": "First, we delete the broken shop. Velero won't overwrite things that already exist. Now, backup two. Completed in nine seconds. [p]"
       },
       {
        "say": "And the orders are back. Order one, from before the disaster. [p]"
@@ -1005,8 +1011,8 @@
        "k": "txt",
        "x": 1300,
        "y": 640,
-       "t": "197 seconds down",
-       "size": 56,
+       "t": "3 min 17 s down (test machines)",
+       "size": 48,
        "c": "blue"
       },
       {
@@ -1032,13 +1038,13 @@
        ]
       },
       {
-       "say": "Seventeen orders were placed after the backup. They're gone. In just thirty seconds. [p]",
+       "say": "Seventeen orders came in after backup two copied the disk. About thirty seconds of orders. They're gone. [p]",
        "show": [
         "t"
        ]
       },
       {
-       "say": "And the shop was back three minutes and seventeen seconds after the cluster was deleted. [p]",
+       "say": "And the shop was back three minutes and seventeen seconds after the cluster was deleted, on our test machines, including our detour with backup one. A real cloud cluster takes longer. Our Amazon clusters in episode twenty three took about fifteen minutes just to create. [p]",
        "show": [
         "c",
         "u"
@@ -1051,7 +1057,14 @@
        ]
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "label": "Is nightly enough?",
+   "tag": "RESTORE",
+   "track": 3,
+   "shots": [
     {
      "type": "xcode",
      "title": "Make it ==automatic==",
@@ -1093,13 +1106,13 @@
      },
      "lines": [
       {
-       "say": "Nobody remembers to back up by hand. So we make it automatic. Every night at two A M. With the disks. Kept for thirty days. [p]"
+       "say": "Nobody remembers to back up by hand. So we make it automatic. Every night at two A M, by the server's clock, usually U T C. With the disks. Kept for thirty days. [p]"
       },
       {
        "say": "Enabled. [p]"
       },
       {
-       "say": "But think about what nightly means. If the disaster comes at five P M, you lose everything since two A M. For a shop, that's a whole day of orders. So keep the orders in a database with its own frequent backups. [pp]"
+       "say": "But is nightly enough? A disaster at five P M loses everything since two A M. Fifteen hours of orders. Hold that thought. [pp]"
       }
      ]
     }
@@ -1117,11 +1130,11 @@
      "facts": [
       {
        "t": "17",
-       "sub": "orders lost in 30 seconds"
+       "sub": "orders lost: the last 30 seconds"
       },
       {
        "t": "3 min",
-       "sub": "to get the shop back"
+       "sub": "to get back, on test machines"
       }
      ],
      "options": [
@@ -1130,24 +1143,24 @@
        "proof": "up to a week of orders lost"
       },
       {
-       "t": "Every night, never tested",
-       "proof": "the quick backup also said completed"
+       "t": "Every night",
+       "proof": "up to a day lost, and never restored"
       },
       {
-       "t": "Frequent backups, with disks, restored every month",
-       "proof": "costs storage and an hour a month"
+       "t": "Every hour, with disks, restored monthly",
+       "proof": "costs storage, and time each month"
       }
      ],
      "answer": 2,
      "lesson": "A backup you never restored is only a hope.",
      "lines": [
       {
-       "say": "Now, you make the call. Kartly lost seventeen orders in thirty seconds.",
+       "say": "Now, you make the call. Kartly lost its last thirty seconds of orders. Seventeen orders.",
        "ask": true,
        "fact": 1
       },
       {
-       "say": "And it took three minutes to get back. [p]",
+       "say": "And it took three minutes to get back, on test machines. [p]",
        "fact": 2
       },
       {
@@ -1155,11 +1168,11 @@
        "opts": 1
       },
       {
-       "say": "B. A backup every night. Set it and forget it.",
+       "say": "B. A backup every night. That's what we just set up.",
        "opts": 2
       },
       {
-       "say": "Or C. Frequent backups, with the disks. And once a month, a real restore, into a test cluster.",
+       "say": "Or C. A backup every hour, with the disks. And once a month, a real restore, into a test cluster.",
        "opts": 3
       },
       {
@@ -1172,11 +1185,11 @@
        "rule": 1
       },
       {
-       "say": "If you picked B, remember backup one. It said completed too. Until you restore it, you don't know what's inside. [p]",
+       "say": "If you picked B, it has the disks. But you can lose up to a day of orders. And nobody ever tried a restore. Backup one said completed too. [p]",
        "rule": 2
       },
       {
-       "say": "It's C. It costs some storage, and an hour a month. But you know it works, and you know how long it takes. [pp]",
+       "say": "It's C. It costs more storage, and some time each month. But you lose an hour at most, and you know the restore works. [pp]",
        "rule": 3,
        "lesson": true
       }
@@ -1288,10 +1301,10 @@
        "code": "--default-volumes-to-fs-backup"
       },
       {
-       "t": "Know what you can lose",
+       "t": "Know your two numbers",
        "icon": "3",
        "color": "red",
-       "sub": "Everything since the last backup"
+       "sub": "What you can lose, and how long you are down"
       },
       {
        "t": "Restore it, for real",
@@ -1310,7 +1323,7 @@
        "item": 2
       },
       {
-       "say": "Three. Know what you can lose. Everything since the last backup. [p]",
+       "say": "Three. Know your two numbers. What you can lose, and how long you're down. [p]",
        "item": 3
       },
       {
