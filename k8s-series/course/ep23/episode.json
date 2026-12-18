@@ -1,0 +1,1432 @@
+{
+ "slug": "kubernetes-from-zero-23-cost",
+ "title": "Kubernetes from zero, episode 23: cost, right-sizing and Spot",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.9,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [
+  "MEASURE",
+  "RIGHT-SIZE",
+  "PACK",
+  "SPOT",
+  "DECIDE"
+ ],
+ "chapters": [
+  {
+   "label": "A big bill for a quiet weekend",
+   "tag": "THE PROBLEM",
+   "track": null,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "worried"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "Monday, 9 AM: the cloud bill",
+       "w": 540,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "one big machine, all weekend",
+       "w": 540,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 890,
+       "y": 380,
+       "t": "But the shop was quiet all weekend.",
+       "w": 560,
+       "h": 100,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Monday morning. Meera opens Kartly's cloud bill. And it's much higher than she expected. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "n1"
+       ]
+      },
+      {
+       "say": "One big machine ran all weekend. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "Arjun is confused. But the shop was quiet all weekend. So what were we paying for? [pp]",
+       "show": [
+        "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "What Kartly runs",
+     "els": [
+      {
+       "id": "p1",
+       "k": "icon",
+       "x": 300,
+       "y": 330,
+       "icon": "pod",
+       "size": 90,
+       "t": "web"
+      },
+      {
+       "id": "p2",
+       "k": "icon",
+       "x": 450,
+       "y": 330,
+       "icon": "pod",
+       "size": 90,
+       "t": "web"
+      },
+      {
+       "id": "p3",
+       "k": "icon",
+       "x": 600,
+       "y": 330,
+       "icon": "pod",
+       "size": 90,
+       "t": "web"
+      },
+      {
+       "id": "p4",
+       "k": "icon",
+       "x": 750,
+       "y": 330,
+       "icon": "pod",
+       "size": 90,
+       "t": "web"
+      },
+      {
+       "id": "t1",
+       "k": "txt",
+       "x": 525,
+       "y": 470,
+       "t": "8 copies of the web shop",
+       "size": 40
+      },
+      {
+       "id": "t2",
+       "k": "txt",
+       "x": 525,
+       "y": 560,
+       "t": "each asks for 1 CPU and 2 GB, to be safe",
+       "size": 36,
+       "c": "orange"
+      },
+      {
+       "id": "m",
+       "k": "block",
+       "x": 1450,
+       "y": 380,
+       "w": 520,
+       "h": 150,
+       "t": "one big machine",
+       "sub": "16 CPUs, 32 GB",
+       "c": "red",
+       "size": 44,
+       "subSize": 26
+      },
+      {
+       "id": "t3",
+       "k": "txt",
+       "x": 1450,
+       "y": 600,
+       "t": "$0.61 an hour, about $447 a month",
+       "size": 40,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kartly runs on Amazon's cloud, with Kubernetes. The web shop runs as eight copies. Each copy is called a pod. [p]",
+       "show": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "t1"
+       ]
+      },
+      {
+       "say": "Before the big sale, somebody set every pod to ask for one CPU and two gigabytes of memory. To be safe. A CPU is the part that does the work. [p]",
+       "show": [
+        "t2"
+       ]
+      },
+      {
+       "say": "So AWS started one big machine for them. Sixteen CPUs. Thirty two gigabytes. [p]",
+       "show": [
+        "m"
+       ]
+      },
+      {
+       "say": "That's sixty one cents an hour. Running all month, about four hundred and forty seven dollars. For one machine. [pp]",
+       "show": [
+        "t3"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "So here's the question",
+     "els": [
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 960,
+       "y": 370,
+       "t": "Where does the money go,",
+       "size": 58
+      },
+      {
+       "id": "q2",
+       "k": "txt",
+       "x": 960,
+       "y": 460,
+       "t": "and how do you get it back?",
+       "size": 58,
+       "c": "red"
+      },
+      {
+       "id": "p1",
+       "k": "block",
+       "x": 480,
+       "y": 760,
+       "w": 620,
+       "h": 140,
+       "t": "we measure on real AWS",
+       "sub": "what the pods really use",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "p2",
+       "k": "block",
+       "x": 1440,
+       "y": 760,
+       "w": 620,
+       "h": 140,
+       "t": "then we cut",
+       "sub": "and watch what AWS does",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "So here's the question. Where does the money go? And how do you get it back, without breaking the shop? [p]",
+       "show": [
+        "q",
+        "q2"
+       ]
+      },
+      {
+       "say": "We built Kartly on a real Amazon cluster, and measured what the pods really use. [p]",
+       "show": [
+        "p1"
+       ]
+      },
+      {
+       "say": "Then we cut. And watched what AWS did. It didn't do the same thing twice. [pp]",
+       "show": [
+        "p2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "Pay for what you ==use==",
+     "size": 124,
+     "sub": "Kubernetes from zero · Advanced · Episode 23 · Cost",
+     "chips": [
+      {
+       "t": "Measure",
+       "icon": "1",
+       "color": "teal"
+      },
+      {
+       "t": "Right-size",
+       "icon": "2",
+       "color": "blue"
+      },
+      {
+       "t": "Pack",
+       "icon": "3",
+       "color": "orange"
+      },
+      {
+       "t": "Spot",
+       "icon": "4",
+       "color": "purple"
+      },
+      {
+       "t": "Decide",
+       "icon": "5",
+       "color": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes from zero, episode twenty three. Pay for what you use. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The hotel that bills for empty rooms",
+   "tag": "THE IDEA",
+   "track": null,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Think of a hotel",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 420,
+       "y": 350,
+       "i": "i:bed-double",
+       "c": "orange",
+       "size": 120,
+       "t": "8 rooms booked",
+       "sub": "you pay for all 8"
+      },
+      {
+       "id": "b",
+       "k": "lic",
+       "x": 960,
+       "y": 350,
+       "i": "i:user",
+       "c": "grey",
+       "size": 120,
+       "t": "1 guest shows up",
+       "sub": "7 rooms stay empty"
+      },
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 1500,
+       "y": 350,
+       "i": "i:receipt",
+       "c": "red",
+       "size": 120,
+       "t": "the bill",
+       "sub": "by rooms booked, not guests"
+      },
+      {
+       "id": "r",
+       "k": "block",
+       "x": 960,
+       "y": 680,
+       "w": 900,
+       "h": 150,
+       "t": "a request is a booking",
+       "sub": "Kubernetes and AWS plan by what pods ask for",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of a hotel. You book eight rooms, just in case. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "But only one guest shows up. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "The hotel still bills you for eight rooms. It goes by what you booked, not by who came. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "In Kubernetes, what a pod asks for is called a request. It's a booking. Kubernetes and AWS plan machines by the bookings. Not by what the pods really use. [pp]",
+       "show": [
+        "r"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "How much do the pods really use?",
+   "tag": "MEASURE",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Measure ==first==",
+     "terminal": {
+      "title": "real output",
+      "size": 32,
+      "lines": [
+       {
+        "t": "kubectl apply -f shop.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "# 8 pods, each requests: cpu 1, memory 2Gi",
+        "kind": "dim",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "8 shop pods ready 30s after apply",
+        "kind": "ok",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "kubectl get nodeclaims",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "TYPE          CAPACITY    ZONE",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "c6a.4xlarge   on-demand   us-east-1f",
+        "kind": "out",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "# $0.612 per hour, from the AWS price list",
+        "kind": "dim",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "We start the shop on a real Amazon cluster. Eight pods. Each books one CPU and two gigabytes. Ready in thirty seconds. [p]"
+      },
+      {
+       "say": "And AWS picks a machine that fits all eight bookings. A c6a four x large. Sixty one cents an hour. We asked AWS's own price list. [p]"
+      },
+      {
+       "say": "A small program plays shopper, and we wait a few minutes. [p] So how much do the pods really use? Make a guess. Half of what they booked? A tenth? [pp][p]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Booked versus ==used==",
+     "terminal": {
+      "title": "real output",
+      "size": 32,
+      "lines": [
+       {
+        "t": "kubectl top pods -l app=kartly-web",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME                CPU   MEMORY",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kartly-web-...8gclj  1m    14Mi",
+        "kind": "ok",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "kartly-web-...9msr4  1m    14Mi",
+        "kind": "ok",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "... all 8 the same: 1m and 13 or 14Mi",
+        "kind": "dim",
+        "at": 0,
+        "d": 49
+       },
+       {
+        "t": "kubectl top nodes",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "CPU 90m (0%)   MEMORY 649Mi (2%)",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "# booked per pod: cpu 1 = 1000m, memory 2Gi",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Kubectl top shows what each pod really uses. It needs a small helper called metrics server. [p]"
+      },
+      {
+       "say": "One m. That's one thousandth of a CPU. They booked a whole one. And fourteen megabytes of memory. They booked two thousand. [p]"
+      },
+      {
+       "say": "The whole big machine was busy at zero percent. Two percent of its memory. [p]"
+      },
+      {
+       "say": "So we paid for sixteen CPUs, and used less than one tenth of one. To be fair, it was a quiet hour. Before you cut, look at your busiest days too. On a dashboard, like in episode seventeen. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Right-size: will AWS notice?",
+   "tag": "RIGHT-SIZE",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Book what you ==use==, plus room",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "kubectl set resources deploy/kartly-web --requests=cpu=100m,memory=128Mi --limits=memory=256Mi",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "deployment.apps/kartly-web resource requirements updated",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "rollout done 6s after the change",
+        "kind": "ok",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "So we change the bookings. A tenth of a CPU, and a hundred and twenty eight megabytes per pod. [p]"
+      },
+      {
+       "say": "Why not exactly what we measured? Because busy moments come. That's still a hundred times the CPU we saw, and nine times the memory. [p]"
+      },
+      {
+       "say": "And remember episode twenty two. If the memory box is too small, the app gets O O M killed. So cut with room. Never to the bone. [p]"
+      },
+      {
+       "say": "Six seconds later, the new pods were running. But the big machine was still there. Will AWS notice? [pp][p]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Packing: automatic, or not?",
+   "tag": "PACK",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "First try: AWS repacks",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 420,
+       "y": 380,
+       "w": 500,
+       "h": 150,
+       "t": "before",
+       "sub": "c6a.4xlarge: 16 CPUs",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1500,
+       "y": 380,
+       "w": 500,
+       "h": 150,
+       "t": "127 seconds later",
+       "sub": "c6a.large: 2 CPUs",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "w",
+       "k": "wire",
+       "x": 680,
+       "y": 380,
+       "x2": 1240,
+       "y2": 380,
+       "on": true,
+       "n": 1,
+       "c": "grey"
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 600,
+       "t": "Disrupting NodeClaim: Underutilized",
+       "size": 38,
+       "c": "orange"
+      },
+      {
+       "id": "u",
+       "k": "txt",
+       "x": 960,
+       "y": 740,
+       "t": "$0.612 → $0.077 an hour: 8 times cheaper",
+       "size": 46,
+       "c": "green"
+      }
+     ],
+     "lines": [
+      {
+       "say": "On our first try, it did. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "A hundred and twenty seven seconds later, AWS had started a small machine. Two CPUs. And moved every pod there. [p]",
+       "show": [
+        "b",
+        "w"
+       ]
+      },
+      {
+       "say": "Then it removed the big one. The reason in the events: underutilized. Too empty to be worth it. This packing is called consolidation. In E K S Auto Mode, AWS does it for you. [p]",
+       "show": [
+        "t"
+       ]
+      },
+      {
+       "say": "Sixty one cents an hour became under eight cents. Eight times cheaper. About fifty six dollars a month instead of four hundred and forty seven. [pp]",
+       "show": [
+        "u"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "Second try: AWS waits",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 480,
+       "y": 380,
+       "w": 600,
+       "h": 150,
+       "t": "same steps, new cluster",
+       "sub": "c6a.4xlarge stays",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1440,
+       "y": 380,
+       "w": 600,
+       "h": 150,
+       "t": "10 minutes later",
+       "sub": "still the big machine",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 600,
+       "t": "Unconsolidatable: Can't remove without creating 2 candidates",
+       "size": 34,
+       "c": "orange"
+      },
+      {
+       "id": "u",
+       "k": "txt",
+       "x": 960,
+       "y": 740,
+       "t": "right-sizing makes saving possible, not automatic",
+       "size": 44
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, is it automatic? We ran the whole thing again, the same way, on a fresh cluster. What do you think happened? [pp]"
+      },
+      {
+       "say": "Same bookings. Same cut. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "And this time, the big machine stayed. For the full ten minutes we watched. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "The events said AWS couldn't find a cheaper setup it was happy with. AWS weighs the saving against moving your pods. This time, it decided to wait. [p]",
+       "show": [
+        "t"
+       ]
+      },
+      {
+       "say": "So right-sizing makes the saving possible. It doesn't make it instant. Always check which machines you're really paying for. [pp]",
+       "show": [
+        "u"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "What stops the packing",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 480,
+       "y": 380,
+       "w": 600,
+       "h": 150,
+       "t": "do-not-disrupt",
+       "sub": "a sign on a pod: never move me",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1440,
+       "y": 380,
+       "w": 600,
+       "h": 150,
+       "t": "a strict house rule",
+       "sub": "from episode 21",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 640,
+       "t": "both keep a half-empty machine alive",
+       "size": 44
+      }
+     ],
+     "lines": [
+      {
+       "say": "And sometimes, you stop it yourself. [p]"
+      },
+      {
+       "say": "A pod can carry a sign that says, do not disrupt. Never move me. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Or a house rule from episode twenty one is so strict that no pod may ever move. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Both keep a half empty machine alive. And you keep paying for it. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Spot: how much cheaper, and what's the catch?",
+   "tag": "SPOT",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Think of a standby seat",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 420,
+       "y": 350,
+       "i": "i:plane",
+       "c": "blue",
+       "size": 120,
+       "t": "same plane",
+       "sub": "same seat"
+      },
+      {
+       "id": "b",
+       "k": "lic",
+       "x": 960,
+       "y": 350,
+       "i": "i:badge-percent",
+       "c": "green",
+       "size": 120,
+       "t": "much cheaper",
+       "sub": "up to 90% off, says AWS"
+      },
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 1500,
+       "y": 350,
+       "i": "i:alarm-clock",
+       "c": "orange",
+       "size": 120,
+       "t": "but",
+       "sub": "you may have to leave"
+      },
+      {
+       "id": "r",
+       "k": "block",
+       "x": 960,
+       "y": 680,
+       "w": 900,
+       "h": 150,
+       "t": "Spot machines",
+       "sub": "AWS's spare machines, with a 2-minute warning",
+       "c": "purple",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, the second way to save. Think of a standby seat on a plane. Same plane. Same seat. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "But much cheaper. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "The catch? If the airline needs the seat, you have to leave. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "AWS has the same thing. Spare machines, called Spot. Up to ninety percent cheaper, says AWS. But AWS can take one back, with a two minute warning. [pp]",
+       "show": [
+        "r"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "A ==Spot== pool for the reports",
+     "editor": {
+      "file": "spot.yaml",
+      "size": 34,
+      "lines": [
+       {
+        "t": "kind: NodePool",
+        "at": 0
+       },
+       {
+        "t": "metadata: {name: spot}",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  template:",
+        "at": 0
+       },
+       {
+        "t": "    spec:",
+        "at": 0
+       },
+       {
+        "t": "      requirements:",
+        "at": 0
+       },
+       {
+        "t": "      - key: karpenter.sh/capacity-type",
+        "at": 0
+       },
+       {
+        "t": "        values: [spot]",
+        "at": 0
+       },
+       {
+        "t": "---",
+        "at": 0
+       },
+       {
+        "t": "kind: Deployment   # the nightly reports",
+        "at": 0
+       },
+       {
+        "t": "    spec:",
+        "at": 0
+       },
+       {
+        "t": "      nodeSelector: {karpenter.sh/capacity-type: spot}",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "So we tell AWS: here's a pool of machines. Spot only. That's called a node pool. [p]",
+       "hl": [
+        1,
+        8
+       ]
+      },
+      {
+       "say": "And the nightly reports may only run on Spot machines. [p]",
+       "hl": [
+        10,
+        12
+       ]
+      },
+      {
+       "say": "Twenty eight seconds later, all four report pods were running. On a Spot machine. So, how much cheaper was it? [pp]",
+       "hl": [
+        12,
+        12
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "The real price, that hour",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 480,
+       "y": 380,
+       "w": 600,
+       "h": 150,
+       "t": "on-demand",
+       "sub": "m5.xlarge: $0.192 an hour",
+       "c": "grey",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1440,
+       "y": 380,
+       "w": 600,
+       "h": 150,
+       "t": "Spot",
+       "sub": "same machine: $0.061 an hour",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 620,
+       "t": "68% cheaper",
+       "size": 72,
+       "c": "green"
+      },
+      {
+       "id": "u",
+       "k": "txt",
+       "x": 960,
+       "y": 780,
+       "t": "on our first run: 58% cheaper. Spot prices change.",
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "The normal price for that machine is nineteen cents an hour. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "The Spot price that hour, six cents. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Sixty eight percent cheaper. [p]",
+       "show": [
+        "t"
+       ]
+      },
+      {
+       "say": "On our first run, a different machine was fifty eight percent cheaper. Spot prices change all the time. But they're usually well below the normal price. [pp]",
+       "show": [
+        "u"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "And when AWS takes it back?",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 480,
+       "y": 380,
+       "i": "i:server-off",
+       "c": "red",
+       "size": 120,
+       "t": "machine gone",
+       "sub": "we took it away, on purpose"
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1440,
+       "y": 380,
+       "w": 560,
+       "h": 150,
+       "t": "58 seconds later",
+       "sub": "4 of 4 reports running again",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 640,
+       "t": "fine for reports, not for checkout",
+       "size": 48,
+       "c": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "And what happens when AWS takes the machine back? Make a guess. [pp]"
+      },
+      {
+       "say": "We took it away ourselves. A real take back can't be ordered on demand, so we copied it. Kubernetes moves the pods off, the same way. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Fifty eight seconds later, a new Spot machine was up, and all four report pods were running again. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "For nightly reports, nobody notices a minute. For checkout during a sale, that's a minute of nobody paying. So Spot is for work that can stop and start again. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Make the call",
+   "tag": "DECIDE",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcall",
+     "label": "Kartly, before the next sale",
+     "question": "Which app goes on Spot?",
+     "facts": [
+      {
+       "t": "68%",
+       "sub": "cheaper on Spot"
+      },
+      {
+       "t": "2 min",
+       "sub": "warning before AWS takes it"
+      }
+     ],
+     "options": [
+      {
+       "t": "Checkout",
+       "proof": "a minute without payments, during a sale"
+      },
+      {
+       "t": "The database",
+       "proof": "taken away in the middle of saving"
+      },
+      {
+       "t": "The nightly reports",
+       "proof": "they restart, and nobody waits for them"
+      }
+     ],
+     "answer": 2,
+     "lesson": "Spot for work that can wait.",
+     "lines": [
+      {
+       "say": "Now, you make the call. The next sale is coming. Spot is sixty eight percent cheaper.",
+       "ask": true,
+       "fact": 1
+      },
+      {
+       "say": "But AWS can take a machine with two minutes warning. [p]",
+       "fact": 2
+      },
+      {
+       "say": "A. Checkout. It runs the most copies, so it costs the most.",
+       "opts": 1
+      },
+      {
+       "say": "B. The database. It's the biggest machine.",
+       "opts": 2
+      },
+      {
+       "say": "Or C. The nightly reports.",
+       "opts": 3
+      },
+      {
+       "say": "A, B, or C? Pick one, before I tell you. [pp][pp][pp][pp][pp]",
+       "timer": 3,
+       "delay": 1.6
+      },
+      {
+       "say": "If you picked A, a machine taken back during the sale means a minute of nobody paying. [p]",
+       "rule": 1
+      },
+      {
+       "say": "If you picked B, the database could be stopped in the middle of saving an order. [p]",
+       "rule": 2
+      },
+      {
+       "say": "It's C. The reports can start again, and nobody waits for them. The price? Some nights, a report finishes a few minutes later. [pp]",
+       "rule": 3,
+       "lesson": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Four things, and what's next",
+   "tag": "CHEAT SHEET",
+   "track": null,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "bookings: what pods really use",
+       "w": 560,
+       "h": 90,
+       "size": 36,
+       "rot": 0
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "reports: on Spot",
+       "w": 420,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 890,
+       "y": 390,
+       "t": "We were paying for empty rooms.",
+       "w": 540,
+       "h": 110,
+       "size": 36
+      }
+     ],
+     "lines": [
+      {
+       "say": "Back to Monday. Meera and Arjun change the bookings to what the pods really use, plus room. And they check which machines are left. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "n1"
+       ]
+      },
+      {
+       "say": "The nightly reports move to Spot. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "And Arjun finally knows what they were paying for. Empty hotel rooms. [pp]",
+       "show": [
+        "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcheck",
+     "title": "Four things to ==remember==",
+     "listTitle": "COST CHECKLIST",
+     "items": [
+      {
+       "t": "Measure before you cut",
+       "icon": "1",
+       "color": "teal",
+       "sub": "kubectl top, and your busiest days",
+       "code": "kubectl top pods"
+      },
+      {
+       "t": "Book what you use, plus room",
+       "icon": "2",
+       "color": "blue",
+       "sub": "Too small means OOMKilled"
+      },
+      {
+       "t": "Check the machines you pay for",
+       "icon": "3",
+       "color": "orange",
+       "sub": "Packing is possible, not guaranteed"
+      },
+      {
+       "t": "Spot for work that can wait",
+       "icon": "4",
+       "color": "purple",
+       "sub": "2-minute warning, never checkout"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Four things to remember. One. Measure before you cut. And look at your busiest days. [p]",
+       "item": 1
+      },
+      {
+       "say": "Two. Book what you really use, plus room. Too small, and the app gets killed. [p]",
+       "item": 2
+      },
+      {
+       "say": "Three. Check which machines you're really paying for. Packing is possible, not guaranteed. [p]",
+       "item": 3
+      },
+      {
+       "say": "And four. Spot is for work that can wait. Never for checkout. [pp]",
+       "item": 4
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Your ==turn==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "Which app in your cluster books the most,\nand uses the least?",
+       "size": 54
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 520,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "n",
+       "kind": "big",
+       "x": 110,
+       "y": 660,
+       "text": "Next: the whole cluster is gone.\nWhat do you get back?",
+       "size": 46
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 850,
+       "text": "subscribe for episode 24"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Which app in your cluster books the most, and uses the least? [p] Tell me in the comments. [p]",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "Next time. Imagine the whole cluster is gone. Deleted. What do you get back, and how fast? [p]",
+       "show": [
+        "n"
+       ]
+      },
+      {
+       "say": "Subscribe, and find out in episode twenty four. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
