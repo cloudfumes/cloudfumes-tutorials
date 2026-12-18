@@ -291,7 +291,7 @@
      ],
      "lines": [
       {
-       "say": "Here's what happened. Updating a machine restarts it. So first, you empty it. Its pods are removed, and new copies start on another machine. [p]",
+       "say": "Here's what happened. Updating a machine can disturb what runs on it. So first, you empty it. Its pods are removed, and new copies start on another machine. [p]",
        "show": [
         "m1",
         "m2"
@@ -651,7 +651,7 @@
        "say": "But what stops all the cooks from leaving at once? [p]"
       },
       {
-       "say": "And the house rule? That's called a Pod Disruption Budget. It says: when you move my pods on purpose, like in a drain, always keep at least one running. On Tuesday, there was no house rule. [pp]",
+       "say": "And the house rule? That's called a Pod Disruption Budget. It says: when you move my pods on purpose, like in a drain, always keep at least one ready. So, did Tuesday have a house rule? Let's find out. [pp]",
        "show": [
         "r"
        ]
@@ -679,13 +679,13 @@
         "d": 0
        },
        {
-        "t": "checkout-...-gsvv4   Running   kartly-worker",
+        "t": "checkout-...-76l6j   Running   kartly-worker",
         "kind": "out",
         "at": 0,
         "d": 5
        },
        {
-        "t": "checkout-...-hd8w9   Running   kartly-worker",
+        "t": "checkout-...-7cmj5   Running   kartly-worker",
         "kind": "out",
         "at": 0,
         "d": 10
@@ -703,13 +703,13 @@
         "d": 5
        },
        {
-        "t": "evicting pod shop/checkout-...-gsvv4",
+        "t": "evicting pod shop/checkout-...-76l6j",
         "kind": "out",
         "at": 1,
         "d": 39
        },
        {
-        "t": "evicting pod shop/checkout-...-hd8w9",
+        "t": "evicting pod shop/checkout-...-7cmj5",
         "kind": "out",
         "at": 1,
         "d": 44
@@ -733,7 +733,7 @@
        "say": "Let's repeat Tuesday. We put both copies on machine one. On purpose. In a real cluster, this happens more often than you think. [p]"
       },
       {
-       "say": "Meanwhile, a small program plays shopper. It knocks on checkout ten times a second. [p]"
+       "say": "Meanwhile, a small program plays shopper. It knocks on checkout about ten times a second. [p]"
       },
       {
        "say": "Now, we drain machine one. That's kartly worker on the screen. Both copies are removed. [p]"
@@ -887,7 +887,7 @@
      },
      "lines": [
       {
-       "say": "So, let's give checkout a house rule. It's one small file. [p]",
+       "say": "So, let's give checkout a house rule. It's one small file, sent to the cluster with kubectl apply. [p]",
        "hl": [
         1,
         1
@@ -1178,7 +1178,7 @@
        "say": "The drain tries to move the pod. [p]"
       },
       {
-       "say": "And it's refused. Moving it would break the rule. So it tries again. And again. Thirteen times in one minute. [p]"
+       "say": "And it's refused. Moving it would break the rule. So it tries again. And again. Twelve times in one minute. [p]"
       },
       {
        "say": "We told it to give up after one minute. Without that limit, it would wait forever. [p]"
@@ -1425,7 +1425,7 @@
        ]
       },
       {
-       "say": "And the order matters. First the brain. That's the control plane, the part that makes the decisions. [p]",
+       "say": "Get the order wrong, and the machines stop understanding the brain. So, the brain first. That's the control plane, the part that makes the decisions. [p]",
        "show": [
         "a"
        ]
@@ -1438,7 +1438,7 @@
        ]
       },
       {
-       "say": "A machine may be a little behind the brain. Never ahead. The brain has to understand every machine it talks to. [pp]",
+       "say": "Every part has a version number. A machine may be a little older than the brain. Never newer. An old brain can't understand a newer machine. That's why the brain goes first. [pp]",
        "show": [
         "c"
        ]
@@ -1643,10 +1643,16 @@
         "d": 73
        },
        {
+        "t": "# the brain's own machine needs a new kubelet too",
+        "kind": "dim",
+        "at": 0,
+        "d": 107
+       },
+       {
         "t": "kubectl uncordon kartly-worker",
         "kind": "cmd",
         "at": 0,
-        "d": 107
+        "d": 112
        },
        {
         "t": " ",
@@ -1718,13 +1724,13 @@
      },
      "lines": [
       {
-       "say": "Now the machines. This is exactly where Tuesday went wrong. Drain the first one. Install the new tools and run them. Then open it again. [p]"
+       "say": "Now the machines. This is exactly where Tuesday went wrong. Drain the first one. Install the new tools and run them. Then open it again. The brain's own machine needs that new kubelet too. [p]"
       },
       {
-       "say": "Then the second. And look. The house rule stops the drain four times. It waits until checkout is ready on the other machine. [p]"
+       "say": "Then the second. And look. The house rule makes the drain wait. Four times. That's good. It waits until checkout is ready on the other machine. [p]"
       },
       {
-       "say": "Both machines took two minutes. And every part now runs the new version. One more thing. Pods don't move back by themselves after uncordon. Both copies ended up on the same machine again. So check that, too. [p]"
+       "say": "Both machines took two minutes. And every part now runs the new version. One more thing. Pods don't move back by themselves after uncordon. Both copies ended up on the same machine again. That's Tuesday's danger, back again. With the house rule, it's safe. But look where your copies are after every update, and spread them out. [p]"
       },
       {
        "say": "Did the house rule hold? Twelve hundred requests. Zero failed. [pp]"
@@ -1773,7 +1779,7 @@
      ],
      "lines": [
       {
-       "say": "And on Amazon E K S? There, you start the update, and AWS replaces the brain for you. It also runs more than one copy of it. [p]",
+       "say": "And on Amazon's E K S? There, you start the update, and AWS replaces the brain for you. It also runs more than one copy of it. [p]",
        "show": [
         "a"
        ]
