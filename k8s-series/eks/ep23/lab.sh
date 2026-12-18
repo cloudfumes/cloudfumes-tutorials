@@ -41,7 +41,6 @@ echo; echo "## 1. Create the cluster"
 run eksctl create cluster -f /tmp/cluster.yaml || exit 1
 run kubectl get nodepools
 run "kubectl get nodepool general-purpose -o jsonpath='{.spec.disruption}'; echo"
-run "kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml"
 
 echo; echo "## 2. Before: every pod asks for 1 CPU and 2 GiB, to be safe"
 run cat shop.yaml
@@ -51,7 +50,8 @@ echo "# 8 shop pods ready $(( $(date +%s)-A ))s after apply"
 run kubectl get pods -o wide
 nodes
 run "kubectl get nodeclaims"
-now "letting shoppers run 4 minutes so the measurements settle"; sleep 240
+now "letting shoppers run 4 minutes so the measurements settle"; sleep 180
+for i in $(seq 40); do kubectl top pods -l app=kartly-web >/dev/null 2>&1 && break; sleep 6; done; now "measurements available"
 usage kartly-web
 run "kubectl top nodes"
 run "kubectl describe nodes | grep -A6 'Allocated resources' | grep -E 'cpu|memory'"
@@ -64,6 +64,7 @@ LAST=""; for i in $(seq 75); do N="$(kubectl get nodes --no-headers -o custom-co
 run kubectl get pods -o wide
 nodes
 run "kubectl get events -A --sort-by=.lastTimestamp | grep -iE 'disrupt|consolidat|underutil|empty' | tail -12"
+sleep 60; for i in $(seq 30); do kubectl top pods -l app=kartly-web >/dev/null 2>&1 && break; sleep 6; done
 usage kartly-web
 run "kubectl get deploy kartly-web"
 

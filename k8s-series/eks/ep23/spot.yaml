@@ -24,7 +24,7 @@ spec:
       containers:
       - name: reports
         image: public.ecr.aws/docker/library/busybox:stable
-        command: [sh, -c, "echo building tonight's reports; sleep 36000"]
+        command: [sh, -c, "echo building the nightly reports; sleep 36000"]
         resources:
           requests: {cpu: 500m, memory: 512Mi}
           limits: {memory: 512Mi}
