@@ -124,12 +124,23 @@
        "t": "customers"
       },
       {
+       "id": "b",
+       "k": "lic",
+       "x": 1200,
+       "y": 235,
+       "i": "i:brain",
+       "c": "purple",
+       "size": 80,
+       "t": "the brain",
+       "sub": "control plane"
+      },
+      {
        "id": "m1",
        "k": "zone",
        "x": 900,
-       "y": 500,
+       "y": 590,
        "w": 520,
-       "h": 420,
+       "h": 320,
        "t": "machine 1",
        "c": "grey"
       },
@@ -137,9 +148,9 @@
        "id": "m2",
        "k": "zone",
        "x": 1500,
-       "y": 500,
+       "y": 590,
        "w": 520,
-       "h": 420,
+       "h": 320,
        "t": "machine 2",
        "c": "grey"
       },
@@ -147,7 +158,7 @@
        "id": "p1",
        "k": "icon",
        "x": 820,
-       "y": 500,
+       "y": 570,
        "icon": "pod",
        "size": 110,
        "t": "checkout"
@@ -156,7 +167,7 @@
        "id": "p2",
        "k": "icon",
        "x": 1420,
-       "y": 500,
+       "y": 570,
        "icon": "pod",
        "size": 110,
        "t": "checkout"
@@ -165,9 +176,9 @@
        "id": "w1",
        "k": "wire",
        "x": 400,
-       "y": 480,
+       "y": 500,
        "x2": 750,
-       "y2": 500,
+       "y2": 570,
        "on": true,
        "n": 1,
        "c": "green"
@@ -198,100 +209,22 @@
        ]
       },
       {
-       "say": "It runs as two copies, on two machines. Each copy is called a pod. [p]",
+       "say": "It runs as two copies. Usually one on each machine. Each copy is called a pod. [p]",
        "show": [
         "m2",
         "p2"
        ]
       },
       {
-       "say": "So if one copy fails, the other one keeps selling. That's the plan. [pp]",
+       "say": "So if one copy fails, the other one keeps selling. [p]",
        "show": [
         "t"
        ]
-      }
-     ]
-    },
-    {
-     "type": "xflow",
-     "heading": "Why update at all?",
-     "els": [
-      {
-       "id": "a",
-       "k": "block",
-       "x": 480,
-       "y": 300,
-       "w": 560,
-       "h": 140,
-       "t": "about one year",
-       "sub": "of security fixes per version",
-       "c": "orange",
-       "size": 38,
-       "subSize": 26
       },
       {
-       "id": "b",
-       "k": "block",
-       "x": 1440,
-       "y": 300,
-       "w": 560,
-       "h": 140,
-       "t": "three versions",
-       "sub": "get fixes at the same time",
-       "c": "orange",
-       "size": 38,
-       "subSize": 26
-      },
-      {
-       "id": "c",
-       "k": "block",
-       "x": 960,
-       "y": 560,
-       "w": 560,
-       "h": 140,
-       "t": "no skipping",
-       "sub": "one version at a time",
-       "c": "red",
-       "size": 38,
-       "subSize": 26
-      },
-      {
-       "id": "d",
-       "k": "block",
-       "x": 960,
-       "y": 800,
-       "w": 640,
-       "h": 140,
-       "t": "on Amazon EKS",
-       "sub": "an old version costs 6 times more",
-       "c": "purple",
-       "size": 38,
-       "subSize": 26
-      }
-     ],
-     "lines": [
-      {
-       "say": "But why update at all? Because Kubernetes gets old. Each version gets security fixes for about one year. [p]",
-       "show": [
-        "a"
-       ]
-      },
-      {
-       "say": "Only the newest three versions get them. After that, a new hole stays open. [p]",
+       "say": "And one more part tells all the machines what to do. We call it the brain. Its real name is the control plane. [pp]",
        "show": [
         "b"
-       ]
-      },
-      {
-       "say": "And you can't jump ahead. You go one version at a time. So if you wait too long, you have a long road. [p]",
-       "show": [
-        "c"
-       ]
-      },
-      {
-       "say": "On Amazon E K S, an old version also costs six times more per hour. So, sooner or later, every team has to do this. [pp]",
-       "show": [
-        "d"
        ]
       }
      ]
@@ -358,14 +291,14 @@
      ],
      "lines": [
       {
-       "say": "Here's what happened. Before an update, you empty the machine. Kubernetes moves its pods somewhere else. [p]",
+       "say": "Here's what happened. Updating a machine restarts it. So first, you empty it. Its pods are removed, and new copies start on another machine. [p]",
        "show": [
         "m1",
         "m2"
        ]
       },
       {
-       "say": "But on Tuesday, both copies of checkout happened to be on that machine. [p]",
+       "say": "But on Tuesday, both copies of checkout happened to be on the same machine. [p]",
        "show": [
         "p1",
         "p2",
@@ -652,7 +585,7 @@
        "w": 420,
        "h": 140,
        "t": "uncordon",
-       "sub": "let pods come back",
+       "sub": "open for new pods again",
        "c": "green",
        "size": 38,
        "subSize": 26
@@ -695,7 +628,7 @@
      ],
      "lines": [
       {
-       "say": "In Kubernetes, the cooks are your pods, and the grills are machines. [p] Emptying a machine is called drain. [p]",
+       "say": "In Kubernetes, the cooks are your pods, and the grills are machines. [p] First, the machine is closed for new pods, and emptied. That's called drain. [p]",
        "show": [
         "a"
        ]
@@ -708,14 +641,17 @@
        ]
       },
       {
-       "say": "And then you let pods come back. That's called uncordon. [p]",
+       "say": "Then you open it again for new pods. That's called uncordon. Like taking the closed sign off the grill. [p]",
        "show": [
         "c",
         "w2"
        ]
       },
       {
-       "say": "And the house rule? That's called a Pod Disruption Budget. It says: you may move my pods, but always keep at least one running. On Tuesday, there was no house rule. [pp]",
+       "say": "But what stops all the cooks from leaving at once? [p]"
+      },
+      {
+       "say": "And the house rule? That's called a Pod Disruption Budget. It says: when you move my pods on purpose, like in a drain, always keep at least one running. On Tuesday, there was no house rule. [pp]",
        "show": [
         "r"
        ]
@@ -800,7 +736,7 @@
        "say": "Meanwhile, a small program plays shopper. It knocks on checkout ten times a second. [p]"
       },
       {
-       "say": "Now, we drain machine one. Both copies are moved out. [p]"
+       "say": "Now, we drain machine one. That's kartly worker on the screen. Both copies are removed. [p]"
       },
       {
        "say": "Drained. It even says so, in green. So, did the shoppers notice? [pp]"
@@ -866,13 +802,13 @@
      ],
      "lines": [
       {
-       "say": "Our shopper sent a hundred and forty seven requests. [p]",
+       "say": "Each knock is called a request. Our shopper sent a hundred and forty seven. [p]",
        "show": [
         "a"
        ]
       },
       {
-       "say": "Twenty six of them failed. [p]",
+       "say": "Twenty six got no answer. [p]",
        "show": [
         "b"
        ]
@@ -884,7 +820,7 @@
        ]
       },
       {
-       "say": "Why so long? Our checkout needs fifteen seconds to start. [p]",
+       "say": "Why eleven seconds? The old copies kept answering for a few seconds. Then they stopped. And the new copies needed fifteen seconds to start. [p]",
        "show": [
         "u"
        ]
@@ -1071,7 +1007,7 @@
        }
       },
       {
-       "say": "And then it waits. The second copy may only go when the first one is ready on the other machine. [p]",
+       "say": "And then it waits. The second copy may only go when the first one is ready on the other machine. This only works because checkout tells Kubernetes when it's really ready. That's called a readiness check. Without one, the house rule can't protect you. [p]",
        "show": [],
        "set": {
         "p1": {
@@ -1107,7 +1043,7 @@
    ]
   },
   {
-   "label": "The drain that waits forever",
+   "label": "One copy, one rule",
    "tag": "TRAP",
    "track": 2,
    "shots": [
@@ -1176,7 +1112,7 @@
     },
     {
      "type": "xcode",
-     "title": "It ==waits==. Forever",
+     "title": "What does ==the drain== do?",
      "terminal": {
       "title": "real output",
       "size": 30,
@@ -1200,7 +1136,7 @@
         "d": 0
        },
        {
-        "t": "... the same line, 12 more times",
+        "t": "... the same line, 11 more times",
         "kind": "dim",
         "at": 1,
         "d": 5
@@ -1245,10 +1181,10 @@
        "say": "And it's refused. Moving it would break the rule. So it tries again. And again. Thirteen times in one minute. [p]"
       },
       {
-       "say": "We gave it one minute. Without that limit, it would wait forever. [p]"
+       "say": "We told it to give up after one minute. Without that limit, it would wait forever. [p]"
       },
       {
-       "say": "And the machine is left half empty. No new pods, and the update hasn't even started. [pp]"
+       "say": "And the machine is left closed for new pods, and the update hasn't even started. If you give up, uncordon it again. [pp]"
       }
      ]
     },
@@ -1336,6 +1272,90 @@
    "shots": [
     {
      "type": "xflow",
+     "heading": "Why update at all?",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 480,
+       "y": 300,
+       "w": 560,
+       "h": 140,
+       "t": "about one year",
+       "sub": "of security fixes per version",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1440,
+       "y": 300,
+       "w": 560,
+       "h": 140,
+       "t": "three versions",
+       "sub": "get fixes at the same time",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "c",
+       "k": "block",
+       "x": 960,
+       "y": 560,
+       "w": 560,
+       "h": 140,
+       "t": "no skipping",
+       "sub": "one version at a time",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "d",
+       "k": "block",
+       "x": 960,
+       "y": 800,
+       "w": 640,
+       "h": 140,
+       "t": "on Amazon EKS",
+       "sub": "old version: the cluster fee is 6 times higher",
+       "c": "purple",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "Why update at all? Think of your phone. An old phone stops getting security fixes. Kubernetes is the same. Each version gets fixes for about one year. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Only the newest three versions get them. After that, when somebody finds a security hole, nobody fixes it for your version. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "And you can't jump ahead. You go one version at a time. So if you wait too long, you have a long road. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "Many teams rent Kubernetes from Amazon. Amazon calls it E K S. There, the cluster fee for an old version is six times higher. So, sooner or later, every team has to do this. [pp]",
+       "show": [
+        "d"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
      "heading": "The real update: the order matters",
      "els": [
       {
@@ -1399,7 +1419,7 @@
      ],
      "lines": [
       {
-       "say": "Now we update Kubernetes for real. One version up, from one thirty seven to one thirty eight. [p]",
+       "say": "So, every app that needs it has two copies and a sensible house rule. Now we update Kubernetes for real. One version up, from one thirty seven to one thirty eight. [p]",
        "show": [
         "t"
        ]
@@ -1418,7 +1438,7 @@
        ]
       },
       {
-       "say": "Because the machines may be a little older than the brain. But never newer. [pp]",
+       "say": "A machine may be a little behind the brain. Never ahead. The brain has to understand every machine it talks to. [pp]",
        "show": [
         "c"
        ]
@@ -1490,7 +1510,7 @@
      },
      "lines": [
       {
-       "say": "First, we ask for a plan. It lists every part of the brain, and the version it moves to. [p]"
+       "say": "First, we install the new version of the update tool on the brain. It's called kube A D M. Then we ask it for a plan. It lists every part, and the version it moves to. [p]"
       },
       {
        "say": "Then we start it. [p]"
@@ -1505,7 +1525,7 @@
     },
     {
      "type": "xflow",
-     "heading": "The brain was gone. The shop wasn't",
+     "heading": "What did the shopper see?",
      "els": [
       {
        "id": "b",
@@ -1527,7 +1547,7 @@
        "c": "red",
        "size": 120,
        "t": "our commands",
-       "sub": "no answer for 3 minutes"
+       "sub": "no orders possible"
       },
       {
        "id": "s",
@@ -1554,19 +1574,19 @@
        "k": "txt",
        "x": 960,
        "y": 905,
-       "t": "the manager is away, the cooks keep cooking",
+       "t": "the brain is asleep, the heart keeps beating",
        "size": 40
       }
      ],
      "lines": [
       {
-       "say": "The brain was offline for almost two minutes. [p]",
+       "say": "The update took three minutes. For almost two of them, the brain was switched off. [p]",
        "show": [
         "b"
        ]
       },
       {
-       "say": "Our own commands got no answer for more than three. [p]",
+       "say": "We couldn't give it any orders. [p]",
        "show": [
         "k"
        ]
@@ -1584,7 +1604,7 @@
        ]
       },
       {
-       "say": "Like a restaurant when the manager is away. The cooks keep cooking. But nobody can hire, or move anybody, until the manager is back. That's why you do this on a calm day, not during an outage. [pp]",
+       "say": "It's like a body on autopilot. The brain is asleep, but the heart keeps beating. The pods keep running. But nothing new can start, and nothing can move, until the brain is back. That's why you do this on a calm day. [pp]",
        "show": [
         "u"
        ]
@@ -1599,7 +1619,7 @@
       "size": 26,
       "lines": [
        {
-        "t": "kubectl drain kartly-worker --ignore-daemonsets",
+        "t": "kubectl drain kartly-worker --ignore-daemonsets --delete-emptydir-data",
         "kind": "cmd",
         "at": 0,
         "d": 0
@@ -1611,16 +1631,22 @@
         "d": 34
        },
        {
-        "t": "kubeadm upgrade node && restart the kubelet",
+        "t": "install new kubeadm, then: kubeadm upgrade node",
         "kind": "cmd",
         "at": 0,
         "d": 39
        },
        {
-        "t": "kubectl uncordon kartly-worker",
+        "t": "install kubelet 1.38, then restart it",
         "kind": "cmd",
         "at": 0,
         "d": 73
+       },
+       {
+        "t": "kubectl uncordon kartly-worker",
+        "kind": "cmd",
+        "at": 0,
+        "d": 107
        },
        {
         "t": " ",
@@ -1692,16 +1718,16 @@
      },
      "lines": [
       {
-       "say": "Then the machines. Drain the first one. Update it. And let the pods come back. [p]"
+       "say": "Now the machines. This is exactly where Tuesday went wrong. Drain the first one. Install the new tools and run them. Then open it again. [p]"
       },
       {
        "say": "Then the second. And look. The house rule stops the drain four times. It waits until checkout is ready on the other machine. [p]"
       },
       {
-       "say": "Both machines took two minutes. And every part now runs the new version. [p]"
+       "say": "Both machines took two minutes. And every part now runs the new version. One more thing. Pods don't move back by themselves after uncordon. Both copies ended up on the same machine again. So check that, too. [p]"
       },
       {
-       "say": "The shopper sent almost twelve hundred requests during that time. And again, not one failed. [pp]"
+       "say": "Did the house rule hold? Twelve hundred requests. Zero failed. [pp]"
       }
      ]
     },
@@ -1717,7 +1743,7 @@
        "w": 640,
        "h": 150,
        "t": "the brain",
-       "sub": "AWS updates it, with spare copies",
+       "sub": "you start it, AWS replaces it",
        "c": "orange",
        "size": 38,
        "subSize": 26
@@ -1747,7 +1773,7 @@
      ],
      "lines": [
       {
-       "say": "And on Amazon E K S? There, AWS updates the brain for you. And it runs more than one copy of it. [p]",
+       "say": "And on Amazon E K S? There, you start the update, and AWS replaces the brain for you. It also runs more than one copy of it. [p]",
        "show": [
         "a"
        ]
@@ -1793,7 +1819,7 @@
        "proof": "if it breaks, nobody is awake"
       },
       {
-       "t": "One at a time, no house rules",
+       "t": "One at a time, like the guide says",
        "proof": "that was Tuesday"
       },
       {
@@ -1835,7 +1861,7 @@
        "rule": 1
       },
       {
-       "say": "If you picked B, that was Tuesday. [p]",
+       "say": "If you picked B, that was Tuesday. One at a time, but no house rules. [p]",
        "rule": 2
       },
       {
@@ -1852,56 +1878,6 @@
    "tag": "CHEAT SHEET",
    "track": null,
    "shots": [
-    {
-     "type": "xcheck",
-     "title": "Four things to ==remember==",
-     "listTitle": "UPDATE CHECKLIST",
-     "items": [
-      {
-       "t": "Update regularly",
-       "icon": "1",
-       "color": "orange",
-       "sub": "One version at a time, no skipping"
-      },
-      {
-       "t": "Brain first, then machines",
-       "icon": "2",
-       "color": "blue",
-       "sub": "Machines may be older, never newer"
-      },
-      {
-       "t": "Two copies and a house rule",
-       "icon": "3",
-       "color": "teal",
-       "sub": "For every app customers need",
-       "code": "kind: PodDisruptionBudget"
-      },
-      {
-       "t": "Never one copy with keep one",
-       "icon": "4",
-       "color": "red",
-       "sub": "The drain would wait forever"
-      }
-     ],
-     "lines": [
-      {
-       "say": "Four things to remember. One. Update regularly. One version at a time. [p]",
-       "item": 1
-      },
-      {
-       "say": "Two. The brain first, then the machines. [p]",
-       "item": 2
-      },
-      {
-       "say": "Three. Every app your customers need gets two copies and a house rule. [p]",
-       "item": 3
-      },
-      {
-       "say": "And four. Never one copy with a rule that says, keep one. The drain would wait forever. [pp]",
-       "item": 4
-      }
-     ]
-    },
     {
      "type": "xstory",
      "bg": "office",
@@ -1975,10 +1951,60 @@
        ]
       },
       {
-       "say": "And the support team asks, was there an update today? [pp][pp]",
+       "say": "And the support team asks, was there an update today? [p] That's the goal. Nobody noticed. [pp]",
        "show": [
         "b1"
        ]
+      }
+     ]
+    },
+    {
+     "type": "xcheck",
+     "title": "Four things to ==remember==",
+     "listTitle": "UPDATE CHECKLIST",
+     "items": [
+      {
+       "t": "Update regularly",
+       "icon": "1",
+       "color": "orange",
+       "sub": "One version at a time, no skipping"
+      },
+      {
+       "t": "Brain first, then machines",
+       "icon": "2",
+       "color": "blue",
+       "sub": "Machines may be older, never newer"
+      },
+      {
+       "t": "Two copies and a house rule",
+       "icon": "3",
+       "color": "teal",
+       "sub": "For every app customers need",
+       "code": "kind: PodDisruptionBudget"
+      },
+      {
+       "t": "Never one copy with keep one",
+       "icon": "4",
+       "color": "red",
+       "sub": "The drain would wait forever"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Four things to remember. One. Update regularly. One version at a time. [p]",
+       "item": 1
+      },
+      {
+       "say": "Two. The brain first, then the machines. [p]",
+       "item": 2
+      },
+      {
+       "say": "Three. Every app your customers need gets two copies and a house rule. [p]",
+       "item": 3
+      },
+      {
+       "say": "And four. Never one copy with a rule that says, keep one. The drain would wait forever. [pp]",
+       "item": 4
       }
      ]
     },
@@ -2027,7 +2053,7 @@
        ]
       },
       {
-       "say": "And subscribe for the next one. Because sometimes, the app just won't start. CrashLoopBackOff, Pending, OOMKilled. [p]",
+       "say": "And subscribe for the next one. Because sometimes, an app keeps crashing. Or never starts. Or runs out of memory. [p]",
        "show": [
         "n"
        ]
