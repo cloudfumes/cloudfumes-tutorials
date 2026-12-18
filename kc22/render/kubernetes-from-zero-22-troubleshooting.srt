@@ -11,369 +11,373 @@ Because tomorrow morning, the big sale starts.
 A few minutes later, the shop is broken. Customers see errors. And Arjun says, but it all worked in testing.
 
 4
-00:00:19,095 --> 00:00:28,646
-Kartly is an online shop. Its apps run in a Kubernetes cluster. Each running copy of an app is called a pod. The shop window is blank.
+00:00:19,095 --> 00:00:27,451
+Kartly is an online shop. Its apps run on a group of machines, and Kubernetes keeps them running. The shop window is blank.
 
 5
-00:00:28,746 --> 00:00:31,310
+00:00:27,551 --> 00:00:30,116
 Checkout fails, so nobody can pay.
 
 6
-00:00:31,410 --> 00:00:36,007
+00:00:30,216 --> 00:00:34,812
 The daily sales report, that the team needs for the sale, is missing.
 
 7
-00:00:36,107 --> 00:00:37,323
+00:00:34,912 --> 00:00:36,128
 And search is gone.
 
 8
-00:00:37,423 --> 00:00:41,482
+00:00:36,228 --> 00:00:40,287
 Four apps broken. The night before the biggest day of the month.
 
 9
-00:00:41,582 --> 00:00:45,230
-Meera asks Kubernetes for a list of the shop's pods.
+00:00:40,387 --> 00:00:51,046
+Meera asks Kubernetes how the apps are doing. She types into kubectl, the command line tool for Kubernetes. Each running copy of an app is called a pod.
 
 10
-00:00:45,330 --> 00:00:48,744
+00:00:51,146 --> 00:00:54,561
 And she gets four different answers. Image pull back off.
 
 11
-00:00:48,844 --> 00:00:49,471
+00:00:54,661 --> 00:00:55,288
 Pending.
 
 12
-00:00:49,571 --> 00:00:50,246
+00:00:55,388 --> 00:00:56,062
 Error.
 
 13
-00:00:50,346 --> 00:00:51,972
+00:00:56,162 --> 00:00:57,789
 And O O M killed.
 
 14
-00:00:52,072 --> 00:00:55,268
+00:00:57,889 --> 00:01:01,085
 Four strange words. Where do you even start?
 
 15
-00:00:55,368 --> 00:01:01,640
+00:01:01,185 --> 00:01:07,457
 So here's the question. When an app won't run, how do you find out why? In minutes, not hours?
 
 16
-00:01:01,740 --> 00:01:05,739
+00:01:07,557 --> 00:01:11,556
 We broke these four apps on a real cluster. On purpose.
 
 17
-00:01:05,839 --> 00:01:09,866
+00:01:11,656 --> 00:01:15,683
 And we'll fix every one of them with the same three steps.
 
 18
-00:01:09,966 --> 00:01:15,441
+00:01:15,783 --> 00:01:21,258
 Kubernetes from zero, episode twenty two. Find out why it won't run.
 
 19
-00:01:16,441 --> 00:01:22,893
+00:01:22,258 --> 00:01:28,709
 Think of a doctor. A patient comes in. The doctor doesn't guess. First, she looks at the patient.
 
 20
-00:01:22,993 --> 00:01:26,220
+00:01:28,809 --> 00:01:32,036
 Then she reads the chart. What happened, and when.
 
 21
-00:01:26,320 --> 00:01:29,154
+00:01:32,136 --> 00:01:34,971
 Then she asks the patient. Where does it hurt?
 
 22
-00:01:29,254 --> 00:01:34,190
+00:01:35,071 --> 00:01:40,007
 Three steps. Every time. That's how you find out instead of guessing.
 
 23
-00:01:34,290 --> 00:01:41,456
+00:01:40,107 --> 00:01:47,273
 In Kubernetes, looking at the patient is kubectl get pods. It gives you one word, the status.
 
 24
-00:01:41,556 --> 00:01:50,039
-The chart is kubectl describe. At the bottom are the events. A diary of everything Kubernetes did with that pod.
+00:01:47,373 --> 00:01:57,763
+The chart is kubectl describe pod. It shows the pod's state. And at the bottom, the recent events. Everything Kubernetes did with that pod lately.
 
 25
-00:01:50,139 --> 00:01:55,414
+00:01:57,863 --> 00:02:03,139
 And asking the patient is kubectl logs. Everything the app itself printed.
 
 26
-00:01:55,514 --> 00:01:59,377
+00:02:03,239 --> 00:02:07,102
 But which step answers the question? The status word tells you.
 
 27
-00:01:59,477 --> 00:02:04,585
-If the app never started, the app has nothing to say. So you read the events.
+00:02:07,202 --> 00:02:12,087
+If the app never started, the app has nothing to say. So you read describe.
 
 28
-00:02:04,685 --> 00:02:11,906
+00:02:12,187 --> 00:02:19,409
 If it started and then died, the app may have told you why. So you read the logs. Let's try it on Kartly.
 
 29
-00:02:12,906 --> 00:02:22,411
-Let's start with the shop window. Image pull back off. The image is the packed app, kept in a registry, like a warehouse. And it couldn't be fetched.
+00:02:20,409 --> 00:02:34,989
+Let's start with the shop window. Image pull back off. The image is the packed app, kept in a registry, like a warehouse. It couldn't be fetched. Back off means: Kubernetes tries again, but waits longer each time.
 
 30
-00:02:22,511 --> 00:02:27,950
-So the app never even started. That means the logs are empty. We read the events.
+00:02:35,089 --> 00:02:42,536
+So the app never even started. Kubectl logs only says: waiting to start. So we read describe.
 
 31
-00:02:28,050 --> 00:02:30,718
+00:02:42,636 --> 00:02:45,304
 Why can't it get the image? Make a guess.
 
 32
-00:02:30,818 --> 00:02:35,027
+00:02:45,404 --> 00:02:50,062
 A wrong name? A private warehouse, without permission?
 
 33
-00:02:35,127 --> 00:02:38,792
+00:02:50,162 --> 00:02:53,828
 We describe the pod, and scroll to the events at the bottom.
 
 34
-00:02:38,892 --> 00:02:45,622
-Failed to pull image. Not found. Look closely at the name. Alpine, with two letters swapped.
+00:02:53,928 --> 00:03:00,723
+Failed to pull image. Not found. Look closely at the name. Two letters are swapped. A typo.
 
 35
-00:02:45,722 --> 00:02:56,677
-And back off means Kubernetes tries again, but waits a little longer each time. Eleven times in three minutes. It will never work, because that image doesn't exist.
+00:03:00,823 --> 00:03:09,632
+Kubernetes tried five times in three minutes. Each time it waited a little longer. It will never work, because that image doesn't exist.
 
 36
-00:02:56,777 --> 00:03:09,475
-We fix the name, and it runs. One second later. With a private warehouse, you'd see the same status word. But the message would say, access denied. That's why you read the events.
+00:03:09,732 --> 00:03:20,750
+We fix the name, and it runs. One second later. With a private warehouse and no permission, you'd see the same status word. Only the message tells you which.
 
 37
-00:03:10,475 --> 00:03:21,271
-Next, search. Pending. Pending means the pod is waiting for a machine. The part of Kubernetes that chooses a machine is called the scheduler. And it found none.
+00:03:21,750 --> 00:03:33,489
+Next, the search box. Pending. Here, Pending means the pod is still waiting for a machine. The part of Kubernetes that chooses one is called the scheduler. And it found none.
 
 38
-00:03:21,371 --> 00:03:26,119
-So again, the app never started. Again, we read the events.
+00:03:33,589 --> 00:03:38,361
+Did the app start? No. So you already know where to look. Describe.
 
 39
-00:03:26,219 --> 00:03:30,662
-Our cluster has two machines for apps. Each with two CPUs.
+00:03:38,461 --> 00:03:46,892
+Our cluster has two machines for apps. Kubernetes calls a machine a node. Each has two CPUs, the parts that do the work.
 
 40
-00:03:30,762 --> 00:03:36,336
-Plus the brain's own machine, the control plane. Normal apps aren't allowed there.
+00:03:46,992 --> 00:03:59,663
+And a third machine runs Kubernetes itself. It has a no entry sign for normal apps. Kubernetes calls that sign a taint. So why would no machine say yes? Make a guess.
 
 41
-00:03:36,436 --> 00:03:41,223
-The pod asks for sixty four CPUs. Somebody meant a quarter of one.
+00:03:59,763 --> 00:04:07,310
+The pod asks for sixty four CPUs. No machine has that many. It was a typo. They meant a quarter of one.
 
 42
-00:03:41,323 --> 00:03:52,632
-And the scheduler says it plainly. Zero of three machines are available. One is the brain's machine. Taint is the word for that no entry sign. And two don't have enough CPU.
+00:04:07,410 --> 00:04:15,920
+And the scheduler says it plainly. Zero of three nodes are available. One has the no entry sign. And two don't have enough CPU.
 
 43
-00:03:52,732 --> 00:03:58,938
-We ask for a quarter of a CPU instead. Two hundred fifty milli CPU. And it runs.
+00:04:16,020 --> 00:04:23,086
+We ask for a quarter of a CPU instead. Kubernetes writes that as two fifty m. And it runs.
 
 44
-00:03:59,038 --> 00:04:10,181
-So Pending is almost always about what the pod asks for. Too much CPU, too much memory, or a machine it isn't allowed on. The events tell you which.
+00:04:23,186 --> 00:04:34,855
+So Pending is usually about what the pod asks for, or where it's allowed to run. Too much CPU, too much memory, or no machine it may use. The events tell you which.
 
 45
-00:04:11,181 --> 00:04:18,361
-Now checkout. The list said Error, with five restarts. A minute later, it said Crash Loop Back Off.
+00:04:35,855 --> 00:04:51,955
+Now checkout. The list said Error, with five restarts. A little later, Crash Loop Back Off. Same problem. The status flips between the two. Error, it just died. Crash Loop Back Off, Kubernetes is waiting before the next try.
 
 46
-00:04:18,461 --> 00:04:24,775
+00:04:52,055 --> 00:04:58,370
 That's a pod that starts, and dies. Then Kubernetes starts it again, and it dies again.
 
 47
-00:04:24,875 --> 00:04:28,392
+00:04:58,470 --> 00:05:02,436
 This time the app did start. So where do we look?
 
 48
-00:04:28,492 --> 00:04:36,976
-The events help a little. The app ended with exit code one. One means the app stopped itself, because something was wrong. But what?
+00:05:02,536 --> 00:05:11,646
+Describe helps a little. State, terminated. Exit code one. One means the app stopped itself, because something was wrong. But what?
 
 49
-00:04:37,076 --> 00:04:40,379
+00:05:11,746 --> 00:05:15,050
 So we ask the patient. Kubectl logs.
 
 50
-00:04:40,479 --> 00:04:50,432
-And the app says it in plain English. Payments U R L is not set. It doesn't know where the payment service is. The new release needs a setting that nobody added.
+00:05:15,150 --> 00:05:29,363
+And the app says it in plain English. Payments U R L is not set. That's the address of the payment service. In testing, that setting was there. In the real cluster, nobody added it. That's why it all worked in testing.
 
 51
-00:04:50,532 --> 00:05:02,899
-We add the setting, and checkout runs. Tip: if the logs are empty because the pod is between restarts, add dash dash previous. That shows what the last crashed copy said.
+00:05:29,463 --> 00:05:32,384
+We add the setting, and checkout runs.
 
 52
-00:05:02,999 --> 00:05:05,274
-And why back off? We measured it.
+00:05:32,484 --> 00:05:38,601
+And how long does Kubernetes wait between tries? We measured it, counting from the first crash.
 
 53
-00:05:05,374 --> 00:05:06,622
-The first crash.
+00:05:38,701 --> 00:05:40,955
+The second came at fourteen seconds.
 
 54
-00:05:06,722 --> 00:05:09,073
-Fourteen seconds later, the second.
+00:05:41,055 --> 00:05:42,574
+The third at forty one.
 
 55
-00:05:09,173 --> 00:05:10,452
-Then forty one.
+00:05:42,674 --> 00:05:47,495
+The fourth at ninety one. When does the next one come? Make a guess.
 
 56
-00:05:10,552 --> 00:05:11,791
-Then ninety one.
+00:05:47,595 --> 00:05:49,580
+The fifth at about three minutes.
 
 57
-00:05:11,891 --> 00:05:15,467
-And the sixth crash came after five and a half minutes.
+00:05:49,680 --> 00:05:52,090
+And the sixth at five and a half minutes.
 
 58
-00:05:15,567 --> 00:05:22,056
+00:05:52,190 --> 00:05:58,678
 Each wait is about twice as long as the one before. So a crashing app doesn't keep the machine busy.
 
 59
-00:05:22,156 --> 00:05:31,993
-The wait grows to five minutes at most. And Kubernetes never gives up. So a crash loop doesn't fix itself. Somebody has to read the logs.
+00:05:58,778 --> 00:06:09,543
+By default, the wait grows to five minutes at most. And Kubernetes never gives up. So a crash loop doesn't fix itself. Somebody has to read the logs.
 
 60
-00:05:32,993 --> 00:05:43,056
-Last, the daily report. O O M killed. Every pod can get a memory limit. Like a box it must fit in. This one has sixty four mebibytes.
+00:06:10,543 --> 00:06:22,843
+Last, the daily report. O O M killed. O O M means out of memory. Every container can get a memory limit. Like a box it must fit in. This box holds sixty four megabytes.
 
 61
-00:05:43,156 --> 00:05:48,637
-But the report loads all of today's orders at once. That needs about a hundred and fifty.
+00:06:22,943 --> 00:06:30,171
+But the report loads all of today's orders at once. What happens when they don't fit? It needs about a hundred and fifty.
 
 62
-00:05:48,737 --> 00:05:54,726
-O O M means out of memory. The moment the app grows past its box, the machine stops it.
+00:06:30,271 --> 00:06:34,411
+The moment the app grows past its box, the machine stops it.
 
 63
-00:05:54,826 --> 00:06:02,680
-Straight away. The app gets no chance to write an error. So this time, the events have the answer, not the logs.
+00:06:34,511 --> 00:06:44,619
+Straight away. Like a patient who fainted. He can't talk. So do we read the logs? Not this time. Describe has the answer, under last state.
 
 64
-00:06:02,780 --> 00:06:13,522
-Describe shows the last state. Terminated. Reason, O O M killed. Exit code one three seven. That code means: stopped from outside.
+00:06:44,719 --> 00:06:57,008
+Describe shows the last state. Terminated. Reason, O O M killed. Remember exit code one? The app stopped itself. One three seven means something outside stopped it.
 
 65
-00:06:13,622 --> 00:06:18,555
-We give it a bigger box. Two hundred fifty six. And the report is ready.
+00:06:57,108 --> 00:07:02,597
+We give it a bigger box. Two hundred fifty six megabytes. And the report is ready.
 
 66
-00:06:18,655 --> 00:06:30,363
-But careful. If the memory keeps growing every day, the app has a leak. A bigger box only buys you time. So watch it on your dashboard, like in episode seventeen.
+00:07:02,697 --> 00:07:16,279
+But careful. If the app needs more memory every day, without a reason, that's called a leak. A bigger box only buys you time. So watch its memory on a dashboard, like in episode seventeen.
 
 67
-00:06:31,363 --> 00:06:39,719
+00:07:17,279 --> 00:07:25,635
 All four fixed. But there's one more trap. And it fools almost everyone. Kartly adds a new payment service. Two copies.
 
 68
-00:06:39,819 --> 00:06:44,603
+00:07:25,735 --> 00:07:30,519
 And the status? Running. No restarts. Everything looks fine.
 
 69
-00:06:44,703 --> 00:06:48,688
+00:07:30,619 --> 00:07:35,504
 But nobody can pay. What's wrong? Make your guess.
 
 70
-00:06:48,788 --> 00:06:53,233
-Look at the column next to the status. Ready. Zero of one.
+00:07:35,604 --> 00:07:49,084
+Look at the column next to the status. Ready. Zero of one. Kubernetes only sends customers to pods that are ready. To find out, it knocks on the app every two seconds. That's the readiness check.
 
 71
-00:06:53,333 --> 00:06:55,799
-A customer's request gets no answer.
+00:07:49,184 --> 00:07:51,731
+And a customer's request gets no answer.
 
 72
-00:06:55,899 --> 00:07:04,302
-The events say it. The readiness check knocks on door eight thousand eighty. And nobody answers. Because the app listens on door eighty.
+00:07:51,831 --> 00:08:05,104
+Every app listens behind a numbered door. It's called a port. Our app listens on door eighty. But the check knocks on door eight thousand eighty. Nobody answers. Seventeen times in thirty two seconds.
 
 73
-00:07:04,402 --> 00:07:13,242
-And Kubernetes only sends customers to pods that are ready. Not ready means no customers. Running only means the program is on.
+00:08:05,204 --> 00:08:19,037
+The customers' address can say eight thousand eighty. The service passes that to door eighty inside the pod. But the check knocks on the pod directly. So it must use eighty. Running only means the program is on.
 
 74
-00:07:13,342 --> 00:07:16,834
+00:08:19,137 --> 00:08:22,629
 We change one number. The check now knocks on door eighty.
 
 75
-00:07:16,934 --> 00:07:22,376
-Ready, one of one. And the customer gets an answer. Two hundred, that means OK.
+00:08:22,729 --> 00:08:25,441
+Ready, one of one. Both copies.
 
 76
-00:07:22,476 --> 00:07:26,521
-So always read the ready column. Not only the status.
+00:08:25,541 --> 00:08:27,284
+And the customer gets an answer.
 
 77
-00:07:27,521 --> 00:07:32,649
-Now, you make the call. Monday morning. Checkout has restarted six times.
+00:08:27,384 --> 00:08:31,880
+So always read the ready column. Not only the status.
 
 78
-00:07:32,749 --> 00:07:35,721
-Crash loop back off. Zero of one ready.
+00:08:32,880 --> 00:08:38,007
+Now, you make the call. Monday morning. Checkout has restarted six times.
 
 79
-00:07:35,821 --> 00:07:39,329
-A. Delete the pod, and hope the new one works.
+00:08:38,107 --> 00:08:41,748
+The status flips between Error and Crash Loop Back Off.
 
 80
-00:07:39,429 --> 00:07:42,664
-B. Give it twice the memory. Just in case.
+00:08:41,848 --> 00:08:45,355
+A. Delete the pod, and hope the new one works.
 
 81
-00:07:42,764 --> 00:07:46,672
-Or C. Describe the pod, and then read its logs.
+00:08:45,455 --> 00:08:48,690
+B. Give it twice the memory. Just in case.
 
 82
-00:07:46,772 --> 00:07:53,346
-A, B, or C? Pick one, before I tell you.
+00:08:48,790 --> 00:08:52,698
+Or C. Describe the pod, and then read its logs.
 
 83
-00:07:53,446 --> 00:07:58,725
-If you picked A, the new copy has the same settings. So it crashes the same way.
+00:08:52,798 --> 00:09:00,272
+A, B, or C? Pick one, before I tell you.
 
 84
-00:07:58,825 --> 00:08:05,429
-If you picked B, that only helps when memory was the reason. And the status would say O O M killed.
+00:09:00,372 --> 00:09:05,651
+If you picked A, the new copy has the same settings. So it crashes the same way.
 
 85
-00:08:05,529 --> 00:08:11,932
-It's C. It costs you two minutes of reading. But then you know. Read before you fix.
+00:09:05,751 --> 00:09:12,736
+If you picked B, that only helps when memory was the reason. And describe would tell you: O O M killed.
 
 86
-00:08:12,932 --> 00:08:19,712
-Back to Friday. Meera and Arjun stop guessing, and read. Four apps. Four clear messages.
+00:09:12,836 --> 00:09:19,239
+It's C. It costs you two minutes of reading. But then you know. Read before you fix.
 
 87
-00:08:19,812 --> 00:08:24,980
-And each fix was one line. Every app ran again within three seconds.
+00:09:20,239 --> 00:09:27,019
+Back to Friday. Meera and Arjun stop guessing, and read. Four apps. Four clear messages.
 
 88
-00:08:25,080 --> 00:08:30,624
-Arjun says it best. The slow part was never the fix. It was the guessing.
+00:09:27,119 --> 00:09:32,286
+And each fix was one line. Every app ran again within three seconds.
 
 89
-00:08:30,724 --> 00:08:37,172
-Four things to remember. One. Look, read, ask. Get pods, describe, logs.
+00:09:32,386 --> 00:09:37,931
+Arjun says it best. The slow part was never the fix. It was the guessing.
 
 90
-00:08:37,272 --> 00:08:40,963
-Two. If the app never started, read the events.
+00:09:38,031 --> 00:09:44,479
+Four things to remember. One. Look, read, ask. Get pods, describe, logs.
 
 91
-00:08:41,063 --> 00:08:48,854
-Three. If it started and died, read the logs. Except O O M killed. That one is in the events.
+00:09:44,579 --> 00:09:49,412
+Two. If the app never started, read describe, and its events.
 
 92
-00:08:48,954 --> 00:08:53,459
-And four. Running is not ready. Always check the ready column.
+00:09:49,512 --> 00:09:56,835
+Three. If it started and died, read the logs. And for O O M killed, describe's last state.
 
 93
-00:08:53,559 --> 00:08:58,194
-Which status word has cost you the most time so far? Tell me in the comments.
+00:09:56,935 --> 00:10:01,441
+And four. Running is not ready. Always check the ready column.
 
 94
-00:08:58,294 --> 00:09:04,296
-And subscribe for the next one. Because now everything runs. But the cloud bill keeps growing.
+00:10:01,541 --> 00:10:06,175
+Which status word has cost you the most time so far? Tell me in the comments.
 
 95
-00:09:04,396 --> 00:09:07,646
-Where does the money go, and how do you get it back?
+00:10:06,275 --> 00:10:13,673
+Next time. Everything runs now. But the cloud bill keeps growing. Where does the money go, and how do you get it back?
+
+96
+00:10:13,773 --> 00:10:17,530
+Subscribe, and find out in episode twenty three.
