@@ -1,0 +1,2046 @@
+{
+ "slug": "kubernetes-from-zero-21-upgrades",
+ "title": "Kubernetes from zero, episode 21: upgrades, drains and PodDisruptionBudgets",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.9,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [
+  "REPEAT",
+  "PROTECT",
+  "TRAP",
+  "UPDATE",
+  "DECIDE"
+ ],
+ "chapters": [
+  {
+   "label": "Eleven seconds, and nobody can pay",
+   "tag": "THE PROBLEM",
+   "track": null,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "worried"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "Tuesday, 2 PM: an update",
+       "w": 520,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "checkout: 11 seconds of errors",
+       "w": 600,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 890,
+       "y": 380,
+       "t": "But I didn't break anything.",
+       "w": 520,
+       "h": 100,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "On a normal Tuesday afternoon, Arjun updates one machine. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "n1"
+       ]
+      },
+      {
+       "say": "And for eleven seconds, nobody can pay. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "He didn't break anything. He did exactly what the guide said. So what went wrong? [pp]",
+       "show": [
+        "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "This is Kartly, an online shop",
+     "els": [
+      {
+       "id": "z",
+       "k": "zone",
+       "x": 960,
+       "y": 500,
+       "w": 1640,
+       "h": 640,
+       "t": "one Kubernetes cluster",
+       "c": "blue"
+      },
+      {
+       "id": "u",
+       "k": "lic",
+       "x": 300,
+       "y": 500,
+       "i": "i:user",
+       "c": "grey",
+       "size": 120,
+       "t": "customers"
+      },
+      {
+       "id": "m1",
+       "k": "zone",
+       "x": 900,
+       "y": 500,
+       "w": 520,
+       "h": 420,
+       "t": "machine 1",
+       "c": "grey"
+      },
+      {
+       "id": "m2",
+       "k": "zone",
+       "x": 1500,
+       "y": 500,
+       "w": 520,
+       "h": 420,
+       "t": "machine 2",
+       "c": "grey"
+      },
+      {
+       "id": "p1",
+       "k": "icon",
+       "x": 820,
+       "y": 500,
+       "icon": "pod",
+       "size": 110,
+       "t": "checkout"
+      },
+      {
+       "id": "p2",
+       "k": "icon",
+       "x": 1420,
+       "y": 500,
+       "icon": "pod",
+       "size": 110,
+       "t": "checkout"
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 400,
+       "y": 480,
+       "x2": 750,
+       "y2": 500,
+       "on": true,
+       "n": 1,
+       "c": "green"
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 880,
+       "t": "two copies of checkout, so one can fail",
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kartly is an online shop. Its apps run together on a group of machines. That's called a Kubernetes cluster. [p]",
+       "show": [
+        "z",
+        "u"
+       ]
+      },
+      {
+       "say": "We look at one app today. Checkout. It takes your money when you buy something. [p]",
+       "show": [
+        "m1",
+        "p1",
+        "w1"
+       ]
+      },
+      {
+       "say": "It runs as two copies, on two machines. Each copy is called a pod. [p]",
+       "show": [
+        "m2",
+        "p2"
+       ]
+      },
+      {
+       "say": "So if one copy fails, the other one keeps selling. That's the plan. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "Why update at all?",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 480,
+       "y": 300,
+       "w": 560,
+       "h": 140,
+       "t": "about one year",
+       "sub": "of security fixes per version",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1440,
+       "y": 300,
+       "w": 560,
+       "h": 140,
+       "t": "three versions",
+       "sub": "get fixes at the same time",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "c",
+       "k": "block",
+       "x": 960,
+       "y": 560,
+       "w": 560,
+       "h": 140,
+       "t": "no skipping",
+       "sub": "one version at a time",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "d",
+       "k": "block",
+       "x": 960,
+       "y": 800,
+       "w": 640,
+       "h": 140,
+       "t": "on Amazon EKS",
+       "sub": "an old version costs 6 times more",
+       "c": "purple",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "But why update at all? Because Kubernetes gets old. Each version gets security fixes for about one year. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Only the newest three versions get them. After that, a new hole stays open. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "And you can't jump ahead. You go one version at a time. So if you wait too long, you have a long road. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "On Amazon E K S, an old version also costs six times more per hour. So, sooner or later, every team has to do this. [pp]",
+       "show": [
+        "d"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "What happened on Tuesday?",
+     "els": [
+      {
+       "id": "m1",
+       "k": "zone",
+       "x": 620,
+       "y": 470,
+       "w": 640,
+       "h": 440,
+       "t": "machine 1: to be updated",
+       "c": "orange"
+      },
+      {
+       "id": "p1",
+       "k": "icon",
+       "x": 500,
+       "y": 470,
+       "icon": "pod",
+       "size": 110,
+       "t": "checkout"
+      },
+      {
+       "id": "p2",
+       "k": "icon",
+       "x": 740,
+       "y": 470,
+       "icon": "pod",
+       "size": 110,
+       "t": "checkout"
+      },
+      {
+       "id": "m2",
+       "k": "zone",
+       "x": 1400,
+       "y": 470,
+       "w": 480,
+       "h": 440,
+       "t": "machine 2",
+       "c": "grey"
+      },
+      {
+       "id": "t1",
+       "k": "txt",
+       "x": 620,
+       "y": 760,
+       "t": "both copies were here",
+       "size": 40
+      },
+      {
+       "id": "t2",
+       "k": "txt",
+       "x": 960,
+       "y": 880,
+       "t": "both moved at once, and nobody could pay",
+       "size": 42,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Here's what happened. Before an update, you empty the machine. Kubernetes moves its pods somewhere else. [p]",
+       "show": [
+        "m1",
+        "m2"
+       ]
+      },
+      {
+       "say": "But on Tuesday, both copies of checkout happened to be on that machine. [p]",
+       "show": [
+        "p1",
+        "p2",
+        "t1"
+       ]
+      },
+      {
+       "say": "So both had to move. At the same time. [p]",
+       "show": [],
+       "set": {
+        "p1": {
+         "x": 1290,
+         "state": "warming",
+         "t": "starting"
+        },
+        "p2": {
+         "x": 1510,
+         "state": "warming",
+         "t": "starting"
+        }
+       }
+      },
+      {
+       "say": "And while they were starting again, there was no checkout at all. Real customers saw errors. Some of them didn't come back. [pp]",
+       "show": [
+        "t2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "So here's the question",
+     "els": [
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 960,
+       "y": 370,
+       "t": "How do you update Kubernetes",
+       "size": 58
+      },
+      {
+       "id": "q2",
+       "k": "txt",
+       "x": 960,
+       "y": 460,
+       "t": "while customers are shopping?",
+       "size": 58,
+       "c": "red"
+      },
+      {
+       "id": "p1",
+       "k": "block",
+       "x": 480,
+       "y": 760,
+       "w": 600,
+       "h": 140,
+       "t": "we repeat Tuesday",
+       "sub": "and measure every second",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "p2",
+       "k": "block",
+       "x": 1440,
+       "y": 760,
+       "w": 600,
+       "h": 140,
+       "t": "then we update for real",
+       "sub": "with a shop that's open",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "So here's the question. How do you update Kubernetes, while customers are shopping? [p]",
+       "show": [
+        "q",
+        "q2"
+       ]
+      },
+      {
+       "say": "We repeat Tuesday on a real cluster, and we measure every second. [p]",
+       "show": [
+        "p1"
+       ]
+      },
+      {
+       "say": "Then we update Kubernetes for real. One version up. With a shop that's open the whole time. [pp]",
+       "show": [
+        "p2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "Update it ==while== it ==runs==",
+     "size": 124,
+     "sub": "Kubernetes from zero · Advanced · Episode 21 · Upgrades and drains",
+     "chips": [
+      {
+       "t": "Repeat",
+       "icon": "1",
+       "color": "red"
+      },
+      {
+       "t": "Protect",
+       "icon": "2",
+       "color": "teal"
+      },
+      {
+       "t": "Trap",
+       "icon": "3",
+       "color": "orange"
+      },
+      {
+       "t": "Update",
+       "icon": "4",
+       "color": "blue"
+      },
+      {
+       "t": "Decide",
+       "icon": "5",
+       "color": "purple"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes from zero, episode twenty one. Update it while it runs. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The restaurant that stays open",
+   "tag": "THE IDEA",
+   "track": null,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Think of a restaurant kitchen",
+     "els": [
+      {
+       "id": "s1",
+       "k": "block",
+       "x": 480,
+       "y": 330,
+       "w": 420,
+       "h": 140,
+       "t": "grill 1",
+       "sub": "being renovated",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "s2",
+       "k": "block",
+       "x": 1440,
+       "y": 330,
+       "w": 420,
+       "h": 140,
+       "t": "grill 2",
+       "sub": "still cooking",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 960,
+       "y": 330,
+       "i": "i:chef-hat",
+       "c": "teal",
+       "size": 120,
+       "t": "the cooks"
+      },
+      {
+       "id": "w",
+       "k": "wire",
+       "x": 1050,
+       "y": 330,
+       "x2": 1225,
+       "y2": 330,
+       "on": true,
+       "n": 1,
+       "c": "teal"
+      },
+      {
+       "id": "r",
+       "k": "block",
+       "x": 960,
+       "y": 650,
+       "w": 720,
+       "h": 140,
+       "t": "house rule",
+       "sub": "always keep one grill cooking",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 850,
+       "t": "slower renovation, but the food never stops",
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of a restaurant that renovates its kitchen. And stays open. [p]",
+       "show": [
+        "s1",
+        "s2"
+       ]
+      },
+      {
+       "say": "The cooks leave one grill, and move to the other. Then that grill gets renovated. [p]",
+       "show": [
+        "c",
+        "w"
+       ]
+      },
+      {
+       "say": "And there's one house rule. Always keep at least one grill cooking. [p]",
+       "show": [
+        "r"
+       ]
+      },
+      {
+       "say": "The renovation takes longer that way. But the food never stops. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "The same idea, in Kubernetes",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 400,
+       "y": 330,
+       "w": 420,
+       "h": 140,
+       "t": "drain",
+       "sub": "empty one machine",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 960,
+       "y": 330,
+       "w": 420,
+       "h": 140,
+       "t": "update it",
+       "sub": "new version",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "c",
+       "k": "block",
+       "x": 1520,
+       "y": 330,
+       "w": 420,
+       "h": 140,
+       "t": "uncordon",
+       "sub": "let pods come back",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "w1",
+       "k": "wire",
+       "x": 610,
+       "y": 330,
+       "x2": 750,
+       "y2": 330,
+       "on": true,
+       "n": 1,
+       "c": "grey"
+      },
+      {
+       "id": "w2",
+       "k": "wire",
+       "x": 1170,
+       "y": 330,
+       "x2": 1310,
+       "y2": 330,
+       "on": true,
+       "n": 1,
+       "c": "grey"
+      },
+      {
+       "id": "r",
+       "k": "block",
+       "x": 960,
+       "y": 650,
+       "w": 900,
+       "h": 150,
+       "t": "PodDisruptionBudget",
+       "sub": "the house rule: keep at least one copy running",
+       "c": "teal",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "In Kubernetes, the cooks are your pods, and the grills are machines. [p] Emptying a machine is called drain. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Then you update it. [p]",
+       "show": [
+        "b",
+        "w1"
+       ]
+      },
+      {
+       "say": "And then you let pods come back. That's called uncordon. [p]",
+       "show": [
+        "c",
+        "w2"
+       ]
+      },
+      {
+       "say": "And the house rule? That's called a Pod Disruption Budget. It says: you may move my pods, but always keep at least one running. On Tuesday, there was no house rule. [pp]",
+       "show": [
+        "r"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "We repeat Tuesday",
+   "tag": "REPEAT",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "We ==repeat== Tuesday",
+     "terminal": {
+      "title": "real output",
+      "size": 32,
+      "lines": [
+       {
+        "t": "# both copies of checkout on machine 1, on purpose",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "checkout-...-gsvv4   Running   kartly-worker",
+        "kind": "out",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "checkout-...-hd8w9   Running   kartly-worker",
+        "kind": "out",
+        "at": 0,
+        "d": 10
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "kubectl drain kartly-worker --ignore-daemonsets",
+        "kind": "cmd",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "evicting pod shop/checkout-...-gsvv4",
+        "kind": "out",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "evicting pod shop/checkout-...-hd8w9",
+        "kind": "out",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "node/kartly-worker drained",
+        "kind": "ok",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Let's repeat Tuesday. We put both copies on machine one. On purpose. In a real cluster, this happens more often than you think. [p]"
+      },
+      {
+       "say": "Meanwhile, a small program plays shopper. It knocks on checkout ten times a second. [p]"
+      },
+      {
+       "say": "Now, we drain machine one. Both copies are moved out. [p]"
+      },
+      {
+       "say": "Drained. It even says so, in green. So, did the shoppers notice? [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "What the shoppers saw",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 480,
+       "y": 330,
+       "w": 480,
+       "h": 150,
+       "t": "147 requests",
+       "sub": "in 25 seconds",
+       "c": "blue",
+       "size": 46,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1440,
+       "y": 330,
+       "w": 480,
+       "h": 150,
+       "t": "26 failed",
+       "sub": "checkout was gone",
+       "c": "red",
+       "size": 46,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 560,
+       "t": "down for 11 seconds",
+       "size": 58,
+       "c": "red"
+      },
+      {
+       "id": "u",
+       "k": "txt",
+       "x": 960,
+       "y": 700,
+       "t": "our checkout needs 15 seconds to start",
+       "size": 40
+      },
+      {
+       "id": "v",
+       "k": "txt",
+       "x": 960,
+       "y": 800,
+       "t": "many real apps need much longer",
+       "size": 40,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Our shopper sent a hundred and forty seven requests. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Twenty six of them failed. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Checkout was gone for eleven seconds. [p]",
+       "show": [
+        "t"
+       ]
+      },
+      {
+       "say": "Why so long? Our checkout needs fifteen seconds to start. [p]",
+       "show": [
+        "u"
+       ]
+      },
+      {
+       "say": "And many real apps need much longer. A minute, or more. So on a busy day, that's a lot of lost orders. [pp]",
+       "show": [
+        "v"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "A house rule for checkout",
+   "tag": "PROTECT",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "The ==house rule==",
+     "editor": {
+      "file": "checkout-stays-open.yaml",
+      "size": 40,
+      "lines": [
+       {
+        "t": "apiVersion: policy/v1",
+        "at": 0
+       },
+       {
+        "t": "kind: PodDisruptionBudget",
+        "at": 0
+       },
+       {
+        "t": "metadata:",
+        "at": 0
+       },
+       {
+        "t": "  name: checkout-stays-open",
+        "at": 0
+       },
+       {
+        "t": "  namespace: shop",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  minAvailable: 1",
+        "at": 0
+       },
+       {
+        "t": "  selector:",
+        "at": 0
+       },
+       {
+        "t": "    matchLabels: {app: checkout}",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "So, let's give checkout a house rule. It's one small file. [p]",
+       "hl": [
+        1,
+        1
+       ]
+      },
+      {
+       "say": "It's for every pod of checkout. [p]",
+       "hl": [
+        7,
+        8
+       ]
+      },
+      {
+       "say": "And it says: at least one of them must stay available. [p]",
+       "hl": [
+        6,
+        6
+       ]
+      },
+      {
+       "say": "Same machine. Same two copies. Same drain. Will the shoppers notice this time? [pp]",
+       "hl": [
+        6,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "Same drain, with the house rule",
+     "els": [
+      {
+       "id": "m1",
+       "k": "zone",
+       "x": 620,
+       "y": 430,
+       "w": 640,
+       "h": 400,
+       "t": "machine 1",
+       "c": "orange"
+      },
+      {
+       "id": "p1",
+       "k": "icon",
+       "x": 500,
+       "y": 430,
+       "icon": "pod",
+       "size": 110,
+       "t": "checkout"
+      },
+      {
+       "id": "p2",
+       "k": "icon",
+       "x": 740,
+       "y": 430,
+       "icon": "pod",
+       "size": 110,
+       "t": "checkout"
+      },
+      {
+       "id": "m2",
+       "k": "zone",
+       "x": 1400,
+       "y": 430,
+       "w": 480,
+       "h": 400,
+       "t": "machine 2",
+       "c": "grey"
+      },
+      {
+       "id": "a",
+       "k": "block",
+       "x": 620,
+       "y": 800,
+       "w": 480,
+       "h": 140,
+       "t": "405 requests",
+       "sub": "0 failed",
+       "c": "green",
+       "size": 44,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1400,
+       "y": 800,
+       "w": 520,
+       "h": 140,
+       "t": "the drain took 26 s",
+       "sub": "it waited",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now, watch what the drain does. [p]",
+       "show": [
+        "m1",
+        "m2",
+        "p1",
+        "p2"
+       ]
+      },
+      {
+       "say": "It moves one copy. [p]",
+       "show": [],
+       "set": {
+        "p1": {
+         "x": 1290,
+         "state": "warming",
+         "t": "starting"
+        }
+       }
+      },
+      {
+       "say": "And then it waits. The second copy may only go when the first one is ready on the other machine. [p]",
+       "show": [],
+       "set": {
+        "p1": {
+         "state": "ready",
+         "t": "ready"
+        }
+       }
+      },
+      {
+       "say": "Then it moves the second one. [p]",
+       "show": [],
+       "set": {
+        "p2": {
+         "x": 1510,
+         "state": "ready"
+        }
+       }
+      },
+      {
+       "say": "Four hundred and five requests. Not a single one failed. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "The price? The drain took twenty six seconds instead of a few. That's the restaurant again. Slower, but the food never stops. [pp]",
+       "show": [
+        "b"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The drain that waits forever",
+   "tag": "TRAP",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "So, a house rule for every app?",
+     "els": [
+      {
+       "id": "m2",
+       "k": "zone",
+       "x": 960,
+       "y": 420,
+       "w": 560,
+       "h": 380,
+       "t": "machine 2",
+       "c": "orange"
+      },
+      {
+       "id": "p1",
+       "k": "icon",
+       "x": 960,
+       "y": 420,
+       "icon": "pod",
+       "size": 110,
+       "t": "checkout"
+      },
+      {
+       "id": "t1",
+       "k": "txt",
+       "x": 960,
+       "y": 690,
+       "t": "only one copy, and the rule says: keep one",
+       "size": 40
+      },
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 960,
+       "y": 800,
+       "t": "what does the drain do now?",
+       "size": 48,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, should every app get a house rule? Careful. Here's the trap. [p]",
+       "show": [
+        "m2"
+       ]
+      },
+      {
+       "say": "Some apps run only one copy. And somebody gives them the same rule. Keep at least one. [p]",
+       "show": [
+        "p1",
+        "t1"
+       ]
+      },
+      {
+       "say": "Now we drain that machine. What will happen? Make your guess. [pp]",
+       "show": [
+        "q"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "It ==waits==. Forever",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "kubectl drain kartly-worker2 --ignore-daemonsets --timeout=60s",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "evicting pod shop/checkout-...-kzx9q",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "Cannot evict pod as it would violate the pod's disruption budget.",
+        "kind": "err",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "... the same line, 12 more times",
+        "kind": "dim",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "global timeout reached: 1m0s",
+        "kind": "err",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "kubectl get nodes",
+        "kind": "cmd",
+        "at": 2,
+        "d": 10
+       },
+       {
+        "t": "kartly-worker2   Ready,SchedulingDisabled   v1.37.0",
+        "kind": "out",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 5
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "The drain tries to move the pod. [p]"
+      },
+      {
+       "say": "And it's refused. Moving it would break the rule. So it tries again. And again. Thirteen times in one minute. [p]"
+      },
+      {
+       "say": "We gave it one minute. Without that limit, it would wait forever. [p]"
+      },
+      {
+       "say": "And the machine is left half empty. No new pods, and the update hasn't even started. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "The fix: two copies, then the rule",
+     "els": [
+      {
+       "id": "x",
+       "k": "block",
+       "x": 480,
+       "y": 380,
+       "w": 560,
+       "h": 150,
+       "t": "1 copy + keep 1",
+       "sub": "the drain waits forever",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "o",
+       "k": "block",
+       "x": 1440,
+       "y": 380,
+       "w": 560,
+       "h": 150,
+       "t": "2 copies + keep 1",
+       "sub": "one may move at a time",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 650,
+       "t": "the house rule needs a second grill",
+       "size": 46
+      },
+      {
+       "id": "u",
+       "k": "txt",
+       "x": 960,
+       "y": 780,
+       "t": "check every rule before update day",
+       "size": 40,
+       "c": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "So, with one copy and that rule, the drain can never finish. [p]",
+       "show": [
+        "x"
+       ]
+      },
+      {
+       "say": "With two copies, one may move at a time. That works. [p]",
+       "show": [
+        "o"
+       ]
+      },
+      {
+       "say": "A house rule only makes sense when there's a second grill. [p]",
+       "show": [
+        "t"
+       ]
+      },
+      {
+       "say": "So check your rules before update day. Not during it. [pp]",
+       "show": [
+        "u"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The real update",
+   "tag": "UPDATE",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "The real update: the order matters",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 420,
+       "y": 330,
+       "w": 480,
+       "h": 150,
+       "t": "1. the brain",
+       "sub": "the control plane",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1500,
+       "y": 330,
+       "w": 480,
+       "h": 150,
+       "t": "2. the machines",
+       "sub": "one at a time",
+       "c": "teal",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "w",
+       "k": "wire",
+       "x": 660,
+       "y": 330,
+       "x2": 1260,
+       "y2": 330,
+       "on": true,
+       "n": 1,
+       "c": "grey"
+      },
+      {
+       "id": "c",
+       "k": "block",
+       "x": 960,
+       "y": 620,
+       "w": 760,
+       "h": 140,
+       "t": "machines may be older than the brain",
+       "sub": "never newer",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 820,
+       "t": "from version 1.37 to 1.38, on our cluster",
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now we update Kubernetes for real. One version up, from one thirty seven to one thirty eight. [p]",
+       "show": [
+        "t"
+       ]
+      },
+      {
+       "say": "And the order matters. First the brain. That's the control plane, the part that makes the decisions. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Then the machines, one at a time. [p]",
+       "show": [
+        "b",
+        "w"
+       ]
+      },
+      {
+       "say": "Because the machines may be a little older than the brain. But never newer. [pp]",
+       "show": [
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "First, ==the brain==",
+     "terminal": {
+      "title": "real output",
+      "size": 32,
+      "lines": [
+       {
+        "t": "kubeadm upgrade plan v1.38.0",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "kube-apiserver    v1.37.0   v1.38.0",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kube-scheduler    v1.37.0   v1.38.0",
+        "kind": "out",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "etcd              3.7.0-0   3.7.3-0",
+        "kind": "out",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "kubeadm upgrade apply v1.38.0",
+        "kind": "cmd",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "# 183 seconds later",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "done",
+        "kind": "ok",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "# real output, shortened; the tool is kubeadm",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "First, we ask for a plan. It lists every part of the brain, and the version it moves to. [p]"
+      },
+      {
+       "say": "Then we start it. [p]"
+      },
+      {
+       "say": "It took a hundred and eighty three seconds. That's three minutes. [p]"
+      },
+      {
+       "say": "And while the brain was being replaced, we kept our shopper running. What do you think it saw? [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "The brain was gone. The shop wasn't",
+     "els": [
+      {
+       "id": "b",
+       "k": "lic",
+       "x": 480,
+       "y": 380,
+       "i": "i:brain",
+       "c": "red",
+       "size": 140,
+       "t": "the control plane",
+       "sub": "offline for 115 seconds"
+      },
+      {
+       "id": "k",
+       "k": "lic",
+       "x": 480,
+       "y": 650,
+       "i": "i:terminal",
+       "c": "red",
+       "size": 120,
+       "t": "our commands",
+       "sub": "no answer for 3 minutes"
+      },
+      {
+       "id": "s",
+       "k": "lic",
+       "x": 1440,
+       "y": 380,
+       "i": "i:shopping-cart",
+       "c": "green",
+       "size": 140,
+       "t": "the shop",
+       "sub": "1,713 requests"
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 1440,
+       "y": 640,
+       "t": "0 failed",
+       "size": 72,
+       "c": "green"
+      },
+      {
+       "id": "u",
+       "k": "txt",
+       "x": 960,
+       "y": 905,
+       "t": "the manager is away, the cooks keep cooking",
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "The brain was offline for almost two minutes. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Our own commands got no answer for more than three. [p]",
+       "show": [
+        "k"
+       ]
+      },
+      {
+       "say": "And the shop? One thousand seven hundred and thirteen requests. [p]",
+       "show": [
+        "s"
+       ]
+      },
+      {
+       "say": "Not a single one failed. [p]",
+       "show": [
+        "t"
+       ]
+      },
+      {
+       "say": "Like a restaurant when the manager is away. The cooks keep cooking. But nobody can hire, or move anybody, until the manager is back. That's why you do this on a calm day, not during an outage. [pp]",
+       "show": [
+        "u"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Then the machines, ==one at a time==",
+     "terminal": {
+      "title": "real output",
+      "size": 26,
+      "lines": [
+       {
+        "t": "kubectl drain kartly-worker --ignore-daemonsets",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "node/kartly-worker drained",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubeadm upgrade node && restart the kubelet",
+        "kind": "cmd",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "kubectl uncordon kartly-worker",
+        "kind": "cmd",
+        "at": 0,
+        "d": 73
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "kubectl drain kartly-worker2 --ignore-daemonsets",
+        "kind": "cmd",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "Cannot evict pod as it would violate the pod's disruption budget.",
+        "kind": "err",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "... 4 times, then",
+        "kind": "dim",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "node/kartly-worker2 drained",
+        "kind": "ok",
+        "at": 1,
+        "d": 49
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "kubectl get nodes",
+        "kind": "cmd",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "kartly-control-plane   Ready   v1.38.0",
+        "kind": "ok",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "kartly-worker          Ready   v1.38.0",
+        "kind": "ok",
+        "at": 2,
+        "d": 44
+       },
+       {
+        "t": "kartly-worker2         Ready   v1.38.0",
+        "kind": "ok",
+        "at": 2,
+        "d": 49
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Then the machines. Drain the first one. Update it. And let the pods come back. [p]"
+      },
+      {
+       "say": "Then the second. And look. The house rule stops the drain four times. It waits until checkout is ready on the other machine. [p]"
+      },
+      {
+       "say": "Both machines took two minutes. And every part now runs the new version. [p]"
+      },
+      {
+       "say": "The shopper sent almost twelve hundred requests during that time. And again, not one failed. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "And on Amazon EKS?",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 480,
+       "y": 380,
+       "w": 640,
+       "h": 150,
+       "t": "the brain",
+       "sub": "AWS updates it, with spare copies",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1440,
+       "y": 380,
+       "w": 640,
+       "h": 150,
+       "t": "your machines",
+       "sub": "still need drains, and house rules",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 640,
+       "t": "the house rules are always your job",
+       "size": 46,
+       "c": "teal"
+      }
+     ],
+     "lines": [
+      {
+       "say": "And on Amazon E K S? There, AWS updates the brain for you. And it runs more than one copy of it. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "But your apps still move from machine to machine. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "So the house rules, and enough copies, are always your job. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Make the call",
+   "tag": "DECIDE",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcall",
+     "label": "Kartly, next month",
+     "question": "The next update. When, and how?",
+     "facts": [
+      {
+       "t": "30",
+       "sub": "apps in the cluster"
+      },
+      {
+       "t": "11 s",
+       "sub": "checkout was down last time"
+      }
+     ],
+     "options": [
+      {
+       "t": "All machines at once, at 3 AM",
+       "proof": "if it breaks, nobody is awake"
+      },
+      {
+       "t": "One at a time, no house rules",
+       "proof": "that was Tuesday"
+      },
+      {
+       "t": "Rules and two copies first, then one by one",
+       "proof": "slower, but nobody notices"
+      }
+     ],
+     "answer": 2,
+     "lesson": "Make the update boring.",
+     "lines": [
+      {
+       "say": "Now, you make the call. The next update is due. Kartly has thirty apps.",
+       "ask": true,
+       "fact": 1
+      },
+      {
+       "say": "And last time, checkout was down for eleven seconds. [p]",
+       "fact": 2
+      },
+      {
+       "say": "A. Update all machines at once, at three A M. Nobody shops then.",
+       "opts": 1
+      },
+      {
+       "say": "B. One machine at a time, like the guide says. It's fast.",
+       "opts": 2
+      },
+      {
+       "say": "Or C. First check that every important app has two copies and a house rule. Then one machine at a time.",
+       "opts": 3
+      },
+      {
+       "say": "A, B, or C? Pick one, before I tell you. [pp][pp][pp][pp]",
+       "timer": 3,
+       "delay": 1.6
+      },
+      {
+       "say": "If you picked A, and something breaks, nobody is awake to fix it. And some customers do shop at three A M. [p]",
+       "rule": 1
+      },
+      {
+       "say": "If you picked B, that was Tuesday. [p]",
+       "rule": 2
+      },
+      {
+       "say": "It's C. It takes longer to prepare. But on the day, nobody notices. The best update is a boring one. [pp]",
+       "rule": 3,
+       "lesson": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Four things, and what's next",
+   "tag": "CHEAT SHEET",
+   "track": null,
+   "shots": [
+    {
+     "type": "xcheck",
+     "title": "Four things to ==remember==",
+     "listTitle": "UPDATE CHECKLIST",
+     "items": [
+      {
+       "t": "Update regularly",
+       "icon": "1",
+       "color": "orange",
+       "sub": "One version at a time, no skipping"
+      },
+      {
+       "t": "Brain first, then machines",
+       "icon": "2",
+       "color": "blue",
+       "sub": "Machines may be older, never newer"
+      },
+      {
+       "t": "Two copies and a house rule",
+       "icon": "3",
+       "color": "teal",
+       "sub": "For every app customers need",
+       "code": "kind: PodDisruptionBudget"
+      },
+      {
+       "t": "Never one copy with keep one",
+       "icon": "4",
+       "color": "red",
+       "sub": "The drain would wait forever"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Four things to remember. One. Update regularly. One version at a time. [p]",
+       "item": 1
+      },
+      {
+       "say": "Two. The brain first, then the machines. [p]",
+       "item": 2
+      },
+      {
+       "say": "Three. Every app your customers need gets two copies and a house rule. [p]",
+       "item": 3
+      },
+      {
+       "say": "And four. Never one copy with a rule that says, keep one. The drain would wait forever. [pp]",
+       "item": 4
+      }
+     ]
+    },
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "Tuesday, 2 PM: the update",
+       "w": 520,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "failed requests: 0",
+       "w": 440,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 890,
+       "y": 390,
+       "t": "Was there an update?",
+       "w": 460,
+       "h": 110,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "A month later. Tuesday, two P M. Arjun updates the whole cluster. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "n1"
+       ]
+      },
+      {
+       "say": "Failed requests? Zero. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "And the support team asks, was there an update today? [pp][pp]",
+       "show": [
+        "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Your ==turn==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "Which version is your cluster on,\nand when did it last get an update?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 520,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "n",
+       "kind": "big",
+       "x": 110,
+       "y": 660,
+       "text": "Next: the app won't start.\nHow do you find out why?",
+       "size": 46
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 850,
+       "text": "subscribe for episode 22"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Which version is your cluster on? And when did it last get an update? [p] Tell me in the comments. [p]",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe for the next one. Because sometimes, the app just won't start. CrashLoopBackOff, Pending, OOMKilled. [p]",
+       "show": [
+        "n"
+       ]
+      },
+      {
+       "say": "How do you find out why, in minutes, not hours? [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
