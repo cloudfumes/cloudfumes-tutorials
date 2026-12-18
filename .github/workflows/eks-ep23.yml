@@ -1,0 +1,36 @@
+name: "EKS lab - episode 23 (creates a cluster, records, always deletes it)"
+on:
+  workflow_dispatch:
+    inputs:
+      only_cleanup: {type: boolean, default: false, description: "Skip the lab and only delete"}
+permissions: {id-token: write, contents: read}
+concurrency: {group: eks-lab, cancel-in-progress: false}
+env: {AWS_REGION: us-east-1, GITHUB_RUN: "${{ github.run_id }}"}
+jobs:
+  lab:
+    if: ${{ !inputs.only_cleanup }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps: &setup
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: {role-to-assume: "${{ secrets.AWS_ROLE_ARN }}", aws-region: us-east-1, mask-aws-account-id: true, role-duration-seconds: 7200}
+      - name: Tools (eksctl checked against its published checksum)
+        run: |
+          set -euo pipefail
+          B=https://github.com/eksctl-io/eksctl/releases/download/v0.234.0; cd /tmp
+          curl -sSLO $B/eksctl_Linux_amd64.tar.gz; curl -sSL $B/eksctl_checksums.txt | grep -E ' eksctl_Linux_amd64.tar.gz$' | sha256sum -c -
+          sudo tar xzf eksctl_Linux_amd64.tar.gz -C /usr/local/bin eksctl; kubectl version --client
+      - name: Run
+        run: |
+          set -o pipefail; mkdir -p out
+          bash k8s-series/eks/ep23/${{ github.job }}.sh 2>&1 | sed -uE 's/\b[0-9]{12}\b/111122223333/g' | tee out/${{ github.job }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "ep23-${{ github.job }}", path: out}
+  cleanup:
+    needs: lab
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps: *setup

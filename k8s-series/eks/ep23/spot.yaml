@@ -1,0 +1,30 @@
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata: {name: spot}
+spec:
+  template:
+    spec:
+      nodeClassRef: {group: eks.amazonaws.com, kind: NodeClass, name: default}
+      requirements:
+      - {key: karpenter.sh/capacity-type, operator: In, values: [spot]}
+      - {key: eks.amazonaws.com/instance-category, operator: In, values: [c, m, r]}
+      - {key: kubernetes.io/arch, operator: In, values: [amd64]}
+  disruption: {consolidationPolicy: WhenEmptyOrUnderutilized, consolidateAfter: 30s}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: reports}
+spec:
+  replicas: 4
+  selector: {matchLabels: {app: reports}}
+  template:
+    metadata: {labels: {app: reports}}
+    spec:
+      nodeSelector: {karpenter.sh/capacity-type: spot}
+      containers:
+      - name: reports
+        image: public.ecr.aws/docker/library/busybox:stable
+        command: [sh, -c, "echo building tonight's reports; sleep 36000"]
+        resources:
+          requests: {cpu: 500m, memory: 512Mi}
+          limits: {memory: 512Mi}
