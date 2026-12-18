@@ -1,0 +1,1383 @@
+{
+ "slug": "kubernetes-from-zero-24-backup",
+ "title": "Kubernetes from zero, episode 24: backup and disaster recovery",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.9,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [
+  "BACK UP",
+  "DISASTER",
+  "TRAP",
+  "RESTORE",
+  "DECIDE"
+ ],
+ "chapters": [
+  {
+   "label": "The whole cluster, deleted",
+   "tag": "THE PROBLEM",
+   "track": null,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "worried"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "Thursday, 5 PM: a cleanup",
+       "w": 520,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "the whole cluster: deleted",
+       "w": 520,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 890,
+       "y": 380,
+       "t": "We have backups... right?",
+       "w": 480,
+       "h": 100,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "Thursday, five P M. Arjun cleans up old test clusters. One command. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "n1"
+       ]
+      },
+      {
+       "say": "But he picked the wrong one. The real one. Kartly's whole Kubernetes cluster is deleted. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "Every app. Every setting. And the disk with today's orders. Meera asks, we have backups, right? Nobody is sure. [pp]",
+       "show": [
+        "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "What was in the cluster",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 400,
+       "y": 360,
+       "i": "i:store",
+       "c": "red",
+       "size": 110,
+       "t": "the web shop",
+       "sub": "offline"
+      },
+      {
+       "id": "b",
+       "k": "lic",
+       "x": 960,
+       "y": 360,
+       "i": "i:database",
+       "c": "red",
+       "size": 110,
+       "t": "the orders",
+       "sub": "on a disk inside"
+      },
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 1520,
+       "y": 360,
+       "i": "i:settings",
+       "c": "red",
+       "size": 110,
+       "t": "the settings",
+       "sub": "prices, sale on"
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 640,
+       "t": "customers see nothing, and today's orders may be gone",
+       "size": 42,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kartly runs on Kubernetes. A group of machines, run as one. Inside were the web shop. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "The orders app, which writes every new order to a disk. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "And the settings. The currency, whether the sale is on. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "Now customers see nothing. And every order placed today might be gone for good. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "So here's the question",
+     "els": [
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 960,
+       "y": 340,
+       "t": "What do you get back,",
+       "size": 58
+      },
+      {
+       "id": "q2",
+       "k": "txt",
+       "x": 960,
+       "y": 430,
+       "t": "how fast, and what is lost?",
+       "size": 58,
+       "c": "red"
+      },
+      {
+       "id": "p1",
+       "k": "block",
+       "x": 480,
+       "y": 760,
+       "w": 620,
+       "h": 140,
+       "t": "we back up a real cluster",
+       "sub": "then delete it, for real",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "p2",
+       "k": "block",
+       "x": 1440,
+       "y": 760,
+       "w": 620,
+       "h": 140,
+       "t": "and build it again",
+       "sub": "from the backup",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "So here's the question. When the whole cluster is gone, what do you get back? How fast? And what is lost forever? [p]",
+       "show": [
+        "q",
+        "q2"
+       ]
+      },
+      {
+       "say": "We back up a real cluster. Then we delete it. For real. [p]",
+       "show": [
+        "p1"
+       ]
+      },
+      {
+       "say": "And we build it again, from the backup. With a stopwatch running. [pp]",
+       "show": [
+        "p2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "Get it ==all== back",
+     "size": 124,
+     "sub": "Kubernetes from zero · Advanced · Episode 24 · Backup and disaster recovery",
+     "chips": [
+      {
+       "t": "Back up",
+       "icon": "1",
+       "color": "teal"
+      },
+      {
+       "t": "Disaster",
+       "icon": "2",
+       "color": "red"
+      },
+      {
+       "t": "Trap",
+       "icon": "3",
+       "color": "orange"
+      },
+      {
+       "t": "Restore",
+       "icon": "4",
+       "color": "blue"
+      },
+      {
+       "t": "Decide",
+       "icon": "5",
+       "color": "purple"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes from zero, episode twenty four. Get it all back. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Copies in a bank locker",
+   "tag": "THE IDEA",
+   "track": null,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Think of a house fire",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 420,
+       "y": 350,
+       "i": "i:house",
+       "c": "red",
+       "size": 120,
+       "t": "copies in the house",
+       "sub": "burn with the house"
+      },
+      {
+       "id": "b",
+       "k": "lic",
+       "x": 1500,
+       "y": 350,
+       "i": "i:landmark",
+       "c": "green",
+       "size": 120,
+       "t": "copies in a bank locker",
+       "sub": "survive the fire"
+      },
+      {
+       "id": "r",
+       "k": "block",
+       "x": 960,
+       "y": 680,
+       "w": 860,
+       "h": 150,
+       "t": "a backup lives outside the cluster",
+       "sub": "or it dies with the cluster",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of your important papers. You make copies. But if you keep the copies in the same house, a fire takes both. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "So you keep a copy somewhere else. A bank locker. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Kubernetes is the same. A backup that lives inside the cluster dies with the cluster. It has to live outside. The tool we use is called Velero. It copies everything in the cluster to storage outside it. [pp]",
+       "show": [
+        "r"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Two backups: are they the same?",
+   "tag": "BACK UP",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Storage ==outside== the cluster",
+     "terminal": {
+      "title": "real output",
+      "size": 32,
+      "lines": [
+       {
+        "t": "velero install --provider aws --bucket kartly-backups ...",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "# the bucket lives on a storage server outside the cluster",
+        "kind": "dim",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "velero installed in 33s",
+        "kind": "ok",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "velero backup-location get",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "NAME      BUCKET           PHASE",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "default   kartly-backups   Available",
+        "kind": "ok",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "First, Velero needs a place outside the cluster. Here, a storage server that speaks the same language as Amazon S3. On AWS, you'd use a real S3 bucket. [p]"
+      },
+      {
+       "say": "Installed in thirty three seconds. [p]"
+      },
+      {
+       "say": "And Velero can reach the bucket. Available. Now, the shop is running, and orders are coming in. One every two seconds. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Backup ==one==",
+     "terminal": {
+      "title": "real output",
+      "size": 32,
+      "lines": [
+       {
+        "t": "velero backup create shop-quick --include-namespaces shop --wait",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "Backup completed with status: Completed.",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "velero backup describe shop-quick",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "Phase:           Completed",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "Items backed up: 40",
+        "kind": "out",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "# it took 1 second",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Backup number one. Just the defaults. Back up everything in the shop. [p]"
+      },
+      {
+       "say": "Completed. In green. [p]"
+      },
+      {
+       "say": "Forty items saved. In one second. [p]"
+      },
+      {
+       "say": "Looks perfect, doesn't it? Keep that in mind. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Backup ==two==, with the disks",
+     "terminal": {
+      "title": "real output",
+      "size": 28,
+      "lines": [
+       {
+        "t": "velero backup create shop-full --include-namespaces shop --default-volumes-to-fs-backup --wait",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "Backup completed with status: Completed.",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "# it took 6 seconds",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "velero backup get",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "shop-full    Completed",
+        "kind": "out",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "shop-quick   Completed",
+        "kind": "out",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Backup number two. One extra option. It says: also copy what's written on the disks. [p]"
+      },
+      {
+       "say": "Six seconds this time. It copied the disk while new orders kept coming in. [p]"
+      },
+      {
+       "say": "Two backups. Both completed. So what's the difference? We'll find out the hard way. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Deleting it for real",
+   "tag": "DISASTER",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "The ==disaster==",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "# orders on the disk now: 40",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "kind delete cluster --name kartly",
+        "kind": "cmd",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "Deleted nodes: kartly-worker2 kartly-worker kartly-control-plane",
+        "kind": "err",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "kubectl get nodes",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "The connection to the server was refused",
+        "kind": "err",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "docker ps --filter name=backup-store",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "backup-store   Up 2 minutes",
+        "kind": "ok",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Thirty seconds later, the disk holds forty orders. Now, we do what Arjun did. We delete the whole cluster. [p]"
+      },
+      {
+       "say": "Gone. Kubernetes doesn't answer anymore. There's nothing to answer. [p]"
+      },
+      {
+       "say": "But the storage server outside is still running. The bank locker survived the fire. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "Build it again",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 400,
+       "y": 380,
+       "w": 500,
+       "h": 150,
+       "t": "a new, empty cluster",
+       "sub": "ready in 41 seconds",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 960,
+       "y": 380,
+       "w": 500,
+       "h": 150,
+       "t": "Velero again",
+       "sub": "installed in 38 seconds",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "c",
+       "k": "block",
+       "x": 1520,
+       "y": 380,
+       "w": 500,
+       "h": 150,
+       "t": "it finds the backups",
+       "sub": "shop-quick, shop-full",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 640,
+       "t": "which backup would you restore?",
+       "size": 48,
+       "c": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "We build a brand new cluster. Empty. Ready in forty one seconds, on our test machines. A real cloud cluster takes much longer. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "We install Velero again, pointing at the same bucket. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "And it finds both backups, straight away. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "So, which one would you restore? Let's try the quick one first. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Completed, but is it complete?",
+   "tag": "TRAP",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Restore ==the quick one==",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "velero restore create from-quick --from-backup shop-quick --wait",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "Restore completed with status: Completed.",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubectl get pods,pvc -n shop",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "orders-...   1/1   Running",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "orders-disk  Bound",
+        "kind": "ok",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "kubectl -n shop exec deploy/orders -- head -3 /data/orders.txt",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "order 1 17:14:34",
+        "kind": "err",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "order 2 17:14:36",
+        "kind": "err",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Restore. Completed, in eight seconds. [p]"
+      },
+      {
+       "say": "The pods are running. The disk is there. Everything looks fine. [p]"
+      },
+      {
+       "say": "Now look at the orders. Order one, at seventeen fourteen. That's a minute ago. The disk is empty. The shop started counting from one again. [p]"
+      },
+      {
+       "say": "All the orders from before the disaster are gone. And the backup said, completed, in green. What happened? [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "The shopping list, not the shopping",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 480,
+       "y": 380,
+       "w": 640,
+       "h": 150,
+       "t": "backup one",
+       "sub": "the description: apps, disk size, settings",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1440,
+       "y": 380,
+       "w": 640,
+       "h": 150,
+       "t": "backup two",
+       "sub": "the description, and what's on the disk",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 640,
+       "t": "a completed backup can still be missing your data",
+       "size": 44,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "The default backup saved the description of the shop. Which apps run, how big the disk is, the settings. Like saving your shopping list. But not the shopping. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "The second backup saved the list, and what was written on the disk. That one extra option. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "So a backup can say completed, and still be missing the one thing you need. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "What do we get back?",
+   "tag": "RESTORE",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Restore ==the full one==",
+     "terminal": {
+      "title": "real output",
+      "size": 28,
+      "lines": [
+       {
+        "t": "velero restore create from-full --from-backup shop-full --wait",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "Restore completed with status: Completed.",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "# restore took 9 seconds",
+        "kind": "dim",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "kubectl -n shop exec deploy/orders -- sh -c 'head -2 /data/orders.txt; tail -3 /data/orders.txt'",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "order 1 17:10:59",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "order 2 17:11:01",
+        "kind": "ok",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "...",
+        "kind": "dim",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "order 24 17:15:34   # new orders continue",
+        "kind": "ok",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "kubectl run buyer -n shop --rm -i --image=busybox:1.37 -- wget -qO- http://web",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "<title>Welcome to nginx!</title>",
+        "kind": "ok",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 4,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now the full backup. Completed in nine seconds. [p]"
+      },
+      {
+       "say": "And the orders are back. Order one, from before the disaster. [p]"
+      },
+      {
+       "say": "The last restored order is twenty three. And the shop simply carries on. Order twenty four. [p]"
+      },
+      {
+       "say": "The web shop answers too. Kartly is open again. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "What it cost",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 420,
+       "y": 380,
+       "w": 460,
+       "h": 150,
+       "t": "last backup",
+       "sub": "order 23",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 960,
+       "y": 380,
+       "w": 460,
+       "h": 150,
+       "t": "the disaster",
+       "sub": "order 40",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "c",
+       "k": "block",
+       "x": 1500,
+       "y": 380,
+       "w": 460,
+       "h": 150,
+       "t": "back online",
+       "sub": "3 minutes 17 seconds",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 700,
+       "y": 640,
+       "t": "17 orders lost",
+       "size": 56,
+       "c": "red"
+      },
+      {
+       "id": "u",
+       "k": "txt",
+       "x": 1300,
+       "y": 640,
+       "t": "197 seconds down",
+       "size": 56,
+       "c": "blue"
+      },
+      {
+       "id": "v",
+       "k": "txt",
+       "x": 960,
+       "y": 800,
+       "t": "what you lose, and how long you're down",
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "So what did the disaster cost? The last backup had order twenty three. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "At the disaster, the disk had order forty. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Seventeen orders were placed after the backup. They're gone. In just thirty seconds. [p]",
+       "show": [
+        "t"
+       ]
+      },
+      {
+       "say": "And the shop was back three minutes and seventeen seconds after the cluster was deleted. [p]",
+       "show": [
+        "c",
+        "u"
+       ]
+      },
+      {
+       "say": "Those are the two numbers that matter. How much you can lose. And how long you're down. Engineers call them recovery point, and recovery time. Decide both before the disaster. [pp]",
+       "show": [
+        "v"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Make it ==automatic==",
+     "terminal": {
+      "title": "real output",
+      "size": 28,
+      "lines": [
+       {
+        "t": "velero schedule create nightly --schedule '0 2 * * *' --include-namespaces shop --default-volumes-to-fs-backup --ttl 720h",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "Schedule \"nightly\" created successfully.",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "velero schedule get",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "nightly   Enabled   0 2 * * *   720h0m0s",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Nobody remembers to back up by hand. So we make it automatic. Every night at two A M. With the disks. Kept for thirty days. [p]"
+      },
+      {
+       "say": "Enabled. [p]"
+      },
+      {
+       "say": "But think about what nightly means. If the disaster comes at five P M, you lose everything since two A M. For a shop, that's a whole day of orders. So keep the orders in a database with its own frequent backups. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Make the call",
+   "tag": "DECIDE",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcall",
+     "label": "Kartly, after the disaster",
+     "question": "How do you protect the orders?",
+     "facts": [
+      {
+       "t": "17",
+       "sub": "orders lost in 30 seconds"
+      },
+      {
+       "t": "3 min",
+       "sub": "to get the shop back"
+      }
+     ],
+     "options": [
+      {
+       "t": "A backup every Sunday",
+       "proof": "up to a week of orders lost"
+      },
+      {
+       "t": "Every night, never tested",
+       "proof": "the quick backup also said completed"
+      },
+      {
+       "t": "Frequent backups, with disks, restored every month",
+       "proof": "costs storage and an hour a month"
+      }
+     ],
+     "answer": 2,
+     "lesson": "A backup you never restored is only a hope.",
+     "lines": [
+      {
+       "say": "Now, you make the call. Kartly lost seventeen orders in thirty seconds.",
+       "ask": true,
+       "fact": 1
+      },
+      {
+       "say": "And it took three minutes to get back. [p]",
+       "fact": 2
+      },
+      {
+       "say": "A. A backup every Sunday. It's cheap.",
+       "opts": 1
+      },
+      {
+       "say": "B. A backup every night. Set it and forget it.",
+       "opts": 2
+      },
+      {
+       "say": "Or C. Frequent backups, with the disks. And once a month, a real restore, into a test cluster.",
+       "opts": 3
+      },
+      {
+       "say": "A, B, or C? Pick one, before I tell you. [pp][pp][pp][pp][pp]",
+       "timer": 3,
+       "delay": 1.6
+      },
+      {
+       "say": "If you picked A, a disaster on Saturday loses almost a week of orders. [p]",
+       "rule": 1
+      },
+      {
+       "say": "If you picked B, remember backup one. It said completed too. Until you restore it, you don't know what's inside. [p]",
+       "rule": 2
+      },
+      {
+       "say": "It's C. It costs some storage, and an hour a month. But you know it works, and you know how long it takes. [pp]",
+       "rule": 3,
+       "lesson": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Four things, and what's next",
+   "tag": "CHEAT SHEET",
+   "track": null,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "first Monday: restore drill",
+       "w": 520,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "back in about 3 minutes",
+       "w": 480,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 890,
+       "y": 390,
+       "t": "Now we know it works.",
+       "w": 440,
+       "h": 110,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "A month later. First Monday. Meera and Arjun delete a test cluster, on purpose, and restore it. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "n1"
+       ]
+      },
+      {
+       "say": "Back in about three minutes. With the orders. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "And Arjun says, now we know it works. [pp]",
+       "show": [
+        "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcheck",
+     "title": "Four things to ==remember==",
+     "listTitle": "BACKUP CHECKLIST",
+     "items": [
+      {
+       "t": "Keep backups outside the cluster",
+       "icon": "1",
+       "color": "teal",
+       "sub": "Or they die with it"
+      },
+      {
+       "t": "Include the disks",
+       "icon": "2",
+       "color": "orange",
+       "sub": "Completed is not the same as complete",
+       "code": "--default-volumes-to-fs-backup"
+      },
+      {
+       "t": "Know what you can lose",
+       "icon": "3",
+       "color": "red",
+       "sub": "Everything since the last backup"
+      },
+      {
+       "t": "Restore it, for real",
+       "icon": "4",
+       "color": "blue",
+       "sub": "Every month, into a test cluster"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Four things to remember. One. Keep backups outside the cluster. [p]",
+       "item": 1
+      },
+      {
+       "say": "Two. Include the disks. Completed is not the same as complete. [p]",
+       "item": 2
+      },
+      {
+       "say": "Three. Know what you can lose. Everything since the last backup. [p]",
+       "item": 3
+      },
+      {
+       "say": "And four. Restore it, for real. Every month. [pp]",
+       "item": 4
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Your ==turn==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "When did you last restore a backup,\nfor real?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 520,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "n",
+       "kind": "big",
+       "x": 110,
+       "y": 660,
+       "text": "Next, the final episode: is your\ncluster ready for real customers?",
+       "size": 46
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 850,
+       "text": "subscribe for episode 25"
+      }
+     ],
+     "lines": [
+      {
+       "say": "When did you last restore a backup, for real? [p] Tell me in the comments. [p]",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "Next time, the final episode of the series. Is your cluster really ready for real customers? We go through the whole checklist. [p]",
+       "show": [
+        "n"
+       ]
+      },
+      {
+       "say": "Subscribe, and see you in episode twenty five. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
