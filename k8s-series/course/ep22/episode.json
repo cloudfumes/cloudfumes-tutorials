@@ -1,0 +1,1854 @@
+{
+ "slug": "kubernetes-from-zero-22-troubleshooting",
+ "title": "Kubernetes from zero, episode 22: troubleshooting pods",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.9,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [
+  "METHOD",
+  "NEVER STARTED",
+  "KEEPS DYING",
+  "TRAP",
+  "DECIDE"
+ ],
+ "chapters": [
+  {
+   "label": "Four broken apps, the night before the sale",
+   "tag": "THE PROBLEM",
+   "track": null,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "worried"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "Friday, 5 PM: the new release",
+       "w": 560,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "the sale starts tomorrow",
+       "w": 520,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 890,
+       "y": 380,
+       "t": "It all worked in testing.",
+       "w": 500,
+       "h": 100,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "Friday, five P M. Meera sends out Kartly's new release. Four apps, all updated at once. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "n1"
+       ]
+      },
+      {
+       "say": "Because tomorrow morning, the big sale starts. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "A few minutes later, the shop is broken. Customers see errors. And Arjun says, but it all worked in testing. [pp]",
+       "show": [
+        "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "What broke at Kartly",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 330,
+       "y": 380,
+       "i": "i:store",
+       "c": "red",
+       "size": 110,
+       "t": "the shop window",
+       "sub": "storefront: blank"
+      },
+      {
+       "id": "b",
+       "k": "lic",
+       "x": 770,
+       "y": 380,
+       "i": "i:credit-card",
+       "c": "red",
+       "size": 110,
+       "t": "checkout",
+       "sub": "nobody can pay"
+      },
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 1190,
+       "y": 380,
+       "i": "i:chart-column",
+       "c": "red",
+       "size": 110,
+       "t": "the daily report",
+       "sub": "missing"
+      },
+      {
+       "id": "d",
+       "k": "lic",
+       "x": 1610,
+       "y": 380,
+       "i": "i:search",
+       "c": "red",
+       "size": 110,
+       "t": "search",
+       "sub": "gone"
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 700,
+       "t": "four apps broken, the night before the sale",
+       "size": 44,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kartly is an online shop. Its apps run in a Kubernetes cluster. Each running copy of an app is called a pod. [p] The shop window is blank. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Checkout fails, so nobody can pay. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "The daily sales report, that the team needs for the sale, is missing. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "And search is gone. [p]",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "Four apps broken. The night before the biggest day of the month. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Kubernetes ==tells you== something",
+     "terminal": {
+      "title": "real output",
+      "size": 34,
+      "lines": [
+       {
+        "t": "kubectl get pods -n shop",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME            READY   STATUS             RESTARTS",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "storefront-...  0/1     ImagePullBackOff   0",
+        "kind": "err",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "search-...      0/1     Pending            0",
+        "kind": "err",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "checkout-...    0/1     Error              5",
+        "kind": "err",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "reports-...     0/1     OOMKilled          5",
+        "kind": "err",
+        "at": 4,
+        "d": 0
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 5,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Meera asks Kubernetes for a list of the shop's pods. [p]"
+      },
+      {
+       "say": "And she gets four different answers. Image pull back off. [p]"
+      },
+      {
+       "say": "Pending. [p]"
+      },
+      {
+       "say": "Error. [p]"
+      },
+      {
+       "say": "And O O M killed. [p]"
+      },
+      {
+       "say": "Four strange words. Where do you even start? [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "So here's the question",
+     "els": [
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 960,
+       "y": 370,
+       "t": "How do you find out why",
+       "size": 58
+      },
+      {
+       "id": "q2",
+       "k": "txt",
+       "x": 960,
+       "y": 460,
+       "t": "in minutes, not hours?",
+       "size": 58,
+       "c": "red"
+      },
+      {
+       "id": "p1",
+       "k": "block",
+       "x": 480,
+       "y": 760,
+       "w": 620,
+       "h": 140,
+       "t": "we break four apps",
+       "sub": "on a real cluster, on purpose",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "p2",
+       "k": "block",
+       "x": 1440,
+       "y": 760,
+       "w": 620,
+       "h": 140,
+       "t": "and fix each one",
+       "sub": "with the same three steps",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "So here's the question. When an app won't run, how do you find out why? In minutes, not hours? [p]",
+       "show": [
+        "q",
+        "q2"
+       ]
+      },
+      {
+       "say": "We broke these four apps on a real cluster. On purpose. [p]",
+       "show": [
+        "p1"
+       ]
+      },
+      {
+       "say": "And we'll fix every one of them with the same three steps. [pp]",
+       "show": [
+        "p2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "Find out ==why== it ==won't run==",
+     "size": 118,
+     "sub": "Kubernetes from zero · Advanced · Episode 22 · Troubleshooting",
+     "chips": [
+      {
+       "t": "Method",
+       "icon": "1",
+       "color": "teal"
+      },
+      {
+       "t": "Never started",
+       "icon": "2",
+       "color": "orange"
+      },
+      {
+       "t": "Keeps dying",
+       "icon": "3",
+       "color": "red"
+      },
+      {
+       "t": "The trap",
+       "icon": "4",
+       "color": "purple"
+      },
+      {
+       "t": "Decide",
+       "icon": "5",
+       "color": "blue"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes from zero, episode twenty two. Find out why it won't run. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Look, read, ask",
+   "tag": "METHOD",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Think of a doctor",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 400,
+       "y": 350,
+       "i": "i:stethoscope",
+       "c": "teal",
+       "size": 120,
+       "t": "1. look",
+       "sub": "what's wrong?"
+      },
+      {
+       "id": "b",
+       "k": "lic",
+       "x": 960,
+       "y": 350,
+       "i": "i:clipboard-list",
+       "c": "teal",
+       "size": 120,
+       "t": "2. read the chart",
+       "sub": "what happened, and when?"
+      },
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 1520,
+       "y": 350,
+       "i": "i:message-circle",
+       "c": "teal",
+       "size": 120,
+       "t": "3. ask the patient",
+       "sub": "where does it hurt?"
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 700,
+       "t": "a good doctor doesn't guess",
+       "size": 46
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of a doctor. A patient comes in. The doctor doesn't guess. [p] First, she looks at the patient. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Then she reads the chart. What happened, and when. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Then she asks the patient. Where does it hurt? [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "Three steps. Every time. That's how you find out instead of guessing. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "The same three steps, in Kubernetes",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 400,
+       "y": 330,
+       "w": 480,
+       "h": 140,
+       "t": "kubectl get pods",
+       "sub": "the status word",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 960,
+       "y": 330,
+       "w": 480,
+       "h": 140,
+       "t": "kubectl describe",
+       "sub": "the events: what happened",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "c",
+       "k": "block",
+       "x": 1520,
+       "y": 330,
+       "w": 480,
+       "h": 140,
+       "t": "kubectl logs",
+       "sub": "what the app itself said",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "x",
+       "k": "block",
+       "x": 620,
+       "y": 650,
+       "w": 560,
+       "h": 140,
+       "t": "never started?",
+       "sub": "read the events",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "y",
+       "k": "block",
+       "x": 1300,
+       "y": 650,
+       "w": 560,
+       "h": 140,
+       "t": "started, then died?",
+       "sub": "read the logs",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "In Kubernetes, looking at the patient is kubectl get pods. It gives you one word, the status. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "The chart is kubectl describe. At the bottom are the events. A diary of everything Kubernetes did with that pod. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "And asking the patient is kubectl logs. Everything the app itself printed. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "But which step answers the question? The status word tells you. [p]"
+      },
+      {
+       "say": "If the app never started, the app has nothing to say. So you read the events. [p]",
+       "show": [
+        "x"
+       ]
+      },
+      {
+       "say": "If it started and then died, the app may have told you why. So you read the logs. Let's try it on Kartly. [pp]",
+       "show": [
+        "y"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Image Pull Back Off: a wrong name",
+   "tag": "NEVER STARTED",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "The shop window: Image Pull Back Off",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 480,
+       "y": 380,
+       "i": "i:package-x",
+       "c": "orange",
+       "size": 130,
+       "t": "the image",
+       "sub": "can't be fetched"
+      },
+      {
+       "id": "t1",
+       "k": "txt",
+       "x": 480,
+       "y": 620,
+       "t": "the app never started",
+       "size": 40
+      },
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 1300,
+       "y": 380,
+       "t": "why can't it get the image?",
+       "size": 46,
+       "c": "orange"
+      },
+      {
+       "id": "t2",
+       "k": "txt",
+       "x": 1300,
+       "y": 520,
+       "t": "wrong name? no permission?",
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Let's start with the shop window. Image pull back off. [p] The image is the packed app, kept in a registry, like a warehouse. And it couldn't be fetched. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "So the app never even started. That means the logs are empty. We read the events. [p]",
+       "show": [
+        "t1"
+       ]
+      },
+      {
+       "say": "Why can't it get the image? Make a guess. [p]",
+       "show": [
+        "q"
+       ]
+      },
+      {
+       "say": "A wrong name? A private warehouse, without permission? [pp]",
+       "show": [
+        "t2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The ==events== say",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "kubectl describe pod storefront-... -n shop",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "Image:   nginx:1.29-alpnie",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "Events:",
+        "kind": "out",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "Failed to pull image \"nginx:1.29-alpnie\": NotFound",
+        "kind": "err",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "Back-off pulling image \"nginx:1.29-alpnie\"",
+        "kind": "out",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "... 11 times in 3 minutes",
+        "kind": "dim",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "kubectl set image deploy/storefront storefront=nginx:1.29-alpine",
+        "kind": "cmd",
+        "at": 3,
+        "d": 5
+       },
+       {
+        "t": "storefront   1/1   Running",
+        "kind": "ok",
+        "at": 3,
+        "d": 39
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 4,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "We describe the pod, and scroll to the events at the bottom. [p]"
+      },
+      {
+       "say": "Failed to pull image. Not found. [p] Look closely at the name. Alpine, with two letters swapped. [p]"
+      },
+      {
+       "say": "And back off means Kubernetes tries again, but waits a little longer each time. Eleven times in three minutes. It will never work, because that image doesn't exist. [p]"
+      },
+      {
+       "say": "We fix the name, and it runs. One second later. With a private warehouse, you'd see the same status word. But the message would say, access denied. That's why you read the events. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Pending: no machine says yes",
+   "tag": "NEVER STARTED",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Search: Pending",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 480,
+       "y": 380,
+       "i": "i:hourglass",
+       "c": "orange",
+       "size": 130,
+       "t": "Pending",
+       "sub": "waiting for a machine"
+      },
+      {
+       "id": "t1",
+       "k": "txt",
+       "x": 480,
+       "y": 620,
+       "t": "no machine said yes",
+       "size": 40
+      },
+      {
+       "id": "m1",
+       "k": "block",
+       "x": 1180,
+       "y": 380,
+       "w": 320,
+       "h": 130,
+       "t": "machine 1",
+       "sub": "2 CPUs",
+       "c": "grey",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "m2",
+       "k": "block",
+       "x": 1580,
+       "y": 380,
+       "w": 320,
+       "h": 130,
+       "t": "machine 2",
+       "sub": "2 CPUs",
+       "c": "grey",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t2",
+       "k": "txt",
+       "x": 1380,
+       "y": 560,
+       "t": "plus the brain's own machine",
+       "size": 34
+      }
+     ],
+     "lines": [
+      {
+       "say": "Next, search. Pending. [p] Pending means the pod is waiting for a machine. The part of Kubernetes that chooses a machine is called the scheduler. And it found none. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "So again, the app never started. Again, we read the events. [p]",
+       "show": [
+        "t1"
+       ]
+      },
+      {
+       "say": "Our cluster has two machines for apps. Each with two CPUs. [p]",
+       "show": [
+        "m1",
+        "m2"
+       ]
+      },
+      {
+       "say": "Plus the brain's own machine, the control plane. Normal apps aren't allowed there. [pp]",
+       "show": [
+        "t2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The ==events== say",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "kubectl describe pod search-... -n shop",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "Requests:",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "  cpu:      64",
+        "kind": "err",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "Events:",
+        "kind": "out",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "0/3 nodes are available:",
+        "kind": "err",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "1 node(s) had untolerated taint(s), 2 Insufficient cpu.",
+        "kind": "err",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "kubectl set resources deploy/search --requests=cpu=250m",
+        "kind": "cmd",
+        "at": 2,
+        "d": 5
+       },
+       {
+        "t": "search   1/1   Running",
+        "kind": "ok",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "The pod asks for sixty four CPUs. Somebody meant a quarter of one. [p]"
+      },
+      {
+       "say": "And the scheduler says it plainly. Zero of three machines are available. One is the brain's machine. Taint is the word for that no entry sign. And two don't have enough CPU. [p]"
+      },
+      {
+       "say": "We ask for a quarter of a CPU instead. Two hundred fifty milli CPU. And it runs. [p]"
+      },
+      {
+       "say": "So Pending is almost always about what the pod asks for. Too much CPU, too much memory, or a machine it isn't allowed on. The events tell you which. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Crash Loop Back Off: the app tells you",
+   "tag": "KEEPS DYING",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Checkout: Crash Loop Back Off",
+     "els": [
+      {
+       "id": "p",
+       "k": "icon",
+       "x": 480,
+       "y": 380,
+       "icon": "pod",
+       "size": 110,
+       "t": "checkout"
+      },
+      {
+       "id": "t1",
+       "k": "txt",
+       "x": 480,
+       "y": 580,
+       "t": "starts, dies, starts, dies",
+       "size": 40
+      },
+      {
+       "id": "r",
+       "k": "block",
+       "x": 1360,
+       "y": 380,
+       "w": 440,
+       "h": 140,
+       "t": "restarts: 5",
+       "sub": "in 3 minutes",
+       "c": "red",
+       "size": 44,
+       "subSize": 26
+      },
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 960,
+       "y": 780,
+       "t": "this time it started. so where do we look?",
+       "size": 44,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Now checkout. The list said Error, with five restarts. A minute later, it said Crash Loop Back Off. [p]",
+       "show": [
+        "p"
+       ]
+      },
+      {
+       "say": "That's a pod that starts, and dies. Then Kubernetes starts it again, and it dies again. [p]",
+       "show": [
+        "t1",
+        "r"
+       ]
+      },
+      {
+       "say": "This time the app did start. So where do we look? [pp]",
+       "show": [
+        "q"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "First the ==events==, then ==the app==",
+     "terminal": {
+      "title": "real output",
+      "size": 28,
+      "lines": [
+       {
+        "t": "kubectl describe pod checkout-... -n shop",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "State:       Terminated",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "  Exit Code: 1",
+        "kind": "out",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "Back-off restarting failed container checkout",
+        "kind": "err",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "kubectl logs deploy/checkout -n shop",
+        "kind": "cmd",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "checkout v2 starting",
+        "kind": "out",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "ERROR: PAYMENTS_URL is not set. Cannot take payments. Exiting.",
+        "kind": "err",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "kubectl set env deploy/checkout PAYMENTS_URL=http://payments.shop.svc:8080",
+        "kind": "cmd",
+        "at": 3,
+        "d": 5
+       },
+       {
+        "t": "checkout   1/1   Running",
+        "kind": "ok",
+        "at": 3,
+        "d": 39
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 4,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "The events help a little. The app ended with exit code one. One means the app stopped itself, because something was wrong. But what? [p]"
+      },
+      {
+       "say": "So we ask the patient. Kubectl logs. [p]"
+      },
+      {
+       "say": "And the app says it in plain English. Payments U R L is not set. It doesn't know where the payment service is. The new release needs a setting that nobody added. [p]"
+      },
+      {
+       "say": "We add the setting, and checkout runs. Tip: if the logs are empty because the pod is between restarts, add dash dash previous. That shows what the last crashed copy said. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "How patient is Kubernetes?",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 300,
+       "y": 380,
+       "w": 260,
+       "h": 130,
+       "t": "1st crash",
+       "sub": "0 s",
+       "c": "grey",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 620,
+       "y": 380,
+       "w": 260,
+       "h": 130,
+       "t": "2nd",
+       "sub": "14 s",
+       "c": "grey",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "c",
+       "k": "block",
+       "x": 940,
+       "y": 380,
+       "w": 260,
+       "h": 130,
+       "t": "3rd",
+       "sub": "41 s",
+       "c": "grey",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "d",
+       "k": "block",
+       "x": 1260,
+       "y": 380,
+       "w": 260,
+       "h": 130,
+       "t": "4th",
+       "sub": "91 s",
+       "c": "grey",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "e",
+       "k": "block",
+       "x": 1580,
+       "y": 380,
+       "w": 260,
+       "h": 130,
+       "t": "6th",
+       "sub": "335 s",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 620,
+       "t": "each wait is about twice as long as the one before",
+       "size": 44
+      },
+      {
+       "id": "u",
+       "k": "txt",
+       "x": 960,
+       "y": 760,
+       "t": "up to 5 minutes between tries, and it never gives up",
+       "size": 40,
+       "c": "orange"
+      }
+     ],
+     "lines": [
+      {
+       "say": "And why back off? We measured it. [p]"
+      },
+      {
+       "say": "The first crash. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Fourteen seconds later, the second. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Then forty one. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "Then ninety one. [p]",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "And the sixth crash came after five and a half minutes. [p]",
+       "show": [
+        "e"
+       ]
+      },
+      {
+       "say": "Each wait is about twice as long as the one before. So a crashing app doesn't keep the machine busy. [p]",
+       "show": [
+        "t"
+       ]
+      },
+      {
+       "say": "The wait grows to five minutes at most. And Kubernetes never gives up. So a crash loop doesn't fix itself. Somebody has to read the logs. [pp]",
+       "show": [
+        "u"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "OOM Killed: too small a box",
+   "tag": "KEEPS DYING",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "The daily report: OOM Killed",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 480,
+       "y": 380,
+       "i": "i:memory-stick",
+       "c": "orange",
+       "size": 130,
+       "t": "memory limit",
+       "sub": "64 MiB"
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1400,
+       "y": 380,
+       "w": 520,
+       "h": 140,
+       "t": "the report needs",
+       "sub": "about 150 MiB",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 640,
+       "t": "OOM: out of memory",
+       "size": 48,
+       "c": "red"
+      },
+      {
+       "id": "u",
+       "k": "txt",
+       "x": 960,
+       "y": 780,
+       "t": "the app gets no chance to say anything",
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Last, the daily report. O O M killed. [p] Every pod can get a memory limit. Like a box it must fit in. This one has sixty four mebibytes. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "But the report loads all of today's orders at once. That needs about a hundred and fifty. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "O O M means out of memory. The moment the app grows past its box, the machine stops it. [p]",
+       "show": [
+        "t"
+       ]
+      },
+      {
+       "say": "Straight away. The app gets no chance to write an error. So this time, the events have the answer, not the logs. [pp]",
+       "show": [
+        "u"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "The ==events== say",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "kubectl describe pod reports-... -n shop",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "Last State:  Terminated",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "  Reason:    OOMKilled",
+        "kind": "err",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "  Exit Code: 137",
+        "kind": "err",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "Limits:",
+        "kind": "out",
+        "at": 0,
+        "d": 49
+       },
+       {
+        "t": "  memory:    64Mi",
+        "kind": "out",
+        "at": 0,
+        "d": 54
+       },
+       {
+        "t": " ",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "kubectl set resources deploy/reports --limits=memory=256Mi --requests=memory=256Mi",
+        "kind": "cmd",
+        "at": 1,
+        "d": 5
+       },
+       {
+        "t": "loading today's orders into memory...",
+        "kind": "ok",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "report ready",
+        "kind": "ok",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Describe shows the last state. Terminated. Reason, O O M killed. Exit code one three seven. That code means: stopped from outside. [p]"
+      },
+      {
+       "say": "We give it a bigger box. Two hundred fifty six. And the report is ready. [p]"
+      },
+      {
+       "say": "But careful. If the memory keeps growing every day, the app has a leak. A bigger box only buys you time. So watch it on your dashboard, like in episode seventeen. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Running, but nobody can pay",
+   "tag": "TRAP",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "All fixed. Now, the trap",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 480,
+       "y": 380,
+       "i": "i:credit-card",
+       "c": "teal",
+       "size": 120,
+       "t": "payments",
+       "sub": "2 copies"
+      },
+      {
+       "id": "s",
+       "k": "block",
+       "x": 1300,
+       "y": 380,
+       "w": 560,
+       "h": 150,
+       "t": "STATUS: Running",
+       "sub": "restarts: 0",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 960,
+       "y": 680,
+       "t": "but nobody can pay",
+       "size": 54,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "All four fixed. But there's one more trap. And it fools almost everyone. [p] Kartly adds a new payment service. Two copies. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "And the status? Running. No restarts. Everything looks fine. [p]",
+       "show": [
+        "s"
+       ]
+      },
+      {
+       "say": "But nobody can pay. What's wrong? Make your guess. [pp]",
+       "show": [
+        "q"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "==Running== is not ==Ready==",
+     "terminal": {
+      "title": "real output",
+      "size": 28,
+      "lines": [
+       {
+        "t": "kubectl get pods -n shop -l app=payments",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "NAME           READY   STATUS    RESTARTS",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "payments-...   0/1     Running   0",
+        "kind": "err",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "payments-...   0/1     Running   0",
+        "kind": "err",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "curl http://payments.shop.svc:8080/",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "failed",
+        "kind": "err",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "kubectl describe pod payments-... -n shop",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "Readiness probe failed: Get \"http://10.244.1.6:8080/\": connection refused",
+        "kind": "err",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "... 17 times in 32 seconds",
+        "kind": "dim",
+        "at": 2,
+        "d": 39
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Look at the column next to the status. Ready. Zero of one. [p]"
+      },
+      {
+       "say": "A customer's request gets no answer. [p]"
+      },
+      {
+       "say": "The events say it. The readiness check knocks on door eight thousand eighty. And nobody answers. Because the app listens on door eighty. [p]"
+      },
+      {
+       "say": "And Kubernetes only sends customers to pods that are ready. Not ready means no customers. Running only means the program is on. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "One number, fixed",
+     "els": [
+      {
+       "id": "x",
+       "k": "block",
+       "x": 480,
+       "y": 380,
+       "w": 560,
+       "h": 150,
+       "t": "check on 8080",
+       "sub": "READY 0/1, request failed",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "o",
+       "k": "block",
+       "x": 1440,
+       "y": 380,
+       "w": 560,
+       "h": 150,
+       "t": "check on 80",
+       "sub": "READY 1/1, answer 200",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 650,
+       "t": "always read the READY column, not only STATUS",
+       "size": 44
+      }
+     ],
+     "lines": [
+      {
+       "say": "We change one number. The check now knocks on door eighty. [p]",
+       "show": [
+        "x"
+       ]
+      },
+      {
+       "say": "Ready, one of one. And the customer gets an answer. Two hundred, that means OK. [p]",
+       "show": [
+        "o"
+       ]
+      },
+      {
+       "say": "So always read the ready column. Not only the status. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Make the call",
+   "tag": "DECIDE",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xcall",
+     "label": "Kartly, Monday morning",
+     "question": "Checkout keeps crashing. What first?",
+     "facts": [
+      {
+       "t": "6",
+       "sub": "restarts"
+      },
+      {
+       "t": "0/1",
+       "sub": "ready"
+      }
+     ],
+     "options": [
+      {
+       "t": "Delete the pod and hope",
+       "proof": "the new copy crashes the same way"
+      },
+      {
+       "t": "Give it twice the memory",
+       "proof": "only helps if memory was the reason"
+      },
+      {
+       "t": "describe, then logs",
+       "proof": "two minutes of reading, then you know"
+      }
+     ],
+     "answer": 2,
+     "lesson": "Read before you fix.",
+     "lines": [
+      {
+       "say": "Now, you make the call. Monday morning. Checkout has restarted six times.",
+       "ask": true,
+       "fact": 1
+      },
+      {
+       "say": "Crash loop back off. Zero of one ready. [p]",
+       "fact": 2
+      },
+      {
+       "say": "A. Delete the pod, and hope the new one works.",
+       "opts": 1
+      },
+      {
+       "say": "B. Give it twice the memory. Just in case.",
+       "opts": 2
+      },
+      {
+       "say": "Or C. Describe the pod, and then read its logs.",
+       "opts": 3
+      },
+      {
+       "say": "A, B, or C? Pick one, before I tell you. [pp][pp][pp][pp]",
+       "timer": 3,
+       "delay": 1.6
+      },
+      {
+       "say": "If you picked A, the new copy has the same settings. So it crashes the same way. [p]",
+       "rule": 1
+      },
+      {
+       "say": "If you picked B, that only helps when memory was the reason. And the status would say O O M killed. [p]",
+       "rule": 2
+      },
+      {
+       "say": "It's C. It costs you two minutes of reading. But then you know. Read before you fix. [pp]",
+       "rule": 3,
+       "lesson": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Four things, and what's next",
+   "tag": "CHEAT SHEET",
+   "track": null,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "four apps, four messages",
+       "w": 520,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "each fix: one line",
+       "w": 440,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 890,
+       "y": 390,
+       "t": "The slow part was guessing.",
+       "w": 520,
+       "h": 110,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "Back to Friday. Meera and Arjun stop guessing, and read. Four apps. Four clear messages. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "n1"
+       ]
+      },
+      {
+       "say": "And each fix was one line. Every app ran again within three seconds. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "Arjun says it best. The slow part was never the fix. It was the guessing. [pp]",
+       "show": [
+        "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcheck",
+     "title": "Four things to ==remember==",
+     "listTitle": "TROUBLESHOOTING",
+     "items": [
+      {
+       "t": "Look, read, ask",
+       "icon": "1",
+       "color": "teal",
+       "sub": "get pods, describe, logs",
+       "code": "kubectl describe pod ..."
+      },
+      {
+       "t": "Never started? Read the events",
+       "icon": "2",
+       "color": "orange",
+       "sub": "ImagePullBackOff, Pending"
+      },
+      {
+       "t": "Started, then died? Read the logs",
+       "icon": "3",
+       "color": "red",
+       "sub": "CrashLoopBackOff; OOMKilled is in the events"
+      },
+      {
+       "t": "Running is not Ready",
+       "icon": "4",
+       "color": "purple",
+       "sub": "Always check the READY column"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Four things to remember. One. Look, read, ask. Get pods, describe, logs. [p]",
+       "item": 1
+      },
+      {
+       "say": "Two. If the app never started, read the events. [p]",
+       "item": 2
+      },
+      {
+       "say": "Three. If it started and died, read the logs. Except O O M killed. That one is in the events. [p]",
+       "item": 3
+      },
+      {
+       "say": "And four. Running is not ready. Always check the ready column. [pp]",
+       "item": 4
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Your ==turn==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "Which status word has cost you\nthe most time so far?",
+       "size": 56
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 520,
+       "text": "tell me in the comments"
+      },
+      {
+       "id": "n",
+       "kind": "big",
+       "x": 110,
+       "y": 660,
+       "text": "Next: the cluster works.\nBut why is the bill so high?",
+       "size": 46
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 850,
+       "text": "subscribe for episode 23"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Which status word has cost you the most time so far? [p] Tell me in the comments. [p]",
+       "show": [
+        "q",
+        "c"
+       ]
+      },
+      {
+       "say": "And subscribe for the next one. Because now everything runs. But the cloud bill keeps growing. [p]",
+       "show": [
+        "n"
+       ]
+      },
+      {
+       "say": "Where does the money go, and how do you get it back? [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
