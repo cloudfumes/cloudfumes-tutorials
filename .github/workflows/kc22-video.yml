@@ -1,4 +1,4 @@
-name: "KC21 - render Kubernetes course episode 21"
+name: "KC22 - render Kubernetes course episode 22"
 
 on:
   workflow_dispatch:
@@ -42,7 +42,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd video/out
-          gh release view kc22-video >/dev/null 2>&1 || gh release create kc22-video --title "Kubernetes from zero, episode 21 (new)" --notes "Rendered video and captions."
+          gh release view kc22-video >/dev/null 2>&1 || gh release create kc22-video --title "Kubernetes from zero, episode 22 (new)" --notes "Rendered video and captions."
           gh release upload kc22-video kubernetes-from-zero-22-troubleshooting.mp4 kubernetes-from-zero-22-troubleshooting.srt --clobber
       - name: Save the review copy on the previews branch (adds, never wipes)
         run: |
@@ -50,4 +50,4 @@ jobs:
           git config user.name "cloudfumes-bot"; git config user.email "support@cloudfumes.com"
           git fetch origin previews && git checkout -B previews origin/previews
           mkdir -p kc22/render && cp /tmp/r/* kc22/render/
-          git add kc22 && git commit -qm "KC21 review render" && git push -q origin previews
+          git add kc22 && git commit -qm "KC22 review render" && git push -q origin previews
