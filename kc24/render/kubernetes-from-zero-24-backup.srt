@@ -1,0 +1,275 @@
+1
+00:00:00,500 --> 00:00:06,607
+Thursday, five P M. Arjun cleans up old test clusters. One command.
+
+2
+00:00:06,707 --> 00:00:12,418
+But he picked the wrong one. The real one. Kartly's whole Kubernetes cluster is deleted.
+
+3
+00:00:12,518 --> 00:00:21,279
+Every app. Every setting. And the disk with today's orders. Meera asks, we have backups, right? Nobody is sure.
+
+4
+00:00:21,379 --> 00:00:27,806
+Kartly runs on Kubernetes. A group of machines, run as one. Inside were the web shop.
+
+5
+00:00:27,906 --> 00:00:31,682
+The orders app, which writes every new order to a disk.
+
+6
+00:00:31,782 --> 00:00:35,561
+And the settings. The currency, whether the sale is on.
+
+7
+00:00:35,661 --> 00:00:40,901
+Now customers see nothing. And every order placed today might be gone for good.
+
+8
+00:00:41,001 --> 00:00:48,556
+So here's the question. When the whole cluster is gone, what do you get back? How fast? And what is lost forever?
+
+9
+00:00:48,656 --> 00:00:52,656
+We back up a real cluster. Then we delete it. For real.
+
+10
+00:00:52,756 --> 00:00:57,278
+And we build it again, from the backup. With a stopwatch running.
+
+11
+00:00:57,378 --> 00:01:02,496
+Kubernetes from zero, episode twenty four. Get it all back.
+
+12
+00:01:03,496 --> 00:01:10,780
+Think of your important papers. You make copies. But if you keep the copies in the same house, a fire takes both.
+
+13
+00:01:10,880 --> 00:01:14,090
+So you keep a copy somewhere else. A bank locker.
+
+14
+00:01:14,190 --> 00:01:28,320
+Kubernetes is the same. A backup that lives inside the cluster dies with the cluster. It has to live outside. The tool we use is called Velero. It copies everything in the cluster to storage outside it.
+
+15
+00:01:29,320 --> 00:01:41,228
+First, Velero needs a place outside the cluster. Here, a storage server that speaks the same language as Amazon S3. On AWS, you'd use a real S3 bucket.
+
+16
+00:01:41,328 --> 00:01:43,838
+Installed in thirty three seconds.
+
+17
+00:01:43,938 --> 00:01:53,019
+And Velero can reach the bucket. Available. Now, the shop is running, and orders are coming in. One every two seconds.
+
+18
+00:01:53,119 --> 00:01:57,616
+Backup number one. Just the defaults. Back up everything in the shop.
+
+19
+00:01:57,716 --> 00:01:59,603
+Completed. In green.
+
+20
+00:01:59,703 --> 00:02:02,376
+Forty items saved. In one second.
+
+21
+00:02:02,476 --> 00:02:05,829
+Looks perfect, doesn't it? Keep that in mind.
+
+22
+00:02:05,929 --> 00:02:12,200
+Backup number two. One extra option. It says: also copy what's written on the disks.
+
+23
+00:02:12,300 --> 00:02:17,090
+Six seconds this time. It copied the disk while new orders kept coming in.
+
+24
+00:02:17,190 --> 00:02:23,219
+Two backups. Both completed. So what's the difference? We'll find out the hard way.
+
+25
+00:02:24,219 --> 00:02:31,675
+Thirty seconds later, the disk holds forty orders. Now, we do what Arjun did. We delete the whole cluster.
+
+26
+00:02:31,775 --> 00:02:36,414
+Gone. Kubernetes doesn't answer anymore. There's nothing to answer.
+
+27
+00:02:36,514 --> 00:02:42,154
+But the storage server outside is still running. The bank locker survived the fire.
+
+28
+00:02:42,254 --> 00:02:51,453
+We build a brand new cluster. Empty. Ready in forty one seconds, on our test machines. A real cloud cluster takes much longer.
+
+29
+00:02:51,553 --> 00:02:55,120
+We install Velero again, pointing at the same bucket.
+
+30
+00:02:55,220 --> 00:02:58,019
+And it finds both backups, straight away.
+
+31
+00:02:58,119 --> 00:03:02,595
+So, which one would you restore? Let's try the quick one first.
+
+32
+00:03:03,595 --> 00:03:06,645
+Restore. Completed, in eight seconds.
+
+33
+00:03:06,745 --> 00:03:10,701
+The pods are running. The disk is there. Everything looks fine.
+
+34
+00:03:10,801 --> 00:03:20,182
+Now look at the orders. Order one, at seventeen fourteen. That's a minute ago. The disk is empty. The shop started counting from one again.
+
+35
+00:03:20,282 --> 00:03:27,874
+All the orders from before the disaster are gone. And the backup said, completed, in green. What happened?
+
+36
+00:03:27,974 --> 00:03:38,572
+The default backup saved the description of the shop. Which apps run, how big the disk is, the settings. Like saving your shopping list. But not the shopping.
+
+37
+00:03:38,672 --> 00:03:44,268
+The second backup saved the list, and what was written on the disk. That one extra option.
+
+38
+00:03:44,368 --> 00:03:49,266
+So a backup can say completed, and still be missing the one thing you need.
+
+39
+00:03:50,266 --> 00:03:53,692
+Now the full backup. Completed in nine seconds.
+
+40
+00:03:53,792 --> 00:03:57,915
+And the orders are back. Order one, from before the disaster.
+
+41
+00:03:58,015 --> 00:04:04,298
+The last restored order is twenty three. And the shop simply carries on. Order twenty four.
+
+42
+00:04:04,398 --> 00:04:08,410
+The web shop answers too. Kartly is open again.
+
+43
+00:04:08,510 --> 00:04:13,141
+So what did the disaster cost? The last backup had order twenty three.
+
+44
+00:04:13,241 --> 00:04:16,374
+At the disaster, the disk had order forty.
+
+45
+00:04:16,474 --> 00:04:22,322
+Seventeen orders were placed after the backup. They're gone. In just thirty seconds.
+
+46
+00:04:22,422 --> 00:04:27,575
+And the shop was back three minutes and seventeen seconds after the cluster was deleted.
+
+47
+00:04:27,675 --> 00:04:39,030
+Those are the two numbers that matter. How much you can lose. And how long you're down. Engineers call them recovery point, and recovery time. Decide both before the disaster.
+
+48
+00:04:39,130 --> 00:04:48,353
+Nobody remembers to back up by hand. So we make it automatic. Every night at two A M. With the disks. Kept for thirty days.
+
+49
+00:04:48,453 --> 00:04:49,281
+Enabled.
+
+50
+00:04:49,381 --> 00:05:04,039
+But think about what nightly means. If the disaster comes at five P M, you lose everything since two A M. For a shop, that's a whole day of orders. So keep the orders in a database with its own frequent backups.
+
+51
+00:05:05,039 --> 00:05:10,133
+Now, you make the call. Kartly lost seventeen orders in thirty seconds.
+
+52
+00:05:10,233 --> 00:05:12,487
+And it took three minutes to get back.
+
+53
+00:05:12,587 --> 00:05:15,507
+A. A backup every Sunday. It's cheap.
+
+54
+00:05:15,607 --> 00:05:19,505
+B. A backup every night. Set it and forget it.
+
+55
+00:05:19,605 --> 00:05:27,269
+Or C. Frequent backups, with the disks. And once a month, a real restore, into a test cluster.
+
+56
+00:05:27,369 --> 00:05:34,843
+A, B, or C? Pick one, before I tell you.
+
+57
+00:05:34,943 --> 00:05:40,120
+If you picked A, a disaster on Saturday loses almost a week of orders.
+
+58
+00:05:40,220 --> 00:05:47,536
+If you picked B, remember backup one. It said completed too. Until you restore it, you don't know what's inside.
+
+59
+00:05:47,636 --> 00:05:55,131
+It's C. It costs some storage, and an hour a month. But you know it works, and you know how long it takes.
+
+60
+00:05:56,131 --> 00:06:03,444
+A month later. First Monday. Meera and Arjun delete a test cluster, on purpose, and restore it.
+
+61
+00:06:03,544 --> 00:06:06,558
+Back in about three minutes. With the orders.
+
+62
+00:06:06,658 --> 00:06:09,795
+And Arjun says, now we know it works.
+
+63
+00:06:09,895 --> 00:06:14,470
+Four things to remember. One. Keep backups outside the cluster.
+
+64
+00:06:14,570 --> 00:06:19,546
+Two. Include the disks. Completed is not the same as complete.
+
+65
+00:06:19,646 --> 00:06:23,867
+Three. Know what you can lose. Everything since the last backup.
+
+66
+00:06:23,967 --> 00:06:28,018
+And four. Restore it, for real. Every month.
+
+67
+00:06:28,118 --> 00:06:32,375
+When did you last restore a backup, for real? Tell me in the comments.
+
+68
+00:06:32,475 --> 00:06:40,267
+Next time, the final episode of the series. Is your cluster really ready for real customers? We go through the whole checklist.
+
+69
+00:06:40,367 --> 00:06:44,070
+Subscribe, and see you in episode twenty five.
