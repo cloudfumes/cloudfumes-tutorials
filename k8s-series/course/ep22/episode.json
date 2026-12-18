@@ -210,25 +210,25 @@
         "d": 34
        },
        {
-        "t": "storefront-...  0/1     ImagePullBackOff   0",
+        "t": "checkout-...    0/1     Error              5",
         "kind": "err",
         "at": 1,
         "d": 0
        },
        {
-        "t": "search-...      0/1     Pending            0",
+        "t": "reports-...     0/1     OOMKilled          5",
         "kind": "err",
         "at": 2,
         "d": 0
        },
        {
-        "t": "checkout-...    0/1     Error              5",
+        "t": "search-...      0/1     Pending            0",
         "kind": "err",
         "at": 3,
         "d": 0
        },
        {
-        "t": "reports-...     0/1     OOMKilled          5",
+        "t": "storefront-...  0/1     ImagePullBackOff   0",
         "kind": "err",
         "at": 4,
         "d": 0
@@ -246,16 +246,16 @@
        "say": "Meera asks Kubernetes how the apps are doing. She types into kubectl, the command line tool for Kubernetes. Each running copy of an app is called a pod. [p]"
       },
       {
-       "say": "And she gets four different answers. Image pull back off. [p]"
+       "say": "And she gets four different answers. Error. [p]"
+      },
+      {
+       "say": "O O M killed. [p]"
       },
       {
        "say": "Pending. [p]"
       },
       {
-       "say": "Error. [p]"
-      },
-      {
-       "say": "And O O M killed. [p]"
+       "say": "And image pull back off. [p]"
       },
       {
        "say": "Four strange words. Where do you even start? [pp]"
@@ -560,7 +560,7 @@
    ]
   },
   {
-   "label": "Image Pull Back Off: a wrong name",
+   "label": "Image Pull Back Off: why can't it fetch?",
    "tag": "NEVER STARTED",
    "track": 1,
    "shots": [
@@ -676,7 +676,7 @@
         "d": 0
        },
        {
-        "t": "kubectl set image deploy/storefront storefront=nginx:1.29-alpine",
+        "t": "kubectl set image deploy/storefront storefront=nginx:1.29-alpine -n shop",
         "kind": "cmd",
         "at": 3,
         "d": 5
@@ -706,7 +706,7 @@
        "say": "We describe the pod, and scroll to the events at the bottom. [p]"
       },
       {
-       "say": "Failed to pull image. Not found. [p] Look closely at the name. Two letters are swapped. A typo. [p]"
+       "say": "Failed to pull image. Not found. [p] Look closely at the name. It says a l p n i e. It should be alpine. Two letters are swapped. A typo. [p]"
       },
       {
        "say": "Kubernetes tried five times in three minutes. Each time it waited a little longer. It will never work, because that image doesn't exist. [p]"
@@ -719,7 +719,7 @@
    ]
   },
   {
-   "label": "Pending: no machine says yes",
+   "label": "Pending: why won't it start?",
    "tag": "NEVER STARTED",
    "track": 1,
    "shots": [
@@ -859,7 +859,7 @@
         "d": 0
        },
        {
-        "t": "kubectl set resources deploy/search --requests=cpu=250m",
+        "t": "kubectl set resources deploy/search --requests=cpu=250m -n shop",
         "kind": "cmd",
         "at": 2,
         "d": 5
@@ -886,13 +886,13 @@
      },
      "lines": [
       {
-       "say": "The pod asks for sixty four CPUs. No machine has that many. It was a typo. They meant a quarter of one. [p]"
+       "say": "The pod asks for sixty four CPUs. No machine has that many. Somebody wanted a quarter of one. A simple mistake. [p]"
       },
       {
        "say": "And the scheduler says it plainly. Zero of three nodes are available. One has the no entry sign. And two don't have enough CPU. [p]"
       },
       {
-       "say": "We ask for a quarter of a CPU instead. Kubernetes writes that as two fifty m. And it runs. [p]"
+       "say": "We ask for a quarter of a CPU instead. Kubernetes writes that as two fifty m. Two hundred fifty thousandths. And it runs. [p]"
       },
       {
        "say": "So Pending is usually about what the pod asks for, or where it's allowed to run. Too much CPU, too much memory, or no machine it may use. The events tell you which. [pp]"
@@ -902,7 +902,7 @@
    ]
   },
   {
-   "label": "Crash Loop Back Off: the app tells you",
+   "label": "Crash Loop Back Off: why does it keep dying?",
    "tag": "KEEPS DYING",
    "track": 2,
    "shots": [
@@ -1034,7 +1034,7 @@
         "d": 0
        },
        {
-        "t": "kubectl set env deploy/checkout PAYMENTS_URL=http://payments.shop.svc:8080",
+        "t": "kubectl set env deploy/checkout PAYMENTS_URL=http://payments.shop.svc:8080 -n shop",
         "kind": "cmd",
         "at": 3,
         "d": 5
@@ -1070,7 +1070,7 @@
        "say": "And the app says it in plain English. Payments U R L is not set. That's the address of the payment service. In testing, that setting was there. In the real cluster, nobody added it. That's why it all worked in testing. [p]"
       },
       {
-       "say": "We add the setting, and checkout runs. [pp]"
+       "say": "We add the setting, and checkout runs. Careful, though. The app only checks that the setting exists. Not that the address works. Remember that. [pp]"
       }
      ]
     },
@@ -1228,7 +1228,7 @@
    ]
   },
   {
-   "label": "OOM Killed: too small a box",
+   "label": "OOM Killed: what stopped it?",
    "tag": "KEEPS DYING",
    "track": 2,
    "shots": [
@@ -1274,19 +1274,19 @@
        "k": "txt",
        "x": 960,
        "y": 780,
-       "t": "the app gets no chance to say anything",
+       "t": "the logs can't say why it stopped",
        "size": 40
       }
      ],
      "lines": [
       {
-       "say": "Last, the daily report. O O M killed. O O M means out of memory. [p] Every container can get a memory limit. Like a box it must fit in. This box holds sixty four megabytes. [p]",
+       "say": "Last, the daily report. O O M killed. O O M means out of memory. [p] Every app in a pod can get a memory limit. Like a box it must fit in. This box holds sixty four megabytes. [p]",
        "show": [
         "a"
        ]
       },
       {
-       "say": "But the report loads all of today's orders at once. What happens when they don't fit? [p] It needs about a hundred and fifty. [p]",
+       "say": "But the report loads all of today's orders at once. It needs about a hundred and fifty. The box holds sixty four. What happens? [p]",
        "show": [
         "b"
        ]
@@ -1298,7 +1298,7 @@
        ]
       },
       {
-       "say": "Straight away. Like a patient who fainted. He can't talk. So do we read the logs? Not this time. Describe has the answer, under last state. [pp]",
+       "say": "Straight away. It started, then died. So by our rule, we read the logs? They only show it started loading. Not why it stopped. Like a patient who fainted mid sentence. Describe has the answer. [pp]",
        "show": [
         "u"
        ]
@@ -1355,7 +1355,7 @@
         "d": 0
        },
        {
-        "t": "kubectl set resources deploy/reports --limits=memory=256Mi --requests=memory=256Mi",
+        "t": "kubectl set resources deploy/reports --limits=memory=256Mi --requests=memory=256Mi -n shop",
         "kind": "cmd",
         "at": 1,
         "d": 5
@@ -1388,13 +1388,13 @@
      },
      "lines": [
       {
-       "say": "Describe shows the last state. Terminated. Reason, O O M killed. Remember exit code one? The app stopped itself. One three seven means something outside stopped it. [p]"
+       "say": "Under last state. Terminated. Reason, O O M killed. Remember exit code one? The app stopped itself. One three seven means something outside stopped it. [p]"
       },
       {
        "say": "We give it a bigger box. Two hundred fifty six megabytes. And the report is ready. [p]"
       },
       {
-       "say": "But careful. If the app needs more memory every day, without a reason, that's called a leak. A bigger box only buys you time. So watch its memory on a dashboard, like in episode seventeen. [pp]"
+       "say": "But careful. If its memory keeps growing and never comes down, that may be a leak. A bigger box only buys you time. So watch its memory on a dashboard, like in episode seventeen. [pp]"
       }
      ]
     }
@@ -1445,7 +1445,7 @@
      ],
      "lines": [
       {
-       "say": "All four fixed. But there's one more trap. And it fools almost everyone. [p] Kartly adds a new payment service. Two copies. [p]",
+       "say": "All four fixed. But there's one more trap. This one looks perfect on the list. [p] Remember the payment address? Kartly now adds the app behind it. The payment app. Two copies. [p]",
        "show": [
         "a"
        ]
@@ -1544,7 +1544,7 @@
        "say": "Every app listens behind a numbered door. It's called a port. Our app listens on door eighty. But the check knocks on door eight thousand eighty. Nobody answers. Seventeen times in thirty two seconds. [p]"
       },
       {
-       "say": "The customers' address can say eight thousand eighty. The service passes that to door eighty inside the pod. But the check knocks on the pod directly. So it must use eighty. Running only means the program is on. [pp]"
+       "say": "Customers come in at a front desk on door eight thousand eighty. The desk walks them to door eighty. But the check skips the desk and knocks on the app itself. So it must use eighty. Running only means the program is on. [pp]"
       }
      ]
     },
