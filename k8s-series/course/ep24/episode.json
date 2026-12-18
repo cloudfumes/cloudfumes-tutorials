@@ -134,7 +134,7 @@
        "c": "red",
        "size": 110,
        "t": "the settings",
-       "sub": "prices, sale on"
+       "sub": "currency, sale on"
       },
       {
        "id": "t",
@@ -365,7 +365,7 @@
       "size": 32,
       "lines": [
        {
-        "t": "velero install --provider aws --bucket kartly-backups ...",
+        "t": "velero install --provider aws --bucket kartly-backups --use-node-agent ...",
         "kind": "cmd",
         "at": 0,
         "d": 0
@@ -410,13 +410,13 @@
      },
      "lines": [
       {
-       "say": "First, Velero needs the bank locker. In the cloud, that's called a bucket. A big folder in online storage. Amazon's version is called S3. Here, a separate storage computer works the same way. If it died with the cluster, we'd have nothing. [p]"
+       "say": "First, Velero needs the bank locker. Online storage, called a bucket. Here, a separate storage server, outside the cluster. [p]"
       },
       {
-       "say": "Installed in thirty three seconds. [p]"
+       "say": "We install Velero, point it at the bucket, and switch on its helpers, so it can copy disks later. Two minutes from now, we make two backups. Both will say completed. Only one will save the orders. Watch for the difference. [p]"
       },
       {
-       "say": "And Velero can reach the locker. Available. Here the locker sits next door. In real life, put it in another region. Now, the shop is running, and orders are coming in. One every two seconds. [pp]"
+       "say": "Installed in thirty three seconds. And Velero can reach the locker. Available. Here the locker sits next door. In real life, put it in another region. Now, the shop is running, and orders are coming in. One every two seconds. [pp]"
       }
      ]
     },
@@ -539,13 +539,13 @@
      },
      "lines": [
       {
-       "say": "Backup two. The same, with one extra option. It needs a helper on every machine, called the node agent. We turned it on when we installed Velero. [p]"
+       "say": "Backup two. The same, with one extra switch: copy the disks too. That means the orders. [p]"
       },
       {
-       "say": "Six seconds this time. It copied the disk while new orders kept coming in. [p]"
+       "say": "Six seconds this time. It copied the disk while new orders kept coming in. For a real database, pause the writes first, or take a database dump. [p]"
       },
       {
-       "say": "Two backups. Both completed. So what does that one option change? We'll find out the hard way. [pp]"
+       "say": "Two backups. Both completed. Does that one switch really matter? We'll find out the hard way. [pp]"
       }
      ]
     }
@@ -832,13 +832,13 @@
      ],
      "lines": [
       {
-       "say": "The default backup saved the description of the shop. Which apps run, how big the disk is, the settings. Like saving your shopping list. But not the shopping. Here, the default saved no disk data at all. On AWS, it can take disk snapshots instead, if you set that up. Either way, check that your data is really in the backup. [p]",
+       "say": "The default backup saved the description of the shop. Which apps run, how big the disk is, the settings. Like saving your shopping list. But not the shopping. Here, the default saved no disk data at all. [p]",
        "show": [
         "a"
        ]
       },
       {
-       "say": "That one extra option in backup two copies what's written on the disks too. [p]",
+       "say": "Backup two had the switch: copy the disks too. So it saved the orders. Some clouds copy disks another way, called snapshots. Whatever you use, check that the orders are really in the backup. [p]",
        "show": [
         "b"
        ]
@@ -908,13 +908,13 @@
         "d": 39
        },
        {
-        "t": "...",
+        "t": "# orders 1 to 23 restored",
         "kind": "dim",
         "at": 1,
         "d": 44
        },
        {
-        "t": "order 24 17:15:34   # new orders continue",
+        "t": "order 24 17:15:34   # the first new order",
         "kind": "ok",
         "at": 2,
         "d": 0
@@ -941,16 +941,16 @@
      },
      "lines": [
       {
-       "say": "First, we delete the broken shop. Velero won't overwrite things that already exist. Now, backup two. Completed in nine seconds. [p]"
+       "say": "First, we delete the empty shop. Velero won't put things back on top of what's already there. Now, backup two. Completed in nine seconds. [p]"
       },
       {
        "say": "And the orders are back. Order one, from before the disaster. [p]"
       },
       {
-       "say": "The last restored order is twenty three. And the shop simply carries on. Order twenty four. [p]"
+       "say": "Orders one to twenty three are back. And the shop simply carries on. The next new order gets number twenty four. [p]"
       },
       {
-       "say": "The web shop answers too. Kartly is open again. [pp]"
+       "say": "The web shop answers too, with its test page. Kartly is open again. [pp]"
       }
      ]
     },
@@ -1038,13 +1038,13 @@
        ]
       },
       {
-       "say": "Seventeen orders came in after backup two copied the disk. About thirty seconds of orders. They're gone. [p]",
+       "say": "Seventeen orders came in after backup two copied the disk. About half a minute of orders. They're gone. [p]",
        "show": [
         "t"
        ]
       },
       {
-       "say": "And the shop was back three minutes and seventeen seconds after the cluster was deleted, on our test machines, including our detour with backup one. A real cloud cluster takes longer. Our Amazon clusters in episode twenty three took about fifteen minutes just to create. [p]",
+       "say": "And the shop was back three minutes and seventeen seconds after the cluster was deleted, on our test machines, including our detour with backup one. A real cloud cluster takes much longer, about fifteen minutes just to create ours on Amazon. [p]",
        "show": [
         "c",
         "u"
@@ -1106,13 +1106,13 @@
      },
      "lines": [
       {
-       "say": "Nobody remembers to back up by hand. So we make it automatic. Every night at two A M, by the server's clock, usually U T C. With the disks. Kept for thirty days. [p]"
+       "say": "Nobody remembers to back up by hand. So we make it automatic. Every night at two A M. With the disks. Kept for thirty days. Tip: put your time zone in the schedule, so two A M means your two A M. [p]"
       },
       {
        "say": "Enabled. [p]"
       },
       {
-       "say": "But is nightly enough? A disaster at five P M loses everything since two A M. Fifteen hours of orders. Hold that thought. [pp]"
+       "say": "But is nightly enough? A disaster at five P M loses everything since two A M. Fifteen hours of orders. Remember that number. [pp]"
       }
      ]
     }
@@ -1176,7 +1176,7 @@
        "opts": 3
       },
       {
-       "say": "A, B, or C? Pick one, before I tell you. [pp][pp][pp][pp][pp]",
+       "say": "A, B, or C? Pick one, before I tell you. [pp][pp][pp][pp][pp][pp]",
        "timer": 3,
        "delay": 1.6
       },
@@ -1189,7 +1189,7 @@
        "rule": 2
       },
       {
-       "say": "It's C. It costs more storage, and some time each month. But you lose an hour at most, and you know the restore works. [pp]",
+       "say": "It's C. Remember the fifteen hours? C limits it to one. It costs more storage, and some time each month. But you know the restore worked last month. [pp]",
        "rule": 3,
        "lesson": true
       }
