@@ -245,7 +245,7 @@
        ]
       },
       {
-       "say": "Eight CPUs booked, plus room for Kubernetes' own helpers. So AWS picked the next size up. One big machine. Sixteen CPUs. Thirty two gigabytes. [p]",
+       "say": "Eight CPUs and sixteen gigabytes booked, plus room for Kubernetes' own helpers. Machines come in fixed sizes, and that doesn't fit the eight CPU size. So AWS picked the next size up. One big machine. Sixteen CPUs. Thirty two gigabytes. [p]",
        "show": [
         "m"
        ]
@@ -524,10 +524,10 @@
      },
      "lines": [
       {
-       "say": "We start the shop on a real Amazon cluster. Ready in thirty seconds. Now AWS has to pick a machine. How big? [p]"
+       "say": "We start the shop on a real Amazon cluster. The shop's pods were ready in thirty seconds. [p]"
       },
       {
-       "say": "A machine with sixteen CPUs, that fits all eight bookings. Sixty one cents an hour, from AWS's own price list. [p]"
+       "say": "And AWS picked the same big machine. Sixteen CPUs. Sixty one cents an hour, from AWS's own price list. [p]"
       },
       {
        "say": "A small program pretends to be shoppers, so the shop has some work. We wait a few minutes. [p] So how much do the pods really use? Make a guess. Half of what they booked? A tenth? [pp][p]"
@@ -599,7 +599,7 @@
      },
      "lines": [
       {
-       "say": "Then we ask each pod what it really uses. The command is kubectl top. [p]"
+       "say": "Then we ask each pod what it really uses. The command is kubectl top. It needs a small add on, called metrics server. [p]"
       },
       {
        "say": "One thousandth of a CPU. Kubernetes writes that as one m. They booked a whole one. And fourteen megabytes of memory. They booked two thousand. [p]"
@@ -660,10 +660,10 @@
        "say": "That's still a hundred times the CPU we saw, and nine times the memory. [p]"
       },
       {
-       "say": "And we set a memory limit of two hundred fifty six. Remember episode twenty two. If the app goes over its limit, it gets shut down. So cut with room. Never to the bone. [p]"
+       "say": "And we set a memory limit of two hundred fifty six megabytes. A limit is a ceiling, not a booking. If the app goes over it, Kubernetes kills it and starts it again. So cut with room. Never to the bone. [p]"
       },
       {
-       "say": "Six seconds later, Kubernetes had restarted the copies with the smaller bookings. But the big machine was still there. Remember, AWS didn't do the same thing twice. Will it notice? [pp][p]"
+       "say": "Six seconds later, Kubernetes had replaced the copies with new ones, with the smaller bookings. But the big machine was still there. Remember, AWS didn't do the same thing twice. Will it notice? [pp][p]"
       }
      ]
     }
@@ -676,7 +676,7 @@
    "shots": [
     {
      "type": "xflow",
-     "heading": "Our first run: AWS repacks",
+     "heading": "Our first run",
      "els": [
       {
        "id": "a",
@@ -736,7 +736,7 @@
      ],
      "lines": [
       {
-       "say": "We ran this lab twice. On our first run, it did. [p]",
+       "say": "We ran this lab twice. Watch the first run. [p]",
        "show": [
         "a"
        ]
@@ -797,8 +797,8 @@
        "k": "txt",
        "x": 960,
        "y": 600,
-       "t": "Unconsolidatable: Can't remove without creating 2 candidates",
-       "size": 34,
+       "t": "Unconsolidatable: Can't remove without creating 2 candidates (later: 3)",
+       "size": 32,
        "c": "orange"
       },
       {
@@ -806,7 +806,7 @@
        "k": "txt",
        "x": 960,
        "y": 670,
-       "t": "in plain words: removing it would need 2 new machines",
+       "t": "in plain words: removing it would need 2 or 3 new machines",
        "size": 32
       },
       {
@@ -835,14 +835,19 @@
        ]
       },
       {
-       "say": "The events said why. Removing the big machine would need two new machines. And AWS won't swap one machine for two. [p]",
+       "say": "The events said why. Removing the big machine would need two new machines. Later, three. [p]",
        "show": [
-        "t",
+        "t"
+       ]
+      },
+      {
+       "say": "And AWS won't swap one machine for two. Why two? Honestly, we don't know for sure. [p]",
+       "show": [
         "v"
        ]
       },
       {
-       "say": "We don't know for sure why the two runs were different. So right-sizing makes the saving possible. Not guaranteed. After every cut, check which machines you're really paying for. If the big one stays, read the events. They tell you what's in the way. [pp]",
+       "say": "So right-sizing makes the saving possible. Not guaranteed. After every cut, check which machines you're really paying for. If the big one stays, read the events. They tell you what's in the way. [pp]",
        "show": [
         "u"
        ]
@@ -890,16 +895,16 @@
      ],
      "lines": [
       {
-       "say": "And sometimes, you block it by accident. [p]"
+       "say": "Could you be blocking it yourself? Two easy ways. [p]"
       },
       {
-       "say": "A pod can carry a sign that says, do not disrupt. Don't move me to save money. [p]",
+       "say": "Your team can put a sign on a pod that says, do not disrupt. Don't move me to save money. [p]",
        "show": [
         "a"
        ]
       },
       {
-       "say": "Or a Pod Disruption Budget, the house rule from episode twenty one, is so strict that no pod may ever move. [p]",
+       "say": "Or a house rule so strict that no pod may ever move. [p]",
        "show": [
         "b"
        ]
@@ -1193,22 +1198,22 @@
      ],
      "lines": [
       {
-       "say": "And what happens when AWS takes the machine back? Make a guess. [pp]"
+       "say": "And what happens when AWS takes the machine back? Make a guess. Are the reports down for ten minutes? One minute? [pp]"
       },
       {
-       "say": "We didn't wait for a real one. We deleted the machine ourselves, the same way AWS would. Karpenter, the part of Auto Mode that manages machines, moves the pods off. [p]",
+       "say": "We didn't wait for a real one. We deleted the machine ourselves. That starts the same clean move Auto Mode makes after a real warning. A real one is stricter. After two minutes, the machine is gone. [p]",
        "show": [
         "a"
        ]
       },
       {
-       "say": "About thirty seconds later, a new Spot machine was up, and all four report pods were running again. [p]",
+       "say": "About half a minute with no reports running. Then a new Spot machine was up, and all four were running again. [p]",
        "show": [
         "b"
        ]
       },
       {
-       "say": "Is half a minute a problem? That depends on the app. So, your turn. [pp]",
+       "say": "Is half a minute a problem? That depends on the app. [pp]",
        "show": [
         "t"
        ]
@@ -1229,7 +1234,7 @@
      "facts": [
       {
        "t": "68%",
-       "sub": "cheaper on Spot, in our test"
+       "sub": "off the machine price, in our test"
       },
       {
        "t": "2 min",
@@ -1254,7 +1259,7 @@
      "lesson": "Spot for work that can wait.",
      "lines": [
       {
-       "say": "Now, you make the call. The next sale is coming. In our test, Spot was sixty eight percent cheaper.",
+       "say": "Now, you make the call. The next sale is coming. In our test, Spot was sixty eight percent off the machine price.",
        "ask": true,
        "fact": 1
       },
@@ -1263,7 +1268,7 @@
        "fact": 2
       },
       {
-       "say": "A. Checkout. It runs the most copies, so it costs the most.",
+       "say": "A. Checkout. It's the busiest app during the sale, so it costs the most.",
        "opts": 1
       },
       {
@@ -1360,7 +1365,7 @@
      ],
      "lines": [
       {
-       "say": "Back to Monday. Meera and Arjun change the bookings to what the pods really use, plus room. When AWS packs it like our first run, the machine part of the bill falls from about four hundred and forty seven dollars a month to about fifty six. [p]",
+       "say": "Back to Monday. Meera and Arjun change the bookings to what the pods really use, plus room. And they check that AWS really packed the machines. [p]",
        "show": [
         "mee",
         "arj",
@@ -1409,7 +1414,7 @@
        "t": "Spot for work that can wait",
        "icon": "4",
        "color": "purple",
-       "sub": "2-minute warning, not checkout on its own"
+       "sub": "2-minute warning, not checkout during a sale"
       }
      ],
      "lines": [
@@ -1426,7 +1431,7 @@
        "item": 3
       },
       {
-       "say": "And four. Spot is for work that can wait. Not for checkout on its own. [pp]",
+       "say": "And four. Spot is for work that can wait. Not for checkout during a sale. [pp]",
        "item": 4
       }
      ]
