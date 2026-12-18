@@ -31,361 +31,361 @@ So if one copy fails, the other one keeps selling.
 And one more part tells all the machines what to do. We call it the brain. Its real name is the control plane.
 
 9
-00:00:41,774 --> 00:00:51,250
-Here's what happened. Updating a machine restarts it. So first, you empty it. Its pods are removed, and new copies start on another machine.
+00:00:41,774 --> 00:00:52,236
+Here's what happened. Updating a machine can disturb what runs on it. So first, you empty it. Its pods are removed, and new copies start on another machine.
 
 10
-00:00:51,350 --> 00:00:55,957
+00:00:52,336 --> 00:00:56,943
 But on Tuesday, both copies of checkout happened to be on the same machine.
 
 11
-00:00:56,057 --> 00:00:58,672
+00:00:57,043 --> 00:00:59,658
 So both had to move. At the same time.
 
 12
-00:00:58,772 --> 00:01:06,445
+00:00:59,758 --> 00:01:07,431
 And while they were starting again, there was no checkout at all. Real customers saw errors. Some of them didn't come back.
 
 13
-00:01:06,545 --> 00:01:11,547
+00:01:07,531 --> 00:01:12,533
 So here's the question. How do you update Kubernetes, while customers are shopping?
 
 14
-00:01:11,647 --> 00:01:16,416
+00:01:12,633 --> 00:01:17,402
 We repeat Tuesday on a real cluster, and we measure every second.
 
 15
-00:01:16,516 --> 00:01:22,715
+00:01:17,502 --> 00:01:23,701
 Then we update Kubernetes for real. One version up. With a shop that's open the whole time.
 
 16
-00:01:22,815 --> 00:01:28,394
+00:01:23,801 --> 00:01:29,380
 Kubernetes from zero, episode twenty one. Update it while it runs.
 
 17
-00:01:29,394 --> 00:01:33,421
+00:01:30,380 --> 00:01:34,407
 Think of a restaurant that renovates its kitchen. And stays open.
 
 18
-00:01:33,521 --> 00:01:38,810
+00:01:34,507 --> 00:01:39,796
 The cooks leave one grill, and move to the other. Then that grill gets renovated.
 
 19
-00:01:38,910 --> 00:01:42,625
+00:01:39,896 --> 00:01:43,611
 And there's one house rule. Always keep at least one grill cooking.
 
 20
-00:01:42,725 --> 00:01:47,301
+00:01:43,711 --> 00:01:48,288
 The renovation takes longer that way. But the food never stops.
 
 21
-00:01:47,401 --> 00:01:57,370
+00:01:48,388 --> 00:01:58,356
 In Kubernetes, the cooks are your pods, and the grills are machines. First, the machine is closed for new pods, and emptied. That's called drain.
 
 22
-00:01:57,470 --> 00:01:58,577
+00:01:58,456 --> 00:01:59,563
 Then you update it.
 
 23
-00:01:58,677 --> 00:02:05,028
+00:01:59,663 --> 00:02:06,014
 Then you open it again for new pods. That's called uncordon. Like taking the closed sign off the grill.
 
 24
-00:02:05,128 --> 00:02:07,824
+00:02:06,114 --> 00:02:08,810
 But what stops all the cooks from leaving at once?
 
 25
-00:02:07,924 --> 00:02:20,974
-And the house rule? That's called a Pod Disruption Budget. It says: when you move my pods on purpose, like in a drain, always keep at least one running. On Tuesday, there was no house rule.
+00:02:08,910 --> 00:02:22,639
+And the house rule? That's called a Pod Disruption Budget. It says: when you move my pods on purpose, like in a drain, always keep at least one ready. So, did Tuesday have a house rule? Let's find out.
 
 26
-00:02:21,974 --> 00:02:30,837
+00:02:23,639 --> 00:02:32,502
 Let's repeat Tuesday. We put both copies on machine one. On purpose. In a real cluster, this happens more often than you think.
 
 27
-00:02:30,937 --> 00:02:36,503
-Meanwhile, a small program plays shopper. It knocks on checkout ten times a second.
+00:02:32,602 --> 00:02:38,362
+Meanwhile, a small program plays shopper. It knocks on checkout about ten times a second.
 
 28
-00:02:36,603 --> 00:02:42,598
+00:02:38,462 --> 00:02:44,458
 Now, we drain machine one. That's kartly worker on the screen. Both copies are removed.
 
 29
-00:02:42,698 --> 00:02:48,082
+00:02:44,558 --> 00:02:49,941
 Drained. It even says so, in green. So, did the shoppers notice?
 
 30
-00:02:48,182 --> 00:02:52,802
+00:02:50,041 --> 00:02:54,661
 Each knock is called a request. Our shopper sent a hundred and forty seven.
 
 31
-00:02:52,902 --> 00:02:54,799
+00:02:54,761 --> 00:02:56,658
 Twenty six got no answer.
 
 32
-00:02:54,899 --> 00:02:57,347
+00:02:56,758 --> 00:02:59,207
 Checkout was gone for eleven seconds.
 
 33
-00:02:57,447 --> 00:03:06,641
+00:02:59,307 --> 00:03:08,500
 Why eleven seconds? The old copies kept answering for a few seconds. Then they stopped. And the new copies needed fifteen seconds to start.
 
 34
-00:03:06,741 --> 00:03:14,968
+00:03:08,600 --> 00:03:16,827
 And many real apps need much longer. A minute, or more. So on a busy day, that's a lot of lost orders.
 
 35
-00:03:15,968 --> 00:03:19,828
-So, let's give checkout a house rule. It's one small file.
+00:03:17,827 --> 00:03:24,732
+So, let's give checkout a house rule. It's one small file, sent to the cluster with kubectl apply.
 
 36
-00:03:19,928 --> 00:03:21,956
+00:03:24,832 --> 00:03:26,860
 It's for every pod of checkout.
 
 37
-00:03:22,056 --> 00:03:25,629
+00:03:26,960 --> 00:03:30,534
 And it says: at least one of them must stay available.
 
 38
-00:03:25,729 --> 00:03:31,812
+00:03:30,634 --> 00:03:36,716
 Same machine. Same two copies. Same drain. Will the shoppers notice this time?
 
 39
-00:03:31,912 --> 00:03:33,927
+00:03:36,816 --> 00:03:38,832
 Now, watch what the drain does.
 
 40
-00:03:34,027 --> 00:03:35,410
+00:03:38,932 --> 00:03:40,315
 It moves one copy.
 
 41
-00:03:35,510 --> 00:03:51,046
+00:03:40,415 --> 00:03:55,951
 And then it waits. The second copy may only go when the first one is ready on the other machine. This only works because checkout tells Kubernetes when it's really ready. That's called a readiness check. Without one, the house rule can't protect you.
 
 42
-00:03:51,146 --> 00:03:52,765
+00:03:56,051 --> 00:03:57,669
 Then it moves the second one.
 
 43
-00:03:52,865 --> 00:03:56,457
+00:03:57,769 --> 00:04:01,361
 Four hundred and five requests. Not a single one failed.
 
 44
-00:03:56,557 --> 00:04:05,639
+00:04:01,461 --> 00:04:10,543
 The price? The drain took twenty six seconds instead of a few. That's the restaurant again. Slower, but the food never stops.
 
 45
-00:04:06,639 --> 00:04:11,109
+00:04:11,543 --> 00:04:16,013
 So, should every app get a house rule? Careful. Here's the trap.
 
 46
-00:04:11,209 --> 00:04:16,826
+00:04:16,113 --> 00:04:21,731
 Some apps run only one copy. And somebody gives them the same rule. Keep at least one.
 
 47
-00:04:16,926 --> 00:04:21,294
+00:04:21,831 --> 00:04:26,198
 Now we drain that machine. What will happen? Make your guess.
 
 48
-00:04:21,394 --> 00:04:23,521
+00:04:26,298 --> 00:04:28,426
 The drain tries to move the pod.
 
 49
-00:04:23,621 --> 00:04:31,076
-And it's refused. Moving it would break the rule. So it tries again. And again. Thirteen times in one minute.
+00:04:28,526 --> 00:04:35,850
+And it's refused. Moving it would break the rule. So it tries again. And again. Twelve times in one minute.
 
 50
-00:04:31,176 --> 00:04:36,247
+00:04:35,950 --> 00:04:41,022
 We told it to give up after one minute. Without that limit, it would wait forever.
 
 51
-00:04:36,347 --> 00:04:44,419
+00:04:41,122 --> 00:04:49,194
 And the machine is left closed for new pods, and the update hasn't even started. If you give up, uncordon it again.
 
 52
-00:04:44,519 --> 00:04:49,053
+00:04:49,294 --> 00:04:53,828
 So, with one copy and that rule, the drain can never finish.
 
 53
-00:04:49,153 --> 00:04:53,144
+00:04:53,928 --> 00:04:57,918
 With two copies, one may move at a time. That works.
 
 54
-00:04:53,244 --> 00:04:56,614
+00:04:58,018 --> 00:05:01,388
 A house rule only makes sense when there's a second grill.
 
 55
-00:04:56,714 --> 00:05:00,586
+00:05:01,488 --> 00:05:05,360
 So check your rules before update day. Not during it.
 
 56
-00:05:01,586 --> 00:05:11,919
+00:05:06,360 --> 00:05:16,693
 Why update at all? Think of your phone. An old phone stops getting security fixes. Kubernetes is the same. Each version gets fixes for about one year.
 
 57
-00:05:12,019 --> 00:05:19,961
+00:05:16,793 --> 00:05:24,735
 Only the newest three versions get them. After that, when somebody finds a security hole, nobody fixes it for your version.
 
 58
-00:05:20,061 --> 00:05:26,685
+00:05:24,835 --> 00:05:31,460
 And you can't jump ahead. You go one version at a time. So if you wait too long, you have a long road.
 
 59
-00:05:26,785 --> 00:05:40,687
+00:05:31,560 --> 00:05:45,461
 Many teams rent Kubernetes from Amazon. Amazon calls it E K S. There, the cluster fee for an old version is six times higher. So, sooner or later, every team has to do this.
 
 60
-00:05:40,787 --> 00:05:52,192
+00:05:45,561 --> 00:05:56,967
 So, every app that needs it has two copies and a sensible house rule. Now we update Kubernetes for real. One version up, from one thirty seven to one thirty eight.
 
 61
-00:05:52,292 --> 00:05:58,548
-And the order matters. First the brain. That's the control plane, the part that makes the decisions.
+00:05:57,067 --> 00:06:06,730
+Get the order wrong, and the machines stop understanding the brain. So, the brain first. That's the control plane, the part that makes the decisions.
 
 62
-00:05:58,648 --> 00:06:00,769
+00:06:06,830 --> 00:06:08,951
 Then the machines, one at a time.
 
 63
-00:06:00,869 --> 00:06:08,750
-A machine may be a little behind the brain. Never ahead. The brain has to understand every machine it talks to.
+00:06:09,051 --> 00:06:21,180
+Every part has a version number. A machine may be a little older than the brain. Never newer. An old brain can't understand a newer machine. That's why the brain goes first.
 
 64
-00:06:08,850 --> 00:06:20,670
+00:06:21,280 --> 00:06:33,100
 First, we install the new version of the update tool on the brain. It's called kube A D M. Then we ask it for a plan. It lists every part, and the version it moves to.
 
 65
-00:06:20,770 --> 00:06:21,759
+00:06:33,200 --> 00:06:34,188
 Then we start it.
 
 66
-00:06:21,859 --> 00:06:26,032
+00:06:34,288 --> 00:06:38,462
 It took a hundred and eighty three seconds. That's three minutes.
 
 67
-00:06:26,132 --> 00:06:31,743
+00:06:38,562 --> 00:06:44,172
 And while the brain was being replaced, we kept our shopper running. What do you think it saw?
 
 68
-00:06:31,843 --> 00:06:37,108
+00:06:44,272 --> 00:06:49,537
 The update took three minutes. For almost two of them, the brain was switched off.
 
 69
-00:06:37,208 --> 00:06:39,047
+00:06:49,637 --> 00:06:51,476
 We couldn't give it any orders.
 
 70
-00:06:39,147 --> 00:06:43,259
+00:06:51,576 --> 00:06:55,689
 And the shop? One thousand seven hundred and thirteen requests.
 
 71
-00:06:43,359 --> 00:06:44,914
+00:06:55,789 --> 00:06:57,344
 Not a single one failed.
 
 72
-00:06:45,014 --> 00:06:59,855
+00:06:57,444 --> 00:07:12,285
 It's like a body on autopilot. The brain is asleep, but the heart keeps beating. The pods keep running. But nothing new can start, and nothing can move, until the brain is back. That's why you do this on a calm day.
 
 73
-00:06:59,955 --> 00:07:09,177
-Now the machines. This is exactly where Tuesday went wrong. Drain the first one. Install the new tools and run them. Then open it again.
+00:07:12,385 --> 00:07:24,783
+Now the machines. This is exactly where Tuesday went wrong. Drain the first one. Install the new tools and run them. Then open it again. The brain's own machine needs that new kubelet too.
 
 74
-00:07:09,277 --> 00:07:17,572
-Then the second. And look. The house rule stops the drain four times. It waits until checkout is ready on the other machine.
+00:07:24,883 --> 00:07:34,817
+Then the second. And look. The house rule makes the drain wait. Four times. That's good. It waits until checkout is ready on the other machine.
 
 75
-00:07:17,672 --> 00:07:31,250
-Both machines took two minutes. And every part now runs the new version. One more thing. Pods don't move back by themselves after uncordon. Both copies ended up on the same machine again. So check that, too.
+00:07:34,917 --> 00:07:56,137
+Both machines took two minutes. And every part now runs the new version. One more thing. Pods don't move back by themselves after uncordon. Both copies ended up on the same machine again. That's Tuesday's danger, back again. With the house rule, it's safe. But look where your copies are after every update, and spread them out.
 
 76
-00:07:31,350 --> 00:07:36,211
+00:07:56,237 --> 00:08:01,098
 Did the house rule hold? Twelve hundred requests. Zero failed.
 
 77
-00:07:36,311 --> 00:07:45,276
-And on Amazon E K S? There, you start the update, and AWS replaces the brain for you. It also runs more than one copy of it.
+00:08:01,198 --> 00:08:10,369
+And on Amazon's E K S? There, you start the update, and AWS replaces the brain for you. It also runs more than one copy of it.
 
 78
-00:07:45,376 --> 00:07:48,213
+00:08:10,469 --> 00:08:13,307
 But your apps still move from machine to machine.
 
 79
-00:07:48,313 --> 00:07:52,715
+00:08:13,407 --> 00:08:17,809
 So the house rules, and enough copies, are always your job.
 
 80
-00:07:53,715 --> 00:07:58,935
+00:08:18,809 --> 00:08:24,029
 Now, you make the call. The next update is due. Kartly has thirty apps.
 
 81
-00:07:59,035 --> 00:08:02,665
+00:08:24,129 --> 00:08:27,758
 And last time, checkout was down for eleven seconds.
 
 82
-00:08:02,765 --> 00:08:07,751
+00:08:27,858 --> 00:08:32,844
 A. Update all machines at once, at three A M. Nobody shops then.
 
 83
-00:08:07,851 --> 00:08:12,351
+00:08:32,944 --> 00:08:37,444
 B. One machine at a time, like the guide says. It's fast.
 
 84
-00:08:12,451 --> 00:08:19,332
+00:08:37,544 --> 00:08:44,426
 Or C. First check that every important app has two copies and a house rule. Then one machine at a time.
 
 85
-00:08:19,432 --> 00:08:26,007
+00:08:44,526 --> 00:08:51,100
 A, B, or C? Pick one, before I tell you.
 
 86
-00:08:26,107 --> 00:08:33,470
+00:08:51,200 --> 00:08:58,563
 If you picked A, and something breaks, nobody is awake to fix it. And some customers do shop at three A M.
 
 87
-00:08:33,570 --> 00:08:38,566
+00:08:58,663 --> 00:09:03,660
 If you picked B, that was Tuesday. One at a time, but no house rules.
 
 88
-00:08:38,666 --> 00:08:46,814
+00:09:03,760 --> 00:09:11,908
 It's C. It takes longer to prepare. But on the day, nobody notices. The best update is a boring one.
 
 89
-00:08:47,814 --> 00:08:53,268
+00:09:12,908 --> 00:09:18,361
 A month later. Tuesday, two P M. Arjun updates the whole cluster.
 
 90
-00:08:53,368 --> 00:08:55,482
+00:09:18,461 --> 00:09:20,576
 Failed requests? Zero.
 
 91
-00:08:55,582 --> 00:09:01,373
+00:09:20,676 --> 00:09:26,467
 And the support team asks, was there an update today? That's the goal. Nobody noticed.
 
 92
-00:09:01,473 --> 00:09:06,748
+00:09:26,567 --> 00:09:31,842
 Four things to remember. One. Update regularly. One version at a time.
 
 93
-00:09:06,848 --> 00:09:10,135
+00:09:31,942 --> 00:09:35,228
 Two. The brain first, then the machines.
 
 94
-00:09:10,235 --> 00:09:15,102
+00:09:35,328 --> 00:09:40,196
 Three. Every app your customers need gets two copies and a house rule.
 
 95
-00:09:15,202 --> 00:09:22,074
+00:09:40,296 --> 00:09:47,168
 And four. Never one copy with a rule that says, keep one. The drain would wait forever.
 
 96
-00:09:22,174 --> 00:09:27,741
+00:09:47,268 --> 00:09:52,834
 Which version is your cluster on? And when did it last get an update? Tell me in the comments.
 
 97
-00:09:27,841 --> 00:09:35,542
+00:09:52,934 --> 00:10:00,635
 And subscribe for the next one. Because sometimes, an app keeps crashing. Or never starts. Or runs out of memory.
 
 98
-00:09:35,642 --> 00:09:39,406
+00:10:00,735 --> 00:10:04,499
 How do you find out why, in minutes, not hours?
