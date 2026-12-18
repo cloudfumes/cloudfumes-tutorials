@@ -1,9 +1,9 @@
 0:00 Four broken apps, the night before the sale
 1:21 Look, read, ask
-2:19 Image Pull Back Off: a wrong name
-3:21 Pending: no machine says yes
-4:35 Crash Loop Back Off: the app tells you
-6:10 OOM Killed: too small a box
-7:16 Running, but nobody can pay
-8:32 Make the call
-9:19 Four things, and what's next
+2:19 Image Pull Back Off: why can't it fetch?
+3:24 Pending: why won't it start?
+4:41 Crash Loop Back Off: why does it keep dying?
+6:23 OOM Killed: what stopped it?
+7:34 Running, but nobody can pay
+8:53 Make the call
+9:41 Four things, and what's next
