@@ -1,291 +1,295 @@
 1
-00:00:00,500 --> 00:00:06,337
-Monday morning. Meera opens Kartly's cloud bill. And it's much higher than she expected.
+00:00:00,500 --> 00:00:13,324
+Monday morning. Kartly is an online shop. It has a web shop, a checkout, a database, and reports that run every night. Meera opens the cloud bill. And it's much higher than she expected.
 
 2
-00:00:06,437 --> 00:00:08,762
+00:00:13,424 --> 00:00:15,748
 One big machine ran all weekend.
 
 3
-00:00:08,862 --> 00:00:14,867
+00:00:15,848 --> 00:00:21,854
 Arjun is confused. But the shop was quiet all weekend. So what were we paying for?
 
 4
-00:00:14,967 --> 00:00:22,986
-Kartly runs on Amazon's cloud, with Kubernetes. The web shop runs as eight copies. Each copy is called a pod.
+00:00:21,954 --> 00:00:41,983
+Kartly runs on Amazon's cloud, called AWS, with Kubernetes keeping its apps running. AWS runs it in what's called E K S Auto Mode. That means AWS picks the machines, and removes them, for you. The web shop runs as eight copies. Each copy is called a pod.
 
 5
-00:00:23,086 --> 00:00:33,601
-Before the big sale, somebody set every pod to ask for one CPU and two gigabytes of memory. To be safe. A CPU is the part that does the work.
+00:00:42,083 --> 00:00:55,753
+Before the big sale, somebody set every pod to ask for one CPU and two gigabytes of memory. To be safe. A CPU is like one worker in the machine. Memory is the desk space it works on.
 
 6
-00:00:33,701 --> 00:00:40,533
-So AWS started one big machine for them. Sixteen CPUs. Thirty two gigabytes.
+00:00:55,853 --> 00:01:07,609
+Eight CPUs booked, plus room for Kubernetes' own helpers. So AWS picked the next size up. One big machine. Sixteen CPUs. Thirty two gigabytes.
 
 7
-00:00:40,633 --> 00:00:48,414
-That's sixty one cents an hour. Running all month, about four hundred and forty seven dollars. For one machine.
+00:01:07,709 --> 00:01:13,745
+That's sixty one cents an hour. Running all month, about four hundred and forty seven dollars.
 
 8
-00:00:48,514 --> 00:00:54,315
-So here's the question. Where does the money go? And how do you get it back, without breaking the shop?
+00:01:13,845 --> 00:01:18,238
+For the machine alone. E K S adds its own fees on top.
 
 9
-00:00:54,415 --> 00:00:59,931
-We built Kartly on a real Amazon cluster, and measured what the pods really use.
+00:01:18,338 --> 00:01:24,139
+So here's the question. Where does the money go? And how do you get it back, without breaking the shop?
 
 10
-00:01:00,031 --> 00:01:05,572
-Then we cut. And watched what AWS did. It didn't do the same thing twice.
+00:01:24,239 --> 00:01:29,755
+We built Kartly on a real Amazon cluster, and measured what the pods really use.
 
 11
-00:01:05,672 --> 00:01:11,003
-Kubernetes from zero, episode twenty three. Pay for what you use.
+00:01:29,855 --> 00:01:39,332
+Then we cut, in two ways. Book less, and pay less per machine. And we watched what AWS did. It didn't do the same thing twice.
 
 12
-00:01:12,003 --> 00:01:15,831
-Think of a hotel. You book eight rooms, just in case.
+00:01:39,432 --> 00:01:44,763
+Kubernetes from zero, episode twenty three. Pay for what you use.
 
 13
-00:01:15,931 --> 00:01:17,709
-But only one guest shows up.
+00:01:45,763 --> 00:01:49,591
+Think of a hotel. You book eight rooms, just in case.
 
 14
-00:01:17,809 --> 00:01:23,451
-The hotel still bills you for eight rooms. It goes by what you booked, not by who came.
+00:01:49,691 --> 00:01:51,469
+But only one guest shows up.
 
 15
-00:01:23,551 --> 00:01:35,035
-In Kubernetes, what a pod asks for is called a request. It's a booking. Kubernetes and AWS plan machines by the bookings. Not by what the pods really use.
+00:01:51,569 --> 00:01:57,210
+The hotel still bills you for eight rooms. It goes by what you booked, not by who came.
 
 16
-00:01:36,035 --> 00:01:45,359
-We start the shop on a real Amazon cluster. Eight pods. Each books one CPU and two gigabytes. Ready in thirty seconds.
+00:01:57,310 --> 00:02:08,795
+In Kubernetes, what a pod asks for is called a request. It's a booking. Kubernetes and AWS plan machines by the bookings. Not by what the pods really use.
 
 17
-00:01:45,459 --> 00:01:57,119
-And AWS picks a machine that fits all eight bookings. A c6a four x large. Sixty one cents an hour. We asked AWS's own price list.
+00:02:09,795 --> 00:02:18,359
+We start the shop on a real Amazon cluster. Ready in thirty seconds. Now AWS has to pick a machine. How big?
 
 18
-00:01:57,219 --> 00:02:07,246
-A small program plays shopper, and we wait a few minutes. So how much do the pods really use? Make a guess. Half of what they booked? A tenth?
+00:02:18,459 --> 00:02:27,508
+A machine with sixteen CPUs, that fits all eight bookings. Sixty one cents an hour, from AWS's own price list.
 
 19
-00:02:07,346 --> 00:02:14,073
-Kubectl top shows what each pod really uses. It needs a small helper called metrics server.
+00:02:27,608 --> 00:02:39,955
+A small program pretends to be shoppers, so the shop has some work. We wait a few minutes. So how much do the pods really use? Make a guess. Half of what they booked? A tenth?
 
 20
-00:02:14,173 --> 00:02:22,520
-One m. That's one thousandth of a CPU. They booked a whole one. And fourteen megabytes of memory. They booked two thousand.
+00:02:40,055 --> 00:02:45,491
+Then we ask each pod what it really uses. The command is kubectl top.
 
 21
-00:02:22,620 --> 00:02:27,752
-The whole big machine was busy at zero percent. Two percent of its memory.
+00:02:45,591 --> 00:02:55,339
+One thousandth of a CPU. Kubernetes writes that as one m. They booked a whole one. And fourteen megabytes of memory. They booked two thousand.
 
 22
-00:02:27,852 --> 00:02:42,193
-So we paid for sixteen CPUs, and used less than one tenth of one. To be fair, it was a quiet hour. Before you cut, look at your busiest days too. On a dashboard, like in episode seventeen.
+00:02:55,439 --> 00:03:01,299
+The whole big machine used less than one percent of its CPU. And two percent of its memory.
 
 23
-00:02:43,193 --> 00:02:49,281
-So we change the bookings. A tenth of a CPU, and a hundred and twenty eight megabytes per pod.
+00:03:01,399 --> 00:03:15,740
+So we paid for sixteen CPUs, and used less than one tenth of one. To be fair, it was a quiet hour. Before you cut, look at your busiest days too. On a dashboard, like in episode seventeen.
 
 24
-00:02:49,381 --> 00:02:58,067
-Why not exactly what we measured? Because busy moments come. That's still a hundred times the CPU we saw, and nine times the memory.
+00:03:16,740 --> 00:03:25,831
+Why not book exactly what we measured? Because busy moments come. So we book a tenth of a CPU, and a hundred and twenty eight megabytes per pod.
 
 25
-00:02:58,167 --> 00:03:07,539
-And remember episode twenty two. If the memory box is too small, the app gets O O M killed. So cut with room. Never to the bone.
+00:03:25,931 --> 00:03:30,650
+That's still a hundred times the CPU we saw, and nine times the memory.
 
 26
-00:03:07,639 --> 00:03:15,325
-Six seconds later, the new pods were running. But the big machine was still there. Will AWS notice?
+00:03:30,750 --> 00:03:42,075
+And we set a memory limit of two hundred fifty six. Remember episode twenty two. If the app goes over its limit, it gets shut down. So cut with room. Never to the bone.
 
 27
-00:03:16,325 --> 00:03:17,951
-On our first try, it did.
+00:03:42,175 --> 00:03:55,620
+Six seconds later, Kubernetes had restarted the copies with the smaller bookings. But the big machine was still there. Remember, AWS didn't do the same thing twice. Will it notice?
 
 28
-00:03:18,051 --> 00:03:26,822
-A hundred and twenty seven seconds later, AWS had started a small machine. Two CPUs. And moved every pod there.
+00:03:56,620 --> 00:04:00,504
+We ran this lab twice. On our first run, it did.
 
 29
-00:03:26,922 --> 00:03:40,625
-Then it removed the big one. The reason in the events: underutilized. Too empty to be worth it. This packing is called consolidation. In E K S Auto Mode, AWS does it for you.
+00:04:00,604 --> 00:04:10,715
+About a minute later, AWS started a small machine. Two CPUs. The pods were restarted there. By two minutes, the big one was gone.
 
 30
-00:03:40,725 --> 00:03:50,466
-Sixty one cents an hour became under eight cents. Eight times cheaper. About fifty six dollars a month instead of four hundred and forty seven.
+00:04:10,815 --> 00:04:24,202
+The reason, in the events: underutilized. Too empty to be worth it. Like the hotel moving your one guest to a small room, and closing the big wing. This packing is called consolidation.
 
 31
-00:03:50,566 --> 00:03:58,471
-So, is it automatic? We ran the whole thing again, the same way, on a fresh cluster. What do you think happened?
+00:04:24,302 --> 00:04:34,043
+Sixty one cents an hour became under eight cents. Eight times cheaper. About fifty six dollars a month instead of four hundred and forty seven.
 
 32
-00:03:58,571 --> 00:04:00,753
-Same bookings. Same cut.
+00:04:34,143 --> 00:04:43,799
+So, is it automatic? This is the second run. Almost the same steps, on a fresh cluster. The one where we measured. What do you think happened?
 
 33
-00:04:00,853 --> 00:04:05,349
-And this time, the big machine stayed. For the full ten minutes we watched.
+00:04:43,899 --> 00:04:46,080
+Same bookings. Same cut.
 
 34
-00:04:05,449 --> 00:04:16,399
-The events said AWS couldn't find a cheaper setup it was happy with. AWS weighs the saving against moving your pods. This time, it decided to wait.
+00:04:46,180 --> 00:04:50,676
+And this time, the big machine stayed. For the full ten minutes we watched.
 
 35
-00:04:16,499 --> 00:04:24,308
-So right-sizing makes the saving possible. It doesn't make it instant. Always check which machines you're really paying for.
+00:04:50,776 --> 00:04:59,090
+The events said why. Removing the big machine would need two new machines. And AWS won't swap one machine for two.
 
 36
-00:04:24,408 --> 00:04:26,747
-And sometimes, you stop it yourself.
+00:04:59,190 --> 00:05:15,206
+We don't know for sure why the two runs were different. So right-sizing makes the saving possible. Not guaranteed. After every cut, check which machines you're really paying for. If the big one stays, read the events. They tell you what's in the way.
 
 37
-00:04:26,847 --> 00:04:31,544
-A pod can carry a sign that says, do not disrupt. Never move me.
+00:05:15,306 --> 00:05:17,974
+And sometimes, you block it by accident.
 
 38
-00:04:31,644 --> 00:04:37,087
-Or a house rule from episode twenty one is so strict that no pod may ever move.
+00:05:18,074 --> 00:05:23,361
+A pod can carry a sign that says, do not disrupt. Don't move me to save money.
 
 39
-00:04:37,187 --> 00:04:41,789
-Both keep a half empty machine alive. And you keep paying for it.
+00:05:23,461 --> 00:05:31,007
+Or a Pod Disruption Budget, the house rule from episode twenty one, is so strict that no pod may ever move.
 
 40
-00:04:42,789 --> 00:04:49,352
-Now, the second way to save. Think of a standby seat on a plane. Same plane. Same seat.
+00:05:31,107 --> 00:05:42,391
+Both keep a half empty machine alive. And you keep paying for it. So far, we booked less. Now the second way: pay less for each machine. But there's a catch.
 
 41
-00:04:49,452 --> 00:04:50,642
-But much cheaper.
+00:05:43,391 --> 00:05:49,148
+Back to the hotel. Some hotels sell their spare rooms. Same room. Same bed.
 
 42
-00:04:50,742 --> 00:04:54,819
-The catch? If the airline needs the seat, you have to leave.
+00:05:49,248 --> 00:05:50,437
+But much cheaper.
 
 43
-00:04:54,919 --> 00:05:07,588
-AWS has the same thing. Spare machines, called Spot. Up to ninety percent cheaper, says AWS. But AWS can take one back, with a two minute warning.
+00:05:50,537 --> 00:05:55,817
+The catch? If a full price guest arrives, you have to move out. Fast.
 
 44
-00:05:07,688 --> 00:05:13,996
-So we tell AWS: here's a pool of machines. Spot only. That's called a node pool.
+00:05:55,917 --> 00:06:08,586
+AWS has the same thing. Spare machines, called Spot. Up to ninety percent cheaper, says AWS. But AWS can take one back, with a two minute warning.
 
 45
-00:05:14,096 --> 00:05:17,772
-And the nightly reports may only run on Spot machines.
+00:06:08,686 --> 00:06:18,044
+In Kubernetes, a machine is called a node. So we tell AWS: here's a group of machines, Spot only. That's called a node pool.
 
 46
-00:05:17,872 --> 00:05:25,374
-Twenty eight seconds later, all four report pods were running. On a Spot machine. So, how much cheaper was it?
+00:06:18,144 --> 00:06:24,553
+And the nightly reports, four pods that add up yesterday's sales, may only run on Spot machines.
 
 47
-00:05:25,474 --> 00:05:29,064
-The normal price for that machine is nineteen cents an hour.
+00:06:24,653 --> 00:06:32,155
+Twenty eight seconds later, all four report pods were running. On a Spot machine. So, how much cheaper was it?
 
 48
-00:05:29,164 --> 00:05:31,723
-The Spot price that hour, six cents.
+00:06:32,255 --> 00:06:35,844
+The normal price for that machine is nineteen cents an hour.
 
 49
-00:05:31,823 --> 00:05:33,646
-Sixty eight percent cheaper.
+00:06:35,944 --> 00:06:38,504
+The Spot price that hour, six cents.
 
 50
-00:05:33,746 --> 00:05:43,921
-On our first run, a different machine was fifty eight percent cheaper. Spot prices change all the time. But they're usually well below the normal price.
+00:06:38,604 --> 00:06:44,727
+Sixty eight percent off the machine price. The E K S fee per machine stays the same.
 
 51
-00:05:44,021 --> 00:05:49,030
-And what happens when AWS takes the machine back? Make a guess.
+00:06:44,827 --> 00:06:55,002
+On our first run, a different machine was fifty eight percent cheaper. Spot prices change all the time. But they're usually well below the normal price.
 
 52
-00:05:49,130 --> 00:05:58,344
-We took it away ourselves. A real take back can't be ordered on demand, so we copied it. Kubernetes moves the pods off, the same way.
+00:06:55,102 --> 00:07:00,111
+And what happens when AWS takes the machine back? Make a guess.
 
 53
-00:05:58,444 --> 00:06:04,718
-Fifty eight seconds later, a new Spot machine was up, and all four report pods were running again.
+00:07:00,211 --> 00:07:11,403
+We didn't wait for a real one. We deleted the machine ourselves, the same way AWS would. Karpenter, the part of Auto Mode that manages machines, moves the pods off.
 
 54
-00:06:04,818 --> 00:06:15,725
-For nightly reports, nobody notices a minute. For checkout during a sale, that's a minute of nobody paying. So Spot is for work that can stop and start again.
+00:07:11,503 --> 00:07:17,920
+About thirty seconds later, a new Spot machine was up, and all four report pods were running again.
 
 55
-00:06:16,725 --> 00:06:22,319
-Now, you make the call. The next sale is coming. Spot is sixty eight percent cheaper.
+00:07:18,020 --> 00:07:22,987
+Is half a minute a problem? That depends on the app. So, your turn.
 
 56
-00:06:22,419 --> 00:06:26,188
-But AWS can take a machine with two minutes warning.
+00:07:23,987 --> 00:07:30,716
+Now, you make the call. The next sale is coming. In our test, Spot was sixty eight percent cheaper.
 
 57
-00:06:26,288 --> 00:06:30,510
-A. Checkout. It runs the most copies, so it costs the most.
+00:07:30,816 --> 00:07:34,585
+But AWS can take a machine with two minutes warning.
 
 58
-00:06:30,610 --> 00:06:33,876
-B. The database. It's the biggest machine.
+00:07:34,685 --> 00:07:38,906
+A. Checkout. It runs the most copies, so it costs the most.
 
 59
-00:06:33,976 --> 00:06:36,179
-Or C. The nightly reports.
+00:07:39,006 --> 00:07:42,273
+B. The database. It's the biggest machine.
 
 60
-00:06:36,279 --> 00:06:43,753
-A, B, or C? Pick one, before I tell you.
+00:07:42,373 --> 00:07:44,576
+Or C. The nightly reports.
 
 61
-00:06:43,853 --> 00:06:49,369
-If you picked A, a machine taken back during the sale means a minute of nobody paying.
+00:07:44,676 --> 00:07:52,150
+A, B, or C? Pick one, before I tell you.
 
 62
-00:06:49,469 --> 00:06:54,247
-If you picked B, the database could be stopped in the middle of saving an order.
+00:07:52,250 --> 00:07:57,511
+If you picked A, and checkout sat on that machine, payments could fail during the sale.
 
 63
-00:06:54,347 --> 00:07:03,720
-It's C. The reports can start again, and nobody waits for them. The price? Some nights, a report finishes a few minutes later.
+00:07:57,611 --> 00:08:02,936
+If you picked B, the database stops and restarts, and the whole shop waits.
 
 64
-00:07:04,720 --> 00:07:13,150
-Back to Monday. Meera and Arjun change the bookings to what the pods really use, plus room. And they check which machines are left.
+00:08:03,036 --> 00:08:15,107
+It's C. The reports can start again, and nobody waits for them. The price? Some nights, a report finishes a little later. Spot is for work that can stop and start again.
 
 65
-00:07:13,250 --> 00:07:15,482
-The nightly reports move to Spot.
+00:08:16,107 --> 00:08:32,315
+Back to Monday. Meera and Arjun change the bookings to what the pods really use, plus room. When AWS packs it like our first run, the machine part of the bill falls from about four hundred and forty seven dollars a month to about fifty six.
 
 66
-00:07:15,582 --> 00:07:20,579
-And Arjun finally knows what they were paying for. Empty hotel rooms.
+00:08:32,415 --> 00:08:34,647
+The nightly reports move to Spot.
 
 67
-00:07:20,679 --> 00:07:26,293
-Four things to remember. One. Measure before you cut. And look at your busiest days.
+00:08:34,747 --> 00:08:39,744
+And Arjun finally knows what they were paying for. Empty hotel rooms.
 
 68
-00:07:26,393 --> 00:07:32,065
-Two. Book what you really use, plus room. Too small, and the app gets killed.
+00:08:39,844 --> 00:08:45,458
+Four things to remember. One. Measure before you cut. And look at your busiest days.
 
 69
-00:07:32,165 --> 00:07:38,159
-Three. Check which machines you're really paying for. Packing is possible, not guaranteed.
+00:08:45,558 --> 00:08:52,405
+Two. Book what you really use, plus room. Set the memory limit too low, and the app gets killed.
 
 70
-00:07:38,259 --> 00:07:42,992
-And four. Spot is for work that can wait. Never for checkout.
+00:08:52,505 --> 00:08:58,499
+Three. Check which machines you're really paying for. Packing is possible, not guaranteed.
 
 71
-00:07:43,092 --> 00:07:48,476
-Which app in your cluster books the most, and uses the least? Tell me in the comments.
+00:08:58,599 --> 00:09:03,768
+And four. Spot is for work that can wait. Not for checkout on its own.
 
 72
-00:07:48,576 --> 00:07:54,889
-Next time. Imagine the whole cluster is gone. Deleted. What do you get back, and how fast?
+00:09:03,868 --> 00:09:09,252
+Which app in your cluster books the most, and uses the least? Tell me in the comments.
 
 73
-00:07:54,989 --> 00:07:58,762
+00:09:09,352 --> 00:09:15,665
+Next time. Imagine the whole cluster is gone. Deleted. What do you get back, and how fast?
+
+74
+00:09:15,765 --> 00:09:19,538
 Subscribe, and find out in episode twenty four.
