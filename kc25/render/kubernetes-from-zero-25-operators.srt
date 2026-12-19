@@ -59,233 +59,233 @@ Think of a thermostat. You set twenty two degrees. That's all you say.
 It checks the room all day. Too cold? Heat. Warm enough? Stop. Forever, without you.
 
 16
-00:01:22,176 --> 00:01:32,750
-Kubernetes already works this way for apps. You say three copies, it keeps three. An operator adds that same loop for something harder. Like a database.
+00:01:22,176 --> 00:01:34,518
+Kubernetes already does this for your shop's programs. You say, keep three running. One stops, it starts another. So could that same trick run a database? That's what an operator does.
 
 17
-00:01:32,850 --> 00:01:43,039
+00:01:34,618 --> 00:01:44,807
 It's the database expert's knowledge, written as software, by people who know that database. You say what you want. The operator keeps it that way.
 
 18
-00:01:44,039 --> 00:01:50,903
+00:01:45,807 --> 00:01:52,671
 Before we install anything, let's look. What does Kubernetes understand today? Seventy one kinds of things.
 
 19
-00:01:51,003 --> 00:01:52,778
-None added by anyone.
+00:01:52,771 --> 00:01:56,891
+Zero extras. Nobody has added any new kinds yet.
 
 20
-00:01:52,878 --> 00:01:58,892
+00:01:56,991 --> 00:02:03,005
 And nothing called a database. You can't ask Kubernetes for one. It doesn't know the word.
 
 21
-00:01:58,992 --> 00:02:05,897
+00:02:03,105 --> 00:02:10,010
 Now we install an operator for PostgreSQL, called CloudNativePG. Running in twelve seconds.
 
 22
-00:02:05,997 --> 00:02:21,401
-And it taught Kubernetes eleven new words. These are called custom resources. New kinds of things you can ask for. One of them is Cluster. Careful: here, Cluster means a group of database copies. Not your Kubernetes cluster.
+00:02:10,110 --> 00:02:22,468
+And it taught Kubernetes eleven new words. These are called custom resources. New kinds of things you can ask for. One of them is Cluster. Here, it just means a group of database copies.
 
 23
-00:02:21,501 --> 00:02:27,565
+00:02:22,568 --> 00:02:28,631
 Seventy one became eighty two. Kubernetes now knows what a database cluster is.
 
 24
-00:02:28,565 --> 00:02:33,490
+00:02:29,631 --> 00:02:34,557
 So we write a short note. I want a database cluster. One of the new words.
 
 25
-00:02:33,590 --> 00:02:38,214
+00:02:34,657 --> 00:02:39,281
 Three copies. One gigabyte of disk each. That's the whole file.
 
 26
-00:02:38,314 --> 00:02:48,608
+00:02:39,381 --> 00:02:49,675
 No steps. No how. Just what we want. Like setting the thermostat. So, what do you think we get? And how long does it take? Make a guess.
 
 27
-00:02:48,708 --> 00:02:52,058
+00:02:49,775 --> 00:02:53,125
 Eighty eight seconds later, three database copies.
 
 28
-00:02:52,158 --> 00:02:59,978
-One is the primary. It takes the writes. The other two are replicas. Spare copies that follow every change.
+00:02:53,225 --> 00:03:02,756
+One is the primary. It takes the writes. The other two are replicas. Spare copies that follow every change, a split second behind.
 
 29
-00:03:00,078 --> 00:03:04,332
+00:03:02,856 --> 00:03:07,110
 It also made three disks. Passwords. Certificates.
 
 30
-00:03:04,432 --> 00:03:16,431
-And look at these events. It made two safety rules on its own. Never take down too many copies at once. The house rule from episode twenty one. The expert knew to do that.
+00:03:07,210 --> 00:03:21,088
+And look at these events. It made two safety rules on its own. One protects the primary. The other keeps enough replicas running. So a machine upgrade can't take them all at once. The expert knew to do that.
 
 31
-00:03:17,431 --> 00:03:23,780
-Now, a test buyer places an order about every half second. Through the database's front door.
+00:03:22,088 --> 00:03:26,359
+Now, a test buyer places an order about every half second.
 
 32
-00:03:23,880 --> 00:03:32,705
+00:03:26,459 --> 00:03:35,284
 And every copy holds the orders. Counted a moment apart: thirty seven, thirty seven, thirty eight. The replicas keep up.
 
 33
-00:03:32,805 --> 00:03:41,811
-Now, pretend it's three A M. Nobody is awake. We delete the primary, the copy that takes every write. With one second to stop.
+00:03:35,384 --> 00:03:46,073
+Now, pretend it's three A M. Nobody is awake. We delete the primary, the copy that takes every write. We give it one second to shut down. Then it's gone.
 
 34
-00:03:41,911 --> 00:03:47,535
+00:03:46,173 --> 00:03:51,797
 What happens to the orders? How long is the shop blind? Make a guess.
 
 35
-00:03:47,635 --> 00:03:53,972
+00:03:51,897 --> 00:03:58,234
 Two seconds later, the operator noticed. Failing over. That means switching to a spare copy.
 
 36
-00:03:54,072 --> 00:03:57,865
+00:03:58,334 --> 00:04:02,127
 At four seconds, replica two was the new primary.
 
 37
-00:03:57,965 --> 00:04:04,936
+00:04:02,227 --> 00:04:09,198
 The test buyer saw five failed orders. About four seconds without writes. Then orders flowed again.
 
 38
-00:04:05,036 --> 00:04:08,164
+00:04:09,298 --> 00:04:12,426
 At fifteen seconds, the operator said healthy.
 
 39
-00:04:08,264 --> 00:04:16,964
+00:04:12,526 --> 00:04:21,226
 At twenty six seconds, all three copies were ready again. The old primary came back as a replica. Nobody touched anything.
 
 40
-00:04:17,064 --> 00:04:20,534
-And the question that matters. Did we lose any orders?
+00:04:21,326 --> 00:04:26,120
+And the question that matters. Did we lose any orders? Guess.
 
 41
-00:04:20,634 --> 00:04:40,231
-The buyer got eighty eight confirmations. The new primary has eighty eight orders. Not one lost. But what about the five that failed? Failed is not lost. Those five were refused, and the buyer knew. It could try again. Lost means we said yes, and then the order vanished. That never happened.
+00:04:26,220 --> 00:04:47,900
+The buyer got eighty eight confirmations. The new primary has eighty eight orders. Not one lost. But what about the five that failed? Failed is not lost. Those five never reached the database. They were refused, and the buyer knew. It could try again. Lost means we said yes, and then the order vanished. That never happened.
 
 42
-00:04:40,331 --> 00:04:57,995
-And the operator wrote down what it did. Current primary isn't healthy. Failing over, from copy one to copy two. One catch. Kubernetes keeps events for about an hour. So send them to your monitoring, like in episode seventeen. That's what you read in the morning.
+00:04:48,000 --> 00:05:07,623
+And the operator wrote down what it did. Current primary isn't healthy. Failing over, from copy one to copy two. One catch. Kubernetes keeps events for about an hour. So send them somewhere that keeps them, with one small extra tool, an event exporter. That's what you read in the morning.
 
 43
-00:04:58,995 --> 00:05:01,997
+00:05:08,623 --> 00:05:11,625
 But there's fine print. Two things surprised us.
 
 44
-00:05:02,097 --> 00:05:06,957
+00:05:11,725 --> 00:05:16,585
 First, the order numbers jumped. Thirty eight, then sixty seven.
 
 45
-00:05:07,057 --> 00:05:21,106
-That's normal. PostgreSQL reserves order numbers ahead, thirty two at a time. After a switch, the new primary starts after that block. Nothing is missing. Eighty eight confirmed, eighty eight stored.
+00:05:16,685 --> 00:05:30,498
+That's normal after a switch. PostgreSQL reserves numbers ahead, and the new primary starts after them. Nothing is missing. Eighty eight confirmed, eighty eight stored. So never count orders by their numbers.
 
 46
-00:05:21,206 --> 00:05:27,325
+00:05:30,598 --> 00:05:36,717
 Second, a warning, the moment we created the database. No synchronous replication.
 
 47
-00:05:27,425 --> 00:05:43,665
+00:05:36,817 --> 00:05:53,058
 Think of a cashier. She says done, before writing the order in the second book. If she faints right then, that order is gone. Our test was a clean delete, with a second to finish. A real crash, like a power cut, gives no such second.
 
 48
-00:05:43,765 --> 00:05:57,418
-Synchronous replication means she writes it in both books first. Safer, but a little slower. And if no spare can answer, orders wait, unless you choose the setting that prefers to keep going.
+00:05:53,158 --> 00:06:06,690
+Synchronous replication means she writes it in both books first. Safer, but a little slower. If no spare answers, orders wait. You can change that, to keep going, but less safe.
 
 49
-00:05:57,518 --> 00:06:04,761
-Changing what you asked for is just as simple. Like turning the thermostat. One number: three copies, to two.
+00:06:06,790 --> 00:06:16,905
+Changing what you asked for is just as simple. Like turning the thermostat. One number: three copies, to two. Which one goes? Will it touch the primary?
 
 50
-00:06:04,861 --> 00:06:08,522
-The operator removes a replica, and keeps the primary.
+00:06:17,005 --> 00:06:21,435
+No. The operator removes a replica, and keeps the primary.
 
 51
-00:06:08,622 --> 00:06:19,018
+00:06:21,535 --> 00:06:31,931
 One more thing to know. An operator is software you now run. You update it, like everything else. So pick one that's well looked after, with many users.
 
 52
-00:06:20,018 --> 00:06:24,622
+00:06:32,931 --> 00:06:37,535
 Now, you make the call. Our test: four seconds without writes.
 
 53
-00:06:24,722 --> 00:06:27,872
+00:06:37,635 --> 00:06:40,785
 And no confirmed order lost. This time.
 
 54
-00:06:27,972 --> 00:06:31,914
-A. One database pod. No operator. Keep it simple.
+00:06:40,885 --> 00:06:44,826
+A. One database copy. No operator. Keep it simple.
 
 55
-00:06:32,014 --> 00:06:38,962
+00:06:44,926 --> 00:06:51,874
 B. The operator, with the default settings. Zero lost in our test. Why pay for slower writes?
 
 56
-00:06:39,062 --> 00:06:44,129
-Or C. The operator, with synchronous replication, and its own backups.
+00:06:51,974 --> 00:06:57,533
+Or C. The operator, with synchronous replication, and its backups switched on.
 
 57
-00:06:44,229 --> 00:06:52,604
+00:06:57,633 --> 00:07:06,008
 A, B, or C? Pick one, before I tell you.
 
 58
-00:06:52,704 --> 00:07:03,839
-If you picked A, Kubernetes restarts the pod, on the same disk. But if that machine or disk dies, there's no copy to switch to. The shop waits for a person.
+00:07:06,108 --> 00:07:17,536
+If you picked A, Kubernetes restarts that one copy, on the same disk. But if that machine or disk dies, there's no copy to switch to. The shop waits for a person.
 
 59
-00:07:03,939 --> 00:07:12,458
+00:07:17,636 --> 00:07:26,155
 If you picked B, the warning told you. A real crash can lose the last orders. Our test was a clean delete, not a crash.
 
 60
-00:07:12,558 --> 00:07:28,718
-It's C. Orders wait a moment for a replica, and there's one more tool to keep updated. But the night shift is covered. And for the database, use the operator's own backups, to storage outside the cluster. They can restore to any minute.
+00:07:26,255 --> 00:07:45,212
+It's C. Each order waits a moment for a replica. But the night shift is covered. And backups are off until you switch them on. Set up the operator's backups, to storage outside the cluster. With its change log archived too, you can restore to almost any moment since your oldest backup.
 
 61
-00:07:29,718 --> 00:07:42,500
-A week later. Synchronous replication is on. At three A M, the main database copy really does fail. The operator switches over on its own, in under a minute. No order lost.
+00:07:46,212 --> 00:08:00,239
+A week later. Synchronous replication is on. At three A M, the main database copy really does fail. The operator fails over on its own, the same way. And the last orders are already in two books.
 
 62
-00:07:42,600 --> 00:07:43,731
+00:08:00,339 --> 00:08:01,471
 Nobody wakes up.
 
 63
-00:07:43,831 --> 00:07:51,126
+00:08:01,571 --> 00:08:08,865
 In the morning, Arjun reads the alert history, and smiles. I slept through it. That's the goal.
 
 64
-00:07:52,126 --> 00:08:01,661
-And that brings us to the end of the series. So, is your Kubernetes cluster ready for real customers? Five questions. Everything we built together.
+00:08:09,865 --> 00:08:19,601
+And that brings us to the end of the series. So, is your Kubernetes cluster ready for real customers? Five questions. Count how many yours passes.
 
 65
-00:08:01,761 --> 00:08:08,613
+00:08:19,701 --> 00:08:26,553
 One. Does it stay up? Health checks, limits, and more than one copy of everything that matters.
 
 66
-00:08:08,713 --> 00:08:19,904
+00:08:26,653 --> 00:08:37,844
 Two. Does it change safely? Rolling updates. A house rule, so machine upgrades never take the last copy. And changes that come from Git, like in episode twenty.
 
 67
-00:08:20,004 --> 00:08:29,003
+00:08:37,944 --> 00:08:46,942
 Three. Is it locked down? Only the access people need, from episode sixteen. And network policies, from episode nineteen.
 
 68
-00:08:29,103 --> 00:08:37,949
+00:08:47,042 --> 00:08:55,889
 Four. Is it watched? Dashboards and alerts, from episode seventeen. And when something breaks, you read before you fix.
 
 69
-00:08:38,049 --> 00:08:49,880
-And five. Does it come back? Backups outside the cluster, restored for real. And while you're there, machines sized to what you really use, from episode twenty three.
+00:08:55,989 --> 00:09:12,997
+And five. Does it come back? Backups outside the cluster, restored for real. And while you're there, machines sized to what you really use, from episode twenty three. Five out of five? You're ready. Under three? Start with the first one you missed.
 
 70
-00:08:50,880 --> 00:08:57,459
-And that's the whole series. Kubernetes, from zero, to production. Thank you for coming all the way.
+00:09:13,997 --> 00:09:21,957
+How many did you get? And that's the whole series. Kubernetes, from zero, to production. Thank you for coming all the way.
 
 71
-00:08:57,559 --> 00:08:59,505
+00:09:22,057 --> 00:09:24,004
 So, what should the next series be?
 
 72
-00:08:59,605 --> 00:09:01,015
+00:09:24,104 --> 00:09:25,514
 Tell me in the comments.
 
 73
-00:09:01,115 --> 00:09:03,869
+00:09:25,614 --> 00:09:28,368
 And subscribe, so you don't miss it.

@@ -1,10 +1,10 @@
 0:00 Who fixes the database at 3 AM?
 1:09 The thermostat that runs a database
-1:43 Can Kubernetes learn new words?
-2:28 Ask for a database: what do we get?
-3:16 Deleting the primary: what happens?
-4:58 The fine print
-6:19 Make the call
-7:29 A week later
-7:51 Is your cluster ready for real customers?
-8:50 Thank you
+1:45 Can Kubernetes learn new words?
+2:29 Ask for a database: what do we get?
+3:21 Deleting the primary: what happens?
+5:08 The fine print
+6:32 Make the call
+7:45 A week later
+8:09 Is your cluster ready for real customers?
+9:13 Thank you
