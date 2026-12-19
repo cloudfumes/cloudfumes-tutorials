@@ -374,7 +374,7 @@
        ]
       },
       {
-       "say": "Kubernetes already works this way for apps. You say three copies, it keeps three. An operator adds that same loop for something harder. Like a database. [p]",
+       "say": "Kubernetes already does this for your shop's programs. You say, keep three running. One stops, it starts another. So could that same trick run a database? That's what an operator does. [p]",
        "show": [
         "c"
        ]
@@ -462,7 +462,7 @@
        "say": "Before we install anything, let's look. What does Kubernetes understand today? Seventy one kinds of things. [p]"
       },
       {
-       "say": "None added by anyone. [p]"
+       "say": "Zero extras. Nobody has added any new kinds yet. [p]"
       },
       {
        "say": "And nothing called a database. You can't ask Kubernetes for one. It doesn't know the word. [pp]"
@@ -543,7 +543,7 @@
        "say": "Now we install an operator for PostgreSQL, called CloudNativePG. Running in twelve seconds. [p]"
       },
       {
-       "say": "And it taught Kubernetes eleven new words. These are called custom resources. New kinds of things you can ask for. One of them is Cluster. Careful: here, Cluster means a group of database copies. Not your Kubernetes cluster. [p]"
+       "say": "And it taught Kubernetes eleven new words. These are called custom resources. New kinds of things you can ask for. One of them is Cluster. Here, it just means a group of database copies. [p]"
       },
       {
        "say": "Seventy one became eighty two. Kubernetes now knows what a database cluster is. [pp]"
@@ -694,13 +694,13 @@
        "say": "Eighty eight seconds later, three database copies. [p]"
       },
       {
-       "say": "One is the primary. It takes the writes. The other two are replicas. Spare copies that follow every change. [p]"
+       "say": "One is the primary. It takes the writes. The other two are replicas. Spare copies that follow every change, a split second behind. [p]"
       },
       {
        "say": "It also made three disks. Passwords. Certificates. [p]"
       },
       {
-       "say": "And look at these events. It made two safety rules on its own. Never take down too many copies at once. The house rule from episode twenty one. The expert knew to do that. [pp]"
+       "say": "And look at these events. It made two safety rules on its own. One protects the primary. The other keeps enough replicas running. So a machine upgrade can't take them all at once. The expert knew to do that. [pp]"
       }
      ]
     }
@@ -770,13 +770,13 @@
      },
      "lines": [
       {
-       "say": "Now, a test buyer places an order about every half second. Through the database's front door. [p]"
+       "say": "Now, a test buyer places an order about every half second. [p]"
       },
       {
        "say": "And every copy holds the orders. Counted a moment apart: thirty seven, thirty seven, thirty eight. The replicas keep up. [p]"
       },
       {
-       "say": "Now, pretend it's three A M. Nobody is awake. We delete the primary, the copy that takes every write. With one second to stop. [p]"
+       "say": "Now, pretend it's three A M. Nobody is awake. We delete the primary, the copy that takes every write. We give it one second to shut down. Then it's gone. [p]"
       },
       {
        "say": "What happens to the orders? How long is the shop blind? Make a guess. [pp][p]"
@@ -938,13 +938,13 @@
      },
      "lines": [
       {
-       "say": "And the question that matters. Did we lose any orders? [p]"
+       "say": "And the question that matters. Did we lose any orders? Guess. [pp]"
       },
       {
-       "say": "The buyer got eighty eight confirmations. The new primary has eighty eight orders. Not one lost. [p] But what about the five that failed? Failed is not lost. Those five were refused, and the buyer knew. It could try again. Lost means we said yes, and then the order vanished. That never happened. [p]"
+       "say": "The buyer got eighty eight confirmations. The new primary has eighty eight orders. Not one lost. [p] But what about the five that failed? Failed is not lost. Those five never reached the database. They were refused, and the buyer knew. It could try again. Lost means we said yes, and then the order vanished. That never happened. [p]"
       },
       {
-       "say": "And the operator wrote down what it did. Current primary isn't healthy. Failing over, from copy one to copy two. One catch. Kubernetes keeps events for about an hour. So send them to your monitoring, like in episode seventeen. That's what you read in the morning. [pp]"
+       "say": "And the operator wrote down what it did. Current primary isn't healthy. Failing over, from copy one to copy two. One catch. Kubernetes keeps events for about an hour. So send them somewhere that keeps them, with one small extra tool, an event exporter. That's what you read in the morning. [pp]"
       }
      ]
     }
@@ -1014,7 +1014,7 @@
        ]
       },
       {
-       "say": "That's normal. PostgreSQL reserves order numbers ahead, thirty two at a time. After a switch, the new primary starts after that block. Nothing is missing. Eighty eight confirmed, eighty eight stored. [p]",
+       "say": "That's normal after a switch. PostgreSQL reserves numbers ahead, and the new primary starts after them. Nothing is missing. Eighty eight confirmed, eighty eight stored. So never count orders by their numbers. [p]",
        "show": [
         "t"
        ]
@@ -1032,7 +1032,7 @@
        ]
       },
       {
-       "say": "Synchronous replication means she writes it in both books first. Safer, but a little slower. And if no spare can answer, orders wait, unless you choose the setting that prefers to keep going. [pp]"
+       "say": "Synchronous replication means she writes it in both books first. Safer, but a little slower. If no spare answers, orders wait. You can change that, to keep going, but less safe. [pp]"
       }
      ]
     },
@@ -1077,10 +1077,10 @@
      },
      "lines": [
       {
-       "say": "Changing what you asked for is just as simple. Like turning the thermostat. One number: three copies, to two. [p]"
+       "say": "Changing what you asked for is just as simple. Like turning the thermostat. One number: three copies, to two. Which one goes? Will it touch the primary? [p]"
       },
       {
-       "say": "The operator removes a replica, and keeps the primary. [p]"
+       "say": "No. The operator removes a replica, and keeps the primary. [p]"
       },
       {
        "say": "One more thing to know. An operator is software you now run. You update it, like everything else. So pick one that's well looked after, with many users. [pp]"
@@ -1110,7 +1110,7 @@
      ],
      "options": [
       {
-       "t": "One database pod, no operator",
+       "t": "One database copy, no operator",
        "proof": "at 3 AM, nobody switches over"
       },
       {
@@ -1118,8 +1118,8 @@
        "proof": "a real crash can lose the last orders"
       },
       {
-       "t": "Operator, synchronous replication, its own backups",
-       "proof": "a little slower, and one more tool to update"
+       "t": "Operator, synchronous replication, backups on",
+       "proof": "slower writes, and backups to set up"
       }
      ],
      "answer": 2,
@@ -1135,7 +1135,7 @@
        "fact": 2
       },
       {
-       "say": "A. One database pod. No operator. Keep it simple.",
+       "say": "A. One database copy. No operator. Keep it simple.",
        "opts": 1
       },
       {
@@ -1143,7 +1143,7 @@
        "opts": 2
       },
       {
-       "say": "Or C. The operator, with synchronous replication, and its own backups.",
+       "say": "Or C. The operator, with synchronous replication, and its backups switched on.",
        "opts": 3
       },
       {
@@ -1152,7 +1152,7 @@
        "delay": 1.6
       },
       {
-       "say": "If you picked A, Kubernetes restarts the pod, on the same disk. But if that machine or disk dies, there's no copy to switch to. The shop waits for a person. [p]",
+       "say": "If you picked A, Kubernetes restarts that one copy, on the same disk. But if that machine or disk dies, there's no copy to switch to. The shop waits for a person. [p]",
        "rule": 1
       },
       {
@@ -1160,7 +1160,7 @@
        "rule": 2
       },
       {
-       "say": "It's C. Orders wait a moment for a replica, and there's one more tool to keep updated. But the night shift is covered. And for the database, use the operator's own backups, to storage outside the cluster. They can restore to any minute. [pp]",
+       "say": "It's C. Each order waits a moment for a replica. But the night shift is covered. [p] And backups are off until you switch them on. Set up the operator's backups, to storage outside the cluster. With its change log archived too, you can restore to almost any moment since your oldest backup. [pp]",
        "rule": 3,
        "lesson": true
       }
@@ -1202,8 +1202,8 @@
        "k": "note",
        "x": 1480,
        "y": 330,
-       "t": "3 AM: switched over on its own",
-       "w": 560,
+       "t": "3 AM: failed over on its own",
+       "w": 540,
        "h": 90,
        "size": 36,
        "rot": 0
@@ -1232,7 +1232,7 @@
      ],
      "lines": [
       {
-       "say": "A week later. Synchronous replication is on. At three A M, the main database copy really does fail. The operator switches over on its own, in under a minute. No order lost. [p]",
+       "say": "A week later. Synchronous replication is on. At three A M, the main database copy really does fail. The operator fails over on its own, the same way. And the last orders are already in two books. [p]",
        "show": [
         "mee",
         "arj",
@@ -1332,7 +1332,7 @@
      ],
      "lines": [
       {
-       "say": "And that brings us to the end of the series. So, is your Kubernetes cluster ready for real customers? Five questions. Everything we built together. [p]"
+       "say": "And that brings us to the end of the series. So, is your Kubernetes cluster ready for real customers? Five questions. Count how many yours passes. [p]"
       },
       {
        "say": "One. Does it stay up? Health checks, limits, and more than one copy of everything that matters. [p]",
@@ -1359,7 +1359,7 @@
        ]
       },
       {
-       "say": "And five. Does it come back? Backups outside the cluster, restored for real. And while you're there, machines sized to what you really use, from episode twenty three. [pp]",
+       "say": "And five. Does it come back? Backups outside the cluster, restored for real. And while you're there, machines sized to what you really use, from episode twenty three. [p] Five out of five? You're ready. Under three? Start with the first one you missed. [pp]",
        "show": [
         "e"
        ]
@@ -1411,7 +1411,7 @@
      ],
      "lines": [
       {
-       "say": "And that's the whole series. Kubernetes, from zero, to production. Thank you for coming all the way. [p]",
+       "say": "How many did you get? And that's the whole series. Kubernetes, from zero, to production. Thank you for coming all the way. [p]",
        "show": [
         "q"
        ]
