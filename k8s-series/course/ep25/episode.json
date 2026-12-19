@@ -1,0 +1,1464 @@
+{
+ "slug": "kubernetes-from-zero-25-operators",
+ "title": "Kubernetes from zero, episode 25: operators and the production checklist",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.9,
+ "music": "pulse",
+ "calm": true,
+ "tracker": [
+  "NEW WORDS",
+  "ASK",
+  "DISASTER",
+  "FINE PRINT",
+  "READY?"
+ ],
+ "chapters": [
+  {
+   "label": "Who fixes the database at 3 AM?",
+   "tag": "THE PROBLEM",
+   "track": null,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "worried"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "worried"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "orders move to a real database",
+       "w": 560,
+       "h": 90,
+       "size": 36,
+       "rot": 0
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "3 AM: the main copy dies",
+       "w": 500,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 890,
+       "y": 380,
+       "t": "Who fixes it at 3 AM?",
+       "w": 440,
+       "h": 100,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kartly is growing. So the orders move to a real database, called PostgreSQL. Running inside Kubernetes, like everything else. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "n1"
+       ]
+      },
+      {
+       "say": "But Arjun has one worry. Databases fail at night. The main copy dies at three A M. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "Then who switches to a spare copy, without losing orders? Nobody at Kartly is awake at three. [pp]",
+       "show": [
+        "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "What a database needs",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 330,
+       "y": 360,
+       "i": "i:copy",
+       "c": "orange",
+       "size": 110,
+       "t": "spare copies",
+       "sub": "always in step"
+      },
+      {
+       "id": "b",
+       "k": "lic",
+       "x": 770,
+       "y": 360,
+       "i": "i:repeat",
+       "c": "orange",
+       "size": 110,
+       "t": "switch over",
+       "sub": "when the main copy dies"
+      },
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 1190,
+       "y": 360,
+       "i": "i:archive",
+       "c": "orange",
+       "size": 110,
+       "t": "backups",
+       "sub": "every night"
+      },
+      {
+       "id": "d",
+       "k": "lic",
+       "x": 1610,
+       "y": 360,
+       "i": "i:circle-arrow-up",
+       "c": "orange",
+       "size": 110,
+       "t": "upgrades",
+       "sub": "without downtime"
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 640,
+       "t": "usually a person's job: a database administrator",
+       "size": 44,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "A database needs a lot of care. [p]"
+      },
+      {
+       "say": "Spare copies, kept in step with the main one. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Someone to switch to a spare, the moment the main copy dies. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Backups. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "And upgrades, without taking the shop down. [p]",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "Usually, that's a person's job. A database administrator. And Kartly doesn't have one at three A M. [pp]",
+       "show": [
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "So here's the question",
+     "els": [
+      {
+       "id": "q",
+       "k": "txt",
+       "x": 960,
+       "y": 350,
+       "t": "Can Kubernetes do that job,",
+       "size": 58
+      },
+      {
+       "id": "q2",
+       "k": "txt",
+       "x": 960,
+       "y": 440,
+       "t": "with nobody awake?",
+       "size": 58,
+       "c": "red"
+      },
+      {
+       "id": "p1",
+       "k": "block",
+       "x": 480,
+       "y": 760,
+       "w": 640,
+       "h": 140,
+       "t": "we teach Kubernetes a new skill",
+       "sub": "then ask for a database",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "p2",
+       "k": "block",
+       "x": 1440,
+       "y": 760,
+       "w": 640,
+       "h": 140,
+       "t": "then delete the main copy",
+       "sub": "while orders pour in",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "So here's the question. Can Kubernetes do a database expert's job, with nobody awake? [p]",
+       "show": [
+        "q",
+        "q2"
+       ]
+      },
+      {
+       "say": "We teach Kubernetes a new skill, and ask it for a database. [p]",
+       "show": [
+        "p1"
+       ]
+      },
+      {
+       "say": "Then we delete the main copy, while orders are pouring in. And we count every order. [pp]",
+       "show": [
+        "p2"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xtitle",
+     "text": "Teach Kubernetes a ==new skill==",
+     "size": 112,
+     "sub": "Kubernetes from zero · Advanced · Episode 25 · Operators · The final episode",
+     "chips": [
+      {
+       "t": "New words",
+       "icon": "1",
+       "color": "teal"
+      },
+      {
+       "t": "Ask",
+       "icon": "2",
+       "color": "blue"
+      },
+      {
+       "t": "Disaster",
+       "icon": "3",
+       "color": "red"
+      },
+      {
+       "t": "Fine print",
+       "icon": "4",
+       "color": "orange"
+      },
+      {
+       "t": "Ready?",
+       "icon": "5",
+       "color": "purple"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Kubernetes from zero, episode twenty five. The final episode. Teach Kubernetes a new skill. [pp]",
+       "lit": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The thermostat that runs a database",
+   "tag": "THE IDEA",
+   "track": null,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Think of a thermostat",
+     "els": [
+      {
+       "id": "a",
+       "k": "lic",
+       "x": 420,
+       "y": 350,
+       "i": "i:thermometer",
+       "c": "teal",
+       "size": 120,
+       "t": "you set 22°",
+       "sub": "what you want"
+      },
+      {
+       "id": "b",
+       "k": "lic",
+       "x": 960,
+       "y": 350,
+       "i": "i:refresh-cw",
+       "c": "teal",
+       "size": 120,
+       "t": "it checks, all day",
+       "sub": "too cold? heat. too warm? stop."
+      },
+      {
+       "id": "c",
+       "k": "lic",
+       "x": 1500,
+       "y": 350,
+       "i": "i:bot",
+       "c": "purple",
+       "size": 120,
+       "t": "an operator",
+       "sub": "the same loop, for a database"
+      },
+      {
+       "id": "r",
+       "k": "block",
+       "x": 960,
+       "y": 690,
+       "w": 920,
+       "h": 150,
+       "t": "you say what you want. it keeps it that way.",
+       "sub": "the expert's knowledge, written as software",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "Think of a thermostat. You set twenty two degrees. That's all you say. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "It checks the room all day. Too cold? Heat. Warm enough? Stop. Forever, without you. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Kubernetes already works this way for apps. You say three copies, it keeps three. An operator adds that same loop for something harder. Like a database. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "It's the database expert's knowledge, written as software, by people who know that database. You say what you want. The operator keeps it that way. [pp]",
+       "show": [
+        "r"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Can Kubernetes learn new words?",
+   "tag": "NEW WORDS",
+   "track": 0,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Before: Kubernetes knows ==no databases==",
+     "terminal": {
+      "title": "real output",
+      "size": 34,
+      "lines": [
+       {
+        "t": "kubectl api-resources --no-headers | wc -l",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "71",
+        "kind": "out",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubectl get crd --no-headers | wc -l",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "0",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "kubectl api-resources | grep -i postgres",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "no postgres here",
+        "kind": "err",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "First, what does Kubernetes know about? Seventy one kinds of things. Pods, deployments, services, and so on. [p]"
+      },
+      {
+       "say": "Zero custom ones. [p]"
+      },
+      {
+       "say": "And nothing called a database. You can't ask Kubernetes for one. It doesn't know the word. [pp]"
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Install the ==operator==",
+     "terminal": {
+      "title": "real output",
+      "size": 32,
+      "lines": [
+       {
+        "t": "kubectl apply --server-side -f cnpg-1.31.0.yaml",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "operator running 12s after apply",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubectl get crd | grep cnpg",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "clusters.postgresql.cnpg.io",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "backups.postgresql.cnpg.io",
+        "kind": "ok",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "scheduledbackups.postgresql.cnpg.io",
+        "kind": "ok",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "... 11 in total",
+        "kind": "dim",
+        "at": 1,
+        "d": 49
+       },
+       {
+        "t": "kubectl api-resources --no-headers | wc -l",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "82",
+        "kind": "ok",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now we install an operator for PostgreSQL. It's called CloudNativePG. Free and open source. Running in twelve seconds. [p]"
+      },
+      {
+       "say": "And it taught Kubernetes eleven new words. Cluster. Backup. Scheduled backup. These are called custom resources. New kinds of things you can ask for. [p]"
+      },
+      {
+       "say": "Seventy one became eighty two. Kubernetes now knows what a database cluster is. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Ask for a database: what do we get?",
+   "tag": "ASK",
+   "track": 1,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Ask for a database in ==five lines==",
+     "editor": {
+      "file": "orders-db.yaml",
+      "size": 40,
+      "lines": [
+       {
+        "t": "apiVersion: postgresql.cnpg.io/v1",
+        "at": 0
+       },
+       {
+        "t": "kind: Cluster",
+        "at": 0
+       },
+       {
+        "t": "metadata: {name: orders-db, namespace: shop}",
+        "at": 0
+       },
+       {
+        "t": "spec:",
+        "at": 0
+       },
+       {
+        "t": "  instances: 3",
+        "at": 0
+       },
+       {
+        "t": "  storage: {size: 1Gi}",
+        "at": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "So we ask. Kind: Cluster. One of the new words. [p]",
+       "hl": [
+        1,
+        2
+       ]
+      },
+      {
+       "say": "Three copies. One gigabyte of disk each. That's the whole file. [p]",
+       "hl": [
+        5,
+        6
+       ]
+      },
+      {
+       "say": "No steps. No how. Just what we want. Like setting the thermostat. So, what do you think we get? And how long does it take? Make a guess. [pp][p]",
+       "hl": [
+        1,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "What we ==got==",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "# 3 database copies ready 88s after apply",
+        "kind": "ok",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "kubectl get pods -n shop -L cnpg.io/instanceRole",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "orders-db-1   Running   primary",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "orders-db-2   Running   replica",
+        "kind": "ok",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "orders-db-3   Running   replica",
+        "kind": "ok",
+        "at": 1,
+        "d": 44
+       },
+       {
+        "t": "kubectl get pvc,secret -n shop",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "3 disks, passwords, certificates",
+        "kind": "out",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "kubectl get events  # what the operator did",
+        "kind": "cmd",
+        "at": 3,
+        "d": 0
+       },
+       {
+        "t": "Creating PodDisruptionBudget orders-db-primary",
+        "kind": "out",
+        "at": 3,
+        "d": 34
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 4,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Eighty eight seconds later, three database copies. [p]"
+      },
+      {
+       "say": "One is the primary. It takes the writes. The other two are replicas. Spare copies that follow every change. [p]"
+      },
+      {
+       "say": "It also made three disks. Passwords. Certificates. [p]"
+      },
+      {
+       "say": "And look at this event. It made a Pod Disruption Budget on its own. The house rule from episode twenty one. The expert knew to do that. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Deleting the primary: what happens?",
+   "tag": "DISASTER",
+   "track": 2,
+   "shots": [
+    {
+     "type": "xcode",
+     "title": "Orders ==pour in==",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "kubectl -n shop logs buyer | tail -3",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "08:30:00.128 OK 34",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "08:30:00.736 OK 35",
+        "kind": "ok",
+        "at": 0,
+        "d": 39
+       },
+       {
+        "t": "08:30:01.294 OK 36",
+        "kind": "ok",
+        "at": 0,
+        "d": 44
+       },
+       {
+        "t": "# orders in each copy: 37, 37, 38",
+        "kind": "dim",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "kubectl -n shop delete pod orders-db-1   # the primary",
+        "kind": "cmd",
+        "at": 2,
+        "d": 0
+       },
+       {
+        "t": "pod \"orders-db-1\" deleted",
+        "kind": "err",
+        "at": 2,
+        "d": 34
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 3,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "Now, a test buyer places an order every half second. Through the database's front door. [p]"
+      },
+      {
+       "say": "And every copy has them. Thirty seven, thirty seven, thirty eight. The replicas keep up. [p]"
+      },
+      {
+       "say": "Now, three A M. Nobody is awake. We delete the primary. The copy that takes every write. [p]"
+      },
+      {
+       "say": "What happens to the orders? How long is the shop blind? Make a guess. [pp][p]"
+      }
+     ]
+    },
+    {
+     "type": "xflow",
+     "heading": "Nobody touched anything",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 300,
+       "y": 380,
+       "w": 300,
+       "h": 140,
+       "t": "+2 s",
+       "sub": "failing over",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 680,
+       "y": 380,
+       "w": 340,
+       "h": 140,
+       "t": "+4 s",
+       "sub": "orders-db-2 is primary",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "c",
+       "k": "block",
+       "x": 1080,
+       "y": 380,
+       "w": 300,
+       "h": 140,
+       "t": "+15 s",
+       "sub": "healthy",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "d",
+       "k": "block",
+       "x": 1480,
+       "y": 380,
+       "w": 380,
+       "h": 140,
+       "t": "+26 s",
+       "sub": "all 3 copies again",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 960,
+       "y": 620,
+       "t": "5 failed orders, about 4 seconds",
+       "size": 50,
+       "c": "red"
+      },
+      {
+       "id": "u",
+       "k": "txt",
+       "x": 960,
+       "y": 760,
+       "t": "the old primary came back as a replica",
+       "size": 40
+      }
+     ],
+     "lines": [
+      {
+       "say": "Two seconds later, the operator noticed. Failing over. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "At four seconds, replica two was the new primary. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "The test buyer saw five failed orders. About four seconds without writes. Then orders flowed again. [p]",
+       "show": [
+        "t"
+       ]
+      },
+      {
+       "say": "At fifteen seconds, healthy. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "And at twenty six seconds, three copies again. The old primary came back as a replica. Nobody touched anything. [pp]",
+       "show": [
+        "d",
+        "u"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Did we ==lose== any orders?",
+     "terminal": {
+      "title": "real output",
+      "size": 28,
+      "lines": [
+       {
+        "t": "# orders the buyer saw confirmed: 88",
+        "kind": "dim",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "# orders in the new primary:      88",
+        "kind": "ok",
+        "at": 0,
+        "d": 5
+       },
+       {
+        "t": "kubectl get events -n shop  # the operator's own words",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "FailingOver     Current primary isn't healthy, initiating a failover from orders-db-1",
+        "kind": "out",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "FailoverTarget  Failing over from orders-db-1 to orders-db-2",
+        "kind": "out",
+        "at": 1,
+        "d": 39
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "And the question that matters. Did we lose any orders? [p]"
+      },
+      {
+       "say": "The buyer got eighty eight confirmations. The new primary has eighty eight orders. Not one lost. [p]"
+      },
+      {
+       "say": "And the operator wrote down what it did. Current primary isn't healthy. Failing over, from copy one to copy two. At three A M, that's what you read the next morning. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "The fine print",
+   "tag": "FINE PRINT",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "The fine print",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 480,
+       "y": 360,
+       "w": 600,
+       "h": 150,
+       "t": "the order numbers jumped",
+       "sub": "38, then 67",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1440,
+       "y": 360,
+       "w": 600,
+       "h": 150,
+       "t": "a warning, on day one",
+       "sub": "no synchronous replication",
+       "c": "red",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "t",
+       "k": "txt",
+       "x": 480,
+       "y": 560,
+       "t": "PostgreSQL skips numbers after a switch",
+       "size": 32
+      },
+      {
+       "id": "u",
+       "k": "txt",
+       "x": 1440,
+       "y": 560,
+       "t": "a real crash can lose the last moments",
+       "size": 32,
+       "c": "red"
+      }
+     ],
+     "lines": [
+      {
+       "say": "But there's fine print. Two things surprised us. [p]"
+      },
+      {
+       "say": "First, the order numbers jumped. Thirty eight, then sixty seven. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "That's normal. PostgreSQL hands out numbers in batches, and skips some after a switch. Nothing is missing. Eighty eight confirmed, eighty eight stored. [p]",
+       "show": [
+        "t"
+       ]
+      },
+      {
+       "say": "Second, a warning, the moment we created the database. No synchronous replication. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "It means the primary says OK before the replicas have the order. In a real crash, the last few orders could be lost. We were lucky. You can turn on synchronous replication. Each order then waits for a replica. Safer, but a little slower. [pp]",
+       "show": [
+        "u"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcode",
+     "title": "Change the ==recipe==",
+     "terminal": {
+      "title": "real output",
+      "size": 30,
+      "lines": [
+       {
+        "t": "kubectl -n shop patch cluster orders-db --type=merge -p '{\"spec\":{\"instances\":2}}'",
+        "kind": "cmd",
+        "at": 0,
+        "d": 0
+       },
+       {
+        "t": "cluster.postgresql.cnpg.io/orders-db patched",
+        "kind": "ok",
+        "at": 0,
+        "d": 34
+       },
+       {
+        "t": "kubectl get cluster -n shop",
+        "kind": "cmd",
+        "at": 1,
+        "d": 0
+       },
+       {
+        "t": "orders-db   2 instances   2 ready   Cluster in healthy state",
+        "kind": "ok",
+        "at": 1,
+        "d": 34
+       },
+       {
+        "t": "# real output, shortened",
+        "kind": "dim",
+        "at": 2,
+        "d": 0
+       }
+      ]
+     },
+     "lines": [
+      {
+       "say": "And changing it is just as simple. We change one number. Three copies to two. [p]"
+      },
+      {
+       "say": "The operator removes a replica, and keeps the primary. [p]"
+      },
+      {
+       "say": "One more thing to know. An operator is software you now run. You update it, like everything else. So pick one that's well looked after, with many users. [pp]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Make the call",
+   "tag": "DECIDE",
+   "track": 3,
+   "shots": [
+    {
+     "type": "xcall",
+     "label": "Kartly, before the next sale",
+     "question": "How should Kartly run its database?",
+     "facts": [
+      {
+       "t": "4 s",
+       "sub": "without writes, when the primary died"
+      },
+      {
+       "t": "0",
+       "sub": "confirmed orders lost, this time"
+      }
+     ],
+     "options": [
+      {
+       "t": "One database pod, no operator",
+       "proof": "at 3 AM, nobody switches over"
+      },
+      {
+       "t": "Operator, defaults, warnings ignored",
+       "proof": "a real crash can lose the last orders"
+      },
+      {
+       "t": "Operator, synchronous replication, backups",
+       "proof": "a little slower, and one more tool to update"
+      }
+     ],
+     "answer": 2,
+     "lesson": "Read the warnings. Then let the expert software do the night shift.",
+     "lines": [
+      {
+       "say": "Now, you make the call. Our test: four seconds without writes.",
+       "ask": true,
+       "fact": 1
+      },
+      {
+       "say": "And no confirmed order lost. This time. [p]",
+       "fact": 2
+      },
+      {
+       "say": "A. One database pod. No operator. Keep it simple.",
+       "opts": 1
+      },
+      {
+       "say": "B. The operator, with the defaults. It worked fine in our test.",
+       "opts": 2
+      },
+      {
+       "say": "Or C. The operator, with synchronous replication, and backups.",
+       "opts": 3
+      },
+      {
+       "say": "A, B, or C? Pick one, before I tell you. [pp][pp][pp][pp][pp][pp]",
+       "timer": 3,
+       "delay": 1.6
+      },
+      {
+       "say": "If you picked A, at three A M nobody switches over. The shop waits until someone wakes up. [p]",
+       "rule": 1
+      },
+      {
+       "say": "If you picked B, the warning told you. A real crash can lose the last orders. Our test was a clean delete, not a crash. [p]",
+       "rule": 2
+      },
+      {
+       "say": "It's C. Orders wait a moment for a replica, and there's one more tool to keep updated. But the night shift is covered. And remember episode twenty four. Backups, outside the cluster. [pp]",
+       "rule": 3,
+       "lesson": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Is your cluster ready for real customers?",
+   "tag": "READY?",
+   "track": 4,
+   "shots": [
+    {
+     "type": "xflow",
+     "heading": "Is your cluster ready for real customers?",
+     "els": [
+      {
+       "id": "a",
+       "k": "block",
+       "x": 480,
+       "y": 330,
+       "w": 620,
+       "h": 140,
+       "t": "it stays up",
+       "sub": "health checks, limits, several copies",
+       "c": "teal",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "b",
+       "k": "block",
+       "x": 1440,
+       "y": 330,
+       "w": 620,
+       "h": 140,
+       "t": "it changes safely",
+       "sub": "rolling updates, house rules, GitOps",
+       "c": "blue",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "c",
+       "k": "block",
+       "x": 480,
+       "y": 560,
+       "w": 620,
+       "h": 140,
+       "t": "it's locked down",
+       "sub": "RBAC, network policies",
+       "c": "purple",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "d",
+       "k": "block",
+       "x": 1440,
+       "y": 560,
+       "w": 620,
+       "h": 140,
+       "t": "it's watched",
+       "sub": "dashboards, alerts, read the events",
+       "c": "orange",
+       "size": 38,
+       "subSize": 26
+      },
+      {
+       "id": "e",
+       "k": "block",
+       "x": 960,
+       "y": 790,
+       "w": 700,
+       "h": 140,
+       "t": "it comes back",
+       "sub": "tested backups, sized to what you use",
+       "c": "green",
+       "size": 38,
+       "subSize": 26
+      }
+     ],
+     "lines": [
+      {
+       "say": "And that brings us to the end of the series. So, is your cluster ready for real customers? Five questions. Everything we built together. [p]"
+      },
+      {
+       "say": "One. Does it stay up? Health checks, limits, and more than one copy of everything that matters. [p]",
+       "show": [
+        "a"
+       ]
+      },
+      {
+       "say": "Two. Does it change safely? Rolling updates. A house rule, so updates never take the last copy. And changes that come from Git, like in episode twenty. [p]",
+       "show": [
+        "b"
+       ]
+      },
+      {
+       "say": "Three. Is it locked down? Only the access people need, from episode sixteen. And network policies, from episode nineteen. [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "Four. Is it watched? Dashboards and alerts, from episode seventeen. And when something breaks, you read before you fix. [p]",
+       "show": [
+        "d"
+       ]
+      },
+      {
+       "say": "And five. Does it come back? Backups outside the cluster, restored for real. And machines sized to what you really use. [pp]",
+       "show": [
+        "e"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Four things, and thank you",
+   "tag": "THE END",
+   "track": null,
+   "shots": [
+    {
+     "type": "xstory",
+     "bg": "office",
+     "els": [
+      {
+       "id": "mee",
+       "k": "person",
+       "x": 420,
+       "y": 600,
+       "s": 0.9,
+       "color": "purple",
+       "hairStyle": "long",
+       "prop": "laptop",
+       "mood": "happy"
+      },
+      {
+       "id": "arj",
+       "k": "person",
+       "x": 820,
+       "y": 620,
+       "s": 0.9,
+       "color": "orange",
+       "mood": "happy"
+      },
+      {
+       "id": "n1",
+       "k": "note",
+       "x": 1480,
+       "y": 330,
+       "t": "3 AM: failed over in 4 seconds",
+       "w": 560,
+       "h": 90,
+       "size": 36,
+       "rot": 0
+      },
+      {
+       "id": "n2",
+       "k": "note",
+       "x": 1480,
+       "y": 470,
+       "t": "nobody woke up",
+       "w": 380,
+       "h": 90,
+       "size": 38,
+       "rot": 0
+      },
+      {
+       "id": "b1",
+       "k": "bubble",
+       "x": 890,
+       "y": 390,
+       "t": "I slept through it.",
+       "w": 400,
+       "h": 110,
+       "size": 38
+      }
+     ],
+     "lines": [
+      {
+       "say": "A week later. At three A M, the main database copy really does fail. The operator switches over in seconds. [p]",
+       "show": [
+        "mee",
+        "arj",
+        "n1"
+       ]
+      },
+      {
+       "say": "Nobody wakes up. [p]",
+       "show": [
+        "n2"
+       ]
+      },
+      {
+       "say": "In the morning, Arjun reads the events, and smiles. I slept through it. That's the goal. [pp]",
+       "show": [
+        "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "xcheck",
+     "title": "Four things to ==remember==",
+     "listTitle": "OPERATORS",
+     "items": [
+      {
+       "t": "An operator is an expert, as software",
+       "icon": "1",
+       "color": "teal",
+       "sub": "It keeps what you asked for, day and night"
+      },
+      {
+       "t": "Custom resources are new words",
+       "icon": "2",
+       "color": "blue",
+       "sub": "Cluster, Backup: ask, don't script",
+       "code": "kind: Cluster"
+      },
+      {
+       "t": "Read the warnings",
+       "icon": "3",
+       "color": "orange",
+       "sub": "Defaults can lose the last orders"
+      },
+      {
+       "t": "You still own it",
+       "icon": "4",
+       "color": "purple",
+       "sub": "Update it, back it up, test it"
+      }
+     ],
+     "lines": [
+      {
+       "say": "Four things to remember. One. An operator is a database expert, written as software. It keeps what you asked for, day and night. [p]",
+       "item": 1
+      },
+      {
+       "say": "Two. Custom resources are new words for Kubernetes. You ask, instead of scripting. [p]",
+       "item": 2
+      },
+      {
+       "say": "Three. Read the warnings. The defaults can lose the last orders. [p]",
+       "item": 3
+      },
+      {
+       "say": "And four. You still own it. Update it, back it up, and test it. [pp]",
+       "item": 4
+      }
+     ]
+    },
+    {
+     "type": "xstage",
+     "title": "Thank ==you==",
+     "glow": "orange",
+     "notes": [
+      {
+       "id": "q",
+       "kind": "big",
+       "x": 110,
+       "y": 300,
+       "text": "That's the whole series:\nKubernetes from zero, to production.",
+       "size": 54
+      },
+      {
+       "id": "c",
+       "kind": "chip",
+       "x": 110,
+       "y": 520,
+       "text": "what should the next series be?"
+      },
+      {
+       "id": "n",
+       "kind": "big",
+       "x": 110,
+       "y": 660,
+       "text": "Tell me in the comments.",
+       "size": 46
+      },
+      {
+       "id": "s",
+       "kind": "ok",
+       "x": 110,
+       "y": 850,
+       "text": "subscribe, so you don't miss it"
+      }
+     ],
+     "lines": [
+      {
+       "say": "And that's the whole series. Kubernetes, from zero, to production. Thank you for coming all the way. [p]",
+       "show": [
+        "q"
+       ]
+      },
+      {
+       "say": "So, what should the next series be? [p]",
+       "show": [
+        "c"
+       ]
+      },
+      {
+       "say": "Tell me in the comments. [p]",
+       "show": [
+        "n"
+       ]
+      },
+      {
+       "say": "And subscribe, so you don't miss it. [pp]",
+       "show": [
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
