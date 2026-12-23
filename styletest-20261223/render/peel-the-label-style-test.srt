@@ -1,0 +1,35 @@
+1
+00:00:00,500 --> 00:00:04,260
+Kubernetes has a thing called a Secret. The name sounds like a lock.
+
+2
+00:00:04,360 --> 00:00:08,828
+Peel off the name. Underneath, a file. The password looks scrambled.
+
+3
+00:00:08,928 --> 00:00:13,707
+Peel that. One command, base 64 decode. No key needed.
+
+4
+00:00:13,807 --> 00:00:20,093
+Once more. The cluster's database, etcd, holds it in plain text, unless you encrypt it.
+
+5
+00:00:20,193 --> 00:00:25,297
+So a Secret is just base 64 text, behind access control.
+
+6
+00:00:25,397 --> 00:00:28,177
+What actually locks it? Rules on who may read it.
+
+7
+00:00:28,277 --> 00:00:32,619
+Encryption at rest, like a KMS key on E K S.
+
+8
+00:00:32,719 --> 00:00:34,542
+And real passwords in a vault.
+
+9
+00:00:34,642 --> 00:00:37,836
+Which of your passwords is just base 64 today?
