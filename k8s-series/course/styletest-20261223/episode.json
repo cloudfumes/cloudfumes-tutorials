@@ -1,0 +1,156 @@
+{
+ "slug": "peel-the-label-style-test",
+ "title": "Peel the Label style test",
+ "format": "explainer",
+ "voice": "en-US-AndrewNeural",
+ "pace": 0.95,
+ "music": "pulse",
+ "calm": true,
+ "chapters": [
+  {
+   "label": "Peel the Label style test",
+   "shots": [
+    {
+     "type": "xpeel",
+     "noTag": true,
+     "heading": "What is a Kubernetes Secret, really?",
+     "depthLabel": "Peeled so far",
+     "layers": [
+      {
+       "tag": "the name",
+       "short": "The name: Secret",
+       "t": "Secret",
+       "icon": "lock",
+       "note": "sounds locked"
+      },
+      {
+       "tag": "underneath: a YAML file",
+       "short": "A YAML file",
+       "t": "A file with scrambled-looking values",
+       "size": 27,
+       "lines": [
+        {
+         "t": "kubectl get secret db-secret -n shop -o yaml",
+         "kind": "cmd"
+        },
+        {
+         "t": "data:",
+         "kind": "out"
+        },
+        {
+         "t": "  DATABASE_URL: cG9zdGdyZXM6Ly9rYXJ0bHktZGI6NTQz...",
+         "kind": "out"
+        },
+        {
+         "t": "  DB_PASSWORD: c3VwM3ItczNjcmV0",
+         "kind": "out"
+        }
+       ]
+      },
+      {
+       "tag": "underneath: base64",
+       "short": "base64, not a lock",
+       "t": "One command. No key.",
+       "c": "red",
+       "size": 25,
+       "lines": [
+        {
+         "t": "kubectl get secret db-secret -n shop \\",
+         "kind": "cmd"
+        },
+        {
+         "t": "  -o jsonpath='{.data.DB_PASSWORD}' | base64 -d",
+         "kind": "cont"
+        },
+        {
+         "t": "sup3r-s3cret",
+         "kind": "err"
+        }
+       ],
+       "note": "the password"
+      },
+      {
+       "tag": "underneath: the cluster's database",
+       "short": "etcd: plain text",
+       "t": "Stored as plain text in etcd",
+       "c": "red",
+       "size": 23,
+       "lines": [
+        {
+         "t": "kubectl exec -n kube-system etcd-kartly-control-plane -- \\",
+         "kind": "cmd"
+        },
+        {
+         "t": "  etcdctl get /registry/secrets/shop/db-secret | strings",
+         "kind": "cont"
+        },
+        {
+         "t": "postgres://kartly-db:5432/shop",
+         "kind": "err"
+        },
+        {
+         "t": "sup3r-s3cret",
+         "kind": "err"
+        },
+        {
+         "t": "# certificate flags and grep trimmed to fit",
+         "kind": "dim"
+        }
+       ]
+      }
+     ],
+     "just": [
+      "A Secret",
+      "base64 text"
+     ],
+     "justSub": "behind access control",
+     "locksLabel": "What actually locks it",
+     "locks": [
+      "Who may read it (RBAC)",
+      "Encryption at rest (EKS: a KMS key)",
+      "Real passwords in a vault"
+     ],
+     "ask": "Which of your passwords is just base64 today?",
+     "lines": [
+      {
+       "say": "Kubernetes has a thing called a Secret. [p] The name sounds like a lock.",
+       "layer": 1
+      },
+      {
+       "say": "Peel off the name. Underneath, a file. The password looks scrambled.",
+       "peel": 1
+      },
+      {
+       "say": "Peel that. One command, base 64 decode. [p] No key needed.",
+       "peel": 2
+      },
+      {
+       "say": "Once more. The cluster's database, etcd, holds it in plain text, unless you encrypt it. [p]",
+       "peel": 3
+      },
+      {
+       "say": "So a Secret is just base 64 text, behind access control. [p]",
+       "just": true
+      },
+      {
+       "say": "What actually locks it? Rules on who may read it.",
+       "lock": 1
+      },
+      {
+       "say": "Encryption at rest, like a KMS key on E K S.",
+       "lock": 2
+      },
+      {
+       "say": "And real passwords in a vault.",
+       "lock": 3
+      },
+      {
+       "say": "Which of your passwords is just base 64 today? [p]",
+       "ask": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

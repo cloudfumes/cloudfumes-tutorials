@@ -5,6 +5,7 @@ import React from "react";
 import { WSHOTS } from "./World.jsx";
 import { XCall } from "./Call.jsx";
 import { XTwice } from "./Twice.jsx";
+import { XPeel } from "./Peel.jsx";
 import { XMotion } from "./Motion.jsx";
 import { AbsoluteFill, Sequence, Audio, Img, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring, Easing } from "remotion";
 
@@ -356,7 +357,7 @@ const XCheck = ({ s }) => {
   );
 };
 
-export const XSHOTS = { xtitle: XTitle, xstage: XStage, xcode: XCode, xmistakes: XMistakes, xtable: XTable, xcheck: XCheck, xcall: XCall, xtwice: XTwice, xshot: XShot, xchart: XChart, xmotion: XMotion, ...WSHOTS };
+export const XSHOTS = { xtitle: XTitle, xstage: XStage, xcode: XCode, xmistakes: XMistakes, xtable: XTable, xcheck: XCheck, xcall: XCall, xtwice: XTwice, xpeel: XPeel, xshot: XShot, xchart: XChart, xmotion: XMotion, ...WSHOTS };
 
 const Fade = ({ children }) => {
   const f = useCurrentFrame();
